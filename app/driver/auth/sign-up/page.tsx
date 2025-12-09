@@ -1,0 +1,246 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+
+const countries = [
+  { code: "+44", iso: "gb", name: "United Kingdom" },
+  { code: "+1", iso: "us", name: "United States" },
+  { code: "+92", iso: "pk", name: "Pakistan" },
+  { code: "+91", iso: "in", name: "India" },
+  { code: "+971", iso: "ae", name: "UAE" },
+  { code: "+61", iso: "au", name: "Australia" },
+  { code: "+81", iso: "jp", name: "Japan" },
+  { code: "+49", iso: "de", name: "Germany" },
+  { code: "+33", iso: "fr", name: "France" },
+  { code: "+86", iso: "cn", name: "China" },
+];
+
+export default function SignUp() {
+  const router = useRouter();
+  const [registrationType, setRegistrationType] = useState("");
+  const [country, setCountry] = useState(countries[0]);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [phoneNumber, setPhoneNumber] = useState("");
+
+  const handleSignUp = () => {
+    // In a real app, you would validate inputs here
+    const fullPhoneNumber = `${country.code} ${phoneNumber}`;
+    router.push(`/driver/auth/otp?phone=${encodeURIComponent(fullPhoneNumber)}`);
+  };
+
+  return (
+    <div className="h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#110028]">
+      {/* Background Image */}
+      <div className="absolute inset-0 z-0">
+        <Image
+          src="/Assets/Background.png"
+          alt="Background"
+          fill
+          className="object-cover"
+          priority
+        />
+        <div className="absolute inset-0 bg-[#110028] opacity-20 mix-blend-multiply" />
+      </div>
+
+      {/* Main Content Container */}
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between h-full gap-10">
+
+        {/* Left Side - Sign Up Form */}
+        <div className="w-full md:w-5/12 flex flex-col justify-center p-4">
+          <div className="mb-4">
+            <h1 className="text-4xl font-bold text-white mb-1 tracking-tight">Sign Up</h1>
+            <p className="text-gray-400 text-sm">Please fill up the form to register</p>
+          </div>
+
+          <form className="space-y-3 w-full max-w-md">
+            {/* Name & Last Name */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <label className="block text-xs font-medium text-gray-300">Name</label>
+                <input
+                  type="text"
+                  className="w-full px-0 py-1.5 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white outline-none transition-all text-sm"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="block text-xs font-medium text-gray-300">Last Name</label>
+                <input
+                  type="text"
+                  className="w-full px-0 py-1.5 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white outline-none transition-all text-sm"
+                />
+              </div>
+            </div>
+
+            {/* Email */}
+            <div className="space-y-1">
+              <label className="block text-xs font-medium text-gray-300">Email Address</label>
+              <input
+                type="email"
+                className="w-full px-0 py-1.5 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white outline-none transition-all text-sm"
+              />
+            </div>
+
+            {/* Phone Number */}
+            <div className="space-y-1 relative">
+              <label className="block text-xs font-medium text-gray-300">Phone number</label>
+              <div className="flex items-center border-b-2 border-blue-600/50 focus-within:border-blue-500 transition-all pb-0.5">
+
+                {/* Country Selector */}
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                    className="flex items-center gap-2 text-white pr-2 border-r border-gray-600 mr-2 hover:text-gray-200 transition-colors"
+                  >
+                    <div className="relative w-5 h-5 rounded-full overflow-hidden">
+                      <Image
+                        src={`https://flagcdn.com/w40/${country.iso}.png`}
+                        alt={country.name}
+                        fill
+                        className="object-cover"
+                      />
+                    </div>
+                    <span className="text-[10px] text-gray-400">▼</span>
+                    <span className="text-sm font-medium">{country.code}</span>
+                  </button>
+
+                  {/* Dropdown Menu */}
+                  {isDropdownOpen && (
+                    <div className="absolute top-full left-0 mt-2 w-64 bg-[#0a0a20] border border-blue-600/30 rounded-lg shadow-xl z-50 max-h-60 overflow-y-auto backdrop-blur-xl">
+                      {countries.map((c) => (
+                        <button
+                          key={c.code}
+                          type="button"
+                          onClick={() => {
+                            setCountry(c);
+                            setIsDropdownOpen(false);
+                          }}
+                          className="w-full flex items-center gap-3 px-4 py-3 hover:bg-blue-600/20 text-left transition-colors border-b border-white/5 last:border-0"
+                        >
+                          <div className="relative w-6 h-6 rounded-full overflow-hidden flex-shrink-0">
+                            <Image
+                              src={`https://flagcdn.com/w40/${c.iso}.png`}
+                              alt={c.name}
+                              fill
+                              className="object-cover"
+                            />
+                          </div>
+                          <span className="text-gray-200 text-sm font-medium">{c.name}</span>
+                          <span className="text-gray-400 text-xs ml-auto">{c.code}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <input
+                  type="tel"
+                  value={phoneNumber}
+                  onChange={(e) => setPhoneNumber(e.target.value)}
+                  className="w-full px-0 py-1.5 bg-transparent outline-none text-white placeholder-gray-500 text-sm"
+                  placeholder="Enter phone number"
+                />
+              </div>
+            </div>
+
+            {/* Registration Type */}
+            <div className="space-y-1">
+              <label className="block text-xs font-medium text-gray-300">Select your registration type</label>
+              <select
+                className="w-full px-0 py-1.5 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white outline-none transition-all text-sm [&>option]:bg-[#110028]"
+                value={registrationType}
+                onChange={(e) => setRegistrationType(e.target.value)}
+              >
+                <option value="">Select Type</option>
+                <option value="driver">Driver</option>
+                <option value="rider">Rider</option>
+              </select>
+            </div>
+
+            {/* Password */}
+            <div className="space-y-1">
+              <label className="block text-xs font-medium text-gray-300">Password</label>
+              <input
+                type="password"
+                className="w-full px-0 py-1.5 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white outline-none transition-all text-sm"
+              />
+            </div>
+
+            {/* Confirm Password */}
+            <div className="space-y-1">
+              <label className="block text-xs font-medium text-gray-300">Confirm Password</label>
+              <input
+                type="password"
+                className="w-full px-0 py-1.5 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white outline-none transition-all text-sm"
+              />
+            </div>
+
+            {/* Terms */}
+            <div className="flex items-start gap-2 mt-1">
+              <input type="checkbox" className="mt-0.5 accent-blue-600" />
+              <p className="text-gray-400 text-[10px]">
+                By Signing up, you agree to our <span className="text-blue-400 cursor-pointer hover:underline">Terms of Services</span> and <span className="text-blue-400 cursor-pointer hover:underline">Privacy Policy</span>
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleSignUp}
+              className="w-full bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-2.5 px-4 rounded-xl transition-all shadow-lg shadow-blue-600/20 mt-2 text-sm"
+            >
+              Sign In
+            </button>
+
+            <div className="text-center mt-2">
+              <p className="text-gray-400 text-xs">
+                Already member? <Link href="/driver/auth/login" className="text-blue-400 hover:text-blue-300 font-medium">Login now</Link>
+              </p>
+            </div>
+          </form>
+        </div>
+
+        {/* Right Side - Visuals */}
+        <div className="w-full md:w-7/12 relative h-[40vh] md:h-[80vh] flex items-center justify-center">
+          {/* Gradient Vector Background for Car */}
+          <div className="absolute inset-0 flex items-center justify-center z-0">
+            <div className="relative w-full h-full max-w-2xl max-h-[700px]">
+              <Image
+                src="/Assets/gradient.png"
+                alt="Gradient"
+                fill
+                className="object-contain"
+              />
+            </div>
+          </div>
+
+          {/* Logo on top of Gradient */}
+          <div className="absolute top-[0%] left-1/2 transform -translate-x-1/2 z-20 w-48 h-14">
+            <Image
+              src="/Assets/Drivaq_Logo-White 1.png"
+              alt="Drivaq Logo"
+              fill
+              className="object-contain"
+            />
+          </div>
+
+          {/* Car Image */}
+          <div className="relative z-20 w-full h-full flex items-end justify-center pb-10">
+            <div className="relative w-[65%] h-[70%] -mr-20 mt-32 translate-y-24">
+              <Image
+                src="/Assets/nissan_juke.png"
+                alt="Nissan Juke"
+                fill
+                className="object-contain drop-shadow-2xl"
+                priority
+              />
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}
