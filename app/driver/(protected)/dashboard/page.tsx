@@ -82,10 +82,10 @@ export default function DriverDashboard() {
 
     return (
         <>
-            {/* Dashboard Title */}
+          
             <h1 className="text-3xl font-bold text-[#110028] mb-8">Dashboard</h1>
 
-            {/* Stats Grid */}
+          
             < div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12" >
                 {
                     stats.map((stat, index) => (
@@ -108,7 +108,7 @@ export default function DriverDashboard() {
                 }
             </div >
 
-            {/* Active Jobs */}
+           
             < div >
                 <h2 className="text-2xl font-bold text-[#110028] mb-6">Active Jobs</h2>
 

@@ -51,9 +51,9 @@ const rides = [
 const getStatusColor = (status: string) => {
     switch (status) {
         case "In progress":
-            return "bg-[#00C853]"; // Bright green
+            return "bg-[#00C853]"; 
         case "Accepted":
-            return "bg-[#110028]"; // Dark blue/black
+            return "bg-[#110028]"; 
         default:
             return "bg-gray-500";
     }

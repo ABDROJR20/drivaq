@@ -47,7 +47,7 @@ export default function Stepper({ currentStep }: StepperProps) {
                             </span>
                         </div>
 
-                        {/* Connecting Line (render if not the last item) */}
+                      
                         {index < steps.length - 1 && (
                             <div className={`h-[2px] flex-1 mx-4 ${isCompleted ? "bg-[#5D7DF3]" : "bg-gray-300"}`} />
                         )}

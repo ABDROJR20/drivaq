@@ -36,7 +36,7 @@ export default function BookRidePage() {
             timer = setTimeout(() => {
                 setShowOnTheWay(false);
                 setShowRideCompleted(true);
-            }, 10000); // 10 seconds
+            }, 10000); 
         }
         return () => clearTimeout(timer);
     }, [showOnTheWay]);
@@ -58,7 +58,7 @@ export default function BookRidePage() {
     };
 
     const handleModalConfirm = () => {
-        // Here you would typically send the data to the backend
+       
         console.log("Booking confirmed:", formData);
         setShowModal(false);
         setShowDrivers(true);
@@ -71,12 +71,12 @@ export default function BookRidePage() {
 
     const handleReviewSubmit = (rating: number, feedback: string) => {
         console.log("Review submitted:", { rating, feedback });
-        // Reset flow or go to dashboard
+     
         router.push("/customer/dashboard");
     };
 
     const handleBookNext = () => {
-        // Reset state to start a new booking
+      
         setCurrentStep(1);
         setFormData({
             pickup: "",
@@ -104,7 +104,7 @@ export default function BookRidePage() {
         return (
             <RideCompleted
                 driverName={selectedDriver.name}
-                onLeaveReview={handleRideDone} // Using same handler for both buttons as per flow implication, or could separate
+                onLeaveReview={handleRideDone} 
                 onDone={handleRideDone}
             />
         );
@@ -129,7 +129,7 @@ export default function BookRidePage() {
                 onConfirm={handleModalConfirm}
             />
 
-            {/* Page Header */}
+          
             <div className="mb-8">
                 <h1 className="text-4xl font-bold text-[#110028] mb-2">Ride Booking</h1>
                 <p className="text-[#110028] font-medium text-sm">Book a ride and get where you need to go</p>
@@ -158,15 +158,15 @@ export default function BookRidePage() {
                     )}
                 </div>
             ) : (
-                /* Main Content Card */
+               
                 <div className="bg-[#E0E7FF] border border-[#5D7DF3] rounded-3xl p-8 md:p-12 flex-1 relative">
-                    {/* Stepper */}
+                   
                     <Stepper currentStep={currentStep} />
 
-                    {/* Step Content */}
+                  
                     <div className="max-w-2xl mx-auto">
 
-                        {/* Step 1: Location */}
+                       
                         {currentStep === 1 && (
                             <>
                                 <h2 className="text-3xl font-bold text-[#110028] mb-8">Where are you going?</h2>
@@ -206,12 +206,12 @@ export default function BookRidePage() {
                             </>
                         )}
 
-                        {/* Step 2: Schedule */}
+                      
                         {currentStep === 2 && (
                             <>
                                 <h2 className="text-3xl font-bold text-[#110028] mb-8">When do you want to ride?</h2>
                                 <form className="space-y-6">
-                                    {/* Date */}
+                                  
                                     <div className="space-y-3">
                                         <label className="flex items-center gap-2 text-base font-bold text-[#110028]">
                                             <div className="relative w-5 h-5">
@@ -242,7 +242,7 @@ export default function BookRidePage() {
                                         </div>
                                     </div>
 
-                                    {/* Time */}
+                                  
                                     <div className="space-y-3">
                                         <label className="flex items-center gap-2 text-base font-bold text-[#110028]">
                                             <div className="relative w-5 h-5">
@@ -273,7 +273,7 @@ export default function BookRidePage() {
                                         </div>
                                     </div>
 
-                                    {/* Passengers */}
+                                    
                                     <div className="space-y-3">
                                         <label className="flex items-center gap-2 text-base font-bold text-[#110028]">
                                             <div className="relative w-5 h-5">
@@ -314,7 +314,7 @@ export default function BookRidePage() {
                             </>
                         )}
 
-                        {/* Step 3: Ride Type */}
+                       
                         {currentStep === 3 && (
                             <>
                                 <h2 className="text-3xl font-bold text-[#110028] mb-8">Choose Your Ride</h2>
@@ -371,7 +371,7 @@ export default function BookRidePage() {
                             </>
                         )}
 
-                        {/* Step 4: Confirm */}
+                       
                         {currentStep === 4 && (
                             <>
                                 <h2 className="text-3xl font-bold text-[#110028] mb-8">Confirm Your Booking</h2>
@@ -410,7 +410,7 @@ export default function BookRidePage() {
                             </>
                         )}
 
-                        {/* Navigation Buttons */}
+                       
                         <div className="flex justify-between items-center mt-16 gap-6">
                             <button
                                 type="button"

@@ -11,7 +11,7 @@ export default function DriverDetail({ driver, onClose }: DriverDetailProps) {
 
     return (
         <div className="bg-[#E0E7FF] border border-[#5D7DF3] rounded-3xl p-6 md:p-8 h-full flex flex-col relative">
-            {/* Header */}
+           
             <div className="flex justify-between items-center mb-6">
                 <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full overflow-hidden relative">
@@ -31,7 +31,7 @@ export default function DriverDetail({ driver, onClose }: DriverDetailProps) {
                 </button>
             </div>
 
-            {/* Profile Card */}
+            
             <div className="bg-white rounded-2xl p-6 mb-8 shadow-sm">
                 <div className="flex justify-between items-start mb-4">
                     <div className="flex gap-4">
@@ -73,7 +73,7 @@ export default function DriverDetail({ driver, onClose }: DriverDetailProps) {
                 </div>
             </div>
 
-            {/* Reviews Section */}
+           
             <div className="flex-1 overflow-y-auto">
                 <h3 className="text-2xl font-bold text-[#110028] mb-4">Reviews</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -83,7 +83,7 @@ export default function DriverDetail({ driver, onClose }: DriverDetailProps) {
                                 <div className="flex items-center gap-2">
                                     <div className="w-8 h-8 rounded-full overflow-hidden relative">
                                         <Image
-                                            src={driver.image} // Using driver image as placeholder
+                                            src={driver.image} 
                                             alt="Reviewer"
                                             fill
                                             className="object-cover"

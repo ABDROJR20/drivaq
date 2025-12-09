@@ -11,7 +11,7 @@ const drivers = [
         phone: "+44 03001276",
         location: "UK",
         status: "On the way to destination",
-        image: "https://i.pravatar.cc/150?img=11" // Placeholder
+        image: "https://i.pravatar.cc/150?img=11"
     },
     {
         id: 2,
@@ -22,7 +22,7 @@ const drivers = [
         phone: "+44 903001276",
         location: "UK",
         status: "On the way to destination",
-        image: "https://i.pravatar.cc/150?img=12" // Placeholder
+        image: "https://i.pravatar.cc/150?img=12" 
     },
     {
         id: 3,
@@ -33,7 +33,7 @@ const drivers = [
         phone: "+44 903001276",
         location: "UK",
         status: "On the way to destination",
-        image: "https://i.pravatar.cc/150?img=13" // Placeholder
+        image: "https://i.pravatar.cc/150?img=13" 
     },
     {
         id: 4,
@@ -44,7 +44,7 @@ const drivers = [
         phone: "0903001276",
         location: "Saigon",
         status: "On the way to destination",
-        image: "https://i.pravatar.cc/150?img=14" // Placeholder
+        image: "https://i.pravatar.cc/150?img=14" 
     }
 ];
 
@@ -59,7 +59,7 @@ export default function DriverList({ onSelectDriver, onAcceptDriver, selectedDri
         <div className={`flex flex-col h-full bg-[#E0E7FF] border border-[#5D7DF3] rounded-3xl p-6 md:p-8 ${selectedDriverId ? 'w-full' : 'w-full'}`}>
             <h1 className="text-3xl font-bold text-[#110028] mb-6">Drivers</h1>
 
-            {/* Search Bar */}
+           
             <div className="relative w-full mb-8">
                 <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
                     <FaSearch />
@@ -71,7 +71,7 @@ export default function DriverList({ onSelectDriver, onAcceptDriver, selectedDri
                 />
             </div>
 
-            {/* Drivers List */}
+            
             <div className="space-y-4 overflow-y-auto pr-2 flex-1">
                 {drivers.map((driver) => (
                     <div
@@ -79,7 +79,7 @@ export default function DriverList({ onSelectDriver, onAcceptDriver, selectedDri
                         className={`bg-white p-4 rounded-2xl shadow-sm flex flex-col transition-all ${selectedDriverId ? 'gap-3' : 'md:flex-row items-start md:items-center justify-between gap-6 p-6'}`}
                     >
                         <div className="flex items-start gap-4" onClick={() => onSelectDriver && onSelectDriver(driver)}>
-                            {/* Driver Image & Rating */}
+                           
                             <div className="flex flex-col items-center gap-2 cursor-pointer">
                                 <div className="w-16 h-16 rounded-full overflow-hidden relative">
                                     <Image
@@ -101,7 +101,7 @@ export default function DriverList({ onSelectDriver, onAcceptDriver, selectedDri
                                 </div>
                             </div>
 
-                            {/* Driver Details */}
+                           
                             <div className="space-y-1.5 pt-1 flex-1 cursor-pointer">
                                 <div className="flex justify-between items-start">
                                     <h3 className="text-lg font-bold text-[#110028]">{driver.name}</h3>
@@ -146,7 +146,7 @@ export default function DriverList({ onSelectDriver, onAcceptDriver, selectedDri
                             </div>
                         </div>
 
-                        {/* Action Button (Only shown when NOT selected or in full view) */}
+                       
                         {!selectedDriverId && (
                             <button
                                 onClick={(e) => {

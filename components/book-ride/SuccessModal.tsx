@@ -12,7 +12,7 @@ export default function SuccessModal({ isOpen, onClose, onConfirm }: SuccessModa
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
             <div className="bg-[#E0E7FF] w-full max-w-md rounded-3xl p-8 relative shadow-2xl mx-4">
-                {/* Close Button */}
+                
                 <button
                     onClick={onClose}
                     className="absolute top-4 right-4 w-6 h-6 bg-black rounded-full flex items-center justify-center text-white hover:bg-gray-800 transition-colors"
@@ -20,14 +20,14 @@ export default function SuccessModal({ isOpen, onClose, onConfirm }: SuccessModa
                     <FaTimes className="text-xs" />
                 </button>
 
-                {/* Content */}
+               
                 <div className="text-center mt-4 mb-8">
                     <h2 className="text-3xl font-bold text-[#110028] leading-tight">
                         Your Job has been Posted.
                     </h2>
                 </div>
 
-                {/* Buttons */}
+             
                 <div className="flex items-center justify-center gap-4">
                     <button
                         onClick={onClose}

@@ -11,7 +11,7 @@ export default function CustomerLayout({
     return (
         <div className="flex min-h-screen w-full bg-[#E0E7FF] font-sans">
             <CustomerSidebar />
-            {/* Main Content */}
+            
             <div className="flex-1 p-8 overflow-y-auto">
                 <Header />
                 {children}

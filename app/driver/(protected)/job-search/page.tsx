@@ -66,10 +66,10 @@ export default function JobSearch() {
 
     return (
         <>
-            {/* Page Title */}
+          
             < h1 className="text-3xl font-bold text-[#110028] mb-6" > Available Jobs</h1 >
 
-            {/* Main Search Bar */}
+           
             < div className="relative w-full mb-6" >
                 <input
                     type="text"
@@ -79,14 +79,14 @@ export default function JobSearch() {
                 <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-xl" />
             </div >
 
-            {/* Filters */}
+           
             < div className="flex items-center gap-4 mb-8 relative" >
                 <button className="px-6 py-2 bg-[#5D7DF3] text-white rounded-lg text-sm font-medium flex items-center gap-2">
                     <Image src="/Assets/mage_dashboard-fill.png" alt="" width={14} height={14} className="brightness-0 invert" />
                     All Jobs
                 </button>
 
-                {/* Price Filter */}
+               
                 <div className="relative">
                     <button
                         onClick={() => setActiveFilter(activeFilter === "Price" ? null : "Price")}
@@ -119,7 +119,7 @@ export default function JobSearch() {
                     )}
                 </div>
 
-                {/* Location Filter */}
+                
                 <div className="relative">
                     <button
                         onClick={() => setActiveFilter(activeFilter === "Location" ? null : "Location")}
@@ -151,24 +151,24 @@ export default function JobSearch() {
                     )}
                 </div>
 
-                {/* Route Filter (Placeholder) */}
+               
                 <button className="px-6 py-2 bg-[#8E8E93] text-white rounded-lg text-sm font-medium flex items-center gap-2">
                     Route
                     <FaChevronDown className="text-xs" />
                 </button>
             </div >
 
-            {/* Jobs Count */}
+           
             < p className="text-gray-500 font-medium mb-4" > 6 Jobs available</p >
 
-            {/* Jobs List */}
+          
             < div className="space-y-4" >
                 {
                     jobs.map((job, index) => (
                         <div key={index} className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
                             <div className="flex justify-between items-start">
 
-                                {/* Left Side */}
+                                
                                 <div className="flex-1">
                                     <div className="flex items-center gap-3 mb-1">
                                         <h3 className="text-xl font-bold text-black">{job.title}</h3>
@@ -178,7 +178,7 @@ export default function JobSearch() {
                                     </div>
                                     <p className="text-gray-400 text-sm mb-4">{job.company}</p>
 
-                                    {/* Stats Row */}
+                                    
                                     <div className="flex items-center gap-6 text-gray-400 text-sm mb-6">
                                         <div className="flex items-center gap-2">
                                             <FaMapMarkerAlt />
@@ -198,7 +198,7 @@ export default function JobSearch() {
                                         </div>
                                     </div>
 
-                                    {/* Route Visualization */}
+                                    
                                     <div className="relative pl-4 border-l-2 border-dotted border-gray-300 space-y-6 ml-1">
                                         <div className="relative">
                                             <div className="absolute -left-[21px] top-1 w-3 h-3 rounded-full bg-red-500 border-2 border-white shadow-sm"></div>
@@ -211,7 +211,7 @@ export default function JobSearch() {
                                     </div>
                                 </div>
 
-                                {/* Right Side */}
+                               
                                 <div className="flex flex-col items-end justify-between h-full gap-8">
                                     <div className="text-right">
                                         <p className="text-2xl font-bold text-[#110028]">{job.price}</p>

@@ -11,12 +11,12 @@ export default function DocumentsPage() {
         {
             title: "Terms and Conditions",
             subtitle: "Recommended next step",
-            status: "completed", // blue check
+            status: "completed", 
         },
         {
             title: "Valid UK Driver's License",
             subtitle: "Front and Back",
-            status: "pending", // black check
+            status: "pending", 
             hasArrow: true,
             href: "/driver/documents/driver-license",
         },
@@ -52,7 +52,7 @@ export default function DocumentsPage() {
     return (
         <div className="min-h-screen w-full bg-[#E0E7FF] p-6 font-sans relative">
 
-            {/* Back Button */}
+           
             <button
                 onClick={() => router.back()}
                 className="absolute top-6 left-6 w-10 h-10 bg-[#5D7DF3] rounded-full flex items-center justify-center text-white shadow-lg hover:bg-blue-600 transition-colors"
@@ -60,29 +60,29 @@ export default function DocumentsPage() {
                 <FaChevronLeft />
             </button>
 
-            {/* Main Content */}
+           
             <div className="w-full max-w-2xl mx-auto pt-12 flex flex-col items-center">
 
-                {/* Title */}
+               
                 <h1 className="text-3xl font-bold text-black mb-12">Document</h1>
 
-                {/* Header Text */}
+            
                 <div className="w-full mb-6">
                     <h2 className="text-[#5D7DF3] font-bold text-lg mb-1">Document Needed</h2>
                     <p className="text-gray-600 text-sm">Here's what you need to do to set up your account.</p>
                 </div>
 
-                {/* Documents List */}
+                
                 <div className="w-full space-y-0 mb-12">
                     {documents.map((doc, index) => {
                         const Content = () => (
                             <div className={`flex items-center gap-4 py-4 px-2 ${doc.hasArrow ? 'bg-blue-50/50 rounded-lg -mx-2 px-4' : ''}`}>
-                                {/* Icon */}
+                               
                                 <div className={`text-2xl ${doc.status === 'completed' ? 'text-[#5D7DF3]' : 'text-black'}`}>
                                     <FaCheckCircle />
                                 </div>
 
-                                {/* Text */}
+                                
                                 <div className="flex-1">
                                     <h3 className="text-black font-bold text-sm">{doc.title}</h3>
                                     <p className={`text-xs ${doc.status === 'completed' ? 'text-gray-500' : 'text-[#5D7DF3]'}`}>
@@ -90,7 +90,7 @@ export default function DocumentsPage() {
                                     </p>
                                 </div>
 
-                                {/* Arrow (if applicable) */}
+                           
                                 {doc.hasArrow && (
                                     <FaChevronRight className="text-black text-sm" />
                                 )}
@@ -106,14 +106,14 @@ export default function DocumentsPage() {
                                 ) : (
                                     <Content />
                                 )}
-                                {/* Separator Line */}
+                               
                                 <div className="h-[1px] w-full bg-[#5D7DF3]/30" />
                             </div>
                         );
                     })}
                 </div>
 
-                {/* Submit Button */}
+              
                 <button className="w-full max-w-md bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-600/20 transition-all">
                     Submit Documents
                 </button>

@@ -13,13 +13,12 @@ export default function VehiclePage() {
         { label: "Make", value: "Toyota" },
         { label: "Toyota Camry", value: "Basic" },
         { label: "Car Capacity", value: "4 Persons" },
-        { label: "Car Capacity", value: "" }, // Empty field as per screenshot
+        { label: "Car Capacity", value: "" }, 
     ];
 
     return (
         <div className="min-h-screen w-full bg-[#E0E7FF] p-6 font-sans relative flex flex-col items-center">
 
-            {/* Back Button */}
             <button
                 onClick={() => router.back()}
                 className="absolute top-6 left-6 w-10 h-10 bg-[#5D7DF3] rounded-full flex items-center justify-center text-white shadow-lg hover:bg-blue-600 transition-colors z-10"
@@ -27,13 +26,13 @@ export default function VehiclePage() {
                 <FaChevronLeft />
             </button>
 
-            {/* Header */}
+         
             <div className="mt-12 mb-8 text-center">
                 <h1 className="text-3xl font-bold text-black mb-1">Your Vehicle</h1>
                 <p className="text-black font-semibold text-sm">Toyota Camry - QVZQ37</p>
             </div>
 
-            {/* Vehicle Image */}
+           
             <div className="relative w-full max-w-md h-48 mb-8">
                 <Image
                     src="/Assets/vehicle.png"
@@ -44,7 +43,7 @@ export default function VehiclePage() {
                 />
             </div>
 
-            {/* Details List */}
+           
             <div className="w-full max-w-md space-y-1 mb-12">
                 {vehicleDetails.map((item, index) => (
                     <div key={index} className="w-full">
@@ -57,7 +56,7 @@ export default function VehiclePage() {
                 ))}
             </div>
 
-            {/* Save Button */}
+         
             <button className="w-48 bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-3 rounded-xl shadow-lg shadow-blue-600/20 transition-all text-sm">
                 Save Vehicle
             </button>

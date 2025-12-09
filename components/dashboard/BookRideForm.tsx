@@ -8,7 +8,7 @@ export default function BookRideForm() {
             <h2 className="text-2xl font-bold text-[#110028] mb-6">Book Your Ride</h2>
 
             <form className="space-y-6">
-                {/* Pickup Location */}
+              
                 <div className="space-y-2">
                     <label className="block text-sm font-medium text-[#110028]">Pickup Location</label>
                     <div className="relative">
@@ -23,7 +23,6 @@ export default function BookRideForm() {
                     </div>
                 </div>
 
-                {/* Dropoff Location */}
                 <div className="space-y-2">
                     <label className="block text-sm font-medium text-[#110028]">Dropoff Location</label>
                     <div className="relative">
@@ -38,7 +37,6 @@ export default function BookRideForm() {
                     </div>
                 </div>
 
-                {/* Date and Time */}
                 <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                         <label className="block text-sm font-medium text-[#110028]">Date</label>
@@ -68,7 +66,7 @@ export default function BookRideForm() {
                     </div>
                 </div>
 
-                {/* Submit Button */}
+               
                 <button
                     type="button"
                     className="w-full bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-4 rounded-xl transition-all shadow-lg shadow-blue-600/20 mt-4"

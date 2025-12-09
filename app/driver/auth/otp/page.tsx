@@ -7,9 +7,9 @@ import { Suspense, useState, useRef, useEffect } from "react";
 
 function OTPContent() {
     const searchParams = useSearchParams();
-    const phone = searchParams.get("phone") || "+44 456789"; // Default fallback
+    const phone = searchParams.get("phone") || "+44 456789"; 
 
-    // 5 digits to match the screenshot visual
+   
     const [otp, setOtp] = useState(["", "", "", "", ""]);
     const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -26,14 +26,14 @@ function OTPContent() {
         newOtp[index] = value;
         setOtp(newOtp);
 
-        // Move to next input if value is entered
+        
         if (value !== "" && index < 4) {
             inputRefs.current[index + 1]?.focus();
         }
     };
 
     const handleKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
-        // Move to previous input on Backspace if current is empty
+        
         if (e.key === "Backspace" && otp[index] === "" && index > 0) {
             inputRefs.current[index - 1]?.focus();
         }
@@ -41,7 +41,7 @@ function OTPContent() {
 
     return (
         <div className="h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#110028]">
-            {/* Background Image */}
+           
             <div className="absolute inset-0 z-0">
                 <Image
                     src="/Assets/Background.png"
@@ -53,10 +53,10 @@ function OTPContent() {
                 <div className="absolute inset-0 bg-[#110028] opacity-20 mix-blend-multiply" />
             </div>
 
-            {/* Main Content Container */}
+           
             <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between h-full gap-10">
 
-                {/* Left Side - OTP Form */}
+              
                 <div className="w-full md:w-5/12 flex flex-col justify-center p-4">
                     <div className="mb-10">
                         <h1 className="text-4xl font-bold text-white mb-3 tracking-tight">OTP Verification</h1>
@@ -66,7 +66,7 @@ function OTPContent() {
                     </div>
 
                     <form className="space-y-8 w-full max-w-md mx-auto">
-                        {/* OTP Inputs */}
+                      
                         <div className="flex gap-8 justify-center">
                             {otp.map((digit, index) => (
                                 <input
@@ -83,7 +83,7 @@ function OTPContent() {
                         </div>
 
                         <div className="space-y-6">
-                            {/* Resend Timer */}
+                           
                             <div className="w-full max-w-[200px] mx-auto">
                                 <button
                                     type="button"
@@ -93,7 +93,7 @@ function OTPContent() {
                                 </button>
                             </div>
 
-                            {/* Continue Button */}
+                         
                             <Link href="/driver/subscription">
                                 <button
                                     type="button"
@@ -106,9 +106,9 @@ function OTPContent() {
                     </form>
                 </div>
 
-                {/* Right Side - Visuals */}
+                
                 <div className="w-full md:w-7/12 relative h-[50vh] md:h-[80vh] flex items-center justify-center">
-                    {/* Simple Gradient Background */}
+                  
                     <div className="absolute inset-0 flex items-center justify-center z-0">
                         <div className="relative w-full h-full max-w-2xl max-h-[700px]">
                             <Image
@@ -120,7 +120,7 @@ function OTPContent() {
                         </div>
                     </div>
 
-                    {/* Logo centered inside Gradient */}
+               
                     <div className="relative z-20 w-64 h-20">
                         <Image
                             src="/Assets/Drivaq_Logo-White 1.png"

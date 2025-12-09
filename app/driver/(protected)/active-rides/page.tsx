@@ -52,15 +52,15 @@ export default function ActiveRides() {
 
     return (
         <>
-            {/* Page Title */}
+            
 
-            {/* Page Title */}
+           
             <div className="mb-8">
                 <h1 className="text-3xl font-bold text-[#110028] mb-1">Active Rides & Requests</h1>
                 <p className="text-gray-500 text-sm">Manage your current rides and incoming requests</p>
             </div>
 
-            {/* Currently Active */}
+            
             <div className="mb-12">
                 <h2 className="text-2xl font-bold text-[#110028] mb-6">Currently Active ({activeRides.length})</h2>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -128,7 +128,7 @@ export default function ActiveRides() {
                 </div>
             </div>
 
-            {/* Incoming Requests */}
+           
             <div>
                 <h2 className="text-2xl font-bold text-[#110028] mb-6">Incoming Requests ({incomingRequests.length})</h2>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

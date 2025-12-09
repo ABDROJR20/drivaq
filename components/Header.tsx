@@ -34,7 +34,7 @@ export default function Header({ showSearch = true }: { showSearch?: boolean }) 
                     <span className="text-sm font-medium text-[#110028]">James</span>
                 </div>
 
-                {/* Toggle Switch */}
+                
                 <div className="flex items-center gap-3">
                     <span className={`text-sm font-medium ${!isOnline ? "text-[#110028] font-bold" : "text-gray-400"}`}>Offline</span>
                     <div
