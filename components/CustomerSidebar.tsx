@@ -21,8 +21,8 @@ export default function CustomerSidebar() {
             icon: "/Assets/location black.png", 
         },
         {
-            name: "My Role",
-            path: "/customer/my-role",
+            name: "My Rides",
+            path: "/customer/my-rides",
             icon: "/Assets/subway_refresh-time.png",
         },
         {

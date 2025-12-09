@@ -2,7 +2,7 @@
 
 import { FaStar, FaMapMarkerAlt, FaCalendarAlt, FaClock } from "react-icons/fa";
 
-export default function MyRolePage() {
+export default function MyRidesPage() {
     const rides = [
         {
             id: 1,
