@@ -67,7 +67,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                 </div>
 
 
-                <div className="relative z-10 flex flex-col h-full p-6 pb-32 lg:pb-6 overflow-y-auto custom-scrollbar">
+                <div className="relative z-10 flex flex-col h-full p-6 overflow-y-auto custom-scrollbar">
 
                     <div className="relative w-32 h-10 mb-12 mx-auto">
                         <Image

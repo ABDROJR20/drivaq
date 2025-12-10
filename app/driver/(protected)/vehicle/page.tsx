@@ -32,7 +32,7 @@ export default function VehiclePage() {
     };
 
     return (
-        <div className="w-full max-w-md mx-auto py-6 font-sans">
+        <div className="w-full max-w-md mx-auto py-2 font-sans">
 
             {/* Success Modal */}
             {showSuccess && (
@@ -64,13 +64,13 @@ export default function VehiclePage() {
 
 
             <div className={`flex flex-col items-center transition-all duration-300 ${showSuccess ? 'blur-sm scale-[0.98]' : ''}`}>
-                <div className="text-center mb-8">
-                    <h1 className="text-3xl font-bold text-black mb-1">Your Vehicle</h1>
+                <div className="text-center mb-2">
+                    <h1 className="text-2xl font-bold text-black mb-1">Your Vehicle</h1>
                     <p className="text-black font-semibold text-sm">Toyota Camry - QVZQ37</p>
                 </div>
 
 
-                <div className="relative w-full h-48 mb-8">
+                <div className="relative w-full h-36 mb-4">
                     <Image
                         src="/Assets/vehicle.png"
                         alt="Toyota Camry"
@@ -81,7 +81,7 @@ export default function VehiclePage() {
                 </div>
 
 
-                <div className="w-full space-y-1 mb-12">
+                <div className="w-full space-y-1 mb-6">
                     {details.map((item, index) => (
                         <div key={index} className="w-full">
                             <div className="flex justify-between items-end py-2 px-1">
