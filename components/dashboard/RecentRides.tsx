@@ -51,9 +51,9 @@ const rides = [
 const getStatusColor = (status: string) => {
     switch (status) {
         case "In progress":
-            return "bg-[#00C853]"; 
+            return "bg-[#00C853]";
         case "Accepted":
-            return "bg-[#110028]"; 
+            return "bg-[#110028]";
         default:
             return "bg-gray-500";
     }
@@ -66,20 +66,20 @@ export default function RecentRides() {
 
             <div className="flex-1 overflow-y-auto space-y-4 pr-2">
                 {rides.map((ride) => (
-                    <div key={ride.id} className="border border-gray-200 rounded-xl p-4 flex justify-between items-center hover:border-blue-300 transition-colors">
+                    <div key={ride.id} className="border border-gray-200 rounded-xl p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:border-blue-300 transition-colors">
                         <div>
-                            <div className="flex items-center gap-2 mb-1">
+                            <div className="flex flex-wrap items-center gap-2 mb-1">
                                 <h3 className="font-bold text-[#110028]">{ride.from}</h3>
-                                <span className={`${getStatusColor(ride.status)} text-white text-[10px] px-2 py-0.5 rounded-full`}>
+                                <span className={`${getStatusColor(ride.status)} text-white text-[10px] px-3 py-1 rounded-full whitespace-nowrap`}>
                                     {ride.status}
                                 </span>
                             </div>
                             <p className="text-xs text-gray-400 mb-1">{ride.address}</p>
                             <p className="text-xs text-gray-400">{ride.details}</p>
                         </div>
-                        <div className="text-right">
+                        <div className="text-left sm:text-right w-full sm:w-auto">
                             <p className="font-bold text-green-600 text-lg">{ride.price}</p>
-                            <div className="flex items-center justify-end gap-1 text-yellow-400 text-xs mt-1">
+                            <div className="flex items-center justify-start sm:justify-end gap-1 text-yellow-400 text-xs mt-1">
                                 <FaStar />
                                 <span className="text-gray-600 font-medium">{ride.rating}</span>
                             </div>

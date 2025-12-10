@@ -1,0 +1,156 @@
+"use client";
+
+import Image from "next/image";
+import { useState } from "react";
+import { FiSearch } from "react-icons/fi";
+import { BsThreeDotsVertical } from "react-icons/bs";
+
+export default function SubscriptionManagement() {
+    const [searchTerm, setSearchTerm] = useState("");
+
+    const stats = [
+        { title: "Active Subscriptions", value: "25", icon: "/Assets/subscription.png" },
+        { title: "MRR", value: "£12,450", icon: "/Assets/dollar.png", iconSize: 10 },
+        { title: "Renewal Rate", value: "94.5%", icon: "/Assets/pending.png" },
+        { title: "Upcoming Renewals", value: "8", icon: "/Assets/file report.png" },
+    ];
+
+    const subscriptions = [
+        { id: 1, customer: "Acme Corp", plan: "Professional", status: "Active", amount: "£2150", nextBilling: "2025-12-01", cycle: "Monthly" },
+        { id: 2, customer: "Tech Logistics", plan: "Enterprise", status: "Pending", amount: "£2150", nextBilling: "2025-12-01", cycle: "Monthly" },
+        { id: 3, customer: "Quick Delivery", plan: "Starter", status: "Inactive", amount: "£2150", nextBilling: "2025-12-01", cycle: "Monthly" },
+        { id: 4, customer: "Acme Corp", plan: "Professional", status: "Completed", amount: "£2150", nextBilling: "2025-11-30", cycle: "Monthly" },
+        { id: 5, customer: "Tech Logistics", plan: "Enterprise", status: "Active", amount: "£2150", nextBilling: "2025-12-01", cycle: "Monthly" },
+        { id: 6, customer: "Airport Pickup", plan: "Professional", status: "Completed", amount: "£2150", nextBilling: "2025-12-01", cycle: "Monthly" },
+    ];
+
+    return (
+        <div className="space-y-8 font-sans">
+            {/* Header Section */}
+            <div>
+                <h1
+                    className="text-[#110028] mb-1"
+                    style={{
+                        fontFamily: '"Segoe UI", sans-serif',
+                        fontWeight: 700,
+                        fontSize: '35px',
+                        lineHeight: '100%',
+                        letterSpacing: '0%'
+                    }}
+                >
+                    Subscription Management
+                </h1>
+                <p className="text-gray-600 text-sm">Manage and monitor your business operations</p>
+            </div>
+
+            {/* Stats Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {stats.map((stat, index) => (
+                    <div key={index} className="bg-white rounded-[20px] p-5 flex items-center gap-4 shadow-sm border border-gray-100">
+                        <div
+                            className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0"
+                            style={{ background: "linear-gradient(147.84deg, #6359E8 7.16%, #110028 92.84%)" }}
+                        >
+                            <Image
+                                src={stat.icon}
+                                alt={stat.title}
+                                width={stat.iconSize || 20}
+                                height={stat.iconSize || 20}
+                                className="object-contain brightness-0 invert"
+                                unoptimized
+                            />
+                        </div>
+                        <div>
+                            <p className="text-sm font-bold text-[#110028] mb-0.5">{stat.title}</p>
+                            <p className="text-lg font-bold text-[#110028]">{stat.value}</p>
+                        </div>
+                    </div>
+                ))}
+            </div>
+
+            {/* All Subscriptions Section */}
+            <div className="space-y-6">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <h2
+                        className="text-[#110028]"
+                        style={{
+                            fontFamily: '"Segoe UI", sans-serif',
+                            fontWeight: 700,
+                            fontSize: '25px',
+                            lineHeight: '100%',
+                            letterSpacing: '0%'
+                        }}
+                    >
+                        All Subscriptions
+                    </h2>
+
+                    {/* Add Subscription Button - Top Right */}
+                    <button className="w-full sm:w-48 py-3 bg-[#110028] text-white font-medium rounded-xl hover:bg-[#2a1b4e] transition-colors shadow-lg shadow-indigo-500/20">
+                        + Add Subscription
+                    </button>
+                </div>
+
+                {/* Filter & Search */}
+                <div className="flex flex-col sm:flex-row gap-4 justify-between">
+                    <div className="relative flex-1 max-w-2xl">
+                        <input
+                            type="text"
+                            placeholder="Search Jobs"
+                            className="w-full pl-6 pr-12 py-3 bg-white border border-[#5D7DF3] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#5D7DF3]/20 text-gray-600 placeholder:text-gray-400"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                        <FiSearch className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-xl" />
+                    </div>
+                    <button className="w-full sm:w-48 py-3 bg-white border border-[#5D7DF3] text-[#110028] font-bold rounded-xl hover:bg-gray-50 transition-colors">
+                        Filter
+                    </button>
+                </div>
+
+                {/* Table */}
+                <div className="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100">
+                    <div className="overflow-x-auto">
+                        <table className="w-full">
+                            <thead>
+                                <tr className="bg-[#110028] text-white">
+                                    <th className="px-8 py-5 text-left font-medium text-sm">Customer</th>
+                                    <th className="px-6 py-5 text-left font-medium text-sm">Plan</th>
+                                    <th className="px-6 py-5 text-left font-medium text-sm">Status</th>
+                                    <th className="px-6 py-5 text-left font-medium text-sm">Amount</th>
+                                    <th className="px-6 py-5 text-left font-medium text-sm">Next Billing</th>
+                                    <th className="px-6 py-5 text-left font-medium text-sm">Billing Cycle</th>
+                                    <th className="px-6 py-5 text-center font-medium text-sm">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-100">
+                                {subscriptions.map((sub) => (
+                                    <tr key={sub.id} className="hover:bg-gray-50/50 transition-colors">
+                                        <td className="px-8 py-5 text-sm text-[#110028]">{sub.customer}</td>
+                                        <td className="px-6 py-5 text-sm text-[#110028]">{sub.plan}</td>
+                                        <td className="px-6 py-5">
+                                            <span className={`text-sm ${sub.status === 'Active' ? 'text-green-600' :
+                                                sub.status === 'Pending' ? 'text-orange-500' :
+                                                    sub.status === 'Inactive' ? 'text-red-500' :
+                                                        'text-gray-600'
+                                                }`}>
+                                                {sub.status}
+                                            </span>
+                                        </td>
+                                        <td className="px-6 py-5 text-sm text-[#110028]">{sub.amount}</td>
+                                        <td className="px-6 py-5 text-sm text-[#110028]">{sub.nextBilling}</td>
+                                        <td className="px-6 py-5 text-sm text-[#110028]">{sub.cycle}</td>
+                                        <td className="px-6 py-5 text-center">
+                                            <button className="text-[#110028] hover:bg-gray-100 p-1 rounded-full transition-colors">
+                                                <BsThreeDotsVertical />
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}

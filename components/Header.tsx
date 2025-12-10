@@ -1,14 +1,21 @@
 "use client";
 
 import Image from "next/image";
-import { FaSearch } from "react-icons/fa";
+import { FaSearch, FaBars } from "react-icons/fa";
 import { useStatus } from "./StatusContext";
 
-export default function Header({ showSearch = true }: { showSearch?: boolean }) {
+export default function Header({ showSearch = true, onMenuClick }: { showSearch?: boolean, onMenuClick?: () => void }) {
     const { isOnline, toggleStatus } = useStatus();
 
     return (
-        <div className="flex justify-between items-center mb-8">
+        <div className="flex justify-between items-center mb-8 gap-4">
+            {/* Mobile Menu Button */}
+            <button
+                onClick={onMenuClick}
+                className="lg:hidden text-[#110028] p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            >
+                <FaBars size={24} />
+            </button>
             {/* Search */}
             <div className={`relative w-96 ${!showSearch ? "opacity-0 pointer-events-none" : ""}`}>
                 <input
@@ -34,7 +41,7 @@ export default function Header({ showSearch = true }: { showSearch?: boolean }) 
                     <span className="text-sm font-medium text-[#110028]">James</span>
                 </div>
 
-                
+
                 <div className="flex items-center gap-3">
                     <span className={`text-sm font-medium ${!isOnline ? "text-[#110028] font-bold" : "text-gray-400"}`}>Offline</span>
                     <div

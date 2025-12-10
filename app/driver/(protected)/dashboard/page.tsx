@@ -70,6 +70,7 @@ export default function DriverDashboard() {
         },
         {
             title: "Downtown to Airport",
+            status: "In progress",
             statusColor: "bg-green-500",
             from: "123 Main St, Downtown",
             to: "International Airport",
@@ -82,10 +83,10 @@ export default function DriverDashboard() {
 
     return (
         <>
-          
+
             <h1 className="text-3xl font-bold text-[#110028] mb-8">Dashboard</h1>
 
-          
+
             < div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12" >
                 {
                     stats.map((stat, index) => (
@@ -108,7 +109,7 @@ export default function DriverDashboard() {
                 }
             </div >
 
-           
+
             < div >
                 <h2 className="text-2xl font-bold text-[#110028] mb-6">Active Jobs</h2>
 
@@ -118,7 +119,7 @@ export default function DriverDashboard() {
                             <div className="flex justify-between items-start mb-2">
                                 <div className="flex items-center gap-3">
                                     <h3 className="text-lg font-bold text-black">{job.title}</h3>
-                                    <span className={`${job.statusColor} text-white text-[10px] px-2 py-0.5 rounded-full font-bold uppercase`}>
+                                    <span className={`${job.statusColor} text-white text-[10px] px-3 py-1 rounded-full font-bold`}>
                                         {job.status}
                                     </span>
                                 </div>

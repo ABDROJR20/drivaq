@@ -4,77 +4,123 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export default function AdminSidebar() {
+interface SidebarProps {
+    isOpen?: boolean;
+    onClose?: () => void;
+}
+
+export default function AdminSidebar({ isOpen, onClose }: SidebarProps) {
     const pathname = usePathname();
 
     const isActive = (path: string) => pathname === path;
 
-    return (
-        <div className="w-64 flex-shrink-0 relative bg-[#110028] text-white flex flex-col">
-           
-            <div className="absolute inset-0 z-0">
-                <Image
-                    src="/Assets/Background.png"
-                    alt="Background"
-                    fill
-                    className="object-cover opacity-50"
-                />
-            </div>
+    const menuItems = [
+        {
+            name: "Admin dashboard",
+            path: "/admin/dashboard",
+            icon: "/Assets/mage_dashboard-fill.png"
+        },
+        {
+            name: "Driver Management",
+            path: "/admin/driver-management",
+            icon: "/Assets/tabler_car.png"
+        },
+        {
+            name: "Jobs Management",
+            path: "/admin/jobs-management",
+            icon: "/Assets/file report.png"
+        },
+        {
+            name: "Subscription Management",
+            path: "/admin/subscription-management",
+            icon: "/Assets/subscription.png"
+        },
+        {
+            name: "Driver Waitlist",
+            path: "/admin/driver-waitlist",
+            icon: "/Assets/tabler_clock.png"
+        }
+    ];
 
-          
-            <div className="relative z-10 flex flex-col h-full p-6">
-               
-                <div className="relative w-32 h-10 mb-12 mx-auto">
+    return (
+        <>
+            {/* Mobile Overlay */}
+            <div
+                className={`fixed inset-0 z-40 bg-black/50 transition-opacity lg:hidden ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+                onClick={onClose}
+            />
+
+            {/* Sidebar */}
+            <div className={`
+                fixed inset-y-0 left-0 z-50 w-72 bg-[#110028] text-white flex flex-col font-sans transition-transform duration-300
+                lg:translate-x-0 lg:static lg:h-auto lg:shrink-0
+                ${isOpen ? 'translate-x-0' : '-translate-x-full'}
+            `}>
+
+                <div className="absolute inset-0 z-0">
                     <Image
-                        src="/Assets/Drivaq_Logo-White 1.png"
-                        alt="Drivaq"
+                        src="/Assets/Background.png"
+                        alt="Background"
                         fill
-                        className="object-contain"
+                        className="object-cover opacity-50"
                     />
                 </div>
 
-              
-                <nav className="flex-1 space-y-4">
-                    <Link href="/admin/dashboard">
-                        <div
-                            className={`flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer transition-colors ${isActive("/admin/dashboard")
-                                ? "bg-white text-[#110028] shadow-lg"
-                                : "text-white/70 hover:text-white hover:bg-white/10"
-                                }`}
-                        >
-                            <div className="relative w-5 h-5">
+
+                <div className="relative z-10 flex flex-col h-full py-8 px-4">
+
+                    <div className="relative w-40 h-12 mb-12 mx-4">
+                        <Image
+                            src="/Assets/Drivaq_Logo-White 1.png"
+                            alt="Drivaq"
+                            fill
+                            className="object-contain"
+                        />
+                    </div>
+
+
+                    <nav className="flex-1 space-y-2">
+                        {menuItems.map((item) => (
+                            <Link href={item.path} key={item.path}>
+                                <div
+                                    className={`flex items-center gap-4 px-4 py-4 rounded-xl cursor-pointer transition-all group ${isActive(item.path)
+                                        ? "bg-white text-[#110028] shadow-lg"
+                                        : "text-white/80 hover:text-white hover:bg-white/10"
+                                        }`}
+                                >
+                                    <div className="relative w-6 h-6 flex-shrink-0">
+                                        <Image
+                                            src={item.icon}
+                                            alt={item.name}
+                                            fill
+                                            className={`object-contain transition-all opacity-100 ${isActive(item.path) ? "brightness-0" : "brightness-0 invert"}`}
+                                            unoptimized
+                                        />
+                                    </div>
+                                    <span className={`text-[15px] whitespace-nowrap ${isActive(item.path) ? "font-bold" : "font-medium"}`}>
+                                        {item.name}
+                                    </span>
+                                </div>
+                            </Link>
+                        ))}
+                    </nav>
+
+
+                    <div className="mt-auto pt-6 border-t border-white/10 mx-4">
+                        <button className="flex items-center gap-4 text-white/80 hover:text-white transition-colors w-full group">
+                            <div className="relative w-6 h-6">
                                 <Image
-                                    src="/Assets/mage_dashboard-fill.png"
-                                    alt="Dashboard"
+                                    src="/Assets/logout.png"
+                                    alt="Logout"
                                     fill
-                                    className={`object-contain ${isActive("/admin/dashboard") ? "" : "invert opacity-70"}`}
+                                    className="object-contain brightness-0 invert-[1]"
                                 />
                             </div>
-                            <span className={`text-sm ${isActive("/admin/dashboard") ? "font-bold" : "font-medium"}`}>
-                                Dashboard
-                            </span>
-                        </div>
-                    </Link>
-
-                  
-
-                </nav>
-
-              
-                <div className="mt-auto pt-6 border-t border-white/10">
-                    <button className="flex items-center gap-3 px-4 py-2 text-white/70 hover:text-white transition-colors w-full">
-                        <div className="relative w-5 h-5">
-                            <Image
-                                src="/Assets/logout.png"
-                                alt="Logout"
-                                fill
-                                className="object-contain"
-                            />
-                        </div>
-                        <span className="font-medium">Logout</span>
-                    </button>
+                            <span className="font-medium text-[15px]">Logout</span>
+                        </button>
+                    </div>
                 </div>
             </div>
-        </div>
+        </>
     );
 }

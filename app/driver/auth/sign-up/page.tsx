@@ -26,14 +26,14 @@ export default function SignUp() {
   const [phoneNumber, setPhoneNumber] = useState("");
 
   const handleSignUp = () => {
-  
+
     const fullPhoneNumber = `${country.code} ${phoneNumber}`;
     router.push(`/driver/auth/otp?phone=${encodeURIComponent(fullPhoneNumber)}`);
   };
 
   return (
     <div className="h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#110028]">
-      
+
       <div className="absolute inset-0 z-0">
         <Image
           src="/Assets/Background.png"
@@ -45,10 +45,10 @@ export default function SignUp() {
         <div className="absolute inset-0 bg-[#110028] opacity-20 mix-blend-multiply" />
       </div>
 
-   
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between h-full gap-10">
 
-        
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col-reverse md:flex-row items-center justify-between h-full gap-10">
+
+
         <div className="w-full md:w-5/12 flex flex-col justify-center p-4">
           <div className="mb-4">
             <h1 className="text-4xl font-bold text-white mb-1 tracking-tight">Sign Up</h1>
@@ -56,7 +56,7 @@ export default function SignUp() {
           </div>
 
           <form className="space-y-3 w-full max-w-md">
-          
+
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1">
                 <label className="block text-xs font-medium text-gray-300">Name</label>
@@ -74,7 +74,7 @@ export default function SignUp() {
               </div>
             </div>
 
-           
+
             <div className="space-y-1">
               <label className="block text-xs font-medium text-gray-300">Email Address</label>
               <input
@@ -83,12 +83,12 @@ export default function SignUp() {
               />
             </div>
 
-           
+
             <div className="space-y-1 relative">
               <label className="block text-xs font-medium text-gray-300">Phone number</label>
               <div className="flex items-center border-b-2 border-blue-600/50 focus-within:border-blue-500 transition-all pb-0.5">
 
-               
+
                 <div className="relative">
                   <button
                     type="button"
@@ -107,7 +107,7 @@ export default function SignUp() {
                     <span className="text-sm font-medium">{country.code}</span>
                   </button>
 
-                
+
                   {isDropdownOpen && (
                     <div className="absolute top-full left-0 mt-2 w-64 bg-[#0a0a20] border border-blue-600/30 rounded-lg shadow-xl z-50 max-h-60 overflow-y-auto backdrop-blur-xl">
                       {countries.map((c) => (
@@ -146,7 +146,7 @@ export default function SignUp() {
               </div>
             </div>
 
-          
+
             <div className="space-y-1">
               <label className="block text-xs font-medium text-gray-300">Select your registration type</label>
               <select
@@ -160,7 +160,7 @@ export default function SignUp() {
               </select>
             </div>
 
-         
+
             <div className="space-y-1">
               <label className="block text-xs font-medium text-gray-300">Password</label>
               <input
@@ -169,7 +169,7 @@ export default function SignUp() {
               />
             </div>
 
-           
+
             <div className="space-y-1">
               <label className="block text-xs font-medium text-gray-300">Confirm Password</label>
               <input
@@ -178,7 +178,7 @@ export default function SignUp() {
               />
             </div>
 
-           
+
             <div className="flex items-start gap-2 mt-1">
               <input type="checkbox" className="mt-0.5 accent-blue-600" />
               <p className="text-gray-400 text-[10px]">
@@ -202,9 +202,9 @@ export default function SignUp() {
           </form>
         </div>
 
-       
+
         <div className="w-full md:w-7/12 relative h-[40vh] md:h-[80vh] flex items-center justify-center">
-        
+
           <div className="absolute inset-0 flex items-center justify-center z-0">
             <div className="relative w-full h-full max-w-2xl max-h-[700px]">
               <Image
@@ -216,7 +216,7 @@ export default function SignUp() {
             </div>
           </div>
 
-       
+
           <div className="absolute top-[0%] left-1/2 transform -translate-x-1/2 z-20 w-48 h-14">
             <Image
               src="/Assets/Drivaq_Logo-White 1.png"
@@ -226,9 +226,9 @@ export default function SignUp() {
             />
           </div>
 
-         
+
           <div className="relative z-20 w-full h-full flex items-end justify-center pb-10">
-            <div className="relative w-[65%] h-[70%] -mr-20 mt-32 translate-y-24">
+            <div className="relative w-[65%] h-[70%] -mr-20 mt-10 translate-y-10 md:mt-32 md:translate-y-24">
               <Image
                 src="/Assets/nissan_juke.png"
                 alt="Nissan Juke"
