@@ -16,7 +16,7 @@ export default function DriverLayout({
             <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
             {/* Main Content */}
             <div className="flex-1 p-4 lg:p-8 overflow-y-auto w-full">
-                <Header onMenuClick={() => setSidebarOpen(true)} />
+                <Header onMenuClick={() => setSidebarOpen(true)} showStatusToggle={false} />
                 {children}
             </div>
         </div>

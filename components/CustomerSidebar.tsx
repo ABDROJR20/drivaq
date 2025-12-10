@@ -48,7 +48,7 @@ export default function CustomerSidebar({ isOpen, onClose }: SidebarProps) {
             {/* Sidebar */}
             <div className={`
                 fixed inset-y-0 left-0 z-50 w-64 bg-[#110028] text-white flex flex-col transition-transform duration-300
-                lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:shrink-0
+                lg:translate-x-0 lg:sticky lg:top-0 lg:h-[100dvh] lg:shrink-0
                 ${isOpen ? 'translate-x-0' : '-translate-x-full'}
             `}>
 
@@ -62,9 +62,9 @@ export default function CustomerSidebar({ isOpen, onClose }: SidebarProps) {
                 </div>
 
 
-                <div className="relative z-10 flex flex-col h-full p-6">
+                <div className="relative z-10 flex flex-col h-full p-6 pb-32 lg:pb-6 overflow-y-auto custom-scrollbar">
 
-                    <div className="relative w-32 h-10 mb-12 mx-auto">
+                    <div className="relative w-32 h-10 mb-12 mx-auto shrink-0">
                         <Image
                             src="/Assets/Drivaq_Logo-White 1.png"
                             alt="Drivaq"
@@ -74,7 +74,7 @@ export default function CustomerSidebar({ isOpen, onClose }: SidebarProps) {
                     </div>
 
 
-                    <nav className="flex-1 space-y-4">
+                    <nav className="flex-1 space-y-4 mb-6">
                         {navItems.map((item) => (
                             <Link key={item.path} href={item.path}>
                                 <div
@@ -99,10 +99,10 @@ export default function CustomerSidebar({ isOpen, onClose }: SidebarProps) {
                         ))}
                     </nav>
 
-                    <div className="mt-auto pt-6 border-t border-white/10">
+                    <div className="mt-auto pt-6 border-t border-white/10 shrink-0 mb-16 lg:mb-0">
                         <button
                             onClick={() => window.location.href = '/customer/auth/login'}
-                            className="flex items-center gap-3 px-4 py-2 text-white/70 hover:text-white transition-colors w-full"
+                            className="flex items-center gap-3 px-4 py-2 text-white/70 hover:text-white transition-colors w-full cursor-pointer"
                         >
                             <div className="relative w-5 h-5">
                                 <Image

@@ -10,6 +10,8 @@ import DriverDetail from "@/components/book-ride/DriverDetail";
 import DriverOnTheWay from "@/components/book-ride/DriverOnTheWay";
 import RideCompleted from "@/components/book-ride/RideCompleted";
 import RideReview from "@/components/book-ride/RideReview";
+import CustomDatePicker from "@/components/book-ride/CustomDatePicker";
+import CustomSelect from "@/components/book-ride/CustomSelect";
 import { useRouter } from "next/navigation";
 
 export default function BookRidePage() {
@@ -19,6 +21,7 @@ export default function BookRidePage() {
         dropoff: "",
         date: "",
         time: "",
+        passengers: 1,
         rideType: "standard"
     });
 
@@ -83,6 +86,7 @@ export default function BookRidePage() {
             dropoff: "",
             date: "",
             time: "",
+            passengers: 1,
             rideType: "standard"
         });
         setShowRideReview(false);
@@ -130,9 +134,9 @@ export default function BookRidePage() {
             />
 
 
-            <div className="mb-8">
-                <h1 className="text-4xl font-bold text-[#110028] mb-2">Ride Booking</h1>
-                <p className="text-[#110028] font-medium text-sm">Book a ride and get where you need to go</p>
+            <div className="mb-4 md:mb-8">
+                <h1 className="text-2xl md:text-4xl font-bold text-[#110028] mb-2">Ride Booking</h1>
+                <p className="text-[#110028] font-medium text-xs md:text-sm">Book a ride and get where you need to go</p>
             </div>
 
             {showDrivers ? (
@@ -159,18 +163,18 @@ export default function BookRidePage() {
                 </div>
             ) : (
 
-                <div className="bg-[#E0E7FF] border border-[#5D7DF3] rounded-3xl p-4 md:p-12 flex-1 relative">
+                <div className="bg-[#E0E7FF] border border-[#5D7DF3] rounded-3xl p-5 md:p-12 flex-1 relative">
 
                     <Stepper currentStep={currentStep} />
 
 
-                    <div className="max-w-2xl mx-auto">
+                    <div className="max-w-2xl mx-auto w-full">
 
 
                         {currentStep === 1 && (
                             <>
-                                <h2 className="text-3xl font-bold text-[#110028] mb-8">Where are you going?</h2>
-                                <form className="space-y-8">
+                                <h2 className="text-xl md:text-3xl font-bold text-[#110028] mb-6 md:mb-8">Where are you going?</h2>
+                                <form className="space-y-6 md:space-y-8">
                                     <div className="space-y-3">
                                         <label className="block text-base font-bold text-[#110028]">Pickup Location</label>
                                         <div className="relative">
@@ -209,41 +213,17 @@ export default function BookRidePage() {
 
                         {currentStep === 2 && (
                             <>
-                                <h2 className="text-3xl font-bold text-[#110028] mb-8">When do you want to ride?</h2>
-                                <form className="space-y-6">
+                                <h2 className="text-xl md:text-3xl font-bold text-[#110028] mb-6 md:mb-8">When do you want to ride?</h2>
+                                <form className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-                                    <div className="space-y-3">
-                                        <label className="flex items-center gap-2 text-base font-bold text-[#110028]">
-                                            <div className="relative w-5 h-5">
-                                                <Image
-                                                    src="/Assets/calender.png"
-                                                    alt="Date"
-                                                    fill
-                                                    className="object-contain"
-                                                />
-                                            </div>
-                                            Date
-                                        </label>
-                                        <div className="relative">
-                                            <div className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5">
-                                                <Image
-                                                    src="/Assets/calender.png"
-                                                    alt="Date"
-                                                    fill
-                                                    className="object-contain opacity-40"
-                                                />
-                                            </div>
-                                            <input
-                                                type="date"
-                                                value={formData.date}
-                                                onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                                                className="w-full pl-14 pr-6 py-4 rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700 placeholder-gray-500"
-                                            />
-                                        </div>
-                                    </div>
+                                    <CustomDatePicker
+                                        value={formData.date}
+                                        onChange={(date) => setFormData({ ...formData, date })}
+                                        label="Date"
+                                    />
 
 
-                                    <div className="space-y-3">
+                                    <div className="space-y-3 w-full">
                                         <label className="flex items-center gap-2 text-base font-bold text-[#110028]">
                                             <div className="relative w-5 h-5">
                                                 <Image
@@ -256,7 +236,7 @@ export default function BookRidePage() {
                                             Time
                                         </label>
                                         <div className="relative">
-                                            <div className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5">
+                                            <div className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 pointer-events-none z-10">
                                                 <Image
                                                     src="/Assets/timer.png"
                                                     alt="Time"
@@ -268,47 +248,21 @@ export default function BookRidePage() {
                                                 type="time"
                                                 value={formData.time}
                                                 onChange={(e) => setFormData({ ...formData, time: e.target.value })}
-                                                className="w-full pl-14 pr-6 py-4 rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700 placeholder-gray-500"
+                                                style={{ colorScheme: "light" }}
+                                                className="w-full pl-14 pr-6 py-4 rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700 placeholder-gray-500 cursor-pointer appearance-none"
                                             />
                                         </div>
                                     </div>
 
 
-                                    <div className="space-y-3">
-                                        <label className="flex items-center gap-2 text-base font-bold text-[#110028]">
-                                            <div className="relative w-5 h-5">
-                                                <Image
-                                                    src="/Assets/passengers.png"
-                                                    alt="Passengers"
-                                                    fill
-                                                    className="object-contain"
-                                                />
-                                            </div>
-                                            Passengers
-                                        </label>
-                                        <div className="relative">
-                                            <div className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5">
-                                                <Image
-                                                    src="/Assets/passengers.png"
-                                                    alt="Passengers"
-                                                    fill
-                                                    className="object-contain opacity-40"
-                                                />
-                                            </div>
-                                            <select
-                                                className="w-full pl-14 pr-6 py-4 rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700 appearance-none cursor-pointer"
-                                                defaultValue="1"
-                                            >
-                                                {[1, 2, 3, 4, 5, 6].map(num => (
-                                                    <option key={num} value={num}>{num}</option>
-                                                ))}
-                                            </select>
-                                            <div className="absolute right-6 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none">
-                                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-                                                </svg>
-                                            </div>
-                                        </div>
+                                    <div className="lg:col-span-2">
+                                        <CustomSelect
+                                            value={formData.passengers || 1}
+                                            onChange={(val) => setFormData({ ...formData, passengers: val as number })}
+                                            options={[1, 2, 3, 4, 5, 6].map(num => ({ value: num, label: num }))}
+                                            label="Passengers"
+                                            iconSrc="/Assets/passengers.png"
+                                        />
                                     </div>
                                 </form>
                             </>
@@ -317,7 +271,7 @@ export default function BookRidePage() {
 
                         {currentStep === 3 && (
                             <>
-                                <h2 className="text-3xl font-bold text-[#110028] mb-8">Choose Your Ride</h2>
+                                <h2 className="text-xl md:text-3xl font-bold text-[#110028] mb-6 md:mb-8">Choose Your Ride</h2>
                                 <div className="space-y-4">
                                     {[
                                         {
@@ -345,13 +299,13 @@ export default function BookRidePage() {
                                         <div
                                             key={ride.id}
                                             onClick={() => setFormData({ ...formData, rideType: ride.id })}
-                                            className={`flex items-center justify-between p-4 rounded-xl border-2 cursor-pointer transition-all ${formData.rideType === ride.id
+                                            className={`flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl border-2 cursor-pointer transition-all gap-4 ${formData.rideType === ride.id
                                                 ? "border-[#5D7DF3] bg-[#E0E7FF]"
                                                 : "border-gray-200 bg-gray-50 hover:border-blue-300"
                                                 }`}
                                         >
-                                            <div className="flex items-center gap-4">
-                                                <div className="relative w-24 h-16">
+                                            <div className="flex items-center gap-3 sm:gap-4">
+                                                <div className="relative w-16 h-12 sm:w-24 sm:h-16 shrink-0">
                                                     <Image
                                                         src={ride.image}
                                                         alt={ride.name}
@@ -360,11 +314,11 @@ export default function BookRidePage() {
                                                     />
                                                 </div>
                                                 <div>
-                                                    <h3 className="text-lg font-bold text-[#110028]">{ride.name}</h3>
-                                                    <p className="text-sm text-gray-500">{ride.description}</p>
+                                                    <h3 className="text-base sm:text-lg font-bold text-[#110028]">{ride.name}</h3>
+                                                    <p className="text-xs sm:text-sm text-gray-500">{ride.description}</p>
                                                 </div>
                                             </div>
-                                            <span className="text-xl font-bold text-[#110028]">{ride.price}</span>
+                                            <span className="text-lg sm:text-xl font-bold text-[#110028] self-end sm:self-auto">{ride.price}</span>
                                         </div>
                                     ))}
                                 </div>
@@ -374,7 +328,7 @@ export default function BookRidePage() {
 
                         {currentStep === 4 && (
                             <>
-                                <h2 className="text-3xl font-bold text-[#110028] mb-8">Confirm Your Booking</h2>
+                                <h2 className="text-xl md:text-3xl font-bold text-[#110028] mb-6 md:mb-8">Confirm Your Booking</h2>
                                 <div className="space-y-6">
                                     <div className="flex justify-between items-center">
                                         <span className="text-[#110028] text-lg">Pickup</span>
@@ -411,7 +365,7 @@ export default function BookRidePage() {
                         )}
 
 
-                        <div className="flex justify-between items-center mt-16 gap-6">
+                        <div className="flex justify-between items-center mt-8 md:mt-16 gap-4 md:gap-6">
                             <button
                                 type="button"
                                 onClick={handleBack}

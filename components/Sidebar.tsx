@@ -67,7 +67,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                 </div>
 
 
-                <div className="relative z-10 flex flex-col h-full p-6">
+                <div className="relative z-10 flex flex-col h-full p-6 pb-32 lg:pb-6 overflow-y-auto custom-scrollbar">
 
                     <div className="relative w-32 h-10 mb-12 mx-auto">
                         <Image
@@ -105,10 +105,10 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                     </nav>
 
 
-                    <div className="mt-auto pt-6 border-t border-white/10">
+                    <div className="mt-auto pt-6 border-t border-white/10 mb-16 lg:mb-0">
                         <button
                             onClick={() => window.location.href = '/driver/auth/login'}
-                            className="flex items-center gap-3 px-4 py-2 text-white/70 hover:text-white transition-colors w-full"
+                            className="flex items-center gap-3 px-4 py-2 text-white/70 hover:text-white transition-colors w-full cursor-pointer"
                         >
                             <div className="relative w-5 h-5">
                                 <Image

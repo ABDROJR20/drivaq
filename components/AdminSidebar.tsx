@@ -67,7 +67,7 @@ export default function AdminSidebar({ isOpen, onClose }: SidebarProps) {
                 </div>
 
 
-                <div className="relative z-10 flex flex-col h-full py-8 px-4">
+                <div className="relative z-10 flex flex-col h-full p-6 pb-32 lg:pb-6 overflow-y-auto custom-scrollbar">
 
                     <div className="relative w-40 h-12 mb-12 mx-4">
                         <Image
@@ -106,10 +106,10 @@ export default function AdminSidebar({ isOpen, onClose }: SidebarProps) {
                     </nav>
 
 
-                    <div className="mt-auto pt-6 border-t border-white/10 mx-4">
+                    <div className="mt-auto pt-6 border-t border-white/10 mx-4 mb-16 lg:mb-0">
                         <button
                             onClick={() => window.location.href = '/admin/auth/login'}
-                            className="flex items-center gap-4 text-white/80 hover:text-white transition-colors w-full group"
+                            className="flex items-center gap-4 text-white/80 hover:text-white transition-colors w-full group cursor-pointer"
                         >
                             <div className="relative w-6 h-6">
                                 <Image

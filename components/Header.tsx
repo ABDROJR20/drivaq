@@ -2,16 +2,25 @@
 
 import Image from "next/image";
 import { FaSearch, FaBars } from "react-icons/fa";
+
 import { useStatus } from "./StatusContext";
 import { useUser } from "./UserContext";
 
-export default function Header({ showSearch = true, onMenuClick }: { showSearch?: boolean, onMenuClick?: () => void }) {
+export default function Header({
+    showSearch = true,
+    onMenuClick,
+    showStatusToggle = true
+}: {
+    showSearch?: boolean;
+    onMenuClick?: () => void;
+    showStatusToggle?: boolean;
+}) {
     const { isOnline, toggleStatus } = useStatus();
     const { user } = useUser();
 
     return (
 
-        <div className="flex justify-between items-center mb-8 gap-4 overflow-x-hidden">
+        <div className="flex justify-between items-center mb-8 gap-4">
             {/* Left Section: Menu & Search */}
             <div className="flex items-center gap-4">
                 {/* Mobile Menu Button */}
@@ -22,7 +31,7 @@ export default function Header({ showSearch = true, onMenuClick }: { showSearch?
                     <FaBars size={24} />
                 </button>
                 {/* Search - Hidden on mobile, visible on tablet+ */}
-                <div className={`relative hidden md:block w-64 lg:w-96 ${!showSearch ? "opacity-0 pointer-events-none" : ""}`}>
+                <div className={`relative hidden md:block w-48 lg:w-96 ${!showSearch ? "opacity-0 pointer-events-none" : ""}`}>
                     <input
                         type="text"
                         placeholder="Search"
@@ -33,7 +42,7 @@ export default function Header({ showSearch = true, onMenuClick }: { showSearch?
             </div>
 
             {/* Right Actions */}
-            <div className="flex items-center gap-2 sm:gap-8 bg-white/50 backdrop-blur-sm p-1 rounded-xl">
+            <div className="flex items-center gap-2 sm:gap-4 lg:gap-8 bg-white/50 backdrop-blur-sm p-1 rounded-xl shrink-0">
                 {/* User Pill - Visible on mobile now, optimized width */}
                 <div
                     onClick={() => {
@@ -54,19 +63,20 @@ export default function Header({ showSearch = true, onMenuClick }: { showSearch?
                     <span className="text-xs sm:text-sm font-medium text-[#110028]">{user.name}</span>
                 </div>
 
-
-                <div className="flex items-center gap-2 sm:gap-3 px-2 sm:px-0">
-                    <span className={`text-[10px] sm:text-sm font-medium ${!isOnline ? "text-[#110028] font-bold" : "text-gray-400"}`}>Offline</span>
-                    <div
-                        className={`w-12 h-6 sm:w-14 sm:h-7 rounded-full p-1 cursor-pointer flex items-center transition-colors ${isOnline ? "bg-green-500" : "bg-[#8E8E93]"}`}
-                        onClick={toggleStatus}
-                    >
+                {showStatusToggle && (
+                    <div className="flex items-center gap-2 sm:gap-3 px-2 sm:px-0">
+                        <span className={`text-[10px] sm:text-sm font-medium ${!isOnline ? "text-[#110028] font-bold" : "text-gray-400"}`}>Offline</span>
                         <div
-                            className={`w-4 h-4 sm:w-5 sm:h-5 bg-[#110028] rounded-full shadow-md transform transition-transform ${isOnline ? "translate-x-6 sm:translate-x-7 bg-white" : "translate-x-0"}`}
-                        />
+                            className={`w-12 h-6 sm:w-14 sm:h-7 rounded-full p-1 cursor-pointer flex items-center transition-colors ${isOnline ? "bg-green-500" : "bg-[#8E8E93]"}`}
+                            onClick={toggleStatus}
+                        >
+                            <div
+                                className={`w-4 h-4 sm:w-5 sm:h-5 bg-[#110028] rounded-full shadow-md transform transition-transform ${isOnline ? "translate-x-6 sm:translate-x-7 bg-white" : "translate-x-0"}`}
+                            />
+                        </div>
+                        <span className={`text-[10px] sm:text-sm font-medium ${isOnline ? "text-[#110028] font-bold" : "text-gray-400"}`}>Online</span>
                     </div>
-                    <span className={`text-[10px] sm:text-sm font-medium ${isOnline ? "text-[#110028] font-bold" : "text-gray-400"}`}>Online</span>
-                </div>
+                )}
             </div>
         </div>
     );
