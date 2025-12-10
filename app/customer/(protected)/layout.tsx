@@ -15,7 +15,7 @@ export default function CustomerLayout({
         <div className="flex min-h-screen w-full bg-[#E0E7FF] font-sans">
             <CustomerSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-            <div className="flex-1 p-4 lg:p-8 overflow-y-auto w-full">
+            <div className="flex-1 p-4 lg:p-8 w-full">
                 <Header onMenuClick={() => setSidebarOpen(true)} />
                 {children}
             </div>

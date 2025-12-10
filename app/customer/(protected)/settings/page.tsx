@@ -11,7 +11,7 @@ export default function SettingsPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pb-6">
-              
+
                 <div className="bg-white border border-[#5D7DF3] rounded-3xl p-8">
                     <div className="flex items-center gap-4 mb-6">
                         <div className="w-12 h-12 rounded-full border border-[#5D7DF3] flex items-center justify-center text-[#110028]">
@@ -45,7 +45,7 @@ export default function SettingsPage() {
                     </form>
                 </div>
 
-               
+
                 <div className="bg-white border border-[#5D7DF3] rounded-3xl p-8 flex flex-col">
                     <div className="flex items-center gap-4 mb-6">
                         <div className="w-12 h-12 rounded-full border border-[#5D7DF3] flex items-center justify-center text-[#110028]">
@@ -72,7 +72,7 @@ export default function SettingsPage() {
                     </button>
                 </div>
 
-             
+
                 <div className="bg-white border border-[#5D7DF3] rounded-3xl p-8">
                     <div className="flex items-center gap-4 mb-6">
                         <div className="w-12 h-12 rounded-full border border-[#5D7DF3] flex items-center justify-center text-[#110028]">
@@ -108,7 +108,7 @@ export default function SettingsPage() {
                     </button>
                 </div>
 
-               
+
                 <div className="bg-white border border-[#5D7DF3] rounded-3xl p-8 flex flex-col">
                     <div className="flex items-center gap-4 mb-6">
                         <div className="w-12 h-12 rounded-full border border-[#5D7DF3] flex items-center justify-center text-[#110028]">

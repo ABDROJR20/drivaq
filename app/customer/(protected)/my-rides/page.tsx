@@ -79,7 +79,7 @@ export default function MyRidesPage() {
                 <p className="text-[#110028] font-medium text-sm">View your complete ride history</p>
             </div>
 
-            <div className="flex-1 overflow-y-auto pr-2 space-y-4">
+            <div className="flex-1 space-y-4">
                 {rides.map((ride) => (
                     <div
                         key={ride.id}
