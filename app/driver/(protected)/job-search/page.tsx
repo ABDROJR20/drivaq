@@ -97,25 +97,33 @@ export default function JobSearch() {
                     </button>
 
                     {activeFilter === "Price" && (
-                        <div className="absolute top-full left-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-gray-100 p-4 z-50">
-                            <div className="flex items-center gap-2 mb-4">
-                                <div className="flex-1 bg-[#E0E7FF] rounded-lg p-2">
-                                    <p className="text-xs text-center mb-1 text-[#110028]">Min</p>
-                                    <p className="text-xs text-center text-gray-500">Dollar</p>
-                                </div>
-                                <div className="flex-1 bg-[#E0E7FF] rounded-lg p-2">
-                                    <p className="text-xs text-center mb-1 text-[#110028]">Max</p>
-                                    <p className="text-xs text-center text-gray-500">Dollar</p>
-                                </div>
-                            </div>
-                            <div className="space-y-2 max-h-48 overflow-y-auto">
-                                {["100£", "1000£", "10000£", "100000£", "100000£"].map((price, i) => (
-                                    <div key={i} className="px-2 py-1 hover:bg-gray-50 rounded cursor-pointer text-[#110028] text-lg font-medium">
-                                        {price}
+                        <>
+                            {/* Mobile Overlay */}
+                            <div
+                                className="fixed inset-0 bg-black/20 z-30 sm:hidden"
+                                onClick={() => setActiveFilter(null)}
+                            />
+                            {/* Dropdown */}
+                            <div className="fixed sm:absolute top-[30%] sm:top-full left-4 right-4 sm:left-0 sm:right-auto sm:mt-2 sm:w-[300px] bg-white rounded-2xl shadow-xl border border-gray-100 p-4 z-40">
+                                <div className="flex items-center gap-2 mb-4">
+                                    <div className="flex-1 bg-[#E0E7FF] rounded-lg p-2">
+                                        <p className="text-xs text-center mb-1 text-[#110028]">Min</p>
+                                        <p className="text-xs text-center text-gray-500">Dollar</p>
                                     </div>
-                                ))}
+                                    <div className="flex-1 bg-[#E0E7FF] rounded-lg p-2">
+                                        <p className="text-xs text-center mb-1 text-[#110028]">Max</p>
+                                        <p className="text-xs text-center text-gray-500">Dollar</p>
+                                    </div>
+                                </div>
+                                <div className="space-y-2 max-h-48 overflow-y-auto">
+                                    {["100£", "1000£", "10000£", "100000£", "100000£"].map((price, i) => (
+                                        <div key={i} className="px-2 py-1 hover:bg-gray-50 rounded cursor-pointer text-[#110028] text-lg font-medium">
+                                            {price}
+                                        </div>
+                                    ))}
+                                </div>
                             </div>
-                        </div>
+                        </>
                     )}
                 </div>
 
@@ -130,24 +138,32 @@ export default function JobSearch() {
                     </button>
 
                     {activeFilter === "Location" && (
-                        <div className="absolute top-full left-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden z-50">
-                            <div className="p-3 bg-[#E0E7FF] flex items-center gap-2 border-b border-gray-100">
-                                <FaSearch className="text-[#110028] text-lg" />
-                                <input
-                                    type="text"
-                                    placeholder="Taxs,"
-                                    className="bg-transparent border-none outline-none text-[#110028] text-sm w-full placeholder-[#110028]"
-                                    autoFocus
-                                />
+                        <>
+                            {/* Mobile Overlay */}
+                            <div
+                                className="fixed inset-0 bg-black/20 z-30 sm:hidden"
+                                onClick={() => setActiveFilter(null)}
+                            />
+                            {/* Dropdown */}
+                            <div className="fixed sm:absolute top-[30%] sm:top-full left-4 right-4 sm:left-0 sm:right-auto sm:mt-2 sm:w-[300px] bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden z-40">
+                                <div className="p-3 bg-[#E0E7FF] flex items-center gap-2 border-b border-gray-100">
+                                    <FaSearch className="text-[#110028] text-lg" />
+                                    <input
+                                        type="text"
+                                        placeholder="Search location..."
+                                        className="bg-transparent border-none outline-none text-[#110028] text-sm w-full placeholder-[#110028]/50"
+                                        autoFocus
+                                    />
+                                </div>
+                                <div className="max-h-48 overflow-y-auto p-2">
+                                    {[1, 2, 3, 4, 5].map((_, i) => (
+                                        <div key={i} className="px-3 py-2 hover:bg-gray-50 rounded-lg cursor-pointer text-[#110028]">
+                                            Manchester, UK
+                                        </div>
+                                    ))}
+                                </div>
                             </div>
-                            <div className="max-h-48 overflow-y-auto p-2">
-                                {[1, 2, 3, 4, 5].map((_, i) => (
-                                    <div key={i} className="px-3 py-2 hover:bg-gray-50 rounded-lg cursor-pointer text-[#110028]">
-                                        Manchester, UK
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
+                        </>
                     )}
                 </div>
 

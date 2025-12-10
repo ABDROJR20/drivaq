@@ -3,9 +3,11 @@
 import Image from "next/image";
 import { FaSearch, FaBars } from "react-icons/fa";
 import { useStatus } from "./StatusContext";
+import { useUser } from "./UserContext";
 
 export default function Header({ showSearch = true, onMenuClick }: { showSearch?: boolean, onMenuClick?: () => void }) {
     const { isOnline, toggleStatus } = useStatus();
+    const { user } = useUser();
 
     return (
 
@@ -33,16 +35,23 @@ export default function Header({ showSearch = true, onMenuClick }: { showSearch?
             {/* Right Actions */}
             <div className="flex items-center gap-2 sm:gap-8 bg-white/50 backdrop-blur-sm p-1 rounded-xl">
                 {/* User Pill - Visible on mobile now, optimized width */}
-                <div className="flex w-auto sm:w-[134px] h-[38px] items-center justify-center gap-2 sm:gap-3 bg-white rounded-[10px] border border-[#110028] px-3 sm:px-0">
+                <div
+                    onClick={() => {
+                        if (typeof window !== 'undefined' && window.location.pathname.startsWith('/driver')) {
+                            window.location.href = '/driver/profile';
+                        }
+                    }}
+                    className="flex w-auto sm:w-[134px] h-[38px] items-center justify-center gap-2 sm:gap-3 bg-white rounded-[10px] border border-[#110028] px-3 sm:px-0 cursor-pointer hover:bg-gray-50 transition-colors"
+                >
                     <div className="w-[24px] h-[24px] sm:w-[30px] sm:h-[30px] rounded-full overflow-hidden relative flex-shrink-0">
                         <Image
-                            src="https://i.pravatar.cc/150?img=11"
+                            src={user.avatar}
                             alt="User"
                             fill
                             className="object-cover"
                         />
                     </div>
-                    <span className="text-xs sm:text-sm font-medium text-[#110028]">James</span>
+                    <span className="text-xs sm:text-sm font-medium text-[#110028]">{user.name}</span>
                 </div>
 
 

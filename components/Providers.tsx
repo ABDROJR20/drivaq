@@ -1,7 +1,12 @@
 "use client";
 
 import { StatusProvider } from "./StatusContext";
+import { UserProvider } from "./UserContext";
 
 export default function Providers({ children }: { children: React.ReactNode }) {
-    return <StatusProvider>{children}</StatusProvider>;
+    return (
+        <UserProvider>
+            <StatusProvider>{children}</StatusProvider>
+        </UserProvider>
+    );
 }

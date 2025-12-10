@@ -2,11 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { FaChevronLeft } from "react-icons/fa";
+import { FaChevronLeft, FaCheck } from "react-icons/fa";
 import { useState } from "react";
 
 export default function VehiclePage() {
     const router = useRouter();
+    const [showSuccess, setShowSuccess] = useState(false);
 
     const [details, setDetails] = useState([
         { label: "Car Model", value: "2025" },
@@ -26,11 +27,31 @@ export default function VehiclePage() {
     const handleSave = () => {
         console.log("Saving vehicle details:", details);
         // In a real app, you would send 'details' to your backend here
-        alert("Vehicle details saved successfully!");
+        setShowSuccess(true);
+        setTimeout(() => setShowSuccess(false), 2000);
     };
 
     return (
         <div className="min-h-screen w-full bg-[#E0E7FF] p-6 font-sans relative flex flex-col items-center">
+
+            {/* Success Modal */}
+            {showSuccess && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="bg-white rounded-3xl p-8 flex flex-col items-center shadow-2xl transform scale-100 animate-in zoom-in-95 duration-200 w-80">
+                        <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mb-4 text-green-500">
+                            <FaCheck className="text-3xl" />
+                        </div>
+                        <h3 className="text-xl font-bold text-[#110028] mb-2">Success!</h3>
+                        <p className="text-gray-500 text-center mb-6 text-sm">Vehicle details saved successfully.</p>
+                        <button
+                            onClick={() => setShowSuccess(false)}
+                            className="bg-[#5D7DF3] text-white font-bold py-2.5 px-8 rounded-xl hover:bg-blue-600 transition-colors shadow-lg shadow-blue-500/20"
+                        >
+                            Awesome
+                        </button>
+                    </div>
+                </div>
+            )}
 
             <button
                 onClick={() => router.back()}
@@ -40,13 +61,13 @@ export default function VehiclePage() {
             </button>
 
 
-            <div className="mt-12 mb-8 text-center">
+            <div className={`mt-12 mb-8 text-center transition-all duration-300 ${showSuccess ? 'blur-sm scale-[0.98]' : ''}`}>
                 <h1 className="text-3xl font-bold text-black mb-1">Your Vehicle</h1>
                 <p className="text-black font-semibold text-sm">Toyota Camry - QVZQ37</p>
             </div>
 
 
-            <div className="relative w-full max-w-md h-48 mb-8">
+            <div className={`relative w-full max-w-md h-48 mb-8 transition-all duration-300 ${showSuccess ? 'blur-sm scale-[0.98]' : ''}`}>
                 <Image
                     src="/Assets/vehicle.png"
                     alt="Toyota Camry"
@@ -57,7 +78,7 @@ export default function VehiclePage() {
             </div>
 
 
-            <div className="w-full max-w-md space-y-1 mb-12">
+            <div className={`w-full max-w-md space-y-1 mb-12 transition-all duration-300 ${showSuccess ? 'blur-sm scale-[0.98]' : ''}`}>
                 {details.map((item, index) => (
                     <div key={index} className="w-full">
                         <div className="flex justify-between items-end py-2 px-1">

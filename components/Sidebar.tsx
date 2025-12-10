@@ -53,7 +53,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             {/* Sidebar */}
             <div className={`
                 fixed inset-y-0 left-0 z-50 w-64 bg-[#110028] text-white flex flex-col transition-transform duration-300
-                lg:translate-x-0 lg:static lg:h-auto lg:shrink-0
+                lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:shrink-0
                 ${isOpen ? 'translate-x-0' : '-translate-x-full'}
             `}>
 
@@ -106,7 +106,10 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
 
                     <div className="mt-auto pt-6 border-t border-white/10">
-                        <button className="flex items-center gap-3 px-4 py-2 text-white/70 hover:text-white transition-colors w-full">
+                        <button
+                            onClick={() => window.location.href = '/driver/auth/login'}
+                            className="flex items-center gap-3 px-4 py-2 text-white/70 hover:text-white transition-colors w-full"
+                        >
                             <div className="relative w-5 h-5">
                                 <Image
                                     src="/Assets/logout.png"
