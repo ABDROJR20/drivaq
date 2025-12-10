@@ -8,29 +8,33 @@ export default function Header({ showSearch = true, onMenuClick }: { showSearch?
     const { isOnline, toggleStatus } = useStatus();
 
     return (
-        <div className="flex justify-between items-center mb-8 gap-4">
-            {/* Mobile Menu Button */}
-            <button
-                onClick={onMenuClick}
-                className="lg:hidden text-[#110028] p-2 hover:bg-gray-100 rounded-lg transition-colors"
-            >
-                <FaBars size={24} />
-            </button>
-            {/* Search */}
-            <div className={`relative w-96 ${!showSearch ? "opacity-0 pointer-events-none" : ""}`}>
-                <input
-                    type="text"
-                    placeholder="Search"
-                    className="w-full pl-6 pr-12 py-3 rounded-2xl border border-[#5D7DF3] bg-white text-gray-600 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-sm transition-all"
-                />
-                <FaSearch className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-500 text-lg" />
+
+        <div className="flex justify-between items-center mb-8 gap-4 overflow-x-hidden">
+            {/* Left Section: Menu & Search */}
+            <div className="flex items-center gap-4">
+                {/* Mobile Menu Button */}
+                <button
+                    onClick={onMenuClick}
+                    className="lg:hidden text-[#110028] p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                >
+                    <FaBars size={24} />
+                </button>
+                {/* Search - Hidden on mobile, visible on tablet+ */}
+                <div className={`relative hidden md:block w-64 lg:w-96 ${!showSearch ? "opacity-0 pointer-events-none" : ""}`}>
+                    <input
+                        type="text"
+                        placeholder="Search"
+                        className="w-full pl-6 pr-12 py-3 rounded-2xl border border-[#5D7DF3] bg-white text-gray-600 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-sm transition-all"
+                    />
+                    <FaSearch className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-500 text-lg" />
+                </div>
             </div>
 
             {/* Right Actions */}
-            <div className="flex items-center gap-8">
-                {/* User Pill */}
-                <div className="w-[134px] h-[38px] flex items-center justify-center gap-3 bg-white rounded-[10px] border border-[#110028]">
-                    <div className="w-[30px] h-[30px] rounded-full overflow-hidden relative flex-shrink-0">
+            <div className="flex items-center gap-2 sm:gap-8 bg-white/50 backdrop-blur-sm p-1 rounded-xl">
+                {/* User Pill - Visible on mobile now, optimized width */}
+                <div className="flex w-auto sm:w-[134px] h-[38px] items-center justify-center gap-2 sm:gap-3 bg-white rounded-[10px] border border-[#110028] px-3 sm:px-0">
+                    <div className="w-[24px] h-[24px] sm:w-[30px] sm:h-[30px] rounded-full overflow-hidden relative flex-shrink-0">
                         <Image
                             src="https://i.pravatar.cc/150?img=11"
                             alt="User"
@@ -38,23 +42,24 @@ export default function Header({ showSearch = true, onMenuClick }: { showSearch?
                             className="object-cover"
                         />
                     </div>
-                    <span className="text-sm font-medium text-[#110028]">James</span>
+                    <span className="text-xs sm:text-sm font-medium text-[#110028]">James</span>
                 </div>
 
 
-                <div className="flex items-center gap-3">
-                    <span className={`text-sm font-medium ${!isOnline ? "text-[#110028] font-bold" : "text-gray-400"}`}>Offline</span>
+                <div className="flex items-center gap-2 sm:gap-3 px-2 sm:px-0">
+                    <span className={`text-[10px] sm:text-sm font-medium ${!isOnline ? "text-[#110028] font-bold" : "text-gray-400"}`}>Offline</span>
                     <div
-                        className={`w-14 h-7 rounded-full p-1 cursor-pointer flex items-center transition-colors ${isOnline ? "bg-green-500" : "bg-[#8E8E93]"}`}
+                        className={`w-12 h-6 sm:w-14 sm:h-7 rounded-full p-1 cursor-pointer flex items-center transition-colors ${isOnline ? "bg-green-500" : "bg-[#8E8E93]"}`}
                         onClick={toggleStatus}
                     >
                         <div
-                            className={`w-5 h-5 bg-[#110028] rounded-full shadow-md transform transition-transform ${isOnline ? "translate-x-7 bg-white" : "translate-x-0"}`}
+                            className={`w-4 h-4 sm:w-5 sm:h-5 bg-[#110028] rounded-full shadow-md transform transition-transform ${isOnline ? "translate-x-6 sm:translate-x-7 bg-white" : "translate-x-0"}`}
                         />
                     </div>
-                    <span className={`text-sm font-medium ${isOnline ? "text-[#110028] font-bold" : "text-gray-400"}`}>Online</span>
+                    <span className={`text-[10px] sm:text-sm font-medium ${isOnline ? "text-[#110028] font-bold" : "text-gray-400"}`}>Online</span>
                 </div>
             </div>
         </div>
     );
+
 }

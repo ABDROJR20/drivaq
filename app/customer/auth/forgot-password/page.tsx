@@ -6,8 +6,8 @@ import { useState } from "react";
 
 export default function ForgotPassword() {
     return (
-        <div className="h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#110028]">
-          
+        <div className="min-h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#110028]">
+
             <div className="absolute inset-0 z-0">
                 <Image
                     src="/Assets/Background.png"
@@ -19,17 +19,17 @@ export default function ForgotPassword() {
                 <div className="absolute inset-0 bg-[#110028] opacity-20 mix-blend-multiply" />
             </div>
 
-           
-            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between h-full gap-16">
 
-               
+            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col-reverse md:flex-row items-center justify-between h-full min-h-screen gap-10 py-10">
+
+
                 <div className="w-full md:w-5/12 flex flex-col justify-center p-4">
                     <div className="mb-12">
                         <h1 className="text-4xl font-bold text-white tracking-tight">Forgot Password</h1>
                     </div>
 
                     <form className="space-y-8 w-full max-w-md">
-                       
+
                         <div className="space-y-2">
                             <label className="block text-xs font-medium text-gray-400 uppercase tracking-wider">New Password</label>
                             <input
@@ -39,7 +39,7 @@ export default function ForgotPassword() {
                             />
                         </div>
 
-                       
+
                         <div className="space-y-2">
                             <label className="block text-xs font-medium text-gray-400 uppercase tracking-wider">Confirm Password</label>
                             <input
@@ -49,7 +49,7 @@ export default function ForgotPassword() {
                             />
                         </div>
 
-                       
+
                         <div className="pt-4">
                             <Link href="/customer/auth/login">
                                 <button
@@ -63,9 +63,9 @@ export default function ForgotPassword() {
                     </form>
                 </div>
 
-               
-                <div className="w-full md:w-7/12 relative h-[50vh] md:h-[80vh] flex items-center justify-center">
-                    
+
+                <div className="w-full md:w-7/12 relative h-[40vh] md:h-[80vh] flex items-center justify-center">
+
                     <div className="absolute inset-0 flex items-center justify-center z-0">
                         <div className="relative w-full h-full max-w-2xl max-h-[700px]">
                             <Image
@@ -77,7 +77,7 @@ export default function ForgotPassword() {
                         </div>
                     </div>
 
-                   
+
                     <div className="relative z-20 w-64 h-20">
                         <Image
                             src="/Assets/Drivaq_Logo-White 1.png"

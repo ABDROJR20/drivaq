@@ -5,7 +5,7 @@ import Link from "next/link";
 
 export default function ForgotPassword() {
     return (
-        <div className="h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#110028]">
+        <div className="min-h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#110028]">
 
             <div className="absolute inset-0 z-0">
                 <Image
@@ -19,7 +19,7 @@ export default function ForgotPassword() {
             </div>
 
 
-            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between h-full gap-16">
+            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col-reverse md:flex-row items-center justify-between h-full min-h-screen gap-10 py-10">
 
 
                 <div className="w-full md:w-5/12 flex flex-col justify-center p-4">
@@ -63,7 +63,7 @@ export default function ForgotPassword() {
                 </div>
 
 
-                <div className="w-full md:w-7/12 relative h-[50vh] md:h-[80vh] flex items-center justify-center">
+                <div className="w-full md:w-7/12 relative h-[40vh] md:h-[80vh] flex items-center justify-center">
 
                     <div className="absolute inset-0 flex items-center justify-center z-0">
                         <div className="relative w-full h-full max-w-2xl max-h-[700px]">

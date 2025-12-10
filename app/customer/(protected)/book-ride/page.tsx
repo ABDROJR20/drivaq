@@ -36,7 +36,7 @@ export default function BookRidePage() {
             timer = setTimeout(() => {
                 setShowOnTheWay(false);
                 setShowRideCompleted(true);
-            }, 10000); 
+            }, 10000);
         }
         return () => clearTimeout(timer);
     }, [showOnTheWay]);
@@ -58,7 +58,7 @@ export default function BookRidePage() {
     };
 
     const handleModalConfirm = () => {
-       
+
         console.log("Booking confirmed:", formData);
         setShowModal(false);
         setShowDrivers(true);
@@ -71,12 +71,12 @@ export default function BookRidePage() {
 
     const handleReviewSubmit = (rating: number, feedback: string) => {
         console.log("Review submitted:", { rating, feedback });
-     
+
         router.push("/customer/dashboard");
     };
 
     const handleBookNext = () => {
-      
+
         setCurrentStep(1);
         setFormData({
             pickup: "",
@@ -104,7 +104,7 @@ export default function BookRidePage() {
         return (
             <RideCompleted
                 driverName={selectedDriver.name}
-                onLeaveReview={handleRideDone} 
+                onLeaveReview={handleRideDone}
                 onDone={handleRideDone}
             />
         );
@@ -129,15 +129,15 @@ export default function BookRidePage() {
                 onConfirm={handleModalConfirm}
             />
 
-          
+
             <div className="mb-8">
                 <h1 className="text-4xl font-bold text-[#110028] mb-2">Ride Booking</h1>
                 <p className="text-[#110028] font-medium text-sm">Book a ride and get where you need to go</p>
             </div>
 
             {showDrivers ? (
-                <div className="flex-1 min-h-0 flex gap-6">
-                    <div className={`${selectedDriver ? 'w-1/3' : 'w-full'} transition-all duration-300`}>
+                <div className="flex-1 min-h-0 flex flex-col md:flex-row gap-6">
+                    <div className={`${selectedDriver ? 'w-full md:w-1/3' : 'w-full'} transition-all duration-300`}>
                         <DriverList
                             onSelectDriver={setSelectedDriver}
                             onAcceptDriver={(driver) => {
@@ -158,15 +158,15 @@ export default function BookRidePage() {
                     )}
                 </div>
             ) : (
-               
-                <div className="bg-[#E0E7FF] border border-[#5D7DF3] rounded-3xl p-8 md:p-12 flex-1 relative">
-                   
+
+                <div className="bg-[#E0E7FF] border border-[#5D7DF3] rounded-3xl p-4 md:p-12 flex-1 relative">
+
                     <Stepper currentStep={currentStep} />
 
-                  
+
                     <div className="max-w-2xl mx-auto">
 
-                       
+
                         {currentStep === 1 && (
                             <>
                                 <h2 className="text-3xl font-bold text-[#110028] mb-8">Where are you going?</h2>
@@ -206,12 +206,12 @@ export default function BookRidePage() {
                             </>
                         )}
 
-                      
+
                         {currentStep === 2 && (
                             <>
                                 <h2 className="text-3xl font-bold text-[#110028] mb-8">When do you want to ride?</h2>
                                 <form className="space-y-6">
-                                  
+
                                     <div className="space-y-3">
                                         <label className="flex items-center gap-2 text-base font-bold text-[#110028]">
                                             <div className="relative w-5 h-5">
@@ -242,7 +242,7 @@ export default function BookRidePage() {
                                         </div>
                                     </div>
 
-                                  
+
                                     <div className="space-y-3">
                                         <label className="flex items-center gap-2 text-base font-bold text-[#110028]">
                                             <div className="relative w-5 h-5">
@@ -273,7 +273,7 @@ export default function BookRidePage() {
                                         </div>
                                     </div>
 
-                                    
+
                                     <div className="space-y-3">
                                         <label className="flex items-center gap-2 text-base font-bold text-[#110028]">
                                             <div className="relative w-5 h-5">
@@ -314,7 +314,7 @@ export default function BookRidePage() {
                             </>
                         )}
 
-                       
+
                         {currentStep === 3 && (
                             <>
                                 <h2 className="text-3xl font-bold text-[#110028] mb-8">Choose Your Ride</h2>
@@ -371,7 +371,7 @@ export default function BookRidePage() {
                             </>
                         )}
 
-                       
+
                         {currentStep === 4 && (
                             <>
                                 <h2 className="text-3xl font-bold text-[#110028] mb-8">Confirm Your Booking</h2>
@@ -410,7 +410,7 @@ export default function BookRidePage() {
                             </>
                         )}
 
-                       
+
                         <div className="flex justify-between items-center mt-16 gap-6">
                             <button
                                 type="button"

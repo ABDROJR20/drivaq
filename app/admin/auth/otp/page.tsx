@@ -10,7 +10,7 @@ function OTPContent() {
     const phone = searchParams.get("phone") || "+44 456789";
 
 
-    const [otp, setOtp] = useState(["", "", "", "", ""]);
+    const [otp, setOtp] = useState(["", "", "", "", "", ""]);
     const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
     useEffect(() => {
@@ -27,7 +27,7 @@ function OTPContent() {
         setOtp(newOtp);
 
 
-        if (value !== "" && index < 4) {
+        if (value !== "" && index < 5) {
             inputRefs.current[index + 1]?.focus();
         }
     };
@@ -40,7 +40,7 @@ function OTPContent() {
     };
 
     return (
-        <div className="h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#110028]">
+        <div className="min-h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#110028]">
 
             <div className="absolute inset-0 z-0">
                 <Image
@@ -54,7 +54,7 @@ function OTPContent() {
             </div>
 
 
-            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between h-full gap-10">
+            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col-reverse md:flex-row items-center justify-between h-full min-h-screen gap-10 py-10">
 
 
                 <div className="w-full md:w-5/12 flex flex-col justify-center p-4">
@@ -67,7 +67,7 @@ function OTPContent() {
 
                     <form className="space-y-8 w-full max-w-md mx-auto">
 
-                        <div className="flex gap-8 justify-center">
+                        <div className="flex gap-2 sm:gap-4 justify-center">
                             {otp.map((digit, index) => (
                                 <input
                                     key={index}
@@ -77,7 +77,7 @@ function OTPContent() {
                                     value={digit}
                                     onChange={(e) => handleChange(index, e.target.value)}
                                     onKeyDown={(e) => handleKeyDown(index, e)}
-                                    className="w-14 h-14 text-center text-3xl font-bold bg-white text-black rounded-xl outline-none focus:ring-2 focus:ring-blue-500 shadow-lg transition-all"
+                                    className="w-10 h-10 sm:w-14 sm:h-14 text-center text-xl sm:text-3xl font-bold bg-white text-black rounded-xl outline-none focus:ring-2 focus:ring-blue-500 shadow-lg transition-all"
                                 />
                             ))}
                         </div>
@@ -107,7 +107,7 @@ function OTPContent() {
                 </div>
 
 
-                <div className="w-full md:w-7/12 relative h-[50vh] md:h-[80vh] flex items-center justify-center">
+                <div className="w-full md:w-7/12 relative h-[40vh] md:h-[80vh] flex items-center justify-center">
 
                     <div className="absolute inset-0 flex items-center justify-center z-0">
                         <div className="relative w-full h-full max-w-2xl max-h-[700px]">

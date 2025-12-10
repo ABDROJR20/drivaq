@@ -123,7 +123,7 @@ export default function JobsManagement() {
                                         <td className="px-6 py-5 text-sm text-[#110028]">{job.amount}</td>
                                         <td className="px-6 py-5 text-sm text-[#110028]">{job.date}</td>
                                         <td className="px-6 py-5">
-                                            <span className={`text-sm ${job.status === 'Active' ? 'text-green-600' :
+                                            <span className={`text-sm whitespace-nowrap ${job.status === 'Active' ? 'text-green-600' :
                                                 job.status === 'Pending' ? 'text-orange-500' :
                                                     job.status === 'Inactive' ? 'text-red-500' :
                                                         'text-gray-600'

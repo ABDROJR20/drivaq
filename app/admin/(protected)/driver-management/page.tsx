@@ -165,14 +165,14 @@ export default function DriverManagement() {
                                         <td className="py-4 px-6 text-sm text-gray-600">{driver.vehicle}</td>
                                         <td className="py-4 px-6">
                                             {view === 'pending' ? (
-                                                <span className="text-yellow-500 font-medium text-sm">Pending</span>
+                                                <span className="text-yellow-500 font-medium text-sm whitespace-nowrap">Pending</span>
                                             ) : (
                                                 driver.verified ? (
                                                     <div className="w-5 h-5 rounded-full border border-green-500 flex items-center justify-center">
                                                         <div className="w-2.5 h-1.5 border-l-2 border-b-2 border-green-500 -rotate-45 mb-0.5"></div>
                                                     </div>
                                                 ) : (
-                                                    <span className="text-yellow-500 font-medium text-sm">Pending</span>
+                                                    <span className="text-yellow-500 font-medium text-sm whitespace-nowrap">Pending</span>
                                                 )
                                             )}
                                         </td>
@@ -185,7 +185,7 @@ export default function DriverManagement() {
                                             </div>
                                         </td>
                                         <td className="py-4 px-6">
-                                            <span className={`text-sm ${driver.status === 'Active' ? 'text-gray-600' : 'text-gray-400'}`}>
+                                            <span className={`text-sm whitespace-nowrap ${driver.status === 'Active' ? 'text-gray-600' : 'text-gray-400'}`}>
                                                 {driver.status}
                                             </span>
                                         </td>

@@ -119,7 +119,7 @@ export default function DriverDashboard() {
                             <div className="flex justify-between items-start mb-2">
                                 <div className="flex items-center gap-3">
                                     <h3 className="text-lg font-bold text-black">{job.title}</h3>
-                                    <span className={`${job.statusColor} text-white text-[10px] px-3 py-1 rounded-full font-bold`}>
+                                    <span className={`${job.statusColor} text-white text-[10px] px-3 py-1 rounded-full font-bold whitespace-nowrap flex-shrink-0`}>
                                         {job.status}
                                     </span>
                                 </div>

@@ -128,7 +128,7 @@ export default function SubscriptionManagement() {
                                         <td className="px-8 py-5 text-sm text-[#110028]">{sub.customer}</td>
                                         <td className="px-6 py-5 text-sm text-[#110028]">{sub.plan}</td>
                                         <td className="px-6 py-5">
-                                            <span className={`text-sm ${sub.status === 'Active' ? 'text-green-600' :
+                                            <span className={`text-sm whitespace-nowrap ${sub.status === 'Active' ? 'text-green-600' :
                                                 sub.status === 'Pending' ? 'text-orange-500' :
                                                     sub.status === 'Inactive' ? 'text-red-500' :
                                                         'text-gray-600'

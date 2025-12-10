@@ -164,7 +164,7 @@ export default function AdminDashboard() {
                             Total Ratings
                         </h2>
                         <div className="bg-white rounded-[20px] p-6 shadow-sm border border-gray-100">
-                            <div className="h-[300px] w-full flex items-end justify-between px-10 pb-4">
+                            <div className="h-[300px] w-full flex items-end justify-between px-4 sm:px-10 pb-4 gap-2">
                                 <Bar label="Jan" height="30%" />
                                 <Bar label="Feb" height="80%" />
                                 <Bar label="Mar" height="50%" />
@@ -270,7 +270,7 @@ function StatCard({ title, value, icon, iconSize = 20 }: { title: string, value:
 
 function Bar({ label, height }: { label: string, height: string }) {
     return (
-        <div className="flex flex-col items-center gap-3 w-16 group">
+        <div className="flex flex-col items-center gap-2 sm:gap-3 flex-1 min-w-[40px] group">
             <div className="w-full bg-gray-100 rounded-t-lg h-[250px] relative flex items-end justify-center overflow-hidden bg-transparent">
                 <div
                     className="w-full bg-[#5D7DF3] rounded-sm transition-all duration-500 group-hover:bg-blue-600"
@@ -278,11 +278,10 @@ function Bar({ label, height }: { label: string, height: string }) {
                 />
             </div>
             <span
-                className="text-[#110028]"
+                className="text-[#110028] text-[9px] sm:text-[10.77px] text-center w-full truncate px-1"
                 style={{
                     fontFamily: '"Segoe UI", sans-serif',
                     fontWeight: 700,
-                    fontSize: '10.77px',
                     lineHeight: '100%',
                     letterSpacing: '0.9px'
                 }}

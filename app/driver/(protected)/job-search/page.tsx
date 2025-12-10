@@ -66,10 +66,10 @@ export default function JobSearch() {
 
     return (
         <>
-          
+
             < h1 className="text-3xl font-bold text-[#110028] mb-6" > Available Jobs</h1 >
 
-           
+
             < div className="relative w-full mb-6" >
                 <input
                     type="text"
@@ -79,14 +79,14 @@ export default function JobSearch() {
                 <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-xl" />
             </div >
 
-           
-            < div className="flex items-center gap-4 mb-8 relative" >
+
+            <div className="flex flex-wrap items-center gap-4 mb-8 relative">
                 <button className="px-6 py-2 bg-[#5D7DF3] text-white rounded-lg text-sm font-medium flex items-center gap-2">
                     <Image src="/Assets/mage_dashboard-fill.png" alt="" width={14} height={14} className="brightness-0 invert" />
                     All Jobs
                 </button>
 
-               
+                {/* Price Filter */}
                 <div className="relative">
                     <button
                         onClick={() => setActiveFilter(activeFilter === "Price" ? null : "Price")}
@@ -119,7 +119,7 @@ export default function JobSearch() {
                     )}
                 </div>
 
-                
+                {/* Location Filter */}
                 <div className="relative">
                     <button
                         onClick={() => setActiveFilter(activeFilter === "Location" ? null : "Location")}
@@ -151,35 +151,35 @@ export default function JobSearch() {
                     )}
                 </div>
 
-               
+                {/* Route Filter */}
                 <button className="px-6 py-2 bg-[#8E8E93] text-white rounded-lg text-sm font-medium flex items-center gap-2">
                     Route
                     <FaChevronDown className="text-xs" />
                 </button>
             </div >
 
-           
+
             < p className="text-gray-500 font-medium mb-4" > 6 Jobs available</p >
 
-          
+
             < div className="space-y-4" >
                 {
                     jobs.map((job, index) => (
                         <div key={index} className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-                            <div className="flex justify-between items-start">
+                            <div className="flex flex-col md:flex-row justify-between items-start gap-6">
 
-                                
-                                <div className="flex-1">
+                                {/* Left Content */}
+                                <div className="flex-1 w-full">
                                     <div className="flex items-center gap-3 mb-1">
                                         <h3 className="text-xl font-bold text-black">{job.title}</h3>
-                                        <span className="bg-green-500 text-white text-[10px] px-2 py-0.5 rounded-full font-bold uppercase">
+                                        <span className="bg-green-500 text-white text-[10px] px-2 py-0.5 rounded-full font-bold uppercase whitespace-nowrap flex-shrink-0">
                                             In Progress
                                         </span>
                                     </div>
                                     <p className="text-gray-400 text-sm mb-4">{job.company}</p>
 
-                                    
-                                    <div className="flex items-center gap-6 text-gray-400 text-sm mb-6">
+                                    {/* Stats */}
+                                    <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-gray-400 text-sm mb-6">
                                         <div className="flex items-center gap-2">
                                             <FaMapMarkerAlt />
                                             <span>{job.distance}</span>
@@ -198,7 +198,7 @@ export default function JobSearch() {
                                         </div>
                                     </div>
 
-                                    
+
                                     <div className="relative pl-4 border-l-2 border-dotted border-gray-300 space-y-6 ml-1">
                                         <div className="relative">
                                             <div className="absolute -left-[21px] top-1 w-3 h-3 rounded-full bg-red-500 border-2 border-white shadow-sm"></div>
@@ -211,9 +211,10 @@ export default function JobSearch() {
                                     </div>
                                 </div>
 
-                               
-                                <div className="flex flex-col items-end justify-between h-full gap-8">
-                                    <div className="text-right">
+
+                                {/* Right Content */}
+                                <div className="flex flex-row items-center justify-between w-full md:flex-col md:w-auto md:h-full gap-4 md:gap-8">
+                                    <div className="text-left md:text-right">
                                         <p className="text-2xl font-bold text-[#110028]">{job.price}</p>
                                         <p className="text-xs text-gray-400">{job.applicants} applicants</p>
                                     </div>

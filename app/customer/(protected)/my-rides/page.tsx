@@ -85,7 +85,7 @@ export default function MyRidesPage() {
                         key={ride.id}
                         className="bg-white border border-[#5D7DF3] rounded-2xl p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shadow-sm hover:shadow-md transition-shadow"
                     >
-                       
+
                         <div className="space-y-1">
                             <h3 className="text-xl font-bold text-[#110028]">{ride.driver}</h3>
                             <p className="text-gray-500 text-sm">{ride.car}</p>
@@ -95,7 +95,7 @@ export default function MyRidesPage() {
                             </div>
                         </div>
 
-                       
+
                         <div className="space-y-2 min-w-[200px]">
                             <div className="flex items-center gap-2 text-gray-500 text-sm">
                                 <FaClock className="text-gray-400" />
@@ -115,11 +115,11 @@ export default function MyRidesPage() {
                             </div>
                         </div>
 
-                       
+
                         <div className="flex flex-col items-end gap-2">
                             <span className="text-gray-500 text-sm">Cost</span>
                             <span className="text-2xl font-bold text-[#110028]">{ride.cost}</span>
-                            <span className="px-4 py-1 rounded-full bg-green-500 text-white text-xs font-bold">
+                            <span className="px-4 py-1 rounded-full bg-green-500 text-white text-xs font-bold whitespace-nowrap">
                                 {ride.status}
                             </span>
                         </div>
