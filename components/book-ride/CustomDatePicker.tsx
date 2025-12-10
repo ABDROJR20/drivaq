@@ -115,6 +115,43 @@ export default function CustomDatePicker({ value, onChange, label }: CustomDateP
 
     const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
+    const CalendarContent = () => (
+        <>
+            {/* Header */}
+            <div className="flex items-center justify-between mb-6">
+                <button
+                    onClick={(e) => { e.stopPropagation(); handlePrevMonth(); }}
+                    className="p-2 hover:bg-gray-100 rounded-full text-gray-600 transition-colors"
+                >
+                    <FaChevronLeft size={14} />
+                </button>
+                <h3 className="text-lg font-bold text-[#110028]">
+                    {monthNames[viewDate.getMonth()]} {viewDate.getFullYear()}
+                </h3>
+                <button
+                    onClick={(e) => { e.stopPropagation(); handleNextMonth(); }}
+                    className="p-2 hover:bg-gray-100 rounded-full text-gray-600 transition-colors"
+                >
+                    <FaChevronRight size={14} />
+                </button>
+            </div>
+
+            {/* Weekday Headers */}
+            <div className="grid grid-cols-7 mb-2 text-center">
+                {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(day => (
+                    <div key={day} className="text-xs font-bold text-gray-400 py-1">
+                        {day}
+                    </div>
+                ))}
+            </div>
+
+            {/* Calendar Grid */}
+            <div className="grid grid-cols-7 gap-y-1 justify-items-center">
+                {renderDays()}
+            </div>
+        </>
+    );
+
     return (
         <div className="space-y-3 w-full" ref={containerRef}>
             <label className="flex items-center gap-2 text-base font-bold text-[#110028]">
@@ -142,51 +179,26 @@ export default function CustomDatePicker({ value, onChange, label }: CustomDateP
                 <button
                     type="button"
                     onClick={() => setIsOpen(!isOpen)}
-                    className="w-full pl-14 pr-6 py-4 rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] text-left text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 relative transition-all"
+                    className="w-full pl-14 pr-6 h-[56px] flex items-center rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] text-left text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 relative transition-all whitespace-nowrap overflow-hidden"
                 >
                     {value ? value : <span className="text-gray-500">Select Date</span>}
                 </button>
 
                 {isOpen && (
-                    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4 lg:absolute lg:inset-auto lg:top-full lg:left-0 lg:block lg:bg-transparent lg:p-0 lg:mt-2 animate-in fade-in zoom-in-95 duration-200">
-                        {/* Mobile Backdrop */}
-                        <div className="absolute inset-0 lg:hidden" onClick={() => setIsOpen(false)} />
-
-                        <div className="bg-white rounded-2xl shadow-xl border border-gray-100 w-full max-w-[360px] lg:w-[360px] p-6 relative z-10">
-                            {/* Header */}
-                            <div className="flex items-center justify-between mb-6">
-                                <button
-                                    onClick={(e) => { e.stopPropagation(); handlePrevMonth(); }}
-                                    className="p-2 hover:bg-gray-100 rounded-full text-gray-600 transition-colors"
-                                >
-                                    <FaChevronLeft size={14} />
-                                </button>
-                                <h3 className="text-lg font-bold text-[#110028]">
-                                    {monthNames[viewDate.getMonth()]} {viewDate.getFullYear()}
-                                </h3>
-                                <button
-                                    onClick={(e) => { e.stopPropagation(); handleNextMonth(); }}
-                                    className="p-2 hover:bg-gray-100 rounded-full text-gray-600 transition-colors"
-                                >
-                                    <FaChevronRight size={14} />
-                                </button>
-                            </div>
-
-                            {/* Weekday Headers */}
-                            <div className="grid grid-cols-7 mb-2 text-center">
-                                {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(day => (
-                                    <div key={day} className="text-xs font-bold text-gray-400 py-1">
-                                        {day}
-                                    </div>
-                                ))}
-                            </div>
-
-                            {/* Calendar Grid */}
-                            <div className="grid grid-cols-7 gap-y-1 justify-items-center">
-                                {renderDays()}
+                    <>
+                        {/* Mobile Modal */}
+                        <div className="lg:hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4 animate-in fade-in duration-200">
+                            <div className="absolute inset-0" onClick={() => setIsOpen(false)} />
+                            <div className="relative z-10 w-full max-w-[360px] bg-white rounded-2xl shadow-xl p-6">
+                                <CalendarContent />
                             </div>
                         </div>
-                    </div>
+
+                        {/* Desktop Dropdown */}
+                        <div className="hidden lg:block absolute bottom-full left-0 mb-2 z-[99] w-[320px] bg-white rounded-2xl shadow-2xl border border-gray-100 p-5 animate-in fade-in zoom-in-95 duration-200">
+                            <CalendarContent />
+                        </div>
+                    </>
                 )}
             </div>
         </div>

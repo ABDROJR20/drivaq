@@ -236,6 +236,15 @@ export default function DriverManagement() {
                             placeholder="Write a reason for the decline.........."
                             className="w-full h-40 p-4 rounded-xl border border-[#5D7DF3] bg-[#EBEFFF] focus:outline-none focus:ring-1 focus:ring-[#5D7DF3] resize-none text-[#110028] placeholder-gray-400"
                         />
+
+                        <div className="mt-6 flex justify-end">
+                            <button
+                                onClick={handleSubmitDecline}
+                                className="bg-[#5D7DF3] text-white font-bold py-3 px-8 rounded-xl hover:bg-blue-600 transition-colors shadow-lg shadow-blue-600/20"
+                            >
+                                Submit
+                            </button>
+                        </div>
                     </div>
                 </div>
             )}

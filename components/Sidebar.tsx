@@ -105,7 +105,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                     </nav>
 
 
-                    <div className="mt-auto pt-6 border-t border-white/10 mb-16 lg:mb-0">
+                    <div className="mt-auto pt-6 border-t border-white/10">
                         <button
                             onClick={() => window.location.href = '/driver/auth/login'}
                             className="flex items-center gap-3 px-4 py-2 text-white/70 hover:text-white transition-colors w-full cursor-pointer"

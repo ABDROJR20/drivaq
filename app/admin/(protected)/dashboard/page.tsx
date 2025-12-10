@@ -206,9 +206,9 @@ export default function AdminDashboard() {
                                 Jobs Posting
                             </h2>
 
-                            <div className="space-y-4">
-                                <div className="border border-blue-200 rounded-xl p-3 flex items-center gap-4 hover:bg-blue-50 transition-colors cursor-pointer">
-                                    <div className="w-8 h-8 relative rounded-full overflow-hidden">
+                            <div className="grid grid-cols-2 gap-3">
+                                <div className="border border-blue-200 rounded-lg p-3 flex flex-col items-center justify-center gap-2 hover:bg-blue-50 transition-colors cursor-pointer text-center h-28 shadow-sm">
+                                    <div className="w-10 h-10 relative rounded-full overflow-hidden shrink-0">
                                         <Image
                                             src="/Assets/female drivers.png"
                                             alt="Female Drivers"
@@ -216,11 +216,11 @@ export default function AdminDashboard() {
                                             className="object-cover"
                                         />
                                     </div>
-                                    <span className="text-sm font-medium text-gray-700">Female Drivers</span>
+                                    <span className="text-xs font-bold text-gray-700">Female Drivers</span>
                                 </div>
 
-                                <div className="border border-blue-200 rounded-xl p-3 flex items-center gap-4 hover:bg-blue-50 transition-colors cursor-pointer">
-                                    <div className="w-8 h-8 relative rounded-full overflow-hidden">
+                                <div className="border border-blue-200 rounded-lg p-3 flex flex-col items-center justify-center gap-2 hover:bg-blue-50 transition-colors cursor-pointer text-center h-28 shadow-sm">
+                                    <div className="w-10 h-10 relative rounded-full overflow-hidden shrink-0">
                                         <Image
                                             src="/Assets/male drivers.png"
                                             alt="Male Drivers"
@@ -228,7 +228,7 @@ export default function AdminDashboard() {
                                             className="object-cover"
                                         />
                                     </div>
-                                    <span className="text-sm font-medium text-gray-700">Male Drivers</span>
+                                    <span className="text-xs font-bold text-gray-700">Male Drivers</span>
                                 </div>
                             </div>
 

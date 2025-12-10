@@ -62,7 +62,7 @@ export default function CustomerSidebar({ isOpen, onClose }: SidebarProps) {
                 </div>
 
 
-                <div className="relative z-10 flex flex-col h-full p-6 pb-32 lg:pb-6 overflow-y-auto custom-scrollbar">
+                <div className="relative z-10 flex flex-col h-full p-6 overflow-y-auto custom-scrollbar">
 
                     <div className="relative w-32 h-10 mb-12 mx-auto shrink-0">
                         <Image
@@ -99,7 +99,7 @@ export default function CustomerSidebar({ isOpen, onClose }: SidebarProps) {
                         ))}
                     </nav>
 
-                    <div className="mt-auto pt-6 border-t border-white/10 shrink-0 mb-16 lg:mb-0">
+                    <div className="mt-auto pt-6 border-t border-white/10 shrink-0">
                         <button
                             onClick={() => window.location.href = '/customer/auth/login'}
                             className="flex items-center gap-3 px-4 py-2 text-white/70 hover:text-white transition-colors w-full cursor-pointer"

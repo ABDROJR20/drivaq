@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { FaSearch, FaBars } from "react-icons/fa";
 
+import { usePathname } from "next/navigation";
 import { useStatus } from "./StatusContext";
 import { useUser } from "./UserContext";
 
@@ -17,6 +18,9 @@ export default function Header({
 }) {
     const { isOnline, toggleStatus } = useStatus();
     const { user } = useUser();
+    const pathname = usePathname();
+
+    const isStatusToggleVisible = showStatusToggle && !pathname?.startsWith('/admin');
 
     return (
 
@@ -63,7 +67,7 @@ export default function Header({
                     <span className="text-xs sm:text-sm font-medium text-[#110028]">{user.name}</span>
                 </div>
 
-                {showStatusToggle && (
+                {isStatusToggleVisible && (
                     <div className="flex items-center gap-2 sm:gap-3 px-2 sm:px-0">
                         <span className={`text-[10px] sm:text-sm font-medium ${!isOnline ? "text-[#110028] font-bold" : "text-gray-400"}`}>Offline</span>
                         <div

@@ -50,28 +50,24 @@ export default function DocumentsPage() {
     ];
 
     return (
-        <div className="min-h-screen w-full bg-[#E0E7FF] p-6 font-sans relative">
+        <div className="w-full max-w-2xl mx-auto py-6 font-sans">
+            <div className="mb-6">
+                <button
+                    onClick={() => router.back()}
+                    className="w-10 h-10 bg-[#5D7DF3] rounded-full flex items-center justify-center text-white shadow-lg hover:bg-blue-600 transition-colors"
+                >
+                    <FaChevronLeft />
+                </button>
+            </div>
 
-
-            <button
-                onClick={() => router.back()}
-                className="absolute top-6 left-6 w-10 h-10 bg-[#5D7DF3] rounded-full flex items-center justify-center text-white shadow-lg hover:bg-blue-600 transition-colors"
-            >
-                <FaChevronLeft />
-            </button>
-
-
-            <div className="w-full max-w-2xl mx-auto pt-12 flex flex-col items-center">
-
+            <div className="w-full flex flex-col items-center">
 
                 <h1 className="text-3xl font-bold text-black mb-12">Document</h1>
-
 
                 <div className="w-full mb-6">
                     <h2 className="text-[#5D7DF3] font-bold text-lg mb-1">Document Needed</h2>
                     <p className="text-gray-600 text-sm">Here's what you need to do to set up your account.</p>
                 </div>
-
 
                 <div className="w-full space-y-0 mb-12">
                     {documents.map((doc, index) => {
@@ -82,14 +78,12 @@ export default function DocumentsPage() {
                                     <FaCheckCircle />
                                 </div>
 
-
                                 <div className="flex-1">
                                     <h3 className="text-black font-bold text-sm">{doc.title}</h3>
                                     <p className={`text-xs ${doc.status === 'completed' ? 'text-gray-500' : 'text-[#5D7DF3]'}`}>
                                         {doc.subtitle}
                                     </p>
                                 </div>
-
 
                                 {doc.hasArrow && (
                                     <FaChevronRight className="text-black text-sm" />
@@ -112,7 +106,6 @@ export default function DocumentsPage() {
                         );
                     })}
                 </div>
-
 
                 <button
                     onClick={() => router.push("/driver/approval")}

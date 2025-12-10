@@ -32,12 +32,12 @@ export default function VehiclePage() {
     };
 
     return (
-        <div className="min-h-screen w-full bg-[#E0E7FF] p-6 font-sans relative flex flex-col items-center">
+        <div className="w-full max-w-md mx-auto py-6 font-sans">
 
             {/* Success Modal */}
             {showSuccess && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
-                    <div className="bg-white rounded-3xl p-8 flex flex-col items-center shadow-2xl transform scale-100 animate-in zoom-in-95 duration-200 w-80">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm animate-in fade-in duration-200 px-4">
+                    <div className="bg-white rounded-3xl p-8 flex flex-col items-center shadow-2xl transform scale-100 animate-in zoom-in-95 duration-200 w-full max-w-xs">
                         <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mb-4 text-green-500">
                             <FaCheck className="text-3xl" />
                         </div>
@@ -53,56 +53,60 @@ export default function VehiclePage() {
                 </div>
             )}
 
-            <button
-                onClick={() => router.back()}
-                className="absolute top-6 left-6 w-10 h-10 bg-[#5D7DF3] rounded-full flex items-center justify-center text-white shadow-lg hover:bg-blue-600 transition-colors z-10"
-            >
-                <FaChevronLeft />
-            </button>
-
-
-            <div className={`mt-12 mb-8 text-center transition-all duration-300 ${showSuccess ? 'blur-sm scale-[0.98]' : ''}`}>
-                <h1 className="text-3xl font-bold text-black mb-1">Your Vehicle</h1>
-                <p className="text-black font-semibold text-sm">Toyota Camry - QVZQ37</p>
+            <div className="mb-6">
+                <button
+                    onClick={() => router.back()}
+                    className="w-10 h-10 bg-[#5D7DF3] rounded-full flex items-center justify-center text-white shadow-lg hover:bg-blue-600 transition-colors"
+                >
+                    <FaChevronLeft />
+                </button>
             </div>
 
 
-            <div className={`relative w-full max-w-md h-48 mb-8 transition-all duration-300 ${showSuccess ? 'blur-sm scale-[0.98]' : ''}`}>
-                <Image
-                    src="/Assets/vehicle.png"
-                    alt="Toyota Camry"
-                    fill
-                    className="object-contain"
-                    priority
-                />
-            </div>
+            <div className={`flex flex-col items-center transition-all duration-300 ${showSuccess ? 'blur-sm scale-[0.98]' : ''}`}>
+                <div className="text-center mb-8">
+                    <h1 className="text-3xl font-bold text-black mb-1">Your Vehicle</h1>
+                    <p className="text-black font-semibold text-sm">Toyota Camry - QVZQ37</p>
+                </div>
 
 
-            <div className={`w-full max-w-md space-y-1 mb-12 transition-all duration-300 ${showSuccess ? 'blur-sm scale-[0.98]' : ''}`}>
-                {details.map((item, index) => (
-                    <div key={index} className="w-full">
-                        <div className="flex justify-between items-end py-2 px-1">
-                            <span className="text-black text-sm">{item.label}</span>
-                            <input
-                                type="text"
-                                value={item.value}
-                                onChange={(e) => handleChange(index, e.target.value)}
-                                className="text-black text-sm font-medium text-right bg-transparent border-none focus:outline-none w-1/2 placeholder-gray-400"
-                                placeholder="Enter value"
-                            />
+                <div className="relative w-full h-48 mb-8">
+                    <Image
+                        src="/Assets/vehicle.png"
+                        alt="Toyota Camry"
+                        fill
+                        className="object-contain"
+                        priority
+                    />
+                </div>
+
+
+                <div className="w-full space-y-1 mb-12">
+                    {details.map((item, index) => (
+                        <div key={index} className="w-full">
+                            <div className="flex justify-between items-end py-2 px-1">
+                                <span className="text-black text-sm">{item.label}</span>
+                                <input
+                                    type="text"
+                                    value={item.value}
+                                    onChange={(e) => handleChange(index, e.target.value)}
+                                    className="text-black text-sm font-medium text-right bg-transparent border-none focus:outline-none w-1/2 placeholder-gray-400"
+                                    placeholder="Enter value"
+                                />
+                            </div>
+                            <div className="h-[1px] w-full bg-[#5D7DF3]" />
                         </div>
-                        <div className="h-[1px] w-full bg-[#5D7DF3]" />
-                    </div>
-                ))}
+                    ))}
+                </div>
+
+
+                <button
+                    onClick={handleSave}
+                    className="w-48 bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-3 rounded-xl shadow-lg shadow-blue-600/20 transition-all text-sm"
+                >
+                    Save Vehicle
+                </button>
             </div>
-
-
-            <button
-                onClick={handleSave}
-                className="w-48 bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-3 rounded-xl shadow-lg shadow-blue-600/20 transition-all text-sm"
-            >
-                Save Vehicle
-            </button>
 
         </div>
     );

@@ -15,9 +15,10 @@ interface CustomSelectProps {
     options: Option[];
     label: string;
     iconSrc: string;
+    placeholder?: string;
 }
 
-export default function CustomSelect({ value, onChange, options, label, iconSrc }: CustomSelectProps) {
+export default function CustomSelect({ value, onChange, options, label, iconSrc, placeholder }: CustomSelectProps) {
     const [isOpen, setIsOpen] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
 
@@ -31,7 +32,8 @@ export default function CustomSelect({ value, onChange, options, label, iconSrc 
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
 
-    const selectedLabel = options.find(opt => opt.value == value)?.label || value;
+    const selectedOption = options.find(opt => opt.value == value);
+    const displayValue = selectedOption ? selectedOption.label : value;
 
     return (
         <div className="space-y-3 w-full" ref={containerRef}>
@@ -63,17 +65,43 @@ export default function CustomSelect({ value, onChange, options, label, iconSrc 
                 <button
                     type="button"
                     onClick={() => setIsOpen(!isOpen)}
-                    className="w-full pl-14 pr-12 py-4 rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] text-left text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 relative transition-all truncate"
+                    className="w-full pl-14 pr-12 h-[56px] flex items-center rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] text-left text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 relative transition-all"
                 >
-                    {selectedLabel}
+                    <span className="truncate w-full">
+                        {(displayValue !== "" && displayValue !== undefined && displayValue !== null) ? displayValue : <span className="text-gray-500">{placeholder || "Select"}</span>}
+                    </span>
                 </button>
 
                 {isOpen && (
-                    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4 lg:absolute lg:inset-auto lg:top-full lg:left-0 lg:block lg:bg-transparent lg:p-0 lg:mt-2 animate-in fade-in zoom-in-95 duration-200">
-                        {/* Mobile Backdrop */}
-                        <div className="absolute inset-0 lg:hidden" onClick={() => setIsOpen(false)} />
+                    <>
+                        {/* Mobile Modal */}
+                        <div className="lg:hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4 animate-in fade-in duration-200">
+                            <div className="absolute inset-0" onClick={() => setIsOpen(false)} />
+                            <div className="relative z-10 w-full max-w-[360px] bg-white rounded-2xl shadow-xl overflow-hidden max-h-[300px] overflow-y-auto custom-scrollbar">
+                                {options.map((option) => (
+                                    <button
+                                        key={option.value}
+                                        type="button"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onChange(option.value);
+                                            setIsOpen(false);
+                                        }}
+                                        className={`w-full text-left px-6 py-3 text-sm font-medium transition-colors hover:bg-blue-50 flex items-center justify-between
+                                            ${value == option.value ? "bg-blue-50 text-[#5D7DF3]" : "text-gray-700"}
+                                        `}
+                                    >
+                                        {option.label}
+                                        {value == option.value && (
+                                            <span className="w-2 h-2 rounded-full bg-[#5D7DF3]"></span>
+                                        )}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
 
-                        <div className="bg-white rounded-2xl shadow-xl border border-gray-100 w-full max-w-[360px] lg:w-full overflow-hidden relative z-10 max-h-[300px] overflow-y-auto custom-scrollbar">
+                        {/* Desktop Dropdown */}
+                        <div className="hidden lg:block absolute bottom-full left-0 mb-2 z-[99] w-full bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden max-h-[300px] overflow-y-auto custom-scrollbar animate-in fade-in zoom-in-95 duration-200">
                             {options.map((option) => (
                                 <button
                                     key={option.value}
@@ -84,8 +112,8 @@ export default function CustomSelect({ value, onChange, options, label, iconSrc 
                                         setIsOpen(false);
                                     }}
                                     className={`w-full text-left px-6 py-3 text-sm font-medium transition-colors hover:bg-blue-50 flex items-center justify-between
-                                        ${value == option.value ? "bg-blue-50 text-[#5D7DF3]" : "text-gray-700"}
-                                    `}
+                                            ${value == option.value ? "bg-blue-50 text-[#5D7DF3]" : "text-gray-700"}
+                                        `}
                                 >
                                     {option.label}
                                     {value == option.value && (
@@ -94,7 +122,7 @@ export default function CustomSelect({ value, onChange, options, label, iconSrc 
                                 </button>
                             ))}
                         </div>
-                    </div>
+                    </>
                 )}
             </div>
         </div>
