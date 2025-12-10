@@ -73,7 +73,7 @@ export default function MyRidesPage() {
     ];
 
     return (
-        <div className="flex flex-col h-full">
+        <div className="flex flex-col h-full flex-1">
             <div className="mb-8">
                 <h1 className="text-4xl font-bold text-[#110028] mb-2">My Rides</h1>
                 <p className="text-[#110028] font-medium text-sm">View your complete ride history</p>

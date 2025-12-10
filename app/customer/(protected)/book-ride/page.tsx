@@ -122,7 +122,7 @@ export default function BookRidePage() {
     }
 
     return (
-        <div className="flex flex-col h-full">
+        <div className="flex flex-col h-full flex-1">
             <SuccessModal
                 isOpen={showModal}
                 onClose={() => setShowModal(false)}
