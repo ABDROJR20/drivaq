@@ -5,10 +5,10 @@ import { FaStar } from "react-icons/fa";
 import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
 
-export default function ActiveRides() {
-    const activeRides = [
+export default function ActiveJobs() {
+    const activeJobs = [
         {
-            name: "Sarah M.",
+            name: "Sarah M.",   
             rating: "4.9",
             price: "£28.50",
             time: "38 min",
@@ -56,35 +56,35 @@ export default function ActiveRides() {
 
 
             <div className="mb-8">
-                <h1 className="text-3xl font-bold text-[#110028] mb-1">Active Rides & Requests</h1>
-                <p className="text-gray-500 text-sm">Manage your current rides and incoming requests</p>
+                <h1 className="text-3xl font-bold text-[#110028] mb-1">Active Jobs & Requests</h1>
+                <p className="text-black text-sm">Manage your current Jobs and incoming requests</p>
             </div>
 
 
             <div className="mb-12">
-                <h2 className="text-2xl font-bold text-[#110028] mb-6">Currently Active ({activeRides.length})</h2>
+                <h2 className="text-2xl font-bold text-[#110028] mb-6">Currently Active ({activeJobs.length})</h2>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {activeRides.map((ride, index) => (
+                    {activeJobs.map((job, index) => (
                         <div key={index} className="bg-white p-6 rounded-3xl border border-blue-200 shadow-sm">
                             <div className="flex justify-between items-start mb-4">
                                 <div>
-                                    <h3 className="text-2xl font-bold text-[#110028]">{ride.name}</h3>
+                                    <h3 className="text-2xl font-bold text-[#110028]">{job.name}</h3>
                                     <div className="flex items-center gap-2 mt-1">
                                         <div className="flex text-yellow-400 text-xs">
                                             {[...Array(5)].map((_, i) => (
                                                 <FaStar key={i} className={i < 4 ? "" : "text-gray-300"} />
                                             ))}
                                         </div>
-                                        <span className="text-yellow-400 text-xs font-bold">{ride.rating}</span>
+                                        <span className="text-yellow-400 text-xs font-bold">{job.rating}</span>
                                     </div>
                                     <div className="flex items-center gap-1 mt-1">
                                         <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                                        <span className="text-[10px] text-gray-500 whitespace-nowrap">{ride.status}</span>
+                                        <span className="text-[10px] text-gray-500 whitespace-nowrap">{job.status}</span>
                                     </div>
                                 </div>
                                 <div className="text-right">
-                                    <p className="text-2xl font-bold text-[#110028]">{ride.price}</p>
-                                    <p className="text-xs text-gray-400">{ride.time}</p>
+                                    <p className="text-2xl font-bold text-[#110028]">{job.price}</p>
+                                    <p className="text-xs text-gray-400">{job.time}</p>
                                 </div>
                             </div>
 
@@ -98,7 +98,7 @@ export default function ActiveRides() {
                                     </div>
                                     <div>
                                         <p className="text-sm font-bold text-[#110028]">Pickup</p>
-                                        <p className="text-xs text-gray-500">{ride.pickup}</p>
+                                        <p className="text-xs text-gray-500">{job.pickup}</p>
                                     </div>
                                 </div>
 
@@ -108,12 +108,12 @@ export default function ActiveRides() {
                                     </div>
                                     <div>
                                         <p className="text-sm font-bold text-[#110028]">Dropoff</p>
-                                        <p className="text-xs text-gray-500">{ride.dropoff}</p>
+                                        <p className="text-xs text-gray-500">{job.dropoff}</p>
                                     </div>
                                 </div>
                             </div>
 
-                            <p className="text-xs text-gray-500 mb-6">{ride.distance}</p>
+                            <p className="text-xs text-gray-500 mb-6">{job.distance}</p>
 
                             <div className="flex gap-4">
                                 <button className="flex-1 bg-[#5D7DF3] text-white py-3 rounded-xl font-bold text-sm hover:bg-blue-600 transition-colors">

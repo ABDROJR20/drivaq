@@ -72,7 +72,7 @@ export default function DriverList({ onSelectDriver, onAcceptDriver, selectedDri
             </div>
 
 
-            <div className="space-y-4 pr-2 flex-1">
+            <div className="space-y-4 pr-2 flex-1 overflow-y-auto">
                 {drivers.map((driver) => (
                     <div
                         key={driver.id}
@@ -139,7 +139,7 @@ export default function DriverList({ onSelectDriver, onAcceptDriver, selectedDri
                                 </div>
 
                                 <div className="pt-2">
-                                    <span className="bg-[#5D7DF3] text-white text-[10px] font-bold px-3 py-1.5 rounded-full">
+                                    <span className="bg-[#5D7DF3] text-white text-[10px] font-bold px-3 py-1.5 rounded-full inline-block whitespace-normal text-center leading-tight">
                                         {driver.status}
                                     </span>
                                 </div>

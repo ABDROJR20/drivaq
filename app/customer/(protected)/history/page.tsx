@@ -2,7 +2,7 @@
 
 import { FaStar, FaMapMarkerAlt, FaCalendarAlt, FaClock } from "react-icons/fa";
 
-export default function MyRidesPage() {
+export default function HistoryPage() {
     const rides = [
         {
             id: 1,
@@ -75,8 +75,8 @@ export default function MyRidesPage() {
     return (
         <div className="flex flex-col h-full flex-1">
             <div className="mb-8">
-                <h1 className="text-4xl font-bold text-[#110028] mb-2">My Rides</h1>
-                <p className="text-[#110028] font-medium text-sm">View your complete ride history</p>
+                <h1 className="text-4xl font-bold text-[#110028] mb-2">History</h1>
+                <p className="text-[#110028] font-medium text-sm">View your complete recovery history</p>
             </div>
 
             <div className="flex-1 space-y-4">
@@ -119,7 +119,7 @@ export default function MyRidesPage() {
                         <div className="flex flex-col items-end gap-2 col-span-1 order-2 md:order-none">
                             <span className="text-gray-500 text-sm">Cost</span>
                             <span className="text-2xl font-bold text-[#110028]">{ride.cost}</span>
-                            <span className="px-4 py-1 rounded-full bg-green-500 text-white text-xs font-bold whitespace-nowrap">
+                            <span className="px-4 py-1 rounded-full bg-[#110028] text-white text-xs font-bold whitespace-nowrap">
                                 {ride.status}
                             </span>
                         </div>

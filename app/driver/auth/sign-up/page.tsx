@@ -189,7 +189,7 @@ export default function SignUp() {
             <button
               type="button"
               onClick={handleSignUp}
-              className="w-full bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-2.5 px-4 rounded-xl transition-all shadow-lg shadow-blue-600/20 mt-2 text-sm"
+              className="w-[231px] bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-2.5 px-4 rounded-xl transition-all shadow-lg shadow-blue-600/20 mt-2 text-sm block mx-auto"
             >
               Sign In
             </button>
@@ -230,8 +230,8 @@ export default function SignUp() {
           <div className="relative z-20 w-full h-full flex items-end justify-center pb-10">
             <div className="relative w-[65%] h-[70%] -mr-20 mt-10 translate-y-10 md:mt-32 md:translate-y-24">
               <Image
-                src="/Assets/nissan_juke.png"
-                alt="Nissan Juke"
+                src="/Assets/truck.png"
+                alt="Truck"
                 fill
                 className="object-contain drop-shadow-2xl"
                 priority

@@ -14,7 +14,7 @@ interface CustomSelectProps {
     onChange: (value: string | number) => void;
     options: Option[];
     label: string;
-    iconSrc: string;
+    iconSrc?: string;
     placeholder?: string;
 }
 
@@ -38,25 +38,29 @@ export default function CustomSelect({ value, onChange, options, label, iconSrc,
     return (
         <div className="space-y-3 w-full" ref={containerRef}>
             <label className="flex items-center gap-2 text-base font-bold text-[#110028]">
-                <div className="relative w-5 h-5">
-                    <Image
-                        src={iconSrc}
-                        alt={label}
-                        fill
-                        className="object-contain"
-                    />
-                </div>
+                {iconSrc && (
+                    <div className="relative w-5 h-5">
+                        <Image
+                            src={iconSrc}
+                            alt={label}
+                            fill
+                            className="object-contain"
+                        />
+                    </div>
+                )}
                 {label}
             </label>
             <div className="relative">
-                <div className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 pointer-events-none z-10">
-                    <Image
-                        src={iconSrc}
-                        alt={label}
-                        fill
-                        className="object-contain opacity-40"
-                    />
-                </div>
+                {iconSrc && (
+                    <div className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 pointer-events-none z-10">
+                        <Image
+                            src={iconSrc}
+                            alt={label}
+                            fill
+                            className="object-contain opacity-40"
+                        />
+                    </div>
+                )}
 
                 <div className="absolute right-6 top-1/2 -translate-y-1/2 pointer-events-none z-10 text-gray-400">
                     <FaChevronDown size={12} />
@@ -65,7 +69,7 @@ export default function CustomSelect({ value, onChange, options, label, iconSrc,
                 <button
                     type="button"
                     onClick={() => setIsOpen(!isOpen)}
-                    className="w-full pl-14 pr-12 h-[56px] flex items-center rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] text-left text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 relative transition-all"
+                    className={`w-full ${iconSrc ? "pl-14" : "pl-6"} pr-12 h-[56px] flex items-center rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] text-left text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 relative transition-all`}
                 >
                     <span className="truncate w-full">
                         {(displayValue !== "" && displayValue !== undefined && displayValue !== null) ? displayValue : <span className="text-gray-500">{placeholder || "Select"}</span>}

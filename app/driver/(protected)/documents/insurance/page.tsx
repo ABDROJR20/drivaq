@@ -2,9 +2,21 @@
 
 import { useRouter } from "next/navigation";
 import { FaChevronLeft, FaCamera } from "react-icons/fa";
+import { useState, useRef } from "react";
+import Image from "next/image";
 
 export default function InsurancePage() {
     const router = useRouter();
+    const [image, setImage] = useState<string | null>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            const imageUrl = URL.createObjectURL(file);
+            setImage(imageUrl);
+        }
+    };
 
     return (
         <div className="w-full max-w-4xl mx-auto py-6 font-sans">
@@ -26,9 +38,23 @@ export default function InsurancePage() {
 
             {/* Upload Area */}
             <div className="flex flex-col items-center justify-center mb-12">
-                <div className="w-full max-w-md aspect-[1.6/1] bg-black rounded-3xl flex items-center justify-center cursor-pointer hover:opacity-90 transition-opacity shadow-2xl">
-                    <FaCamera className="text-white text-5xl" />
+                <div
+                    onClick={() => fileInputRef.current?.click()}
+                    className="w-full max-w-md aspect-[1.6/1] bg-black rounded-3xl flex items-center justify-center cursor-pointer hover:opacity-90 transition-opacity shadow-2xl overflow-hidden relative"
+                >
+                    {image ? (
+                        <Image src={image} alt="Insurance Certificate" fill className="object-cover" />
+                    ) : (
+                        <FaCamera className="text-white text-5xl" />
+                    )}
                 </div>
+                <input
+                    type="file"
+                    ref={fileInputRef}
+                    className="hidden"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                />
             </div>
 
             {/* Bottom Actions */}

@@ -91,8 +91,8 @@ export default function LoginPage() {
                     <div className="relative z-20 w-full h-full flex items-end justify-center pb-10">
                         <div className="relative w-[65%] h-[70%] -mr-20 mt-10 translate-y-10 md:mt-32 md:translate-y-24">
                             <Image
-                                src="/Assets/nissan_juke.png"
-                                alt="Nissan Juke"
+                                src="/Assets/truck.png"
+                                alt="Truck"
                                 fill
                                 className="object-contain drop-shadow-2xl"
                                 priority

@@ -23,7 +23,7 @@ export default function ApprovalPage() {
                     Approval in process
                 </h1>
 
-                <p className="text-gray-600 text-sm mb-12">
+                <p className="text-black text-sm mb-12">
                     We're Reviewing your documents
                 </p>
 

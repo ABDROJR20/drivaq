@@ -18,8 +18,8 @@ export default function BookRideForm() {
     });
 
     return (
-        <div className="bg-white p-8 rounded-3xl shadow-sm border border-blue-100 h-full">
-            <h2 className="text-2xl font-bold text-[#110028] mb-6">Book Your Ride</h2>
+        <div className="bg-white p-8 rounded-3xl shadow-sm border border-[#003A86] h-full">
+            <h2 className="text-2xl font-bold text-[#110028] mb-6">Booking</h2>
 
             <form className="space-y-6">
 

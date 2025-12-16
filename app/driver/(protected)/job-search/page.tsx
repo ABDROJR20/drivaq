@@ -6,10 +6,9 @@ import {
     FaSearch,
     FaStar,
     FaMapMarkerAlt,
-    FaClock,
-    FaUser,
+    FaRegClock,
     FaChevronDown,
-    FaChevronRight
+    FaFilter
 } from "react-icons/fa";
 import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
@@ -21,76 +20,88 @@ export default function JobSearch() {
         {
             title: "Downtown to Airport",
             company: "Premium Rides Inc",
-            distance: "1.2 miles",
+            distance: "12 miles",
             time: "35min",
             rating: "4.9",
             pickup: "123 Main Street, Downtown",
             dropoff: "International Airport",
             price: "£24.50",
-            applicants: 3
+            applicants: 3,
+            reg: "44652",
+            vehicleType: "Recovery Truck"
         },
         {
             title: "Downtown to Airport",
             company: "Premium Rides Inc",
-            distance: "1.2 miles",
+            distance: "12 miles",
             time: "35min",
             rating: "4.9",
             pickup: "123 Main Street, Downtown",
             dropoff: "International Airport",
             price: "£24.50",
-            applicants: 3
+            applicants: 3,
+            reg: "44652",
+            vehicleType: "Recovery Truck"
         },
         {
             title: "Downtown to Airport",
             company: "Premium Rides Inc",
-            distance: "1.2 miles",
+            distance: "12 miles",
             time: "35min",
             rating: "4.9",
             pickup: "123 Main Street, Downtown",
             dropoff: "International Airport",
             price: "£24.50",
-            applicants: 3
+            applicants: 3,
+            reg: "44652",
+            vehicleType: "Recovery Truck"
         },
         {
             title: "Downtown to Airport",
             company: "Premium Rides Inc",
-            distance: "1.2 miles",
+            distance: "12 miles",
             time: "35min",
             rating: "4.9",
             pickup: "123 Main Street, Downtown",
             dropoff: "International Airport",
             price: "£24.50",
-            applicants: 3
+            applicants: 3,
+            reg: "44652",
+            vehicleType: "Recovery Truck"
         }
     ];
+
+    // Added a minimal helper for the active vs inactive color logic if needed, 
+    // but hardcoding per user request for now.
 
     return (
         <>
 
-            < h1 className="text-3xl font-bold text-[#110028] mb-6" > Available Jobs</h1 >
+            <h1 className="text-3xl font-bold text-[#110028] mb-6">Available Jobs</h1>
 
 
-            < div className="relative w-full mb-6" >
+            <div className="relative w-full mb-6">
                 <input
                     type="text"
                     placeholder="Search by job title or company"
                     className="w-full pl-12 pr-4 py-4 rounded-xl border-none shadow-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-600"
                 />
                 <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-xl" />
-            </div >
+            </div>
 
 
             <div className="flex flex-wrap items-center gap-4 mb-8 relative">
-                <button className="px-6 py-2 bg-[#5D7DF3] text-white rounded-lg text-sm font-medium flex items-center gap-2">
-                    <Image src="/Assets/mage_dashboard-fill.png" alt="" width={14} height={14} className="brightness-0 invert" />
+                {/* All Jobs */}
+                <button className="px-6 py-3 bg-[#88869b] text-white rounded-xl text-sm font-bold flex items-center gap-2 shadow-sm">
+                    <FaFilter className="text-base" />
                     All Jobs
                 </button>
 
-                {/* Price Filter */}
+                {/* Price Filter - Blue */}
                 <div className="relative">
                     <button
                         onClick={() => setActiveFilter(activeFilter === "Price" ? null : "Price")}
-                        className={`px-6 py-2 ${activeFilter === "Price" ? "bg-[#110028]" : "bg-[#8E8E93]"} text-white rounded-lg text-sm font-medium flex items-center gap-2 transition-colors`}
+                        className={`px-6 py-3 bg-[#5D7DF3] text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-colors shadow-sm`}
                     >
                         Price
                         <FaChevronDown className={`text-xs transition-transform ${activeFilter === "Price" ? "rotate-180" : ""}`} />
@@ -131,7 +142,7 @@ export default function JobSearch() {
                 <div className="relative">
                     <button
                         onClick={() => setActiveFilter(activeFilter === "Location" ? null : "Location")}
-                        className={`px-6 py-2 ${activeFilter === "Location" ? "bg-[#110028]" : "bg-[#8E8E93]"} text-white rounded-lg text-sm font-medium flex items-center gap-2 transition-colors`}
+                        className={`px-6 py-3 bg-[#88869b] text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-colors shadow-sm`}
                     >
                         Location
                         <FaChevronDown className={`text-xs transition-transform ${activeFilter === "Location" ? "rotate-180" : ""}`} />
@@ -168,84 +179,88 @@ export default function JobSearch() {
                 </div>
 
                 {/* Route Filter */}
-                <button className="px-6 py-2 bg-[#8E8E93] text-white rounded-lg text-sm font-medium flex items-center gap-2">
+                <button className="px-6 py-3 bg-[#88869b] text-white rounded-xl text-sm font-bold flex items-center gap-2 shadow-sm">
                     Route
                     <FaChevronDown className="text-xs" />
                 </button>
-            </div >
+            </div>
 
 
-            < p className="text-gray-500 font-medium mb-4" > 6 Jobs available</p >
+            < p className="text-gray-500 font-bold mb-4" > 6 Jobs available</p >
 
 
-            < div className="space-y-4" >
+            <div className="space-y-6">
                 {
                     jobs.map((job, index) => (
-                        <div key={index} className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-                            <div className="flex flex-col md:flex-row justify-between items-start gap-6">
-
-                                {/* Left Content */}
-                                <div className="flex-1 w-full">
+                        <div key={index} className="bg-white p-6 rounded-3xl border border-[#110028] shadow-sm relative overflow-hidden">
+                            {/* Header */}
+                            <div className="flex justify-between items-start mb-6">
+                                <div>
                                     <div className="flex items-center gap-3 mb-1">
-                                        <h3 className="text-xl font-bold text-black">{job.title}</h3>
-                                        <span className="bg-green-500 text-white text-[10px] px-2 py-0.5 rounded-full font-bold uppercase whitespace-nowrap flex-shrink-0">
-                                            In Progress
+                                        <h3 className="text-2xl font-bold text-black">James</h3>
+                                        <span className="bg-[#110028] text-white text-[10px] px-3 py-1 rounded-full font-bold whitespace-nowrap">
+                                            in program
                                         </span>
                                     </div>
-                                    <p className="text-gray-400 text-sm mb-4">{job.company}</p>
+                                    <p className="text-gray-400 text-xs">{job.title}</p>
+                                </div>
+                                <div className="text-right">
+                                    <p className="text-2xl font-bold text-[#110028]">{job.price}</p>
+                                    <p className="text-xs text-gray-400 mb-1">{job.applicants} applicants</p>
+                                    <div className="flex items-center justify-end gap-1 text-yellow-400 text-sm font-bold">
+                                        <FaStar />
+                                        <span>{job.rating}</span>
+                                    </div>
+                                </div>
+                            </div>
 
-                                    {/* Stats */}
-                                    <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-gray-400 text-sm mb-6">
-                                        <div className="flex items-center gap-2">
-                                            <FaMapMarkerAlt />
-                                            <span>{job.distance}</span>
+                            {/* Info Row */}
+                            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-gray-400 text-[10px] md:text-xs mb-8">
+                                <div className="flex items-center gap-1.5">
+                                    <FaMapMarkerAlt className="text-lg" />
+                                    <span>{job.distance}</span>
+                                </div>
+                                <div className="flex items-center gap-1.5">
+                                    <FaRegClock />
+                                    <span>{job.time}</span>
+                                </div>
+                                <span>Reg: {job.reg}</span>
+                                <span>vehicle type: {job.vehicleType}</span>
+                            </div>
+
+                            {/* Bottom Section */}
+                            <div className="flex flex-col md:flex-row justify-between items-end gap-6">
+                                {/* Route Visual */}
+                                <div className="relative pl-2 w-full md:w-auto">
+                                    {/* Connecting Line */}
+                                    <div className="absolute left-[17px] top-4 bottom-7 w-[1px] bg-gray-300" />
+
+                                    {/* Pickup */}
+                                    <div className="flex items-center gap-3 mb-4 relative z-10">
+                                        <div className="w-5 flex justify-center flex-shrink-0">
+                                            <FaMapMarkerAlt className="text-[#FF5F5F] text-lg" />
                                         </div>
-                                        <div className="flex items-center gap-2">
-                                            <FaClock />
-                                            <span>{job.time}</span>
-                                        </div>
-                                        <div className="flex items-center gap-2">
-                                            <FaUser />
-                                            <span>passenger</span>
-                                        </div>
-                                        <div className="flex items-center gap-1 text-yellow-400 font-bold">
-                                            <FaStar />
-                                            <span>{job.rating}</span>
-                                        </div>
+                                        <p className="text-gray-400 text-[10px]">Pickup: {job.pickup}</p>
                                     </div>
 
-
-                                    <div className="relative pl-4 border-l-2 border-dotted border-gray-300 space-y-6 ml-1">
-                                        <div className="relative">
-                                            <div className="absolute -left-[21px] top-1 w-3 h-3 rounded-full bg-red-500 border-2 border-white shadow-sm"></div>
-                                            <p className="text-xs text-gray-400">Pickup: {job.pickup}</p>
+                                    {/* Dropoff */}
+                                    <div className="flex items-center gap-3 relative z-10">
+                                        <div className="w-5 flex justify-center flex-shrink-0">
+                                            <FaMapMarkerAlt className="text-[#FF5F5F] text-lg" />
                                         </div>
-                                        <div className="relative">
-                                            <div className="absolute -left-[21px] top-1 w-3 h-3 rounded-full bg-red-500 border-2 border-white shadow-sm"></div>
-                                            <p className="text-xs text-gray-400">Dropoff: {job.dropoff}</p>
-                                        </div>
+                                        <p className="text-gray-400 text-[10px]">Dropoff: {job.dropoff}</p>
                                     </div>
                                 </div>
 
-
-                                {/* Right Content */}
-                                <div className="flex flex-row items-center justify-between w-full md:flex-col md:w-auto md:h-full gap-4 md:gap-8">
-                                    <div className="text-left md:text-right">
-                                        <p className="text-2xl font-bold text-[#110028]">{job.price}</p>
-                                        <p className="text-xs text-gray-400">{job.applicants} applicants</p>
-                                    </div>
-
-                                    <button className="bg-[#5D7DF3] text-white px-6 py-2 rounded-lg font-medium flex items-center gap-2 hover:bg-blue-600 transition-colors">
-                                        Apply Now
-                                        <FaChevronRight className="text-xs" />
-                                    </button>
-                                </div>
-
+                                {/* Action Button */}
+                                <button className="w-full md:w-auto bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-3 px-8 rounded-xl transition-all shadow-lg shadow-blue-600/20">
+                                    Accept Recovery Job
+                                </button>
                             </div>
                         </div>
                     ))
                 }
-            </div >
+            </div>
 
         </>
     );
