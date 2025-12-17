@@ -8,9 +8,10 @@ interface CustomDatePickerProps {
     value: string;
     onChange: (date: string) => void;
     label: string;
+    iconSrc?: string;
 }
 
-export default function CustomDatePicker({ value, onChange, label }: CustomDatePickerProps) {
+export default function CustomDatePicker({ value, onChange, label, iconSrc = "/Assets/calender.png" }: CustomDatePickerProps) {
     const [isOpen, setIsOpen] = useState(false);
     const [viewDate, setViewDate] = useState(new Date());
     const containerRef = useRef<HTMLDivElement>(null);
@@ -20,7 +21,7 @@ export default function CustomDatePicker({ value, onChange, label }: CustomDateP
         if (value) {
             setViewDate(new Date(value));
         }
-    }, []);
+    }, [value]);
 
     // Close on click outside
     useEffect(() => {
@@ -157,7 +158,7 @@ export default function CustomDatePicker({ value, onChange, label }: CustomDateP
             <label className="flex items-center gap-2 text-base font-bold text-[#110028]">
                 <div className="relative w-5 h-5">
                     <Image
-                        src="/Assets/calender.png"
+                        src={iconSrc}
                         alt="Date"
                         fill
                         className="object-contain"
@@ -168,7 +169,7 @@ export default function CustomDatePicker({ value, onChange, label }: CustomDateP
             <div className="relative">
                 <div className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 pointer-events-none z-10">
                     <Image
-                        src="/Assets/calender.png"
+                        src={iconSrc}
                         alt="Date"
                         fill
                         className="object-contain opacity-40"

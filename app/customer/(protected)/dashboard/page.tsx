@@ -30,7 +30,7 @@ export default function CustomerDashboard() {
                 />
                 <SummaryCard
                     icon={<FaClock />}
-                    title="Hours Traveled"
+                    title="Hours Travelled"
                     value="18.5"
                     iconBgColor="bg-[linear-gradient(135deg,#6359E8_0%,#110028_100%)]"
                 />

@@ -115,20 +115,24 @@ export default function JobSearch() {
                                 onClick={() => setActiveFilter(null)}
                             />
                             {/* Dropdown */}
-                            <div className="fixed sm:absolute top-[30%] sm:top-full left-4 right-4 sm:left-0 sm:right-auto sm:mt-2 sm:w-[300px] bg-white rounded-2xl shadow-xl border border-gray-100 p-4 z-40">
-                                <div className="flex items-center gap-2 mb-4">
-                                    <div className="flex-1 bg-[#E0E7FF] rounded-lg p-2">
-                                        <p className="text-xs text-center mb-1 text-[#110028]">Min</p>
-                                        <p className="text-xs text-center text-gray-500">Dollar</p>
+                            <div className="fixed sm:absolute top-[30%] sm:top-full left-4 right-4 sm:left-0 sm:right-auto sm:mt-2 sm:w-[340px] bg-white rounded-[30px] shadow-xl border-2 border-[#110028] overflow-hidden z-40">
+                                <div className="bg-[#EBEFFF] p-5 flex items-center justify-between">
+                                    <div className="flex items-center gap-2">
+                                        <div className="w-[70px] h-[35px] border border-gray-500 rounded-xl flex items-center justify-center bg-transparent">
+                                            <span className="text-sm text-[#110028]">Min</span>
+                                        </div>
+                                        <span className="text-sm font-medium text-[#110028]">Dollar</span>
                                     </div>
-                                    <div className="flex-1 bg-[#E0E7FF] rounded-lg p-2">
-                                        <p className="text-xs text-center mb-1 text-[#110028]">Max</p>
-                                        <p className="text-xs text-center text-gray-500">Dollar</p>
+                                    <div className="flex items-center gap-2">
+                                        <div className="w-[70px] h-[35px] border border-gray-500 rounded-xl flex items-center justify-center bg-transparent">
+                                            <span className="text-sm text-[#110028]">Max</span>
+                                        </div>
+                                        <span className="text-sm font-medium text-[#110028]">Dollar</span>
                                     </div>
                                 </div>
-                                <div className="space-y-2 max-h-48 overflow-y-auto">
+                                <div className="p-6 pt-4 space-y-1 bg-white max-h-60 overflow-y-auto">
                                     {["100£", "1000£", "10000£", "100000£", "100000£"].map((price, i) => (
-                                        <div key={i} className="px-2 py-1 hover:bg-gray-50 rounded cursor-pointer text-[#110028] text-lg font-medium">
+                                        <div key={i} className="text-xl font-medium text-[#110028] cursor-pointer hover:opacity-70 py-1">
                                             {price}
                                         </div>
                                     ))}
@@ -199,15 +203,15 @@ export default function JobSearch() {
                                     <div className="flex items-center gap-3 mb-1">
                                         <h3 className="text-2xl font-bold text-black">James</h3>
                                         <span className="bg-[#110028] text-white text-[10px] px-3 py-1 rounded-full font-bold whitespace-nowrap">
-                                            in program
+                                            in progress
                                         </span>
                                     </div>
                                     <p className="text-gray-400 text-xs">{job.title}</p>
                                 </div>
-                                <div className="text-right">
+                                <div className="text-center">
                                     <p className="text-2xl font-bold text-[#110028]">{job.price}</p>
                                     <p className="text-xs text-gray-400 mb-1">{job.applicants} applicants</p>
-                                    <div className="flex items-center justify-end gap-1 text-yellow-400 text-sm font-bold">
+                                    <div className="flex items-center justify-center gap-1 text-yellow-400 text-sm font-bold">
                                         <FaStar />
                                         <span>{job.rating}</span>
                                     </div>

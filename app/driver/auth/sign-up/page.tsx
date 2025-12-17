@@ -28,7 +28,8 @@ export default function SignUp() {
   const handleSignUp = () => {
 
     const fullPhoneNumber = `${country.code} ${phoneNumber}`;
-    router.push(`/driver/auth/otp?phone=${encodeURIComponent(fullPhoneNumber)}`);
+    // router.push(`/driver/auth/otp?phone=${encodeURIComponent(fullPhoneNumber)}`);
+    router.push('/driver/auth/login');
   };
 
   return (
@@ -191,7 +192,7 @@ export default function SignUp() {
               onClick={handleSignUp}
               className="w-[231px] bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-2.5 px-4 rounded-xl transition-all shadow-lg shadow-blue-600/20 mt-2 text-sm block mx-auto"
             >
-              Sign In
+              Sign Up
             </button>
 
             <div className="text-center mt-2">

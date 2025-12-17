@@ -45,7 +45,7 @@ export default function LoginPage() {
                                 placeholder="Enter your password"
                             />
                             <div className="flex justify-end pt-2">
-                                <Link href="/driver/auth/forgot-password" className="text-xs font-medium text-blue-500 hover:text-blue-400 transition-colors">
+                                <Link href="/driver/auth/verify-email" className="text-xs font-medium text-blue-500 hover:text-blue-400 transition-colors">
                                     Forgot Password
                                 </Link>
                             </div>
@@ -59,6 +59,15 @@ export default function LoginPage() {
                                 Login
                             </button>
                         </Link>
+
+                        <div className="text-center mt-6">
+                            <p className="text-sm text-gray-400">
+                                Don't have an account?{" "}
+                                <Link href="/driver/auth/sign-up" className="text-blue-500 hover:text-blue-400 font-medium transition-colors">
+                                    Sign Up
+                                </Link>
+                            </p>
+                        </div>
                     </form>
                 </div>
 

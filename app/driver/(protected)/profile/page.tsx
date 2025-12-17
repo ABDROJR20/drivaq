@@ -31,11 +31,13 @@ export default function ProfilePage() {
     };
 
     const menuItems = [
-        "Email",
-        "Referral",
-        "Account Details",
-        "Invite Friend",
-        "Support"
+        { label: "Email", href: null },
+        { label: "Documents", href: "/driver/documents" },
+        { label: "Vehicle Details", href: "/driver/vehicle" },
+        // { label: "Referral", href: null },
+        // { label: "Account Details", href: null },
+        // { label: "Invite Friend", href: null },
+        { label: "Support", href: "/driver/how-it-works" }
     ];
 
     return (
@@ -91,10 +93,14 @@ export default function ProfilePage() {
 
                 <div className="w-full space-y-1 mb-12">
                     {menuItems.map((item, index) => (
-                        <div key={index} className="group cursor-pointer">
+                        <div
+                            key={index}
+                            className="group cursor-pointer"
+                            onClick={() => item.href && router.push(item.href)}
+                        >
                             <div className="flex justify-between items-center py-3 px-2">
-                                <span className="text-gray-700 font-medium text-sm">{item}</span>
-                                <FaChevronRight className="text-black text-xs" />
+                                <span className={`text-gray-700 font-medium text-sm ${item.href ? 'group-hover:text-[#5D7DF3] transition-colors' : ''}`}>{item.label}</span>
+                                <FaChevronRight className={`text-black text-xs ${item.href ? 'group-hover:text-[#5D7DF3] transition-colors' : ''}`} />
                             </div>
 
                             <div className="h-[1px] w-full bg-[#5D7DF3]" />

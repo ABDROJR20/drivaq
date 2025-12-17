@@ -62,58 +62,59 @@ export default function DriverDashboard() {
 
                 <div className="space-y-6">
                     {[1, 2, 3].map((job, index) => (
-                        <div key={index} className="bg-white p-6 rounded-3xl border border-[#110028] shadow-sm relative overflow-hidden">
-                            {/* Top Header */}
-                            <div className="flex justify-between items-start mb-6">
-                                <div>
+                        <div key={index} className="bg-white p-6 rounded-3xl border border-[#110028] shadow-sm relative overflow-hidden flex items-center justify-between">
+                            {/* Left Content */}
+                            <div className="flex-1">
+                                <div className="mb-6">
                                     <h3 className="text-2xl font-bold text-black mb-1">James</h3>
                                     <p className="text-gray-400 text-xs">Downtown to Airport</p>
                                 </div>
-                                <div className="text-right">
-                                    <p className="text-2xl font-bold text-[#110028]">£24.50</p>
-                                    <div className="flex items-center justify-end gap-1 text-yellow-400 text-sm font-bold">
-                                        <FaStar />
-                                        <span>4.9</span>
+
+                                {/* Info Row */}
+                                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-gray-400 text-[10px] md:text-xs mb-8">
+                                    <div className="flex items-center gap-1.5">
+                                        <FaMapMarkerAlt className="text-lg" />
+                                        <span>12 miles</span>
+                                    </div>
+                                    <div className="flex items-center gap-1.5">
+                                        <FaRegClock />
+                                        <span>35min</span>
+                                    </div>
+                                    <span>Reg: 44652</span>
+                                    <span>vehicle type: Recovery Truck</span>
+                                </div>
+
+                                {/* Route Visual */}
+                                <div className="relative pl-2">
+                                    {/* Connecting Line */}
+                                    <div className="absolute left-[17px] top-4 bottom-7 w-[1px] bg-gray-300" />
+
+                                    {/* Pickup */}
+                                    <div className="flex items-center gap-3 mb-4 relative z-10">
+                                        <div className="w-5 flex justify-center flex-shrink-0">
+                                            <FaMapMarkerAlt className="text-[#FF5F5F] text-lg" />
+                                        </div>
+                                        <p className="text-gray-400 text-[10px]">Pickup: 123 Main Street, Downtown</p>
+                                    </div>
+
+                                    {/* Dropoff */}
+                                    <div className="flex items-center gap-3 relative z-10">
+                                        <div className="w-5 flex justify-center flex-shrink-0">
+                                            <FaMapMarkerAlt className="text-[#FF5F5F] text-lg" />
+                                        </div>
+                                        <p className="text-gray-400 text-[10px]">Dropoff: International Airport</p>
                                     </div>
                                 </div>
                             </div>
 
-                            {/* Info Row */}
-                            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-gray-400 text-[10px] md:text-xs mb-8">
-                                <div className="flex items-center gap-1.5">
-                                    <FaMapMarkerAlt className="text-lg" />
-                                    <span>12 miles</span>
-                                </div>
-                                <div className="flex items-center gap-1.5">
-                                    <FaRegClock />
-                                    <span>35min</span>
-                                </div>
-                                <span>Reg: 44652</span>
-                                <span>vehicle type: Recovery Truck</span>
-                            </div>
-
-                            {/* Route Visual */}
-                            <div className="relative pl-2">
-                                {/* Connecting Line */}
-                                <div className="absolute left-[17px] top-4 bottom-7 w-[1px] bg-gray-300" />
-
-                                {/* Pickup */}
-                                <div className="flex items-center gap-3 mb-4 relative z-10">
-                                    <div className="w-5 flex justify-center flex-shrink-0">
-                                        <FaMapMarkerAlt className="text-[#FF5F5F] text-lg" />
-                                    </div>
-                                    <p className="text-gray-400 text-[10px]">Pickup: 123 Main Street, Downtown</p>
-                                </div>
-
-                                {/* Dropoff */}
-                                <div className="flex items-center gap-3 relative z-10">
-                                    <div className="w-5 flex justify-center flex-shrink-0">
-                                        <FaMapMarkerAlt className="text-[#FF5F5F] text-lg" />
-                                    </div>
-                                    <p className="text-gray-400 text-[10px]">Dropoff: International Airport</p>
+                            {/* Right Content - Price & Rating */}
+                            <div className="text-center pl-6">
+                                <p className="text-2xl font-bold text-[#110028]">£24.50</p>
+                                <div className="flex items-center justify-center gap-1 text-yellow-400 text-sm font-bold mt-1">
+                                    <FaStar />
+                                    <span>4.9</span>
                                 </div>
                             </div>
-
                         </div>
                     ))}
                 </div>

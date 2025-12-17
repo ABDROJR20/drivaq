@@ -61,7 +61,7 @@ export default function SubscriptionManagement() {
                             />
                         </div>
                         <div>
-                            <p className="text-sm font-bold text-[#110028] mb-0.5">{stat.title}</p>
+                            <p className="text-sm font-bold text-[#110028] mb-0.5 leading-tight w-min">{stat.title}</p>
                             <p className="text-lg font-bold text-[#110028]">{stat.value}</p>
                         </div>
                     </div>

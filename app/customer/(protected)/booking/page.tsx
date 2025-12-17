@@ -61,7 +61,7 @@ export default function BookingPage() {
         { value: "other", label: "Other" },
     ];
 
-    // Generate simple time options
+
     const timeOptions = Array.from({ length: 48 }).map((_, i) => {
         const h = Math.floor(i / 2);
         const m = i % 2 === 0 ? "00" : "30";
@@ -169,14 +169,14 @@ export default function BookingPage() {
                 onAllow={(type) => {
                     console.log("Allowed location:", type);
                     setShowLocationPermission(false);
-                    // Could auto-fill location here if logic existed
+
                 }}
             />
 
 
             <div className="mb-4 md:mb-8">
                 <h1 className="text-2xl md:text-4xl font-bold text-[#110028] mb-2">{currentStep === 5 ? "Choose A Driver" : "Book a Recovery Vehicle"}</h1>
-                <p className="text-[#110028] font-medium text-xs md:text-sm">Book a job and get where you need to go</p>
+                <p className="text-[#110028] font-medium text-xs md:text-sm">Book a ride and get where you need to go</p>
             </div>
 
             <div className="flex-1 relative mt-8">
@@ -192,7 +192,7 @@ export default function BookingPage() {
                             </h2>
 
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                                {/* Left: Inputs */}
+
                                 <div className="space-y-6 min-h-[450px] flex flex-col justify-center border border-[#003A86] rounded-3xl p-6">
                                     <div className="space-y-3">
                                         <label className="block text-base font-bold text-[#110028]">Pickup Location</label>
@@ -250,13 +250,14 @@ export default function BookingPage() {
                                     label="Date"
                                     value={formData.date}
                                     onChange={(date) => setFormData({ ...formData, date })}
+                                    iconSrc="/Assets/date-icon.png"
                                 />
                                 <CustomSelect
                                     label="Time"
                                     value={formData.time}
                                     onChange={(time) => setFormData({ ...formData, time: time as string })}
                                     options={timeOptions}
-                                    iconSrc="/Assets/tabler_clock.png"
+                                    iconSrc="/Assets/time-line.png"
                                     placeholder="Select time"
                                 />
                             </div>
