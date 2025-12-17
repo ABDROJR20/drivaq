@@ -1,8 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 interface SidebarProps {
     isOpen?: boolean;
@@ -11,6 +10,7 @@ interface SidebarProps {
 
 export default function AdminSidebar({ isOpen, onClose }: SidebarProps) {
     const pathname = usePathname();
+    const router = useRouter();
 
     const isActive = (path: string) => pathname === path;
 
@@ -81,7 +81,7 @@ export default function AdminSidebar({ isOpen, onClose }: SidebarProps) {
 
                     <nav className="flex-1 space-y-2">
                         {menuItems.map((item) => (
-                            <Link href={item.path} key={item.path}>
+                            <div key={item.path} onClick={() => router.push(item.path)}>
                                 <div
                                     className={`flex items-center gap-4 px-4 py-4 rounded-xl cursor-pointer transition-all group ${isActive(item.path)
                                         ? "bg-white text-[#110028] shadow-lg"
@@ -101,7 +101,7 @@ export default function AdminSidebar({ isOpen, onClose }: SidebarProps) {
                                         {item.name}
                                     </span>
                                 </div>
-                            </Link>
+                            </div>
                         ))}
                     </nav>
 

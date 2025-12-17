@@ -126,9 +126,24 @@ export default function CustomDatePicker({ value, onChange, label, iconSrc = "/A
                 >
                     <FaChevronLeft size={14} />
                 </button>
-                <h3 className="text-lg font-bold text-[#110028]">
-                    {monthNames[viewDate.getMonth()]} {viewDate.getFullYear()}
-                </h3>
+                <div className="flex items-center gap-2">
+                    <span className="text-lg font-bold text-[#110028]">{monthNames[viewDate.getMonth()]}</span>
+                    <select
+                        value={viewDate.getFullYear()}
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={(e) => {
+                            const newDate = new Date(viewDate);
+                            newDate.setFullYear(parseInt(e.target.value));
+                            setViewDate(newDate);
+                        }}
+                        className="text-lg font-bold text-[#110028] bg-transparent border-none cursor-pointer focus:ring-0 p-0 appearance-none hover:text-blue-600 transition-colors"
+                        style={{ textAlignLast: 'center' }}
+                    >
+                        {Array.from({ length: 110 }, (_, i) => new Date().getFullYear() - 80 + i).map(year => (
+                            <option key={year} value={year}>{year}</option>
+                        ))}
+                    </select>
+                </div>
                 <button
                     onClick={(e) => { e.stopPropagation(); handleNextMonth(); }}
                     className="p-2 hover:bg-gray-100 rounded-full text-gray-600 transition-colors"
@@ -196,7 +211,7 @@ export default function CustomDatePicker({ value, onChange, label, iconSrc = "/A
                         </div>
 
                         {/* Desktop Dropdown */}
-                        <div className="hidden lg:block absolute bottom-full left-0 mb-2 z-[99] w-[320px] bg-white rounded-2xl shadow-2xl border border-gray-100 p-5 animate-in fade-in zoom-in-95 duration-200">
+                        <div className="hidden lg:block absolute top-full left-0 mt-2 z-[99] w-[320px] bg-white rounded-2xl shadow-2xl border border-gray-100 p-5 animate-in fade-in zoom-in-95 duration-200">
                             <CalendarContent />
                         </div>
                     </>

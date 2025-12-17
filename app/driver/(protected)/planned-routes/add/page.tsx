@@ -3,6 +3,9 @@
 import React, { useState } from "react";
 import { FaMapMarkerAlt, FaRegCalendarAlt, FaRegClock } from "react-icons/fa";
 
+import CustomDatePicker from "@/components/book-ride/CustomDatePicker";
+import CustomSelect from "@/components/book-ride/CustomSelect";
+
 export default function AddNewRoutePage() {
     const [formData, setFormData] = useState({
         fromLocation: "",
@@ -12,6 +15,14 @@ export default function AddNewRoutePage() {
         time: "",
         returnLoad: null as boolean | null
     });
+
+    const timeOptions = Array.from({ length: 48 }).map((_, i) => {
+        const h = Math.floor(i / 2);
+        const m = i % 2 === 0 ? "00" : "30";
+        const time = `${h.toString().padStart(2, "0")}:${m}`;
+        return { value: time, label: time };
+    });
+
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -65,64 +76,35 @@ export default function AddNewRoutePage() {
                 {/* Dates Row */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     {/* Start Date */}
-                    <div className="flex flex-col gap-2">
-                        <div className="flex items-center gap-2">
-                            <FaRegCalendarAlt className="text-xl" />
-                            <label className="text-black font-bold text-lg">Start Date</label>
-                        </div>
-                        <div className="relative">
-                            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
-                                <FaRegCalendarAlt />
-                            </div>
-                            <input
-                                type="date"
-                                name="startDate"
-                                value={formData.startDate}
-                                onChange={handleChange}
-                                className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-xl pl-12 pr-4 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-400"
-                            />
-                        </div>
+                    <div className="w-full">
+                        <CustomDatePicker
+                            label="Start Date"
+                            value={formData.startDate}
+                            onChange={(date) => setFormData({ ...formData, startDate: date })}
+                            iconSrc="/Assets/date-icon.png"
+                        />
                     </div>
-
                     {/* End Date */}
-                    <div className="flex flex-col gap-2">
-                        <div className="flex items-center gap-2">
-                            <FaRegCalendarAlt className="text-xl" />
-                            <label className="text-black font-bold text-lg">End Date</label>
-                        </div>
-                        <div className="relative">
-                            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
-                                <FaRegCalendarAlt />
-                            </div>
-                            <input
-                                type="date"
-                                name="endDate"
-                                value={formData.endDate}
-                                onChange={handleChange}
-                                className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-xl pl-12 pr-4 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-400"
-                            />
-                        </div>
+                    <div className="w-full">
+                        <CustomDatePicker
+                            label="End Date"
+                            value={formData.endDate}
+                            onChange={(date) => setFormData({ ...formData, endDate: date })}
+                            iconSrc="/Assets/date-icon.png"
+                        />
                     </div>
                 </div>
 
                 {/* Time Row */}
-                <div className="flex flex-col gap-2">
-                    <div className="flex items-center gap-2">
-                        <FaRegClock className="text-xl" />
-                        <label className="text-black font-bold text-lg">Time</label>
-                    </div>
-                    <div className="relative">
-                        <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
-                            <FaRegClock />
-                        </div>
-                        <input
-                            type="time"
-                            name="time"
-                            value={formData.time}
-                            onChange={handleChange}
-                            className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-xl pl-12 pr-4 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-400"
-                        />
-                    </div>
+                <div className="w-full">
+                    <CustomSelect
+                        label="Time"
+                        value={formData.time}
+                        onChange={(value) => setFormData({ ...formData, time: value as string })}
+                        options={timeOptions}
+                        iconSrc="/Assets/time-line.png"
+                        placeholder="Select time"
+                    />
                 </div>
 
                 {/* Return Loads Question */}

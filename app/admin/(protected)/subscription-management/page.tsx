@@ -46,7 +46,7 @@ export default function SubscriptionManagement() {
             {/* Stats Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {stats.map((stat, index) => (
-                    <div key={index} className="bg-white rounded-[20px] p-5 flex items-center gap-4 shadow-sm border border-gray-100">
+                    <div key={index} className="bg-white rounded-[20px] p-5 flex items-center gap-2 shadow-sm border border-gray-100">
                         <div
                             className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0"
                             style={{ background: "linear-gradient(147.84deg, #6359E8 7.16%, #110028 92.84%)" }}
@@ -61,7 +61,7 @@ export default function SubscriptionManagement() {
                             />
                         </div>
                         <div>
-                            <p className="text-sm font-bold text-[#110028] mb-0.5 leading-tight w-min">{stat.title}</p>
+                            <p className="text-xs font-bold text-[#110028] mb-0.5 whitespace-nowrap">{stat.title}</p>
                             <p className="text-lg font-bold text-[#110028]">{stat.value}</p>
                         </div>
                     </div>

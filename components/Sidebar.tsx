@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
@@ -89,13 +88,13 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
     return (
         <>
-            {/* Mobile Overlay */}
+            
             <div
                 className={`fixed inset-0 z-40 bg-black/50 transition-opacity lg:hidden ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
                 onClick={onClose}
             />
 
-            {/* Sidebar */}
+       
             <div className={`
                 fixed inset-y-0 left-0 z-50 w-72 bg-[#110028] text-white flex flex-col transition-transform duration-300
                 lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:shrink-0
@@ -133,7 +132,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                                                 toggleExpand(item.name);
                                                 if (item.path) router.push(item.path);
                                             }}
-                                            className={`flex items-center justify-between px-4 py-3 rounded-xl cursor-pointer transition-colors ${expandedItems.includes(item.name) || (item.path && isActive(item.path))
+                                            className={`flex items-center justify-between px-4 py-3 rounded-xl cursor-pointer transition-colors ${item.path && isActive(item.path)
                                                 ? "bg-[#EBEFFF] text-[#110028]"
                                                 : "text-white/70 hover:text-white hover:bg-white/10"
                                                 }`}
@@ -145,10 +144,10 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                                                             src={item.icon}
                                                             alt={item.name}
                                                             fill
-                                                            className={`object-contain ${expandedItems.includes(item.name) || (item.path && isActive(item.path)) ? "brightness-0" : "brightness-0 invert"}`}
+                                                            className={`object-contain ${item.path && isActive(item.path) ? "brightness-0" : "brightness-0 invert"}`}
                                                         />
                                                     ) : item.iconComponent ? (
-                                                        <span className={expandedItems.includes(item.name) || (item.path && isActive(item.path)) ? "text-[#110028]" : "text-white"}>
+                                                        <span className={item.path && isActive(item.path) ? "text-[#110028]" : "text-white"}>
                                                             {item.iconComponent}
                                                         </span>
                                                     ) : null}
@@ -165,7 +164,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                                             <div className="pl-4 pr-1 space-y-3 pt-2 pb-4">
                                                 {item.children.map((child, idx) => (
                                                     <div key={idx}>
-                                                        <Link href={child.path || "#"}>
+                                                        <div onClick={() => router.push(child.path || "#")}>
                                                             <div className={`flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer transition-colors ${isActive(child.path)
                                                                 ? "bg-[#5D7DF3] text-white font-bold shadow-sm"
                                                                 : "text-white/70 hover:text-white hover:bg-white/10 font-medium"
@@ -184,7 +183,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                                                                 )}
                                                                 <span className="text-sm">{child.name}</span>
                                                             </div>
-                                                        </Link>
+                                                        </div>
                                                     </div>
                                                 ))}
                                             </div>
@@ -192,7 +191,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                                     </div>
                                 ) : (
                                     // Regular Item
-                                    <Link href={item.path || "#"}>
+                                    <div onClick={() => router.push(item.path || "#")}>
                                         <div
                                             className={`flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer transition-colors ${isActive(item.path)
                                                 ? "bg-white text-[#110028] shadow-lg text-black"
@@ -218,7 +217,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                                                 {item.name}
                                             </span>
                                         </div>
-                                    </Link>
+                                    </div>
                                 )}
                             </div>
                         ))}
