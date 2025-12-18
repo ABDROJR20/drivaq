@@ -14,6 +14,11 @@ export default function AdminSidebar({ isOpen, onClose }: SidebarProps) {
 
     const isActive = (path: string) => pathname === path;
 
+    const handleNavigation = (path: string) => {
+        router.push(path);
+        if (onClose) onClose();
+    };
+
     const menuItems = [
         {
             name: "Admin dashboard",
@@ -81,7 +86,7 @@ export default function AdminSidebar({ isOpen, onClose }: SidebarProps) {
 
                     <nav className="flex-1 space-y-2">
                         {menuItems.map((item) => (
-                            <div key={item.path} onClick={() => router.push(item.path)}>
+                            <div key={item.path} onClick={() => handleNavigation(item.path)}>
                                 <div
                                     className={`flex items-center gap-4 px-4 py-4 rounded-xl cursor-pointer transition-all group ${isActive(item.path)
                                         ? "bg-white text-[#110028] shadow-lg"

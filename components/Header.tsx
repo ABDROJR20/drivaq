@@ -20,7 +20,7 @@ export default function Header({
     const { user } = useUser();
     const pathname = usePathname();
 
-    const isStatusToggleVisible = showStatusToggle && !pathname?.startsWith('/admin');
+    const isStatusToggleVisible = showStatusToggle && !pathname?.startsWith('/admin') && !pathname?.startsWith('/customer');
 
     return (
 

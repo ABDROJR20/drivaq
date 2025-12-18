@@ -34,6 +34,13 @@ export default function CustomerSidebar({ isOpen, onClose }: SidebarProps) {
 
     const isActive = (path?: string) => path ? pathname === path : false;
 
+    const handleNavigation = (path?: string) => {
+        if (path) {
+            router.push(path);
+            if (onClose) onClose();
+        }
+    };
+
     const navItems: NavItem[] = [
         {
             name: "Dashboard",
@@ -122,7 +129,7 @@ export default function CustomerSidebar({ isOpen, onClose }: SidebarProps) {
                                         <div
                                             onClick={() => {
                                                 toggleExpand(item.name);
-                                                if (item.path) router.push(item.path);
+                                                handleNavigation(item.path);
                                             }}
                                             className={`flex items-center justify-between px-4 py-3 rounded-xl cursor-pointer transition-colors ${item.path && isActive(item.path)
                                                 ? "bg-[#EBEFFF] text-[#110028]"
@@ -156,7 +163,7 @@ export default function CustomerSidebar({ isOpen, onClose }: SidebarProps) {
                                             <div className="pl-4 pr-1 space-y-3 pt-2 pb-4">
                                                 {item.children.map((child, idx) => (
                                                     <div key={idx}>
-                                                        <div onClick={() => router.push(child.path || "#")}>
+                                                        <div onClick={() => handleNavigation(child.path)}>
                                                             <div className={`flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer transition-colors ${isActive(child.path)
                                                                 ? "bg-[#5D7DF3] text-white font-bold shadow-sm"
                                                                 : "text-white/70 hover:text-white hover:bg-white/10 font-medium"
@@ -183,7 +190,7 @@ export default function CustomerSidebar({ isOpen, onClose }: SidebarProps) {
                                     </div>
                                 ) : (
                                     // Regular Item
-                                    <div onClick={() => router.push(item.path || "#")}>
+                                    <div onClick={() => handleNavigation(item.path)}>
                                         <div
                                             className={`flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer transition-colors ${isActive(item.path)
                                                 ? "bg-white text-[#110028] shadow-lg text-black"
