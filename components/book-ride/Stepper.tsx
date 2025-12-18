@@ -11,8 +11,7 @@ const steps = [
     { id: 2, label: "Schedule" },
     { id: 3, label: "Details" },
     { id: 4, label: "Vehicle details" },
-    { id: 5, label: "Choose Driver" },
-    { id: 6, label: "Confirm" },
+    { id: 5, label: "Confirm" },
 ];
 
 export default function Stepper({ currentStep }: StepperProps) {

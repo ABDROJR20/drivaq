@@ -10,7 +10,5 @@ export default defineConfig({
   },
   datasource: {
     url: process.env["DATABASE_URL"],
-    // @ts-expect-error directUrl is not yet in the types but might be supported or needed
-    directUrl: process.env["DIRECT_URL"],
   },
 });

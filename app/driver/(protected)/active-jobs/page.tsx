@@ -1,33 +1,23 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import { FaStar } from "react-icons/fa";
-import Sidebar from "@/components/Sidebar";
-import Header from "@/components/Header";
 
 export default function ActiveJobs() {
-    const activeJobs = [
-        {
-            name: "Sarah M.",   
-            rating: "4.9",
-            price: "£28.50",
-            time: "38 min",
-            pickup: "123 Main St",
-            dropoff: "Airport Terminal 2",
-            distance: "24.5 km",
-            status: "Online"
-        },
-        {
-            name: "Sarah M.",
-            rating: "4.9",
-            price: "£28.50",
-            time: "38 min",
-            pickup: "123 Main St",
-            dropoff: "Airport Terminal 2",
-            distance: "24.5 km",
-            status: "Online"
-        }
-    ];
+    const [activeJobs, setActiveJobs] = useState<any[]>([]);
+
+    useEffect(() => {
+        const loadJobs = () => {
+            if (typeof window !== 'undefined') {
+                const storedJobs = localStorage.getItem('acceptedJobs');
+                if (storedJobs) {
+                    setActiveJobs(JSON.parse(storedJobs));
+                }
+            }
+        };
+        loadJobs();
+    }, []);
 
     const incomingRequests = [
         {
@@ -52,14 +42,10 @@ export default function ActiveJobs() {
 
     return (
         <>
-
-
-
             <div className="mb-8">
                 <h1 className="text-3xl font-bold text-[#110028] mb-1">Active Jobs & Requests</h1>
                 <p className="text-black text-sm">Manage your current Jobs and incoming requests</p>
             </div>
-
 
             <div className="mb-12">
                 <h2 className="text-2xl font-bold text-[#110028] mb-6">Currently Active ({activeJobs.length})</h2>
@@ -68,7 +54,7 @@ export default function ActiveJobs() {
                         <div key={index} className="bg-white p-6 rounded-3xl border border-blue-200 shadow-sm">
                             <div className="flex justify-between items-start mb-4">
                                 <div>
-                                    <h3 className="text-2xl font-bold text-[#110028]">{job.name}</h3>
+                                    <h3 className="text-2xl font-bold text-[#110028]">{job.company || job.title}</h3>
                                     <div className="flex items-center gap-2 mt-1">
                                         <div className="flex text-yellow-400 text-xs">
                                             {[...Array(5)].map((_, i) => (
@@ -94,7 +80,7 @@ export default function ActiveJobs() {
 
                                 <div className="flex items-start gap-3">
                                     <div className="relative w-5 h-5 flex-shrink-0 mt-0.5">
-                                        <Image src="/Assets/location black.png" alt="Pickup" fill className="object-contain" />
+                                        <Image src="/Assets/location black.png" alt="Pickup" width={20} height={20} className="object-contain" />
                                     </div>
                                     <div>
                                         <p className="text-sm font-bold text-[#110028]">Pickup</p>
@@ -104,7 +90,7 @@ export default function ActiveJobs() {
 
                                 <div className="flex items-start gap-3">
                                     <div className="relative w-5 h-5 flex-shrink-0 mt-0.5">
-                                        <Image src="/Assets/location red.png" alt="Dropoff" fill className="object-contain" />
+                                        <Image src="/Assets/location red.png" alt="Dropoff" width={20} height={20} className="object-contain" />
                                     </div>
                                     <div>
                                         <p className="text-sm font-bold text-[#110028]">Dropoff</p>
@@ -127,7 +113,6 @@ export default function ActiveJobs() {
                     ))}
                 </div>
             </div>
-
 
             <div>
                 <h2 className="text-2xl font-bold text-[#110028] mb-6">Incoming Requests ({incomingRequests.length})</h2>
@@ -158,7 +143,7 @@ export default function ActiveJobs() {
 
                                 <div className="flex items-start gap-3">
                                     <div className="relative w-5 h-5 flex-shrink-0 mt-0.5">
-                                        <Image src="/Assets/location black.png" alt="Pickup" fill className="object-contain" />
+                                        <Image src="/Assets/location black.png" alt="Pickup" width={20} height={20} className="object-contain" />
                                     </div>
                                     <div>
                                         <p className="text-sm font-bold text-[#110028]">Pickup</p>
@@ -168,7 +153,7 @@ export default function ActiveJobs() {
 
                                 <div className="flex items-start gap-3">
                                     <div className="relative w-5 h-5 flex-shrink-0 mt-0.5">
-                                        <Image src="/Assets/location red.png" alt="Dropoff" fill className="object-contain" />
+                                        <Image src="/Assets/location red.png" alt="Dropoff" width={20} height={20} className="object-contain" />
                                     </div>
                                     <div>
                                         <p className="text-sm font-bold text-[#110028]">Dropoff</p>
@@ -191,7 +176,6 @@ export default function ActiveJobs() {
                     ))}
                 </div>
             </div>
-
         </>
     );
 }

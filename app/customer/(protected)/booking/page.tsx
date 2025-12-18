@@ -71,7 +71,7 @@ export default function BookingPage() {
 
 
     const handleNext = () => {
-        if (currentStep < 6) {
+        if (currentStep < 5) {
             setCurrentStep(currentStep + 1);
         }
     };
@@ -144,10 +144,13 @@ export default function BookingPage() {
         );
     }
 
-    if (showOnTheWay && selectedDriver) {
+    if (showOnTheWay) {  // removed selectedDriver check as we might fake it or skip selection
+        // mocking selected driver for "On The Way" since we skipped selection
+        const mockDriver = selectedDriver || { name: "Mock Driver", id: 999 };
+
         return (
             <DriverOnTheWay
-                driver={selectedDriver}
+                driver={mockDriver}
                 pickup={formData.pickup || "abc"}
                 dropoff={formData.dropoff || "abc"}
                 fare="18.50"
@@ -175,7 +178,7 @@ export default function BookingPage() {
 
 
             <div className="mb-4 md:mb-8">
-                <h1 className="text-2xl md:text-4xl font-bold text-[#110028] mb-2">{currentStep === 5 ? "Choose A Driver" : "Book a Recovery Vehicle"}</h1>
+                <h1 className="text-2xl md:text-4xl font-bold text-[#110028] mb-2">Book a Recovery Vehicle</h1>
                 <p className="text-[#110028] font-medium text-xs md:text-sm">Book a ride and get where you need to go</p>
             </div>
 
@@ -446,34 +449,8 @@ export default function BookingPage() {
                     )}
 
 
-                    {currentStep === 5 && (
-                        <div className="flex flex-col gap-6 h-[600px] w-full overflow-hidden">
-                            {/* <h2 className="text-2xl md:text-3xl font-bold text-[#110028]">Choose A Driver</h2> */}
-                            <div className="flex flex-col md:flex-row gap-6 flex-1 min-h-0">
-                                <div className={`${selectedDriver ? 'hidden md:block w-full md:w-1/3' : 'w-full'} transition-all duration-300 h-full`}>
-                                    <DriverList
-                                        onSelectDriver={setSelectedDriver}
-                                        onAcceptDriver={(driver) => {
-                                            setSelectedDriver(driver);
-                                            setCurrentStep(6);
-                                        }}
-                                        selectedDriverId={selectedDriver?.id}
-                                    />
-                                </div>
-                                {selectedDriver && (
-                                    <div className="flex-1 min-w-0 h-full">
-                                        <DriverDetail
-                                            driver={selectedDriver}
-                                            onClose={() => setSelectedDriver(null)}
-                                            onBook={() => setCurrentStep(6)}
-                                        />
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    )}
 
-                    {currentStep === 6 && (
+                    {currentStep === 5 && (
                         <div className="flex flex-col gap-6">
                             <h2 className="text-2xl md:text-3xl font-bold text-[#110028]">Confirm Your Booking</h2>
                             <div className="border border-[#5D7DF3] rounded-3xl p-8 md:p-12 space-y-6 bg-[#EBEFFF]/50">
@@ -505,15 +482,15 @@ export default function BookingPage() {
                         >
                             Back
                         </button>
-                        {currentStep !== 5 && (
-                            <button
-                                type="button"
-                                onClick={currentStep === 6 ? () => setShowOnTheWay(true) : handleNext}
-                                className="w-1/2 py-3.5 rounded-xl bg-[#5D7DF3] text-white font-bold hover:bg-blue-600 transition-colors shadow-lg shadow-blue-500/20"
-                            >
-                                {currentStep === 6 ? "Confirm" : "Next"}
-                            </button>
-                        )}
+
+                        <button
+                            type="button"
+                            onClick={currentStep === 5 ? () => setShowOnTheWay(true) : handleNext}
+                            className="w-1/2 py-3.5 rounded-xl bg-[#5D7DF3] text-white font-bold hover:bg-blue-600 transition-colors shadow-lg shadow-blue-500/20"
+                        >
+                            {currentStep === 5 ? "Confirm" : "Next"}
+                        </button>
+
                     </div>
                 </div>
             </div>
