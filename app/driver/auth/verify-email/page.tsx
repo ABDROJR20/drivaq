@@ -2,9 +2,43 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "react-hot-toast";
 
 export default function VerifyEmail() {
+    const router = useRouter();
+    const [email, setEmail] = useState("");
+    const [loading, setLoading] = useState(false);
+
+    const handleVerifySync = async () => {
+        if (!email) {
+            toast.error("Please enter email address");
+            return;
+        }
+
+        setLoading(true);
+        try {
+            const res = await fetch("/api/auth/send-otp", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email }),
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+                toast.success("OTP sent to your email!");
+                router.push(`/driver/auth/otp?email=${encodeURIComponent(email)}`);
+            } else {
+                toast.error(data.message || "Failed to send OTP");
+            }
+        } catch (error) {
+            toast.error("Something went wrong");
+        } finally {
+            setLoading(false);
+        }
+    };
     return (
         <div className="min-h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#110028]">
 
@@ -36,6 +70,8 @@ export default function VerifyEmail() {
                                 type="email"
                                 className="w-full px-0 py-2 bg-transparent border-b border-blue-600/50 focus:border-blue-500 text-white outline-none transition-all text-sm placeholder-transparent"
                                 placeholder="Email Address"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
                             />
                         </div>
 
@@ -43,7 +79,9 @@ export default function VerifyEmail() {
                         <div className="pt-4">
                             <button
                                 type="button"
-                                className="w-full bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-3 px-4 rounded-xl transition-all shadow-lg shadow-blue-600/20 text-sm"
+                                onClick={handleVerifySync}
+                                disabled={loading}
+                                className="w-full bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-3 px-4 rounded-xl transition-all shadow-lg shadow-blue-600/20 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 Verify Email
                             </button>

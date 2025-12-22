@@ -2,16 +2,58 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, useRef, useEffect } from "react";
+import { toast } from "react-hot-toast";
 
 function OTPContent() {
     const searchParams = useSearchParams();
-    const phone = searchParams.get("phone") || "+44 456789";
+    const router = useRouter();
+    const email = searchParams.get("email") || "";
+    // const phone = searchParams.get("phone") || "+44 456789";
 
 
     const [otp, setOtp] = useState(["", "", "", "", "", ""]);
     const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+    const [loading, setLoading] = useState(false);
+    const [timeLeft, setTimeLeft] = useState(60);
+
+    useEffect(() => {
+        if (timeLeft <= 0) return;
+
+        const intervalId = setInterval(() => {
+            setTimeLeft((prev) => prev - 1);
+        }, 1000);
+
+        return () => clearInterval(intervalId);
+    }, [timeLeft]);
+
+    const formatTime = (seconds: number) => {
+        const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+        const secs = (seconds % 60).toString().padStart(2, '0');
+        return `${mins}:${secs}`;
+    };
+
+    const handleResend = async () => {
+        if (timeLeft > 0) return;
+
+        try {
+            const res = await fetch("/api/auth/send-otp", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email }),
+            });
+
+            if (res.ok) {
+                toast.success("OTP sent again!");
+                setTimeLeft(60); // Reset timer
+            } else {
+                toast.error("Failed to resend OTP");
+            }
+        } catch (error) {
+            toast.error("Something went wrong");
+        }
+    };
 
     useEffect(() => {
         if (inputRefs.current[0]) {
@@ -29,6 +71,36 @@ function OTPContent() {
 
         if (value !== "" && index < 5) {
             inputRefs.current[index + 1]?.focus();
+        }
+    };
+
+    const handleVerify = async () => {
+        const otpValue = otp.join("");
+        if (otpValue.length !== 6) {
+            toast.error("Please enter a valid 6-digit OTP");
+            return;
+        }
+
+        setLoading(true);
+        try {
+            const res = await fetch("/api/auth/verify-otp", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, otp: otpValue }),
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+                toast.success("OTP verified!");
+                router.push(`/driver/auth/forgot-password?email=${encodeURIComponent(email)}&otp=${encodeURIComponent(otpValue)}`);
+            } else {
+                toast.error(data.message || "Invalid OTP");
+            }
+        } catch (error) {
+            toast.error("Something went wrong");
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -61,7 +133,7 @@ function OTPContent() {
                     <div className="mb-10">
                         <h1 className="text-4xl font-bold text-white mb-3 tracking-tight">OTP Verification</h1>
                         <p className="text-gray-300 text-sm">
-                            Please enter 6-digit code we have sent you on your phone {phone}
+                            Please enter 6-digit code we have sent you on your email {email}
                         </p>
                     </div>
 
@@ -87,21 +159,25 @@ function OTPContent() {
                             <div className="w-full max-w-[200px] mx-auto">
                                 <button
                                     type="button"
-                                    className="w-full py-3 px-4 rounded-xl border border-blue-600/50 bg-[#0a0a20]/50 text-white font-medium hover:bg-blue-600/10 transition-all backdrop-blur-sm"
+                                    onClick={handleResend}
+                                    disabled={timeLeft > 0}
+                                    className="w-full py-3 px-4 rounded-xl border border-blue-600/50 bg-[#0a0a20]/50 text-white font-medium hover:bg-blue-600/10 transition-all backdrop-blur-sm disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
-                                    Resend in 00:48
+                                    {timeLeft > 0 ? `Resend in ${formatTime(timeLeft)}` : "Resend OTP"}
                                 </button>
                             </div>
 
 
-                            <Link href="/driver/subscription">
-                                <button
-                                    type="button"
-                                    className="w-full bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-4 px-4 rounded-xl transition-all shadow-lg shadow-blue-600/20"
-                                >
-                                    Continue
-                                </button>
-                            </Link>
+                            {/* <Link href="/driver/subscription"> */}
+                            <button
+                                type="button"
+                                onClick={handleVerify}
+                                disabled={loading}
+                                className="w-full bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-4 px-4 rounded-xl transition-all shadow-lg shadow-blue-600/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                {loading ? "Verifying..." : "Continue"}
+                            </button>
+                            {/* </Link> */}
                         </div>
                     </form>
                 </div>

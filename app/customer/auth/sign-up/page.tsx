@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "react-hot-toast";
+import { FiEye, FiEyeOff } from "react-icons/fi";
 
 const countries = [
     { code: "+44", iso: "gb", name: "United Kingdom" },
@@ -20,15 +22,67 @@ const countries = [
 
 export default function SignUp() {
     const router = useRouter();
-    const [registrationType, setRegistrationType] = useState("");
+    // const [registrationType, setRegistrationType] = useState("");
     const [country, setCountry] = useState(countries[0]);
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [phoneNumber, setPhoneNumber] = useState("");
+    const [formData, setFormData] = useState({
+        name: "",
+        lastName: "",
+        email: "",
+        password: "",
+        confirmPassword: "",
+    });
+    const [loading, setLoading] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-    const handleSignUp = () => {
-        const fullPhoneNumber = `${country.code} ${phoneNumber}`;
-        // router.push(`/customer/auth/otp?phone=${encodeURIComponent(fullPhoneNumber)}`);
-        router.push('/customer/auth/login');
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setFormData({ ...formData, [e.target.name]: e.target.value });
+    };
+
+    const handleSignUp = async () => {
+        const { name, lastName, email, password, confirmPassword } = formData;
+        const fullPhoneNumber = `${country.code}${phoneNumber}`;
+
+        if (!name || !lastName || !email || !phoneNumber || !password || !confirmPassword) {
+            toast.error("Please fill in all fields");
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            toast.error("Passwords do not match");
+            return;
+        }
+
+        setLoading(true);
+        try {
+            const res = await fetch("/api/auth/signup", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    name,
+                    lastName,
+                    email,
+                    phone: fullPhoneNumber,
+                    password,
+                    role: "customer",
+                }),
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+                toast.success("Account created successfully!");
+                router.push("/customer/auth/login");
+            } else {
+                toast.error(data.message || "Signup failed");
+            }
+        } catch (error) {
+            toast.error("An error occurred. Please try again.");
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -59,9 +113,12 @@ export default function SignUp() {
 
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-1">
-                                <label className="block text-xs font-medium text-gray-300">Name</label>
+                                <label className="block text-xs font-medium text-gray-300">Full Name</label>
                                 <input
                                     type="text"
+                                    name="name"
+                                    value={formData.name}
+                                    onChange={handleChange}
                                     className="w-full px-0 py-1.5 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white outline-none transition-all text-sm"
                                 />
                             </div>
@@ -69,6 +126,9 @@ export default function SignUp() {
                                 <label className="block text-xs font-medium text-gray-300">Last Name</label>
                                 <input
                                     type="text"
+                                    name="lastName"
+                                    value={formData.lastName}
+                                    onChange={handleChange}
                                     className="w-full px-0 py-1.5 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white outline-none transition-all text-sm"
                                 />
                             </div>
@@ -79,6 +139,9 @@ export default function SignUp() {
                             <label className="block text-xs font-medium text-gray-300">Email Address</label>
                             <input
                                 type="email"
+                                name="email"
+                                value={formData.email}
+                                onChange={handleChange}
                                 className="w-full px-0 py-1.5 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white outline-none transition-all text-sm"
                             />
                         </div>
@@ -147,7 +210,7 @@ export default function SignUp() {
                         </div>
 
 
-                        <div className="space-y-1">
+                        {/* <div className="space-y-1">
                             <label className="block text-xs font-medium text-gray-300">Select your registration type</label>
                             <select
                                 className="w-full px-0 py-1.5 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white outline-none transition-all text-sm [&>option]:bg-[#110028]"
@@ -158,24 +221,48 @@ export default function SignUp() {
                                 <option value="driver">Driver</option>
                                 <option value="rider">Rider</option>
                             </select>
-                        </div>
+                        </div> */}
 
 
                         <div className="space-y-1">
                             <label className="block text-xs font-medium text-gray-300">Password</label>
-                            <input
-                                type="password"
-                                className="w-full px-0 py-1.5 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white outline-none transition-all text-sm"
-                            />
+                            <div className="relative">
+                                <input
+                                    type={showPassword ? "text" : "password"}
+                                    name="password"
+                                    value={formData.password}
+                                    onChange={handleChange}
+                                    className="w-full px-0 py-1.5 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white outline-none transition-all text-sm pr-10"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    className="absolute right-2 top-1.5 text-gray-400 hover:text-white transition-colors"
+                                >
+                                    {showPassword ? <FiEyeOff size={18} /> : <FiEye size={18} />}
+                                </button>
+                            </div>
                         </div>
 
 
                         <div className="space-y-1">
                             <label className="block text-xs font-medium text-gray-300">Confirm Password</label>
-                            <input
-                                type="password"
-                                className="w-full px-0 py-1.5 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white outline-none transition-all text-sm"
-                            />
+                            <div className="relative">
+                                <input
+                                    type={showConfirmPassword ? "text" : "password"}
+                                    name="confirmPassword"
+                                    value={formData.confirmPassword}
+                                    onChange={handleChange}
+                                    className="w-full px-0 py-1.5 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white outline-none transition-all text-sm pr-10"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                    className="absolute right-2 top-1.5 text-gray-400 hover:text-white transition-colors"
+                                >
+                                    {showConfirmPassword ? <FiEyeOff size={18} /> : <FiEye size={18} />}
+                                </button>
+                            </div>
                         </div>
 
 
@@ -189,9 +276,10 @@ export default function SignUp() {
                         <button
                             type="button"
                             onClick={handleSignUp}
-                            className="w-full bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-2.5 px-4 rounded-xl transition-all shadow-lg shadow-blue-600/20 mt-2 text-sm"
+                            disabled={loading}
+                            className="w-full bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-2.5 px-4 rounded-xl transition-all shadow-lg shadow-blue-600/20 mt-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            Sign Up
+                            {loading ? "Signing Up..." : "Sign Up"}
                         </button>
 
                         <div className="text-center mt-2">

@@ -1,7 +1,52 @@
+"use client";
+
 import Image from 'next/image';
 import Link from 'next/link';
+import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { toast } from 'react-hot-toast';
+import { FaEye, FaEyeSlash } from 'react-icons/fa';
 
 export default function LoginPage() {
+    const router = useRouter();
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
+    const [loading, setLoading] = useState(false);
+
+    const handleLogin = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setLoading(true);
+
+        try {
+            const res = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password }),
+            });
+
+            const data = await res.json();
+
+            if (!res.ok) {
+                toast.error(data.error || 'Login failed');
+                return;
+            }
+
+            if (data.user.role !== 'driver') {
+                toast.error("Unauthorized access. Driver account required.");
+                return;
+            }
+
+            toast.success('Login successful!');
+            router.push('/driver/dashboard'); // Assuming /driver/panel is the dashboard based on earlier context or /driver/dashboard. Wait, user mentioned /driver/dashboard in the file previously. I'll check dir structure later but use existing hint. Previous file had /driver/dashboard via Link.
+            // Wait, previous file had Link href="/driver/dashboard". I will use that.
+        } catch (err) {
+            toast.error('Something went wrong. Please try again.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
         <div className="min-h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#110028]">
 
@@ -25,25 +70,40 @@ export default function LoginPage() {
                         <h1 className="text-5xl font-bold text-white mb-2 tracking-tight">Login</h1>
                     </div>
 
-                    <form className="space-y-8 w-full max-w-md">
+                    <form className="space-y-8 w-full max-w-md" onSubmit={handleLogin}>
                         <div className="space-y-2 relative group">
                             <label htmlFor="email" className="block text-sm font-medium text-gray-300">Email Address</label>
                             <input
                                 type="email"
                                 id="email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
                                 className="w-full px-0 py-3 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white placeholder-transparent outline-none transition-all"
                                 placeholder="Enter your email"
+                                required
                             />
                         </div>
 
                         <div className="space-y-2 relative group">
                             <label htmlFor="password" className="block text-sm font-medium text-gray-300">Password</label>
-                            <input
-                                type="password"
-                                id="password"
-                                className="w-full px-0 py-3 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white placeholder-transparent outline-none transition-all"
-                                placeholder="Enter your password"
-                            />
+                            <div className="relative">
+                                <input
+                                    type={showPassword ? "text" : "password"}
+                                    id="password"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    className="w-full px-0 py-3 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white placeholder-transparent outline-none transition-all pr-10"
+                                    placeholder="Enter your password"
+                                    required
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    className="absolute right-0 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition-colors p-2"
+                                >
+                                    {showPassword ? <FaEyeSlash size={20} /> : <FaEye size={20} />}
+                                </button>
+                            </div>
                             <div className="flex justify-end pt-2">
                                 <Link href="/driver/auth/verify-email" className="text-xs font-medium text-blue-500 hover:text-blue-400 transition-colors">
                                     Forgot Password
@@ -51,14 +111,13 @@ export default function LoginPage() {
                             </div>
                         </div>
 
-                        <Link href="/driver/dashboard">
-                            <button
-                                type="button"
-                                className="w-full bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-4 px-4 rounded-xl transition-all shadow-lg shadow-blue-600/20 mt-4"
-                            >
-                                Login
-                            </button>
-                        </Link>
+                        <button
+                            type="submit"
+                            disabled={loading}
+                            className="w-full bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-4 px-4 rounded-xl transition-all shadow-lg shadow-blue-600/20 mt-4 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            {loading ? 'Logging in...' : 'Login'}
+                        </button>
 
                         <div className="text-center mt-6">
                             <p className="text-sm text-gray-400">
