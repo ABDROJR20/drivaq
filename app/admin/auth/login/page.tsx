@@ -4,11 +4,13 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useUser } from "@/components/UserContext";
 import { toast } from 'react-hot-toast';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 
 export default function LoginPage() {
     const router = useRouter();
+    const { updateUser } = useUser();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
@@ -37,6 +39,17 @@ export default function LoginPage() {
             }
 
             toast.success('Login successful!');
+
+            // Update user context with login data
+            updateUser({
+                name: data.user.name,
+                email: data.user.email,
+                phone: data.user.phone,
+                location: data.user.location,
+                isVerified: data.user.isVerified,
+                documents: data.user.documents,
+                vehicleDetails: data.user.vehicleDetails
+            });
 
             // Redirect to admin dashboard
             router.push('/admin/dashboard');

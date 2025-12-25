@@ -7,7 +7,9 @@ interface UserType {
     email: string;
     phone: string;
     avatar: string;
+    location?: string;
     documents?: any;
+    vehicleDetails?: any;
     isVerified?: boolean;
 }
 

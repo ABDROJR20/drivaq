@@ -38,7 +38,12 @@ export async function POST(req: Request) {
                 id: user._id,
                 name: user.name,
                 email: user.email,
-                role: user.role
+                role: user.role,
+                phone: user.phone,
+                location: user.location,
+                isVerified: user.isVerified,
+                documents: user.documents,
+                vehicleDetails: user.vehicleDetails
             }
         }, { status: 200 });
 
