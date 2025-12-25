@@ -211,7 +211,7 @@ export default function VehiclePage() {
                         />
                     </div>
 
-                    {/* Recovery truck type */}
+                    {/* Recovery truck type
                     <div className="flex flex-col gap-1">
                         <label className="text-black text-sm font-medium ml-1">Recovery truck type</label>
                         <input
@@ -222,7 +222,7 @@ export default function VehiclePage() {
                             placeholder="write a recovery truck......."
                             className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
                         />
-                    </div>
+                    </div> */}
 
                     {/* Weight capacity */}
                     <div className="flex flex-col gap-1">
@@ -291,7 +291,7 @@ export default function VehiclePage() {
 
                     {/* Vehicle type - CUSTOM DROPDOWN */}
                     <div className="flex flex-col gap-1 relative z-30">
-                        <label className="text-black text-sm font-medium ml-1">Vehicle type</label>
+                        <label className="text-black text-sm font-medium ml-1">Recovery truck type</label>
 
                         {/* Trigger */}
                         <div
@@ -315,7 +315,7 @@ export default function VehiclePage() {
                                             type="text"
                                             value={vehicleTypeSearch}
                                             onChange={(e) => setVehicleTypeSearch(e.target.value)}
-                                            placeholder="Vehicle Type"
+                                            placeholder="Recovery truck Type"
                                             className="w-full bg-transparent outline-none text-black text-sm placeholder-black"
                                             autoFocus
                                             onClick={(e) => e.stopPropagation()}

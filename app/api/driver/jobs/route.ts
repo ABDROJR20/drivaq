@@ -78,7 +78,7 @@ export async function GET(req: Request) {
 
         const jobs = await Job.find(query).sort({ createdAt: -1 });
 
-        return NextResponse.json({ jobs }, { status: 200 });
+        return NextResponse.json({ jobs, isVerified: true }, { status: 200 });
 
     } catch (error) {
         console.error('Error fetching jobs:', error);
