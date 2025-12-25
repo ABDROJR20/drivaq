@@ -16,13 +16,13 @@ export default function AdminDashboard() {
 
     return (
         <div className="space-y-8">
-            {/* Header Section */}
+           
             <div>
                 <h1 className="text-[32px] font-bold text-[#110028] mb-1">Admin Dashboard</h1>
                 <p className="text-black text-sm">Welcome back! Here's your business overview.</p>
             </div>
 
-            {/* Stats Cards */}
+         
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <StatCard
                     title="Total Users"
