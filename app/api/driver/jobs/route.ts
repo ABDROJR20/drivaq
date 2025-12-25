@@ -16,14 +16,14 @@ export async function GET(req: Request) {
             const driver = await User.findOne({ email, role: 'driver' });
 
             if (driver) {
-                const vehicleDetails = driver.vehicleDetails || {};
+                const vehicleDetails = (driver.vehicleDetails || {}) as any;
                 const driverCity = (vehicleDetails.coverageArea || driver.location || "").toLowerCase();
                 const driverTruckType = (vehicleDetails.recoveryTruckType || "").toLowerCase();
                 const driverRecoveryVehicleType = (vehicleDetails.recoveryVehicleType || "").toLowerCase();
                 const driverVehicleType = (vehicleDetails.vehicleType || "").toLowerCase();
 
                 const hasWinch = (vehicleDetails.winchAvailability || "").toLowerCase() === "yes";
-                const supportedTypes = (vehicleDetails.vehicleTypesCarried || "").toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
+                const supportedTypes = (vehicleDetails.vehicleTypesCarried || "").toLowerCase().split(',').map((s: string) => s.trim()).filter(Boolean);
 
                 // Add the driver's own vehicle type to supported types
                 if (driverRecoveryVehicleType) {
@@ -57,7 +57,7 @@ export async function GET(req: Request) {
 
                     if (!isVehicleMatch) {
                         // Also check supportedTypes as a fallback
-                        const isSupported = supportedTypes.some(t => jobType.includes(t) || t.includes(jobType));
+                        const isSupported = supportedTypes.some((t: string) => jobType.includes(t) || t.includes(jobType));
                         if (!isSupported) return false;
                     }
 

@@ -12,8 +12,9 @@ import CustomSelect from "@/components/book-ride/CustomSelect";
 import LocationPermissionModal from "@/components/book-ride/LocationPermissionModal";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useUser } from "@/components/UserContext";
+import { Suspense } from "react";
 
-export default function BookingPage() {
+function BookingContent() {
     const { user } = useUser();
     const router = useRouter();
     const searchParams = useSearchParams();
@@ -838,5 +839,13 @@ export default function BookingPage() {
             </div>
 
         </div>
+    );
+}
+
+export default function BookingPage() {
+    return (
+        <Suspense fallback={<div className="p-8 text-center">Loading booking...</div>}>
+            <BookingContent />
+        </Suspense>
     );
 }

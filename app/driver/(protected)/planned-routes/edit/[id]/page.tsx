@@ -6,12 +6,14 @@ import { FaMapMarkerAlt } from "react-icons/fa";
 import CustomDatePicker from "@/components/book-ride/CustomDatePicker";
 import CustomSelect from "@/components/book-ride/CustomSelect";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 import { useUser } from "@/components/UserContext";
 import { toast } from "react-hot-toast";
 
-export default function EditRoutePage({ params }: { params: { id: string } }) {
+export default function EditRoutePage() {
     const router = useRouter();
+    const params = useParams();
+    const id = params?.id as string;
     const { user } = useUser();
     const [loading, setLoading] = useState(false);
     const [fetching, setFetching] = useState(true);
@@ -48,7 +50,7 @@ export default function EditRoutePage({ params }: { params: { id: string } }) {
 
                 // Oops, I didn't add GET to [id]/route.ts yet. 
                 // I will add it in the next step. For now I will write the fetch code assuming it exists.
-                const res = await fetch(`/api/driver/routes/${params.id}`);
+                const res = await fetch(`/api/driver/routes/${id}`);
                 const data = await res.json();
 
                 if (res.ok) {
@@ -72,10 +74,10 @@ export default function EditRoutePage({ params }: { params: { id: string } }) {
             }
         };
 
-        if (params.id) {
+        if (id) {
             fetchRoute();
         }
-    }, [params.id, router]);
+    }, [id, router]);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -90,7 +92,7 @@ export default function EditRoutePage({ params }: { params: { id: string } }) {
 
         setLoading(true);
         try {
-            const res = await fetch(`/api/driver/routes/${params.id}`, {
+            const res = await fetch(`/api/driver/routes/${id}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(formData),

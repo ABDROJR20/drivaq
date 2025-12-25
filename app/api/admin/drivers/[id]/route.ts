@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import User from '@/models/User';
 
-export async function PUT(req: Request, { params }: { params: { id: string } }) {
+export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
     try {
         const { id } = await params;
         const { status, declineReason, documentId, documentStatus } = await req.json();
@@ -17,10 +17,9 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
 
         // Scenario 1: Approve/Decline specific document
         if (documentId && documentStatus) {
-            // documentId logic is tricky if we use static keys like 'driverLicense', 'insurance' in schema.
-            // We can accept the schema key directly as `documentId` (e.g. 'driverLicense').
-            if (user.documents && user.documents[documentId]) {
-                user.documents[documentId].status = documentStatus;
+            const docs = user.documents as any;
+            if (docs && docs[documentId]) {
+                docs[documentId].status = documentStatus;
             }
         }
 
