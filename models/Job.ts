@@ -13,6 +13,7 @@ export interface IJob extends Document {
     reg: string;
     vehicleType: string;
     status: 'AVAILABLE' | 'ACCEPTED' | 'REJECTED' | 'COMPLETED';
+    customerName?: string;
     createdAt: Date;
     updatedAt: Date;
 }
@@ -30,6 +31,7 @@ const JobSchema: Schema = new Schema({
     reg: { type: String, required: false },
     vehicleType: { type: String, required: true },
     status: { type: String, enum: ['AVAILABLE', 'ACCEPTED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'], default: 'AVAILABLE' },
+    customerName: { type: String },
     customerEmail: { type: String }, // To link job to customer
     driverEmail: { type: String },   // To link job to driver
     feedback: { type: String },

@@ -84,7 +84,7 @@ export default function ActiveJobs() {
                             <div key={job._id || index} className="bg-white p-6 rounded-3xl border border-blue-200 shadow-sm">
                                 <div className="flex justify-between items-start mb-4">
                                     <div>
-                                        <h3 className="text-2xl font-bold text-[#110028]">{job.company || job.title}</h3>
+                                        <h3 className="text-2xl font-bold text-[#110028]">{job.customerName || job.company || job.title}</h3>
                                         <div className="flex items-center gap-2 mt-1">
                                             <div className="flex text-yellow-400 text-xs">
                                                 {[...Array(5)].map((_, i) => (
@@ -158,7 +158,7 @@ export default function ActiveJobs() {
                             <div key={request._id || index} className="bg-white p-6 rounded-3xl border border-blue-200 shadow-sm">
                                 <div className="flex justify-between items-start mb-4">
                                     <div>
-                                        <h3 className="text-2xl font-bold text-[#110028]">{request.company || request.title}</h3>
+                                        <h3 className="text-2xl font-bold text-[#110028]">{request.customerName || request.company || request.title}</h3>
                                         <div className="flex items-center gap-2 mt-1">
                                             <div className="flex text-yellow-400 text-xs">
                                                 {[...Array(5)].map((_, i) => (

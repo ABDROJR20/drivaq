@@ -28,7 +28,8 @@ export async function POST(req: Request) {
             notes,
             price,
             email,
-            customerEmail
+            customerEmail,
+            customerName
         } = body;
 
         // Use direct database access to bypass potentially stale Mongoose schema cache
@@ -42,7 +43,7 @@ export async function POST(req: Request) {
 
         const newJobDoc = {
             title: `Recovery: ${vehicleType || "Vehicle"} - ${recoveryReason || "General"}`,
-            company: "Customer Booking",
+            company: customerName || "Customer Booking",
             distance: "10 miles", // Mock
             time: "20 mins",      // Mock
             rating: "N/A",        // Mock
@@ -53,6 +54,7 @@ export async function POST(req: Request) {
             reg: vehicleRegistration || "Unknown",
             vehicleType: vehicleType || "Unknown",
             status: 'AVAILABLE',
+            customerName: customerName || "Unknown Customer",
             customerEmail: customerEmail || email || "unknown@example.com",
             createdAt: new Date(),
             updatedAt: new Date(),
@@ -83,18 +85,18 @@ export async function GET(req: Request) {
             return NextResponse.json({ message: 'Email is required' }, { status: 400 });
         }
 
-        // Find the most recent active job
-        console.log(`Searching for active job for: ${email}`);
+        // Find all active jobs sorted by most recent
+        console.log(`Searching for active jobs for: ${email}`);
 
         // Use lean() to get plain JS object, bypassing schema cache missing fields
-        const activeJob = await Job.findOne({
+        const activeJobs = await Job.find({
             customerEmail: email,
             status: { $in: ['AVAILABLE', 'ACCEPTED', 'IN_PROGRESS'] }
         }).sort({ createdAt: -1 }).lean();
 
-        console.log(`Found job: ${activeJob ? activeJob._id : 'None'}`);
+        console.log(`Found ${activeJobs.length} active jobs.`);
 
-        return NextResponse.json({ job: activeJob }, { status: 200 });
+        return NextResponse.json({ jobs: activeJobs }, { status: 200 });
 
     } catch (error) {
         console.error('Error fetching active job:', error);

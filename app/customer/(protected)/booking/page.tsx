@@ -40,8 +40,10 @@ export default function BookingPage() {
     const [showOnTheWay, setShowOnTheWay] = useState(false);
     const [showRideCompleted, setShowRideCompleted] = useState(false);
     const [showRideReview, setShowRideReview] = useState(false);
+
     const [showLocationPermission, setShowLocationPermission] = useState(false);
-    const [activeJob, setActiveJob] = useState<any>(null);
+    const [activeJobs, setActiveJobs] = useState<any[]>([]); // Array of active jobs
+    const [activeJob, setActiveJob] = useState<any>(null); // Currently highlighted job (deprecated but keeping for compat if needed, or we just rely on activeJobs[0])
     const [polling, setPolling] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const [viewingNewBooking, setViewingNewBooking] = useState(false);
@@ -110,15 +112,24 @@ export default function BookingPage() {
                 console.log("Fetch active job response status:", res.status);
                 if (res.ok) {
                     const data = await res.json();
-                    console.log("Active job data response:", data);
-                    if (data.job) {
-                        console.log("Found active job:", data.job);
+                    console.log("Active jobs data response:", data);
+
+                    if (data.jobs && data.jobs.length > 0) {
+                        console.log("Found active jobs:", data.jobs.length);
+                        setActiveJobs(data.jobs); // Store all jobs
+                        setActiveJob(data.jobs[0]); // Optional: keep focusing on the most recent one for some logic
+
+                        setShowOnTheWay(true);
+                        setPolling(true);
+                    } else if (data.job) {
+                        // Fallback in case backend returns single job (unlikely now)
+                        setActiveJobs([data.job]);
                         setActiveJob(data.job);
                         setShowOnTheWay(true);
                         setPolling(true);
                     } else {
                         console.log("No active job found.");
-                        // Explicitly unset if none found, though default is null
+                        setActiveJobs([]);
                         setActiveJob(null);
                         setShowOnTheWay(false);
                     }
@@ -156,19 +167,22 @@ export default function BookingPage() {
                 const res = await fetch(`/api/customer/booking?email=${user.email}`);
                 if (res.ok) {
                     const data = await res.json();
-                    if (data.job) {
-                        const updatedJob = data.job;
-                        setActiveJob(updatedJob);
+                    if (data.jobs && data.jobs.length > 0) {
+                        const updatedJobs = data.jobs;
+                        setActiveJobs(updatedJobs);
+                        setActiveJob(updatedJobs[0]);
 
-                        // Check status for transitions
-                        if (updatedJob.status === 'COMPLETED') {
+                        // Check if ALL are completed, or just handle generally.
+                        // If any job becomes COMPLETED, we might want to show completion screen for THAT job.
+                        // For now, let's just trigger completion if the MOST RECENT one is completed
+                        // This logic might need refinement for multiple concurrent rides but fits the "most recent" focus.
+                        if (updatedJobs[0].status === 'COMPLETED') {
                             setPolling(false);
                             setShowOnTheWay(false);
                             setShowRideCompleted(true);
                         }
                     } else {
-                        // Job might have been finished/cancelled elsewhere
-                        // setPolling(false); 
+                        // All cleared?
                     }
                 }
             } catch (error) {
@@ -288,7 +302,9 @@ export default function BookingPage() {
             groundClearance: "",
             notes: ""
         });
+
         setShowRideReview(false);
+        setActiveJobs([]);
         setActiveJob(null);
         setShowOnTheWay(false);
         setPolling(false);
@@ -329,30 +345,45 @@ export default function BookingPage() {
 
     // Modified condition: Show status if we have a job AND we aren't explicitly viewing the new booking form
     // Note: showOnTheWay logic in existing code is a bit mixed, let's simplify by relying on activeJob existence + view state
-    if (activeJob && !viewingNewBooking) {
+    // Modified condition: Show status if we have active jobs AND we aren't explicitly viewing the new booking form
+    if (activeJobs.length > 0 && !viewingNewBooking) {
         return (
-            <div className="flex flex-col h-full">
+            <div className="flex flex-col h-full min-h-[500px]">
                 <div className="flex justify-between items-center p-4 bg-blue-50/50 rounded-xl mb-4">
-                    <p className="text-sm font-medium text-[#110028]">Need another recovery?</p>
+                    <p className="text-sm font-medium text-[#110028]">
+                        {activeJobs.length > 1 ? `You have ${activeJobs.length} active recoveries` : "Need another recovery?"}
+                    </p>
                     <button
                         onClick={handleBookNewRide}
-                        className="text-sm font-bold text-white bg-[#5D7DF3] px-6 py-2.5 rounded-xl hover:bg-blue-600 transition-colors shadow-sm"
+                        className="text-sm font-bold text-white bg-[#5D7DF3] px-6 py-2 rounded-xl hover:bg-blue-600 transition-colors shadow-sm"
                     >
                         Book New Recovery
                     </button>
                 </div>
-                <DriverOnTheWay
-                    driver={{
-                        name: activeJob.driverEmail || "Waiting for driver...",
-                        id: 999,
-                        phone: "...",
-                        image: "/Assets/driver-pfp.png" // Placeholder
-                    }}
-                    pickup={activeJob.pickup}
-                    dropoff={activeJob.dropoff}
-                    fare={activeJob.price}
-                    jobStatus={activeJob.status}
-                />
+
+                <div className="space-y-6 overflow-y-auto pb-4">
+                    {activeJobs.map((job, index) => (
+                        <div key={job._id || index} className="w-full">
+                            {activeJobs.length > 1 && (
+                                <p className="text-xs text-gray-400 font-bold mb-2 uppercase tracking-wide">
+                                    Recovery #{activeJobs.length - index}
+                                </p>
+                            )}
+                            <DriverOnTheWay
+                                driver={{
+                                    name: job.driverEmail || "Waiting for driver...",
+                                    id: 999,
+                                    phone: "...",
+                                    image: "/Assets/driver-pfp.png"
+                                }}
+                                pickup={job.pickup}
+                                dropoff={job.dropoff}
+                                fare={job.price}
+                                jobStatus={job.status}
+                            />
+                        </div>
+                    ))}
+                </div>
             </div>
         );
     }
@@ -392,7 +423,7 @@ export default function BookingPage() {
 
 
             <div className="mb-4 md:mb-8 flex flex-col gap-2">
-                {activeJob && viewingNewBooking && (
+                {activeJobs.length > 0 && viewingNewBooking && (
                     <button
                         onClick={handleBackToStatus}
                         className="self-start text-sm font-bold text-[#5D7DF3] hover:underline flex items-center gap-1 mb-2"
@@ -759,7 +790,8 @@ export default function BookingPage() {
                                         ...formData,
                                         price: "85.00",
                                         email: user.email,
-                                        customerEmail: user.email // Send both keys to be sure
+                                        customerEmail: user.email, // Send both keys to be sure
+                                        customerName: user.name
                                     };
 
                                     const res = await fetch('/api/customer/booking', {
@@ -771,7 +803,13 @@ export default function BookingPage() {
                                     if (res.ok) {
                                         const data = await res.json();
                                         console.log("Job created:", data);
+
+                                        // Update local state to include the new job immediately
+                                        // We fetch again or push to array. Fetching is safer to ensure consistency
+                                        const updatedJobs = [data.job, ...activeJobs];
+                                        setActiveJobs(updatedJobs);
                                         setActiveJob(data.job);
+
                                         setShowOnTheWay(true);
                                         setPolling(true);
                                         setViewingNewBooking(false); // Switch to tracking view
