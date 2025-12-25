@@ -8,9 +8,10 @@ interface DriverOnTheWayProps {
     dropoff: string;
     fare: string;
     jobStatus: string;
+    recoveryMethod?: string;
 }
 
-export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatus }: DriverOnTheWayProps) {
+export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatus, recoveryMethod }: DriverOnTheWayProps) {
 
     const isAccepted = jobStatus === 'ACCEPTED' || jobStatus === 'IN_PROGRESS';
     const isCompleted = jobStatus === 'COMPLETED';
@@ -55,6 +56,12 @@ export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatu
                         <FaClock className="text-gray-400" />
                         <span>{isAccepted ? "10 miles (Est)" : "Calculating..."}</span>
                     </div>
+                    {recoveryMethod && (
+                        <div className="flex items-center gap-2 text-gray-500 text-sm">
+                            <span className="font-bold text-[#5D7DF3]">Method:</span>
+                            <span>{recoveryMethod}</span>
+                        </div>
+                    )}
                     <div className="flex items-center gap-2 text-gray-500 text-sm">
                         <FaCalendarAlt className="text-gray-400" />
                         <span>{new Date().toLocaleDateString()} {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>

@@ -13,7 +13,15 @@ export default function ActiveJobs() {
 
     const fetchJobs = async () => {
         try {
-            const res = await fetch('/api/driver/jobs');
+            const userStr = localStorage.getItem("user");
+            let email = "";
+            if (userStr) {
+                const userData = JSON.parse(userStr);
+                email = userData.email;
+            }
+
+            const url = email ? `/api/driver/jobs?email=${encodeURIComponent(email)}` : '/api/driver/jobs';
+            const res = await fetch(url);
             const data = await res.json();
             if (res.ok) {
                 const accepted = data.jobs.filter((job: any) => job.status === 'ACCEPTED' || job.status === 'IN_PROGRESS');

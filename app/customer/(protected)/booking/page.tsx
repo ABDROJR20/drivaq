@@ -380,6 +380,7 @@ export default function BookingPage() {
                                 dropoff={job.dropoff}
                                 fare={job.price}
                                 jobStatus={job.status}
+                                recoveryMethod={job.recoveryMethod}
                             />
                         </div>
                     ))}
@@ -758,6 +759,10 @@ export default function BookingPage() {
                                     <span className="text-[#110028] text-lg md:text-xl font-medium">
                                         {formData.date ? formData.date.split('-').reverse().join('-') : ''} at {formData.time || "02:05"}
                                     </span>
+                                </div>
+                                <div className="flex justify-between items-center">
+                                    <span className="text-[#110028] text-lg md:text-xl">Recovery Method</span>
+                                    <span className="text-[#110028] text-lg md:text-xl font-medium">{formData.recoveryMethod || "Not specified"}</span>
                                 </div>
                             </div>
                         </div>

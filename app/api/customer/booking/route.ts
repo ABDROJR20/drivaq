@@ -51,8 +51,10 @@ export async function POST(req: Request) {
             dropoff: dropoff || "Unknown Location",
             price: price || "85.00",
             applicants: 0,
-            reg: vehicleRegistration || "Unknown",
-            vehicleType: vehicleType || "Unknown",
+            vehicleType: vehicleType || "sedan", // Added
+            vehicleColor: vehicleColor || "unknown", // Added
+            vehicleRegistration: vehicleRegistration || "unknown", // Added
+            recoveryMethod: recoveryMethod || "Winching",
             status: 'AVAILABLE',
             customerName: customerName || "Unknown Customer",
             customerEmail: customerEmail || email || "unknown@example.com",

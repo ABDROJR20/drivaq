@@ -91,6 +91,12 @@ export default function HistoryPage() {
                                 <FaCalendarAlt className="text-gray-400" />
                                 <span>{new Date(ride.createdAt).toLocaleDateString()} {new Date(ride.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                             </div>
+                            {ride.recoveryMethod && (
+                                <div className="flex items-center gap-2 text-gray-500 text-sm w-full md:w-auto">
+                                    <span className="font-bold text-[#5D7DF3]">Method:</span>
+                                    <span>{ride.recoveryMethod}</span>
+                                </div>
+                            )}
                             <div className="flex gap-1">
                                 {[1, 2, 3, 4, 5].map((star) => (
                                     <FaStar

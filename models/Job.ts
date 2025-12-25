@@ -12,6 +12,7 @@ export interface IJob extends Document {
     applicants: number;
     reg: string;
     vehicleType: string;
+    recoveryMethod?: string;
     status: 'AVAILABLE' | 'ACCEPTED' | 'REJECTED' | 'COMPLETED';
     customerName?: string;
     createdAt: Date;
@@ -30,6 +31,7 @@ const JobSchema: Schema = new Schema({
     applicants: { type: Number, required: false },
     reg: { type: String, required: false },
     vehicleType: { type: String, required: true },
+    recoveryMethod: { type: String },
     status: { type: String, enum: ['AVAILABLE', 'ACCEPTED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'], default: 'AVAILABLE' },
     customerName: { type: String },
     customerEmail: { type: String }, // To link job to customer

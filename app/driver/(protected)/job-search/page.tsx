@@ -19,60 +19,32 @@ export default function JobSearch() {
     const [modalMessage, setModalMessage] = useState("");
 
     // Static jobs to match user request
-    const [jobs, setJobs] = useState([
-        {
-            title: "Downtown to Airport",
-            company: "Premium Rides Inc",
-            distance: "12 miles",
-            time: "35min",
-            rating: "4.9",
-            pickup: "123 Main Street, Downtown",
-            dropoff: "International Airport",
-            price: "£24.50",
-            applicants: 3,
-            reg: "44652",
-            vehicleType: "Recovery Truck"
-        },
-        {
-            title: "Downtown to Airport",
-            company: "Premium Rides Inc",
-            distance: "12 miles",
-            time: "35min",
-            rating: "4.9",
-            pickup: "123 Main Street, Downtown",
-            dropoff: "International Airport",
-            price: "£24.50",
-            applicants: 3,
-            reg: "44652",
-            vehicleType: "Recovery Truck"
-        },
-        {
-            title: "Downtown to Airport",
-            company: "Premium Rides Inc",
-            distance: "12 miles",
-            time: "35min",
-            rating: "4.9",
-            pickup: "123 Main Street, Downtown",
-            dropoff: "International Airport",
-            price: "£24.50",
-            applicants: 3,
-            reg: "44652",
-            vehicleType: "Recovery Truck"
-        },
-        {
-            title: "Downtown to Airport",
-            company: "Premium Rides Inc",
-            distance: "12 miles",
-            time: "35min",
-            rating: "4.9",
-            pickup: "123 Main Street, Downtown",
-            dropoff: "International Airport",
-            price: "£24.50",
-            applicants: 3,
-            reg: "44652",
-            vehicleType: "Recovery Truck"
-        }
-    ]);
+    const [jobs, setJobs] = useState<any[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchJobs = async () => {
+            try {
+                const userStr = localStorage.getItem("user");
+                if (userStr) {
+                    const user = JSON.parse(userStr);
+                    if (user.email) {
+                        const res = await fetch(`/api/driver/jobs?email=${encodeURIComponent(user.email)}`);
+                        if (res.ok) {
+                            const data = await res.json();
+                            setJobs(data.jobs || []);
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error("Failed to fetch jobs", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchJobs();
+    }, []);
 
     const handleAction = (action: 'accept' | 'reject', index: number = -1) => {
         if (index === -1) return;
@@ -223,7 +195,7 @@ export default function JobSearch() {
             </div>
 
 
-            <p className="text-gray-500 font-bold mb-4">6 Jobs available</p>
+            <p className="text-gray-500 font-bold mb-4">{loading ? 'Loading jobs...' : `${jobs.length} Jobs available`}</p>
 
 
             <div className="space-y-6">
