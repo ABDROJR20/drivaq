@@ -1,22 +1,23 @@
 "use client";
 
-import Image from "next/image";
 import { useState, useEffect } from "react";
 import Stepper from "@/components/book-ride/Stepper";
 import { FaMapMarkerAlt, FaRegCalendarAlt, FaRegClock, FaChevronDown, FaCheck, FaChevronUp } from "react-icons/fa";
 import SuccessModal from "@/components/book-ride/SuccessModal";
-import DriverList from "@/components/book-ride/DriverList";
-import DriverDetail from "@/components/book-ride/DriverDetail";
 import DriverOnTheWay from "@/components/book-ride/DriverOnTheWay";
 import RideCompleted from "@/components/book-ride/RideCompleted";
 import RideReview from "@/components/book-ride/RideReview";
-
 import CustomDatePicker from "@/components/book-ride/CustomDatePicker";
 import CustomSelect from "@/components/book-ride/CustomSelect";
 import LocationPermissionModal from "@/components/book-ride/LocationPermissionModal";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useUser } from "@/components/UserContext";
 
 export default function BookingPage() {
+    const { user } = useUser();
+    const router = useRouter();
+    const searchParams = useSearchParams();
+
     const [currentStep, setCurrentStep] = useState(1);
     const [formData, setFormData] = useState({
         pickup: "",
@@ -36,13 +37,14 @@ export default function BookingPage() {
     });
 
     const [showModal, setShowModal] = useState(false);
-    const [showDrivers, setShowDrivers] = useState(false);
     const [showOnTheWay, setShowOnTheWay] = useState(false);
     const [showRideCompleted, setShowRideCompleted] = useState(false);
     const [showRideReview, setShowRideReview] = useState(false);
     const [showLocationPermission, setShowLocationPermission] = useState(false);
-    const [selectedDriver, setSelectedDriver] = useState<any>(null);
-    const router = useRouter();
+    const [activeJob, setActiveJob] = useState<any>(null);
+    const [polling, setPolling] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
+    const [viewingNewBooking, setViewingNewBooking] = useState(false);
     const [activeDetailSection, setActiveDetailSection] = useState<string | null>(null);
 
     const vehicleTypes = [
@@ -61,7 +63,6 @@ export default function BookingPage() {
         { value: "other", label: "Other" },
     ];
 
-
     const timeOptions = Array.from({ length: 48 }).map((_, i) => {
         const h = Math.floor(i / 2);
         const m = i % 2 === 0 ? "00" : "30";
@@ -69,8 +70,162 @@ export default function BookingPage() {
         return { value: time, label: time };
     });
 
+    // Handle initial params from dashboard
+    useEffect(() => {
+        const stepParam = searchParams.get('step');
+        if (stepParam && parseInt(stepParam) === 3) {
+            const pickup = searchParams.get('pickup') || "";
+            const dropoff = searchParams.get('dropoff') || "";
+            const date = searchParams.get('date') || "";
+            const time = searchParams.get('time') || "";
+
+            setFormData(prev => ({
+                ...prev,
+                pickup,
+                dropoff,
+                date,
+                time
+            }));
+            setCurrentStep(3);
+            setViewingNewBooking(true);
+        }
+    }, [searchParams]);
+
+    // Check for active job on mount
+    useEffect(() => {
+        const checkActiveJob = async () => {
+            // ... (keep logic but remove local setIsLoading(true) if unwanted, 
+            // but we need it. However, if we found params, maybe we don't want to enforce loading screen too long?
+            // actually standard check is fine.)
+            setIsLoading(true);
+            console.log("Checking active job for:", user?.email);
+            // If we have no user/email, we wait or timeout (handled below)
+            if (!user || !user.email) {
+                console.log("No user email available yet active check skipped.");
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/customer/booking?email=${user.email}`);
+                console.log("Fetch active job response status:", res.status);
+                if (res.ok) {
+                    const data = await res.json();
+                    console.log("Active job data response:", data);
+                    if (data.job) {
+                        console.log("Found active job:", data.job);
+                        setActiveJob(data.job);
+                        setShowOnTheWay(true);
+                        setPolling(true);
+                    } else {
+                        console.log("No active job found.");
+                        // Explicitly unset if none found, though default is null
+                        setActiveJob(null);
+                        setShowOnTheWay(false);
+                    }
+                } else {
+                    console.error("Fetch active job failed:", res.statusText);
+                }
+            } catch (error) {
+                console.error("Error checking active job:", error);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        if (user && user.email) {
+            checkActiveJob();
+        } else {
+            console.log("User context not ready or empty:", user);
+            // If auth is taking too long or not logged in, stop loading after 2s so form shows up
+            const timer = setTimeout(() => {
+                console.log("User load timeout - showing form.");
+                setIsLoading(false);
+            }, 2000);
+            return () => clearTimeout(timer);
+        }
+    }, [user, user?.email]);
+
+    // Poll status if active job exists
+    useEffect(() => {
+        if (!polling || !activeJob?._id) return;
+
+        const interval = setInterval(async () => {
+            try {
+                // Here we actually want to fetch the specific job status, but re-using the 'active-booking' endpoint works
+                // or we could make a specific endpoint. Since fetching active job again basically refreshes it:
+                const res = await fetch(`/api/customer/booking?email=${user.email}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.job) {
+                        const updatedJob = data.job;
+                        setActiveJob(updatedJob);
+
+                        // Check status for transitions
+                        if (updatedJob.status === 'COMPLETED') {
+                            setPolling(false);
+                            setShowOnTheWay(false);
+                            setShowRideCompleted(true);
+                        }
+                    } else {
+                        // Job might have been finished/cancelled elsewhere
+                        // setPolling(false); 
+                    }
+                }
+            } catch (error) {
+                console.error("Polling error:", error);
+            }
+        }, 5000); // Poll every 5s
+
+        return () => clearInterval(interval);
+    }, [polling, activeJob?._id, user.email]);
+
+    // ... (keep existing effects)
+
+    // ... (keep existing effects)
+
+    const handleBookNewRide = () => {
+        // Instead of clearing activeJob, just switch view
+        setViewingNewBooking(true);
+        setCurrentStep(1);
+    }
+
+    const handleBackToStatus = () => {
+        setViewingNewBooking(false);
+    }
 
     const handleNext = () => {
+        // Step 1 Validation: Pickup/Dropoff
+        if (currentStep === 1) {
+            if (!formData.pickup || !formData.dropoff) {
+                alert("Please enter both pickup and dropoff locations.");
+                return;
+            }
+        }
+
+        // Step 2 Validation: Date/Time
+        if (currentStep === 2) {
+            if (!formData.date || !formData.time) {
+                alert("Please select a date and time for your recovery.");
+                return;
+            }
+        }
+
+        // Step 3 Validation: Recovery Details
+        if (currentStep === 3) {
+            if (!formData.recoveryReason || !formData.hasKeys || !formData.recoveryMethod) {
+                alert("Please fill in all recovery details (Reason, Keys, Method).");
+                return;
+            }
+        }
+
+        // Step 4 Validation: Vehicle Details
+        if (currentStep === 4) {
+            if (!formData.vehicleType || !formData.vehicleColor || !formData.vehicleRegistration) {
+                alert("Please complete all vehicle details.");
+                return;
+            }
+        }
+
         if (currentStep < 5) {
             setCurrentStep(currentStep + 1);
         }
@@ -83,10 +238,8 @@ export default function BookingPage() {
     };
 
     const handleModalConfirm = () => {
-
         console.log("Booking confirmed:", formData);
         setShowModal(false);
-        setShowDrivers(true);
     };
 
     const handleRideDone = () => {
@@ -94,14 +247,30 @@ export default function BookingPage() {
         setShowRideReview(true);
     };
 
-    const handleReviewSubmit = (rating: number, feedback: string) => {
+    const handleReviewSubmit = async (rating: number, feedback: string) => {
         console.log("Review submitted:", { rating, feedback });
 
-        router.push("/customer/dashboard");
+        if (activeJob && activeJob._id) {
+            try {
+                await fetch('/api/customer/review', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        jobId: activeJob._id,
+                        rating,
+                        feedback
+                    })
+                });
+                // Could show a toast here
+            } catch (error) {
+                console.error("Error saving review:", error);
+            }
+        }
+
+        handleBookNext(); // Reset and go to start/dashboard
     };
 
     const handleBookNext = () => {
-
         setCurrentStep(1);
         setFormData({
             pickup: "",
@@ -120,46 +289,77 @@ export default function BookingPage() {
             notes: ""
         });
         setShowRideReview(false);
-        setSelectedDriver(null);
-        setShowDrivers(false);
+        setActiveJob(null);
+        setShowOnTheWay(false);
+        setPolling(false);
+        setShowRideCompleted(false);
     };
 
-    if (showRideReview && selectedDriver) {
+    if (isLoading) {
+        return (
+            <div className="flex flex-col items-center justify-center h-full min-h-[50vh]">
+                <div className="w-12 h-12 border-4 border-[#5D7DF3] border-t-transparent rounded-full animate-spin mb-4"></div>
+                <p className="text-[#110028] font-medium">Loading your booking status...</p>
+            </div>
+        );
+    }
+
+    if (showRideReview) {
         return (
             <RideReview
-                driver={selectedDriver}
+                driver={{
+                    name: activeJob?.driverEmail || "Driver",
+                    image: "/Assets/driver-pfp.png"
+                }}
                 onSubmit={handleReviewSubmit}
                 onBookNext={handleBookNext}
             />
         );
     }
 
-    if (showRideCompleted && selectedDriver) {
+    if (showRideCompleted) {
         return (
             <RideCompleted
-                driverName={selectedDriver.name}
+                driverName={activeJob?.driverEmail || "Driver"}
                 onLeaveReview={handleRideDone}
-                onDone={handleRideDone}
+                onDone={handleBookNext}
             />
         );
     }
 
-    if (showOnTheWay) {  // removed selectedDriver check as we might fake it or skip selection
-        // mocking selected driver for "On The Way" since we skipped selection
-        const mockDriver = selectedDriver || { name: "Mock Driver", id: 999 };
-
+    // Modified condition: Show status if we have a job AND we aren't explicitly viewing the new booking form
+    // Note: showOnTheWay logic in existing code is a bit mixed, let's simplify by relying on activeJob existence + view state
+    if (activeJob && !viewingNewBooking) {
         return (
-            <DriverOnTheWay
-                driver={mockDriver}
-                pickup={formData.pickup || "abc"}
-                dropoff={formData.dropoff || "abc"}
-                fare="18.50"
-            />
+            <div className="flex flex-col h-full">
+                <div className="flex justify-between items-center p-4 bg-blue-50/50 rounded-xl mb-4">
+                    <p className="text-sm font-medium text-[#110028]">Need another recovery?</p>
+                    <button
+                        onClick={handleBookNewRide}
+                        className="text-sm font-bold text-white bg-[#5D7DF3] px-6 py-2.5 rounded-xl hover:bg-blue-600 transition-colors shadow-sm"
+                    >
+                        Book New Recovery
+                    </button>
+                </div>
+                <DriverOnTheWay
+                    driver={{
+                        name: activeJob.driverEmail || "Waiting for driver...",
+                        id: 999,
+                        phone: "...",
+                        image: "/Assets/driver-pfp.png" // Placeholder
+                    }}
+                    pickup={activeJob.pickup}
+                    dropoff={activeJob.dropoff}
+                    fare={activeJob.price}
+                    jobStatus={activeJob.status}
+                />
+            </div>
         );
     }
 
     return (
         <div className="flex flex-col h-full flex-1">
+            {/* ... Modals ... */}
             <SuccessModal
                 isOpen={showModal}
                 onClose={() => setShowModal(false)}
@@ -170,14 +370,36 @@ export default function BookingPage() {
                 isOpen={showLocationPermission}
                 onClose={() => setShowLocationPermission(false)}
                 onAllow={(type) => {
+                    // ... existing logic ...
                     console.log("Allowed location:", type);
                     setShowLocationPermission(false);
-
+                    if (navigator.geolocation) {
+                        navigator.geolocation.getCurrentPosition(
+                            (position) => {
+                                const { latitude, longitude } = position.coords;
+                                setFormData(prev => ({ ...prev, pickup: `Lat: ${latitude.toFixed(4)}, Long: ${longitude.toFixed(4)}` }));
+                            },
+                            (error) => {
+                                console.error("Error getting location", error);
+                                setFormData(prev => ({ ...prev, pickup: "Current Location (Mock)" }));
+                            }
+                        );
+                    } else {
+                        setFormData(prev => ({ ...prev, pickup: "Current Location (Mock)" }));
+                    }
                 }}
             />
 
 
-            <div className="mb-4 md:mb-8">
+            <div className="mb-4 md:mb-8 flex flex-col gap-2">
+                {activeJob && viewingNewBooking && (
+                    <button
+                        onClick={handleBackToStatus}
+                        className="self-start text-sm font-bold text-[#5D7DF3] hover:underline flex items-center gap-1 mb-2"
+                    >
+                        &larr; Back to Current Ride Status
+                    </button>
+                )}
                 <h1 className="text-2xl md:text-4xl font-bold text-[#110028] mb-2">Book a Recovery Vehicle</h1>
                 <p className="text-[#110028] font-medium text-xs md:text-sm">Book a ride and get where you need to go</p>
             </div>
@@ -207,10 +429,24 @@ export default function BookingPage() {
                                                 type="text"
                                                 value={formData.pickup}
                                                 onChange={(e) => setFormData({ ...formData, pickup: e.target.value })}
-                                                onClick={() => setShowLocationPermission(true)}
                                                 placeholder="Enter your pickup location"
-                                                className="w-full pl-14 pr-6 py-4 rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700 placeholder-gray-500 cursor-pointer"
+                                                className="w-full pl-14 pr-12 md:pr-40 py-4 rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700 placeholder-gray-500 text-sm md:text-base truncate"
                                             />
+                                            {/* Live Location Trigger Icon */}
+                                            <button
+                                                onClick={() => setShowLocationPermission(true)}
+                                                className="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 text-blue-600 hover:text-blue-800 z-10"
+                                                title="Use current location"
+                                            >
+                                                {/* Desktop Text */}
+                                                <span className="hidden md:block text-xs font-bold border border-blue-600 px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 transition-colors">
+                                                    Current Location
+                                                </span>
+                                                {/* Mobile Icon */}
+                                                <div className="md:hidden p-2 bg-blue-50 border border-blue-600 rounded-full">
+                                                    <FaMapMarkerAlt className="text-sm" />
+                                                </div>
+                                            </button>
                                         </div>
                                     </div>
 
@@ -224,20 +460,44 @@ export default function BookingPage() {
                                                 type="text"
                                                 value={formData.dropoff}
                                                 onChange={(e) => setFormData({ ...formData, dropoff: e.target.value })}
-                                                onClick={() => setShowLocationPermission(true)}
                                                 placeholder="Enter your dropoff location"
-                                                className="w-full pl-14 pr-6 py-4 rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700 placeholder-gray-500 cursor-pointer"
+                                                className="w-full pl-14 pr-6 py-4 rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700 placeholder-gray-500"
                                             />
                                         </div>
                                     </div>
                                 </div>
 
                                 {/* Right: Map Preview */}
-                                <div className="min-h-[450px] relative overflow-hidden flex items-center justify-center border border-[#003A86] rounded-3xl">
-                                    <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-400 gap-2">
-                                        <FaMapMarkerAlt className="text-6xl text-gray-300" />
-                                        <span className="font-medium text-lg">Map Preview</span>
-                                    </div>
+                                <div className="min-h-[300px] md:min-h-[450px] relative overflow-hidden flex items-center justify-center border border-[#003A86] rounded-3xl bg-gray-50">
+                                    {(() => {
+                                        // Simple regex to check for coords in the pickup field
+                                        const match = formData.pickup.match(/Lat:\s*([0-9.-]+),\s*Long:\s*([0-9.-]+)/);
+                                        if (match) {
+                                            const lat = parseFloat(match[1]);
+                                            const lon = parseFloat(match[2]);
+                                            // Create bbox for OSM
+                                            const bbox = `${lon - 0.01},${lat - 0.01},${lon + 0.01},${lat + 0.01}`;
+                                            return (
+                                                <iframe
+                                                    width="100%"
+                                                    height="100%"
+                                                    frameBorder="0"
+                                                    scrolling="no"
+                                                    marginHeight={0}
+                                                    marginWidth={0}
+                                                    src={`https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lon}`}
+                                                    className="w-full h-full absolute inset-0"
+                                                ></iframe>
+                                            );
+                                        }
+                                        return (
+                                            <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-400 gap-2 p-4 text-center">
+                                                <FaMapMarkerAlt className="text-6xl text-gray-300" />
+                                                <span className="font-medium text-lg">Map Preview</span>
+                                                <p className="text-sm">Select 'Current Location' or enter coordinates to see preview</p>
+                                            </div>
+                                        );
+                                    })()}
                                 </div>
                             </div>
                         </div>
@@ -485,7 +745,46 @@ export default function BookingPage() {
 
                         <button
                             type="button"
-                            onClick={currentStep === 5 ? () => setShowOnTheWay(true) : handleNext}
+                            onClick={currentStep === 5 ? async () => {
+                                try {
+                                    // Debugging: Verify email existence
+                                    if (!user || !user.email) {
+                                        alert("System Error: No user email found. Please logout and login again.");
+                                        return;
+                                    }
+
+                                    // alert(`Booking for: ${user.email}`); // Temporary debug alert
+
+                                    const payload = {
+                                        ...formData,
+                                        price: "85.00",
+                                        email: user.email,
+                                        customerEmail: user.email // Send both keys to be sure
+                                    };
+
+                                    const res = await fetch('/api/customer/booking', {
+                                        method: 'POST',
+                                        headers: { 'Content-Type': 'application/json' },
+                                        body: JSON.stringify(payload)
+                                    });
+
+                                    if (res.ok) {
+                                        const data = await res.json();
+                                        console.log("Job created:", data);
+                                        setActiveJob(data.job);
+                                        setShowOnTheWay(true);
+                                        setPolling(true);
+                                        setViewingNewBooking(false); // Switch to tracking view
+                                    } else {
+                                        const errorData = await res.json();
+                                        console.error("Failed to create job", errorData);
+                                        alert(`Failed to create booking: ${errorData.message}`);
+                                    }
+                                } catch (error) {
+                                    console.error("Error submitting booking:", error);
+                                    alert("An error occurred. Please try again.");
+                                }
+                            } : handleNext}
                             className="w-1/2 py-3.5 rounded-xl bg-[#5D7DF3] text-white font-bold hover:bg-blue-600 transition-colors shadow-lg shadow-blue-500/20"
                         >
                             {currentStep === 5 ? "Confirm" : "Next"}

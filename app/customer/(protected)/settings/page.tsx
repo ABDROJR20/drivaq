@@ -1,10 +1,65 @@
 "use client";
 
 import { FaUser, FaCreditCard, FaBell, FaLock } from "react-icons/fa";
+import { useState, useEffect } from "react";
+import { useUser } from "@/components/UserContext";
+import toast, { Toaster } from "react-hot-toast";
 
 export default function SettingsPage() {
+    const { user, updateUser } = useUser();
+    const [loading, setLoading] = useState(false);
+    const [profileData, setProfileData] = useState({
+        name: "",
+        email: "",
+        phone: ""
+    });
+
+    useEffect(() => {
+        if (user) {
+            setProfileData({
+                name: user.name || "",
+                email: user.email || "",
+                phone: user.phone || ""
+            });
+        }
+    }, [user]);
+
+    const handleSaveProfile = async () => {
+        setLoading(true);
+        try {
+            const res = await fetch('/api/customer/profile', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: user.email,
+                    name: profileData.name,
+                    phone: profileData.phone
+                })
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+                // Update local context
+                updateUser({
+                    name: data.user.name,
+                    phone: data.user.phone
+                });
+                toast.success("Profile updated successfully");
+            } else {
+                toast.error(data.message || "Failed to update profile");
+            }
+        } catch (error) {
+            console.error("Profile update error", error);
+            toast.error("An error occurred. Please try again.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
         <div className="flex flex-col h-full flex-1">
+            <Toaster position="top-right" />
             <div className="mb-8">
                 <h1 className="text-4xl font-bold text-[#110028] mb-2">Settings</h1>
                 <p className="text-[#110028] font-medium text-sm">Manage your account preferences</p>
@@ -41,7 +96,7 @@ export default function SettingsPage() {
                         </button>
                     </div>
 
-                    {/* Notifications */}
+
                     <div className="bg-white border border-[#5D7DF3] rounded-3xl p-8 h-[340px] flex flex-col">
                         <div className="flex items-center gap-4 mb-6">
                             <div className="w-12 h-12 rounded-full border border-[#5D7DF3] flex items-center justify-center text-[#110028]">
@@ -88,35 +143,59 @@ export default function SettingsPage() {
                         </div>
                     </div>
 
-                    <form className="space-y-6 flex-1 flex flex-col">
-                        <input
-                            type="text"
-                            defaultValue="Jane Customer"
-                            className="w-full px-4 py-4 rounded-xl border border-[#5D7DF3] text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
-                        />
-                        <input
-                            type="email"
-                            defaultValue="customer@example.com"
-                            className="w-full px-4 py-4 rounded-xl border border-[#5D7DF3] text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
-                        />
-                        <input
-                            type="tel"
-                            defaultValue="+44 000-0000"
-                            className="w-full px-4 py-4 rounded-xl border border-[#5D7DF3] text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
-                        />
+                    <div className="space-y-6 flex-1 flex flex-col">
+                        <div className="space-y-1">
+                            <label className="text-xs font-bold text-gray-500 ml-1">Full Name</label>
+                            <input
+                                type="text"
+                                value={profileData.name}
+                                onChange={(e) => setProfileData({ ...profileData, name: e.target.value })}
+                                placeholder="Full Name"
+                                className="w-full px-4 py-4 rounded-xl border border-[#5D7DF3] text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                            />
+                        </div>
+
+                        <div className="space-y-1">
+                            <label className="text-xs font-bold text-gray-500 ml-1">Email</label>
+                            <input
+                                type="email"
+                                value={profileData.email}
+                                onChange={(e) => setProfileData({ ...profileData, email: e.target.value })}
+                                placeholder="Email Address"
+                                disabled // Keep email disabled as it's the ID usually
+                                className="w-full px-4 py-4 rounded-xl border border-[#5D7DF3]/50 text-gray-500 bg-gray-50 focus:outline-none cursor-not-allowed text-sm"
+                            />
+                        </div>
+
+                        <div className="space-y-1">
+                            <label className="text-xs font-bold text-gray-500 ml-1">Phone Number</label>
+                            <input
+                                type="tel"
+                                value={profileData.phone}
+                                onChange={(e) => setProfileData({ ...profileData, phone: e.target.value })}
+                                placeholder="Phone Number"
+                                className="w-full px-4 py-4 rounded-xl border border-[#5D7DF3] text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                            />
+                        </div>
+
                         <button
                             type="button"
-                            className="w-full px-4 py-4 rounded-xl border border-[#5D7DF3] text-left text-gray-700 bg-white hover:bg-gray-50 transition-colors text-sm"
+                            className="w-full px-4 py-4 rounded-xl border border-[#5D7DF3] text-left text-gray-700 bg-white hover:bg-gray-50 transition-colors text-sm flex justify-between items-center"
                         >
-                            Change Password
+                            <span>Change Password</span>
+                            <FaLock className="text-gray-400" />
                         </button>
 
                         <div className="mt-auto">
-                            <button className="w-full py-4 rounded-xl bg-[#5D7DF3] text-white font-bold text-lg hover:bg-blue-600 transition-colors shadow-lg shadow-blue-500/20">
-                                Save Changes
+                            <button
+                                onClick={handleSaveProfile}
+                                disabled={loading}
+                                className="w-full py-4 rounded-xl bg-[#5D7DF3] text-white font-bold text-lg hover:bg-blue-600 transition-colors shadow-lg shadow-blue-500/20 disabled:opacity-70"
+                            >
+                                {loading ? "Saving..." : "Save Changes"}
                             </button>
                         </div>
-                    </form>
+                    </div>
                 </div>
 
             </div>

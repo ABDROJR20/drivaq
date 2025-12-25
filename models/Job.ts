@@ -26,10 +26,13 @@ const JobSchema: Schema = new Schema({
     pickup: { type: String, required: true },
     dropoff: { type: String, required: true },
     price: { type: String, required: true },
-    applicants: { type: Number, required: true },
-    reg: { type: String, required: true },
+    applicants: { type: Number, required: false },
+    reg: { type: String, required: false },
     vehicleType: { type: String, required: true },
-    status: { type: String, enum: ['AVAILABLE', 'ACCEPTED', 'REJECTED', 'COMPLETED'], default: 'AVAILABLE' },
+    status: { type: String, enum: ['AVAILABLE', 'ACCEPTED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'], default: 'AVAILABLE' },
+    customerEmail: { type: String }, // To link job to customer
+    driverEmail: { type: String },   // To link job to driver
+    feedback: { type: String },
 }, {
     timestamps: true,
 });

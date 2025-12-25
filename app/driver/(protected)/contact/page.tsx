@@ -1,10 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { FaChevronDown } from "react-icons/fa";
+import { useUser } from "@/components/UserContext";
+import { toast } from "react-hot-toast";
 
 export default function ContactInformationPage() {
+    const { user } = useUser();
+    const [loading, setLoading] = useState(false);
     const [formData, setFormData] = useState({
         firstName: "",
         lastName: "",
@@ -27,8 +31,68 @@ export default function ContactInformationPage() {
         { name: "UAE", code: "+971", flag: "https://flagcdn.com/w40/ae.png" },
     ];
 
+    useEffect(() => {
+        const fetchContactDetails = async () => {
+            if (!user.email) return;
+            try {
+                const res = await fetch(`/api/driver/contact?email=${user.email}`);
+                const data = await res.json();
+                if (res.ok && data.contactDetails) {
+                    setFormData({
+                        firstName: data.contactDetails.firstName || "",
+                        lastName: data.contactDetails.lastName || "",
+                        phoneNumber: data.contactDetails.phoneNumber || "",
+                        email: data.contactDetails.email || ""
+                    });
+                    if (data.contactDetails.countryCode) {
+                        const country = countries.find(c => c.code === data.contactDetails.countryCode);
+                        if (country) setSelectedCountry(country);
+                    }
+                }
+            } catch (error) {
+                console.error("Error fetching contact details:", error);
+            }
+        };
+
+        fetchContactDetails();
+    }, [user.email]);
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
+    };
+
+    const handleSubmit = async () => {
+        if (!user.email) {
+            toast.error("You must be logged in.");
+            return;
+        }
+
+        setLoading(true);
+        try {
+            const res = await fetch('/api/driver/contact', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: user.email,
+                    firstName: formData.firstName,
+                    lastName: formData.lastName,
+                    phoneNumber: formData.phoneNumber,
+                    countryCode: selectedCountry.code,
+                    contactEmail: formData.email
+                })
+            });
+
+            if (res.ok) {
+                toast.success("Contact information saved!");
+            } else {
+                toast.error("Failed to save information");
+            }
+        } catch (error) {
+            console.error(error);
+            toast.error("Something went wrong");
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -132,8 +196,12 @@ export default function ContactInformationPage() {
 
                 {/* Submit Button */}
                 <div className="flex justify-center mt-10">
-                    <button className="bg-[#5D7DF3] text-white font-bold py-3 px-24 rounded-xl shadow-lg hover:bg-blue-600 transition-colors">
-                        Submit
+                    <button
+                        onClick={handleSubmit}
+                        disabled={loading}
+                        className="bg-[#5D7DF3] text-white font-bold py-3 px-24 rounded-xl shadow-lg hover:bg-blue-600 transition-colors disabled:opacity-70"
+                    >
+                        {loading ? "Submitting..." : "Submit"}
                     </button>
                 </div>
 

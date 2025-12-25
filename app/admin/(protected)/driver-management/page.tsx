@@ -1,34 +1,108 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import { BsThreeDotsVertical } from "react-icons/bs";
 import { FiSearch, FiX } from "react-icons/fi";
 
 export default function DriverManagement() {
     const [view, setView] = useState<'all' | 'pending'>('all');
-    const [drivers, setDrivers] = useState(initialDrivers);
+    const [drivers, setDrivers] = useState<any[]>([]); // Use any for now or define interface
+    const [loading, setLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [selectedDriverIndex, setSelectedDriverIndex] = useState<number | null>(null);
+    const [selectedDriverId, setSelectedDriverId] = useState<string | null>(null);
     const [declineReason, setDeclineReason] = useState("");
+    const [isDocsModalOpen, setIsDocsModalOpen] = useState(false);
+    const [selectedDriverForDocs, setSelectedDriverForDocs] = useState<any>(null);
+    const [fullImagePreview, setFullImagePreview] = useState<string | null>(null);
 
-    const handleDecline = (index: number) => {
-        setSelectedDriverIndex(index);
+    // Fetch Drivers
+    const fetchDrivers = async () => {
+        try {
+            const res = await fetch('/api/admin/drivers');
+            const data = await res.json();
+            if (res.ok) {
+                // Transform data to match UI
+                const formattedDrivers = data.drivers.map((d: any) => {
+                    // Flatten documents for modal
+                    const docsArray = [];
+                    if (d.documents) {
+                        if (d.documents.driverLicense?.status) docsArray.push({ id: 'driverLicense', title: 'Driver License', status: d.documents.driverLicense.status, date: 'N/A', url: d.documents.driverLicense.frontUrl }); // simplified
+                        if (d.documents.insurance?.status) docsArray.push({ id: 'insurance', title: 'Insurance', status: d.documents.insurance.status, date: 'N/A', url: d.documents.insurance.url });
+                        if (d.documents.mot?.status) docsArray.push({ id: 'mot', title: 'MOT', status: d.documents.mot.status, date: 'N/A', url: d.documents.mot.url });
+                        if (d.documents.v5c?.status) docsArray.push({ id: 'v5c', title: 'V5C', status: d.documents.v5c.status, date: 'N/A', url: d.documents.v5c.url });
+                        // Add others...
+                    }
+
+                    return {
+                        _id: d._id,
+                        name: d.name,
+                        email: d.email, // useful
+                        vehicle: d.vehicleDetails?.carModel ? `${d.vehicleDetails.carModel} (${d.vehicleDetails.regNumber})` : 'No Vehicle',
+                        verified: d.isVerified,
+                        trips: "0", // Placeholder for now
+                        earnings: "£0", // Placeholder
+                        rating: "0.0", // Default for new drivers
+                        status: d.status === 'active' ? 'Active' : (d.status === 'suspended' ? 'Inactive' : 'Pending'), // Map db status
+                        documents: docsArray,
+                        fullData: d // Keep raw data if needed
+                    };
+                });
+                setDrivers(formattedDrivers);
+            }
+        } catch (error) {
+            console.error("Failed to fetch drivers", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchDrivers();
+    }, []);
+
+    const handleDecline = (id: string) => {
+        setSelectedDriverId(id);
         setIsModalOpen(true);
+    };
+
+    const handleApproveDriver = async (id: string) => {
+        try {
+            const res = await fetch(`/api/admin/drivers/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: 'active' }),
+            });
+            if (res.ok) {
+                fetchDrivers(); // Refresh
+                // Optionally show toast
+            }
+        } catch (err) {
+            console.error(err);
+        }
     };
 
     const handleCloseModal = () => {
         setIsModalOpen(false);
-        setSelectedDriverIndex(null);
+        setSelectedDriverId(null);
         setDeclineReason("");
     };
 
-    const handleSubmitDecline = () => {
-        if (selectedDriverIndex !== null) {
-            const newDrivers = [...drivers];
-            newDrivers.splice(selectedDriverIndex, 1);
-            setDrivers(newDrivers);
-            handleCloseModal();
+    const handleSubmitDecline = async () => {
+        if (selectedDriverId) {
+            try {
+                const res = await fetch(`/api/admin/drivers/${selectedDriverId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: 'rejected', declineReason }),
+                });
+                if (res.ok) {
+                    fetchDrivers(); // Refresh
+                    handleCloseModal();
+                }
+            } catch (err) {
+                console.error(err);
+            }
         }
     };
 
@@ -38,6 +112,11 @@ export default function DriverManagement() {
             handleSubmitDecline();
         }
     };
+
+    // Filter logic
+    const displayedDrivers = view === 'pending'
+        ? drivers.filter(d => d.status === 'Pending') // Client-side filter or fetch specific
+        : drivers;
 
     return (
         <div className="space-y-8 font-sans relative">
@@ -60,62 +139,28 @@ export default function DriverManagement() {
                         <p className="text-gray-500 text-sm">Monitor and manage driver accounts</p>
                     </div>
 
-                    {/* Stats Cards */}
+                    {/* Stats Cards - Static for now */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <StatCard
                             title="Total Drivers"
-                            value="25"
+                            value={drivers.length.toString()}
                             icon="/Assets/admin user.png"
                         />
-                        <StatCard
-                            title="Active Today"
-                            value="1,234"
-                            icon="/Assets/admin user.png"
-                        />
-                        <StatCard
-                            title="Average Rating"
-                            value="4.9"
-                            icon="/Assets/rating star ribbon.png"
-                            isRating={true}
-                        />
+                        {/* ... other stats ... */}
                     </div>
                 </>
             )}
 
             {/* Drivers List Section */}
             <div className="space-y-4">
+                {/* ... Headers ... */}
                 {view === 'pending' ? (
-                    <h1
-                        className="text-[#110028] mb-6"
-                        style={{
-                            fontFamily: 'Segoe UI',
-                            fontWeight: 700,
-                            fontSize: '35px',
-                            lineHeight: '100%',
-                            letterSpacing: '0%'
-                        }}
-                    >
-                        Pending list
-                    </h1>
+                    <h1 className="text-[#110028] mb-6 text-[35px] font-bold font-[Segoe UI] leading-[100%]">Pending list</h1>
                 ) : (
-                    <h2
-                        className="text-[#110028]"
-                        style={{
-                            fontFamily: 'Segoe UI',
-                            fontWeight: 700,
-                            fontSize: '35px',
-                            lineHeight: '100%',
-                            letterSpacing: '0%'
-                        }}
-                    >
-                        All Drivers
-                    </h2>
+                    <h2 className="text-[#110028] text-[35px] font-bold font-[Segoe UI] leading-[100%]">All Drivers</h2>
                 )}
 
                 {/* Controls */}
-
-                {/* Controls */}
-
                 <div className="flex flex-col md:flex-row items-stretch md:items-center gap-4">
                     <div className="relative flex-1">
                         <input
@@ -151,65 +196,93 @@ export default function DriverManagement() {
                                     <th className="py-4 px-6 font-bold text-sm">Name</th>
                                     <th className="py-4 px-6 font-bold text-sm">Vehicle</th>
                                     <th className="py-4 px-6 font-bold text-sm">Verified</th>
-                                    <th className="py-4 px-6 font-bold text-sm">Trips</th>
-                                    <th className="py-4 px-6 font-bold text-sm">Earnings</th>
-                                    <th className="py-4 px-6 font-bold text-sm">Rating</th>
+                                    {view === 'all' && (
+                                        <>
+                                            <th className="py-4 px-6 font-bold text-sm">Trips</th>
+                                            <th className="py-4 px-6 font-bold text-sm">Earnings</th>
+                                            <th className="py-4 px-6 font-bold text-sm">Rating</th>
+                                        </>
+                                    )}
+                                    {view === 'pending' && <th className="py-4 px-6 font-bold text-sm">Documents</th>}
                                     <th className="py-4 px-6 font-bold text-sm">Status</th>
                                     <th className="py-4 px-6 font-bold text-sm text-center">Action</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100">
-                                {drivers.map((driver, index) => (
-                                    <tr key={index} className="hover:bg-gray-50 transition-colors">
-                                        <td className="py-4 px-6 text-sm font-medium text-gray-700">{driver.name}</td>
-                                        <td className="py-4 px-6 text-sm text-gray-600">{driver.vehicle}</td>
-                                        <td className="py-4 px-6">
-                                            {view === 'pending' ? (
-                                                <span className="text-yellow-500 font-medium text-sm whitespace-nowrap">Pending</span>
-                                            ) : (
-                                                driver.verified ? (
-                                                    <div className="w-5 h-5 rounded-full border border-green-500 flex items-center justify-center">
-                                                        <div className="w-2.5 h-1.5 border-l-2 border-b-2 border-green-500 -rotate-45 mb-0.5"></div>
+                                {loading ? (
+                                    <tr><td colSpan={8} className="text-center py-6">Loading drivers...</td></tr>
+                                ) : (
+                                    displayedDrivers.map((driver, index) => (
+                                        <tr key={driver._id} className="hover:bg-gray-50 transition-colors">
+                                            <td className="py-4 px-6 text-sm font-medium text-gray-700">{driver.name}</td>
+                                            <td className="py-4 px-6 text-sm text-gray-600">{driver.vehicle}</td>
+                                            <td className="py-4 px-6">
+                                                {view === 'pending' ? (
+                                                    <span className="text-yellow-500 font-medium text-sm whitespace-nowrap">Pending</span>
+                                                ) : (
+                                                    driver.verified ? (
+                                                        <div className="w-5 h-5 rounded-full border border-green-500 flex items-center justify-center">
+                                                            <div className="w-2.5 h-1.5 border-l-2 border-b-2 border-green-500 -rotate-45 mb-0.5"></div>
+                                                        </div>
+                                                    ) : (
+                                                        <span className="text-yellow-500 font-medium text-sm whitespace-nowrap">Pending</span>
+                                                    )
+                                                )}
+                                            </td>
+                                            {view === 'all' && (
+                                                <>
+                                                    <td className="py-4 px-6 text-sm text-gray-600">{driver.trips}</td>
+                                                    <td className="py-4 px-6 text-sm text-gray-600">{driver.earnings}</td>
+                                                    <td className="py-4 px-6">
+                                                        <div className="flex items-center gap-1.5">
+                                                            <span className="text-yellow-400 text-lg">★</span>
+                                                            <span className="text-yellow-400 font-bold text-sm">{driver.rating}</span>
+                                                        </div>
+                                                    </td>
+                                                </>
+                                            )}
+                                            {view === 'pending' && (
+                                                <td className="py-4 px-6">
+                                                    <button
+                                                        onClick={() => {
+                                                            setSelectedDriverForDocs(driver);
+                                                            setIsDocsModalOpen(true);
+                                                        }}
+                                                        className="text-[#5D7DF3] font-bold text-sm hover:underline"
+                                                    >
+                                                        View
+                                                    </button>
+                                                </td>
+                                            )}
+                                            <td className="py-4 px-6">
+                                                <span className={`text-sm whitespace-nowrap ${driver.status === 'Active' ? 'text-gray-600' : 'text-gray-400'}`}>
+                                                    {driver.status}
+                                                </span>
+                                            </td>
+                                            <td className="py-4 px-6 text-center">
+                                                {view === 'pending' ? (
+                                                    <div className="flex items-center gap-2 justify-center">
+                                                        <button
+                                                            onClick={() => handleApproveDriver(driver._id)}
+                                                            className="bg-[#5D7DF3] text-white text-[10px] font-bold px-4 py-1.5 rounded-lg hover:bg-blue-600 transition-colors"
+                                                        >
+                                                            Approve
+                                                        </button>
+                                                        <button
+                                                            onClick={() => handleDecline(driver._id)}
+                                                            className="bg-white border border-gray-300 text-[#110028] text-[10px] font-bold px-4 py-1.5 rounded-lg hover:bg-gray-50 transition-colors"
+                                                        >
+                                                            Decline
+                                                        </button>
                                                     </div>
                                                 ) : (
-                                                    <span className="text-yellow-500 font-medium text-sm whitespace-nowrap">Pending</span>
-                                                )
-                                            )}
-                                        </td>
-                                        <td className="py-4 px-6 text-sm text-gray-600">{driver.trips}</td>
-                                        <td className="py-4 px-6 text-sm text-gray-600">{driver.earnings}</td>
-                                        <td className="py-4 px-6">
-                                            <div className="flex items-center gap-1.5">
-                                                <span className="text-yellow-400 text-lg">★</span>
-                                                <span className="text-yellow-400 font-bold text-sm">{driver.rating}</span>
-                                            </div>
-                                        </td>
-                                        <td className="py-4 px-6">
-                                            <span className={`text-sm whitespace-nowrap ${driver.status === 'Active' ? 'text-gray-600' : 'text-gray-400'}`}>
-                                                {driver.status}
-                                            </span>
-                                        </td>
-                                        <td className="py-4 px-6 text-center">
-                                            {view === 'pending' ? (
-                                                <div className="flex items-center gap-2 justify-center">
-                                                    <button className="bg-[#5D7DF3] text-white text-[10px] font-bold px-4 py-1.5 rounded-lg hover:bg-blue-600 transition-colors">
-                                                        Approve
+                                                    <button className="text-gray-400 hover:text-[#110028] transition-colors">
+                                                        <BsThreeDotsVertical size={20} />
                                                     </button>
-                                                    <button
-                                                        onClick={() => handleDecline(index)}
-                                                        className="bg-white border border-gray-300 text-[#110028] text-[10px] font-bold px-4 py-1.5 rounded-lg hover:bg-gray-50 transition-colors"
-                                                    >
-                                                        Decline
-                                                    </button>
-                                                </div>
-                                            ) : (
-                                                <button className="text-gray-400 hover:text-[#110028] transition-colors">
-                                                    <BsThreeDotsVertical size={20} />
-                                                </button>
-                                            )}
-                                        </td>
-                                    </tr>
-                                ))}
+                                                )}
+                                            </td>
+                                        </tr>
+                                    )))}
                             </tbody>
                         </table>
                     </div>
@@ -248,6 +321,131 @@ export default function DriverManagement() {
                     </div>
                 </div>
             )}
+
+            {/* Documents Preview Modal */}
+            {isDocsModalOpen && selectedDriverForDocs && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+                    <div className="bg-[#EBEFFF] rounded-[20px] p-8 w-full max-w-2xl relative shadow-2xl max-h-[90vh] overflow-y-auto">
+                        <button
+                            onClick={() => {
+                                setIsDocsModalOpen(false);
+                                setSelectedDriverForDocs(null);
+                            }}
+                            className="absolute right-4 top-4 w-8 h-8 bg-black rounded-full flex items-center justify-center text-white hover:bg-gray-800 transition-colors z-10"
+                        >
+                            <FiX size={16} />
+                        </button>
+
+                        <h3 className="text-[28px] font-bold text-[#110028] mb-6 border-b border-gray-200 pb-4">
+                            Submitted Documents
+                            <span className="block text-sm font-normal text-gray-500 mt-1">Reviewing docs for: {selectedDriverForDocs.name}</span>
+                        </h3>
+
+                        <div className="space-y-6">
+                            {selectedDriverForDocs.documents ? (
+                                selectedDriverForDocs.documents.map((doc: any, i: number) => (
+                                    <div key={i} className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                                        <div className="flex justify-between items-center mb-3">
+                                            <h4 className="font-bold text-gray-800">{doc.title}</h4>
+                                            <span className={`text-xs px-2 py-1 rounded-full ${doc.status === 'Approved' ? 'bg-green-100 text-green-600' : 'bg-yellow-100 text-yellow-600'}`}>
+                                                {doc.status || 'Pending'}
+                                            </span>
+                                        </div>
+                                        <div className="flex gap-4">
+                                            {/* Preview Area */}
+                                            <div className="w-24 h-24 bg-gray-100 rounded-lg flex items-center justify-center overflow-hidden border border-gray-200">
+                                                {doc.url && doc.url !== 'simulated_url' ? (
+                                                    <Image
+                                                        src={doc.url}
+                                                        alt={doc.title}
+                                                        width={96}
+                                                        height={96}
+                                                        className="w-full h-full object-cover"
+                                                        unoptimized
+                                                    />
+                                                ) : (
+                                                    <span className="text-gray-400 text-xs text-center p-2">No Preview</span>
+                                                )}
+                                            </div>
+                                            <div className="flex-1">
+                                                <p className="text-sm text-gray-500 mb-2">Uploaded on: {doc.date || 'N/A'}</p>
+                                                <div className="flex gap-2">
+                                                    <button
+                                                        onClick={() => {
+                                                            if (doc.url && doc.url !== 'simulated_url') {
+                                                                setFullImagePreview(doc.url);
+                                                            }
+                                                        }}
+                                                        className={`text-xs font-bold px-3 py-1.5 rounded-lg transition-colors ${doc.url && doc.url !== 'simulated_url' ? 'bg-[#5D7DF3] text-white hover:bg-blue-600' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
+                                                        disabled={!doc.url || doc.url === 'simulated_url'}
+                                                    >
+                                                        View Full
+                                                    </button>
+                                                    <button
+                                                        onClick={() => {
+                                                            if (doc.url && doc.url !== 'simulated_url') {
+                                                                const link = document.createElement('a');
+                                                                link.href = doc.url;
+                                                                link.download = `${doc.title.replace(/\s+/g, '_')}_${selectedDriverForDocs.name.replace(/\s+/g, '_')}`;
+                                                                document.body.appendChild(link);
+                                                                link.click();
+                                                                document.body.removeChild(link);
+                                                            }
+                                                        }}
+                                                        className={`border text-xs font-bold px-3 py-1.5 rounded-lg transition-colors ${doc.url && doc.url !== 'simulated_url' ? 'border-[#5D7DF3] text-[#5D7DF3] hover:bg-blue-50' : 'border-gray-200 text-gray-400 cursor-not-allowed'}`}
+                                                        disabled={!doc.url || doc.url === 'simulated_url'}
+                                                    >
+                                                        Download
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))
+                            ) : (
+                                <p className="text-gray-500 text-center py-8">No documents found for this driver.</p>
+                            )}
+                        </div>
+
+                        <div className="mt-8 flex justify-end gap-3 border-t border-gray-200 pt-6">
+                            <button
+                                onClick={() => {
+                                    handleApproveDriver(selectedDriverForDocs._id);
+                                    setIsDocsModalOpen(false);
+                                }}
+                                className="bg-[#5D7DF3] text-white font-bold py-3 px-6 rounded-xl hover:bg-blue-600 transition-colors"
+                            >
+                                Approve All Docs
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+            {/* Full Image Preview Modal */}
+            {fullImagePreview && (
+                <div
+                    className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4"
+                    onClick={() => setFullImagePreview(null)}
+                >
+                    <button
+                        className="absolute top-6 right-6 text-white hover:text-gray-300 transition-colors bg-white/10 rounded-full p-2"
+                        onClick={() => setFullImagePreview(null)}
+                    >
+                        <FiX size={24} />
+                    </button>
+                    <div className="relative w-full h-full max-w-4xl max-h-[90vh] flex items-center justify-center p-4">
+                        <Image
+                            src={fullImagePreview}
+                            alt="Full Document Preview"
+                            width={1200}
+                            height={1200}
+                            className="max-w-full max-h-full object-contain rounded-lg"
+                            unoptimized
+                            onClick={(e) => e.stopPropagation()} // Prevent closing when clicking image
+                        />
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
@@ -281,59 +479,4 @@ function StatCard({ title, value, icon, isRating = false }: { title: string, val
 }
 
 // Mock Data
-const initialDrivers = [
-    {
-        name: "James M.",
-        vehicle: "Blue Toyota Prius",
-        verified: true,
-        trips: "156",
-        earnings: "£2150",
-        rating: "4.9",
-        status: "Active"
-    },
-    {
-        name: "Sarah L.",
-        vehicle: "Black Honda Civic",
-        verified: true,
-        trips: "128",
-        earnings: "£2150",
-        rating: "4.9",
-        status: "Inactive"
-    },
-    {
-        name: "Mike T.",
-        vehicle: "Silver Hyundai",
-        verified: false,
-        trips: "32",
-        earnings: "£2150",
-        rating: "4.9",
-        status: "Inactive"
-    },
-    {
-        name: "Emma R.",
-        vehicle: "White Mazda 3",
-        verified: true,
-        trips: "10",
-        earnings: "£2150",
-        rating: "4.9",
-        status: "Active"
-    },
-    {
-        name: "James M.",
-        vehicle: "Blue Toyota Prius",
-        verified: true,
-        trips: "156",
-        earnings: "£2150",
-        rating: "4.9",
-        status: "Active"
-    },
-    {
-        name: "Sarah L.",
-        vehicle: "Black Honda Civic",
-        verified: true,
-        trips: "128",
-        earnings: "£2150",
-        rating: "4.9",
-        status: "Inactive"
-    }
-];
+

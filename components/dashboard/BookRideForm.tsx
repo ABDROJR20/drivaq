@@ -1,13 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { FaMapMarkerAlt } from "react-icons/fa";
+import { FaMapMarkerAlt, FaLocationArrow } from "react-icons/fa";
 import CustomDatePicker from "@/components/book-ride/CustomDatePicker";
 import CustomSelect from "@/components/book-ride/CustomSelect";
+import { useRouter } from "next/navigation";
 
 export default function BookRideForm() {
+    const router = useRouter();
+    const [pickup, setPickup] = useState("");
+    const [dropoff, setDropoff] = useState("");
     const [date, setDate] = useState("");
     const [time, setTime] = useState("");
+    const [isLocating, setIsLocating] = useState(false);
 
     // Generate time slots (every 30 mins)
     const timeOptions = Array.from({ length: 48 }, (_, i) => {
@@ -16,6 +21,44 @@ export default function BookRideForm() {
         const label = `${h.toString().padStart(2, "0")}:${m}`;
         return { value: label, label: label };
     });
+
+    const handleCurrentLocation = () => {
+        setIsLocating(true);
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const { latitude, longitude } = position.coords;
+                    setPickup(`Lat: ${latitude.toFixed(4)}, Long: ${longitude.toFixed(4)}`);
+                    setIsLocating(false);
+                },
+                (error) => {
+                    console.error("Error getting location", error);
+                    alert("Unable to retrieve location. Please enter manually.");
+                    setIsLocating(false);
+                }
+            );
+        } else {
+            alert("Geolocation is not supported by this browser.");
+            setIsLocating(false);
+        }
+    };
+
+    const handleFindRider = () => {
+        if (!pickup || !dropoff || !date || !time) {
+            alert("Please fill in all fields (Pickup, Dropoff, Date, Time) to proceed.");
+            return;
+        }
+
+        const params = new URLSearchParams({
+            pickup,
+            dropoff,
+            date,
+            time,
+            step: '3'
+        });
+
+        router.push(`/customer/booking?${params.toString()}`);
+    };
 
     return (
         <div className="bg-white p-8 rounded-3xl shadow-sm border border-[#003A86] h-full">
@@ -31,9 +74,19 @@ export default function BookRideForm() {
                         </div>
                         <input
                             type="text"
-                            placeholder="Enter your pickup location"
-                            className="w-full pl-10 pr-4 py-3 rounded-xl border border-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm placeholder-gray-400 text-gray-700"
+                            value={pickup}
+                            onChange={(e) => setPickup(e.target.value)}
+                            placeholder={isLocating ? "Locating..." : "Enter your pickup location"}
+                            className="w-full pl-10 pr-12 py-3 rounded-xl border border-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm placeholder-gray-400 text-gray-700 truncate"
                         />
+                        <button
+                            type="button"
+                            onClick={handleCurrentLocation}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-blue-600 hover:text-blue-800 p-1"
+                            title="Use Current Location"
+                        >
+                            <FaLocationArrow className={isLocating ? "animate-pulse" : ""} />
+                        </button>
                     </div>
                 </div>
 
@@ -45,6 +98,8 @@ export default function BookRideForm() {
                         </div>
                         <input
                             type="text"
+                            value={dropoff}
+                            onChange={(e) => setDropoff(e.target.value)}
                             placeholder="Enter your dropoff location"
                             className="w-full pl-10 pr-4 py-3 rounded-xl border border-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm placeholder-gray-400 text-gray-700"
                         />
@@ -69,6 +124,7 @@ export default function BookRideForm() {
 
                 <button
                     type="button"
+                    onClick={handleFindRider}
                     className="w-full bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-4 rounded-xl transition-all shadow-lg shadow-blue-600/20 mt-4"
                 >
                     Find a Rider

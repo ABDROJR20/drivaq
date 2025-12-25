@@ -2,19 +2,79 @@
 
 import { useRouter } from "next/navigation";
 import { FaChevronLeft, FaCamera } from "react-icons/fa";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
+import { useUser } from "@/components/UserContext";
+import { toast } from "react-hot-toast";
 
 export default function InsurancePage() {
     const router = useRouter();
+    const { user } = useUser();
     const [image, setImage] = useState<string | null>(null);
+    const [file, setFile] = useState<File | null>(null);
+    const [loading, setLoading] = useState(false);
+
+    useEffect(() => {
+        // use user context data if available
+        if (user?.documents?.insurance?.url) {
+            setImage(user.documents.insurance.url);
+        } else {
+            // Fallback to local storage if user context not ready (optional, but keeping legacy feeling)
+            const storedDocs = JSON.parse(localStorage.getItem('driverDocuments') || '{}');
+            if (storedDocs['insurance']?.url) {
+                setImage(storedDocs['insurance'].url);
+            }
+        }
+    }, [user]);
+
     const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const handleSave = async () => {
+        if (!image && !file) {
+            toast.error("Please upload the certificate image");
+            return;
+        }
+
+        setLoading(true);
+        try {
+            if (file) {
+                const formData = new FormData();
+                if (user?.email) formData.append('email', user.email);
+                formData.append('documentType', 'insurance');
+                formData.append('file', file);
+
+                const res = await fetch('/api/driver/documents', {
+                    method: 'POST',
+                    body: formData,
+                });
+
+                if (!res.ok) throw new Error('Upload failed');
+            }
+
+            // Update local storage for immediate UI feedback elsewhere
+            const currentDocs = JSON.parse(localStorage.getItem('driverDocuments') || '{}');
+            currentDocs['insurance'] = {
+                status: 'completed',
+                url: file ? URL.createObjectURL(file) : image
+            };
+            localStorage.setItem('driverDocuments', JSON.stringify(currentDocs));
+
+            toast.success("Insurance certificate saved successfully!");
+            router.back();
+        } catch (error) {
+            console.error(error);
+            toast.error("Failed to save document");
+        } finally {
+            setLoading(false);
+        }
+    };
 
     const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
             const imageUrl = URL.createObjectURL(file);
             setImage(imageUrl);
+            setFile(file);
         }
     };
 
@@ -60,8 +120,11 @@ export default function InsurancePage() {
             {/* Bottom Actions */}
             <div className="flex flex-col items-center gap-8 w-full max-w-sm mx-auto">
                 {/* Upload Button */}
-                <button className="w-full bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-600/20 transition-all">
-                    Upload from Camera
+                <button
+                    onClick={handleSave}
+                    className="w-full bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-600/20 transition-all"
+                >
+                    Save & Continue
                 </button>
             </div>
 

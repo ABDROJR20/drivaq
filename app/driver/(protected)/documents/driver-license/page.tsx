@@ -2,23 +2,91 @@
 
 import { useRouter } from "next/navigation";
 import { FaChevronLeft, FaCamera } from "react-icons/fa";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
+import { useUser } from "@/components/UserContext";
+import { toast } from "react-hot-toast";
 
 export default function DriverLicensePage() {
     const router = useRouter();
+    const { user } = useUser();
     const [frontImage, setFrontImage] = useState<string | null>(null);
     const [backImage, setBackImage] = useState<string | null>(null);
+    const [frontFile, setFrontFile] = useState<File | null>(null);
+    const [backFile, setBackFile] = useState<File | null>(null);
+    const [loading, setLoading] = useState(false);
+
+    useEffect(() => {
+        // We could fetch from API here to show existing docs
+        // For now, if we came from local nav, maybe we assume fresh or fetch user data
+        if (user?.documents?.driverLicense) {
+            if (user.documents.driverLicense.frontUrl) setFrontImage(user.documents.driverLicense.frontUrl);
+            if (user.documents.driverLicense.backUrl) setBackImage(user.documents.driverLicense.backUrl);
+        }
+    }, [user]);
 
     const frontInputRef = useRef<HTMLInputElement>(null);
     const backInputRef = useRef<HTMLInputElement>(null);
+
+    const handleSave = async () => {
+        if ((!frontImage && !frontFile) || (!backImage && !backFile)) {
+            toast.error("Please upload both front and back images");
+            return;
+        }
+
+        setLoading(true);
+        try {
+            const upload = async (file: File, type: string) => {
+                const formData = new FormData();
+                if (user?.email) formData.append('email', user.email);
+                formData.append('documentType', type);
+                formData.append('file', file);
+
+                const res = await fetch('/api/driver/documents', {
+                    method: 'POST',
+                    body: formData,
+                });
+                if (!res.ok) throw new Error('Upload failed');
+            };
+
+            const promises = [];
+            if (frontFile) promises.push(upload(frontFile, 'driverLicenseFront'));
+            if (backFile) promises.push(upload(backFile, 'driverLicenseBack'));
+
+            await Promise.all(promises);
+
+            // Update local storage for immediate UI feedback in previous page if needed, 
+            // but ideally previous page should read from user context or db.
+            // For compatibility with current DocumentsPage reading 'driverDocuments' from local storage:
+            const currentDocs = JSON.parse(localStorage.getItem('driverDocuments') || '{}');
+            currentDocs['driver-license'] = {
+                status: 'completed',
+                frontUrl: frontFile ? URL.createObjectURL(frontFile) : frontImage,
+                backUrl: backFile ? URL.createObjectURL(backFile) : backImage
+            };
+            localStorage.setItem('driverDocuments', JSON.stringify(currentDocs));
+
+            toast.success("License saved successfully!");
+            router.back();
+        } catch (error) {
+            console.error(error);
+            toast.error("Failed to save documents");
+        } finally {
+            setLoading(false);
+        }
+    };
 
     const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>, isFront: boolean) => {
         const file = e.target.files?.[0];
         if (file) {
             const imageUrl = URL.createObjectURL(file);
-            if (isFront) setFrontImage(imageUrl);
-            else setBackImage(imageUrl);
+            if (isFront) {
+                setFrontImage(imageUrl);
+                setFrontFile(file);
+            } else {
+                setBackImage(imageUrl);
+                setBackFile(file);
+            }
         }
     };
 
@@ -85,8 +153,11 @@ export default function DriverLicensePage() {
             </div>
 
             <div className="flex flex-col items-center w-full max-w-[280px] md:max-w-sm mx-auto">
-                <button className="w-full bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-3 md:py-4 rounded-xl shadow-lg shadow-blue-600/20 transition-all">
-                    Upload from Camera
+                <button
+                    onClick={handleSave}
+                    className="w-full bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-3 md:py-4 rounded-xl shadow-lg shadow-blue-600/20 transition-all"
+                >
+                    Save & Continue
                 </button>
             </div>
         </div>

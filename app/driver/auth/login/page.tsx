@@ -37,9 +37,11 @@ export default function LoginPage() {
                 return;
             }
 
+            // Save user info to localStorage
+            localStorage.setItem("user", JSON.stringify(data.user));
+
             toast.success('Login successful!');
-            router.push('/driver/dashboard'); // Assuming /driver/panel is the dashboard based on earlier context or /driver/dashboard. Wait, user mentioned /driver/dashboard in the file previously. I'll check dir structure later but use existing hint. Previous file had /driver/dashboard via Link.
-            // Wait, previous file had Link href="/driver/dashboard". I will use that.
+            router.push('/driver/dashboard');
         } catch (err) {
             toast.error('Something went wrong. Please try again.');
         } finally {

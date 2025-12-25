@@ -6,14 +6,21 @@ import { FaMapMarkerAlt, FaRegCalendarAlt, FaRegClock } from "react-icons/fa";
 import CustomDatePicker from "@/components/book-ride/CustomDatePicker";
 import CustomSelect from "@/components/book-ride/CustomSelect";
 
+import { useRouter } from "next/navigation";
+import { useUser } from "@/components/UserContext";
+import { toast } from "react-hot-toast";
+
 export default function AddNewRoutePage() {
+    const router = useRouter();
+    const { user } = useUser();
+    const [loading, setLoading] = useState(false);
     const [formData, setFormData] = useState({
         fromLocation: "",
         toLocation: "",
         startDate: "",
         endDate: "",
         time: "",
-        returnLoad: null as boolean | null
+        tripType: ""
     });
 
     const timeOptions = Array.from({ length: 48 }).map((_, i) => {
@@ -23,9 +30,53 @@ export default function AddNewRoutePage() {
         return { value: time, label: time };
     });
 
+    const tripTypeOptions = [
+        { value: "One Way", label: "One Way" },
+        { value: "Return Load", label: "Return Load" }
+    ];
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
+    };
+
+    const handleSubmit = async () => {
+        console.log("Submitting route for user email:", user.email);
+        if (!user.email) {
+            toast.error("You must be logged in to add a route.");
+            return;
+        }
+
+        const { fromLocation, toLocation, startDate, endDate, time, tripType } = formData;
+        if (!fromLocation || !toLocation || !startDate || !endDate || !time || !tripType) {
+            toast.error("Please fill in all fields.");
+            return;
+        }
+
+        setLoading(true);
+        try {
+            const res = await fetch('/api/driver/routes', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    driverEmail: user.email, // Using email as identifier
+                    ...formData
+                }),
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+                toast.success("Route added successfully!");
+                router.push("/driver/planned-routes");
+            } else {
+                toast.error(data.message || "Failed to add route");
+            }
+        } catch (error) {
+            console.error(error);
+            toast.error("Something went wrong");
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -107,29 +158,27 @@ export default function AddNewRoutePage() {
                     />
                 </div>
 
-                {/* Return Loads Question */}
-                <div className="flex flex-col gap-4">
-                    <label className="text-black font-bold text-lg">Are you looking for Return Loads?</label>
-                    <div className="flex gap-4">
-                        <button
-                            onClick={() => setFormData({ ...formData, returnLoad: true })}
-                            className={`px-8 py-2 rounded-lg font-bold border transition-colors ${formData.returnLoad === true
-                                ? "bg-[#5D7DF3] text-white border-[#5D7DF3]"
-                                : "bg-[#EBEFFF] text-black border-[#5D7DF3] hover:bg-blue-100"
-                                }`}
-                        >
-                            Yes
-                        </button>
-                        <button
-                            onClick={() => setFormData({ ...formData, returnLoad: false })}
-                            className={`px-8 py-2 rounded-lg font-bold border transition-colors ${formData.returnLoad === false
-                                ? "bg-[#5D7DF3] text-white border-[#5D7DF3]"
-                                : "bg-[#EBEFFF] text-black border-[#5D7DF3] hover:bg-blue-100"
-                                }`}
-                        >
-                            No
-                        </button>
-                    </div>
+                {/* Trip Type */}
+                <div className="w-full">
+                    <CustomSelect
+                        label="Trip Type"
+                        value={formData.tripType}
+                        onChange={(value) => setFormData({ ...formData, tripType: value as string })}
+                        options={tripTypeOptions}
+                        // iconSrc="/Assets/map-icon.png" // Omitted as we don't know the asset
+                        placeholder="Select Trip Type"
+                    />
+                </div>
+
+                {/* Save Button */}
+                <div className="flex justify-start pt-4">
+                    <button
+                        onClick={handleSubmit}
+                        disabled={loading}
+                        className="bg-[#5D7DF3] text-white font-bold py-3 px-12 rounded-xl hover:bg-blue-600 transition-colors shadow-lg shadow-blue-600/20 disabled:opacity-70 disabled:cursor-not-allowed"
+                    >
+                        {loading ? "Saving..." : "Save Route"}
+                    </button>
                 </div>
 
             </div>

@@ -3,7 +3,9 @@
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { FaChevronLeft, FaCheck, FaChevronDown, FaSearch } from "react-icons/fa";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { useUser } from "@/components/UserContext";
+import { toast } from "react-hot-toast";
 
 const vehicleTypeOptions = [
     "Flatbed recovery truck",
@@ -22,7 +24,37 @@ const vehicleTypesCarriedOptions = [
 
 export default function VehiclePage() {
     const router = useRouter();
+    const { user } = useUser();
     const [showSuccess, setShowSuccess] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    useEffect(() => {
+        const fetchVehicleDetails = async () => {
+          
+            if (user?.email) {
+                try {
+                    const res = await fetch(`/api/driver/profile?email=${user.email}`);
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data.user?.vehicleDetails) {
+                            setFormData(prev => ({ ...prev, ...data.user.vehicleDetails }));
+                            return; 
+                        }
+                    }
+                } catch (error) {
+                    console.error("Failed to fetch vehicle details", error);
+                }
+            }
+
+           
+            const storedVehicle = localStorage.getItem('driverVehicle');
+            if (storedVehicle) {
+                setFormData(prev => ({ ...prev, ...JSON.parse(storedVehicle) }));
+            }
+        };
+
+        fetchVehicleDetails();
+    }, [user.email]);
 
 
     const [isVehicleTypeOpen, setIsVehicleTypeOpen] = useState(false);
@@ -49,7 +81,7 @@ export default function VehiclePage() {
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { name, value } = e.target;
 
-        
+
         if (name === "weightCapacity") {
             if (!/^\d*$/.test(value)) return;
         }
@@ -73,10 +105,36 @@ export default function VehiclePage() {
         );
     }, [vehicleTypesCarriedSearch]);
 
-    const handleSave = () => {
-        console.log("Saving vehicle details:", formData);
-        setShowSuccess(true);
-        setTimeout(() => setShowSuccess(false), 2000);
+    const handleSave = async () => {
+        // Save to local storage
+        localStorage.setItem('driverVehicle', JSON.stringify(formData));
+
+        if (!user.email) {
+            // If no user/logged in, just local save is fine, or warn
+            toast.success("Vehicle details saved locally");
+            return;
+        }
+
+        setIsSubmitting(true);
+        try {
+            const res = await fetch('/api/driver/vehicle', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: user.email, vehicleDetails: formData }),
+            });
+
+            if (res.ok) {
+                setShowSuccess(true);
+                setTimeout(() => setShowSuccess(false), 2000);
+            } else {
+                toast.error("Failed to save to profile");
+            }
+        } catch (error) {
+            console.error("Save error:", error);
+            toast.error("Something went wrong");
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (
@@ -379,9 +437,10 @@ export default function VehiclePage() {
 
                 <button
                     onClick={handleSave}
-                    className="w-full max-w-sm bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-blue-600/20 transition-all"
+                    disabled={isSubmitting}
+                    className="w-full max-w-sm bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-blue-600/20 transition-all disabled:opacity-50"
                 >
-                    Save Vehicle
+                    {isSubmitting ? "Saving..." : "Save Vehicle"}
                 </button>
             </div>
 

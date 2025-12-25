@@ -211,7 +211,7 @@ export default function CustomDatePicker({ value, onChange, label, iconSrc = "/A
                         </div>
 
                         {/* Desktop Dropdown */}
-                        <div className="hidden lg:block absolute top-full left-0 mt-2 z-[99] w-[320px] bg-white rounded-2xl shadow-2xl border border-gray-100 p-5 animate-in fade-in zoom-in-95 duration-200">
+                        <div className="hidden lg:block absolute bottom-full left-0 mb-2 z-[99] w-[320px] bg-white rounded-2xl shadow-2xl border border-gray-100 p-5 animate-in fade-in zoom-in-95 duration-200">
                             <CalendarContent />
                         </div>
                     </>

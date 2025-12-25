@@ -9,32 +9,34 @@ export default function CustomerFAQPage() {
 
     const faqs = [
         {
-            question: "1. Lorem Ipsum is simply dummy text of the printing?",
-            answer: "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s,"
+            category: "General",
+            question: "What is Drivaq?",
+            answer: "Drivaq is a UK-based vehicle recovery platform that connects customers who need vehicle recovery with professional recovery drivers.\nOur main aim is to help drivers avoid driving back empty by finding suitable jobs on their return routes."
         },
         {
-            question: "2. Lorem Ipsum is simply dummy text of the printing?",
-            answer: "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s,"
+            category: "General",
+            question: "Where does Drivaq operate?",
+            answer: "Drivaq operates across the UK, including England, Scotland, Wales, and Northern Ireland."
         },
         {
-            question: "3. Lorem Ipsum is simply dummy text of the printing?",
-            answer: "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s,"
+            category: "For Customers",
+            question: "What services can I request on Drivaq?",
+            answer: "You can request vehicle recovery for:\n• Breakdown recovery\n• Non-runner vehicles\n• Accident damaged vehicles\n• Vehicles with no keys\n• Vehicles needing winching\n• Vehicles requiring specialist recovery trucks"
         },
         {
-            question: "4. Lorem Ipsum is simply dummy text of the printing?",
-            answer: "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s,"
+            category: "For Customers",
+            question: "What information do I need to provide when requesting recovery?",
+            answer: "To ensure the correct recovery vehicle is sent, you’ll be asked for:\n• Pickup and drop-off location (UK addresses)\n• Vehicle make, model, and registration\n• Type of breakdown or damage\n• Whether the vehicle has keys\n• Whether the vehicle can roll or needs winching/lifting\n• Any special requirements (low clearance, electric vehicle, etc.)"
         },
         {
-            question: "5. Lorem Ipsum is simply dummy text of the printing?",
-            answer: "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s,"
+            category: "For Customers",
+            question: "Can I track the recovery driver?",
+            answer: "Yes. Once a driver accepts your job, you’ll be able to see live tracking of the recovery vehicle and an estimated arrival time (ETA)."
         },
         {
-            question: "6. Lorem Ipsum is simply dummy text of the printing?",
-            answer: "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s,"
-        },
-        {
-            question: "7. Lorem Ipsum is simply dummy text of the printing?",
-            answer: "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s,"
+            category: "For Customers",
+            question: "How do I pay?",
+            answer: "Payments are handled securely through the platform. You’ll see the price before confirming your request."
         }
     ];
 
@@ -66,7 +68,7 @@ export default function CustomerFAQPage() {
 
                         {/* Answer Content */}
                         {openIndex === index && (
-                            <div className="px-4 py-3 text-[#110028]/70 text-sm leading-relaxed">
+                            <div className="px-4 py-3 text-[#110028]/70 text-sm leading-relaxed whitespace-pre-line">
                                 {faq.answer}
                             </div>
                         )}

@@ -1,12 +1,14 @@
 "use client";
 
-import { createContext, useContext, useState, ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 
 interface UserType {
     name: string;
     email: string;
     phone: string;
     avatar: string;
+    documents?: any;
+    isVerified?: boolean;
 }
 
 interface UserContextType {
@@ -25,9 +27,26 @@ const UserContext = createContext<UserContextType | undefined>(undefined);
 
 export function UserProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<UserType>(defaultUser);
+    const [isInitialized, setIsInitialized] = useState(false);
+
+    useEffect(() => {
+        const storedUser = localStorage.getItem("user");
+        if (storedUser) {
+            try {
+                setUser({ ...defaultUser, ...JSON.parse(storedUser) });
+            } catch (e) {
+                console.error("Failed to parse user from local storage");
+            }
+        }
+        setIsInitialized(true);
+    }, []);
 
     const updateUser = (updates: Partial<UserType>) => {
-        setUser((prev) => ({ ...prev, ...updates }));
+        setUser((prev) => {
+            const updated = { ...prev, ...updates };
+            localStorage.setItem("user", JSON.stringify(updated));
+            return updated;
+        });
     };
 
     return (

@@ -1,10 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { FaChevronDown } from "react-icons/fa";
+import toast, { Toaster } from "react-hot-toast";
+import { useUser } from "@/components/UserContext";
 
 export default function CustomerContactPage() {
+    const { user } = useUser();
     const [formData, setFormData] = useState({
         firstName: "",
         lastName: "",
@@ -19,6 +22,36 @@ export default function CustomerContactPage() {
         name: "UK"
     });
 
+    // Fetch contact info on mount
+    useEffect(() => {
+        const fetchContactInfo = async () => {
+            if (!user || !user.email) return;
+
+            try {
+                const res = await fetch(`/api/customer/contact?email=${user.email}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.contact) {
+                        setFormData({
+                            firstName: data.contact.firstName || "",
+                            lastName: data.contact.lastName || "",
+                            email: data.contact.email || user.email,
+                            phoneNumber: data.contact.phoneNumber || ""
+                        });
+                        if (data.contact.countryCode) {
+                            const foundCountry = countries.find(c => c.code === data.contact.countryCode);
+                            if (foundCountry) setSelectedCountry(foundCountry);
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error("Error fetching contact info:", error);
+            }
+        };
+
+        fetchContactInfo();
+    }, [user.email]);
+
     const countries = [
         { name: "UK", code: "+44", flag: "https://flagcdn.com/w40/gb.png" },
         { name: "USA", code: "+1", flag: "https://flagcdn.com/w40/us.png" },
@@ -31,8 +64,43 @@ export default function CustomerContactPage() {
         setFormData({ ...formData, [e.target.name]: e.target.value });
     };
 
+    const handleSubmit = async () => {
+        try {
+            // Validation
+            if (!formData.firstName || !formData.lastName || !formData.email || !formData.phoneNumber) {
+                toast.error("Please fill in all fields");
+                return;
+            }
+
+            const response = await fetch('/api/customer/contact', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    ...formData,
+                    email: user.email, // Ensure we update the correct user
+                    countryCode: selectedCountry.code
+                }),
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                toast.success("Contact information updated successfully!");
+                // No need to clear form, keep the updated data
+            } else {
+                toast.error(data.message || "Something went wrong.");
+            }
+        } catch (error) {
+            console.error("Error submitting contact:", error);
+            toast.error("An error occurred. Please try again.");
+        }
+    };
+
     return (
         <div className="w-full">
+            <Toaster position="top-right" />
             <h1 className="text-3xl font-bold text-[#110028] mb-8">Contact Information</h1>
 
             <div className="w-full max-w-4xl space-y-6">
@@ -126,14 +194,18 @@ export default function CustomerContactPage() {
                         value={formData.email}
                         onChange={handleChange}
                         placeholder="Enter your email"
-                        className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
+                        disabled
+                        className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 opacity-70 cursor-not-allowed"
                     />
                 </div>
 
                 {/* Submit Button */}
                 <div className="flex justify-center mt-10">
-                    <button className="bg-[#5D7DF3] text-white font-bold py-3 px-24 rounded-xl shadow-lg hover:bg-blue-600 transition-colors">
-                        Submit
+                    <button
+                        onClick={handleSubmit}
+                        className="bg-[#5D7DF3] text-white font-bold py-3 px-24 rounded-xl shadow-lg hover:bg-blue-600 transition-colors"
+                    >
+                        Save Changes
                     </button>
                 </div>
 

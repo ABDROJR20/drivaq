@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { FaMapMarkerAlt, FaChevronRight, FaCheck } from "react-icons/fa";
+import { FaChevronRight, FaCheck } from "react-icons/fa";
+import { FiEye, FiEyeOff } from "react-icons/fi";
 import { useUser } from "@/components/UserContext";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -11,11 +12,78 @@ export default function ProfilePage() {
     const [name, setName] = useState(user.name);
     const [loading, setLoading] = useState(false);
     const [showSuccess, setShowSuccess] = useState(false);
+    const [docStatus, setDocStatus] = useState("Pending");
+    const [vehicleStatus, setVehicleStatus] = useState("Pending");
+
+    // Change Password Modal State
+    const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
+    const [currentPassword, setCurrentPassword] = useState("");
+    const [newPassword, setNewPassword] = useState("");
+    const [confirmNewPassword, setConfirmNewPassword] = useState("");
+    const [passwordLoading, setPasswordLoading] = useState(false);
+    const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+    const [showNewPassword, setShowNewPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const router = useRouter();
 
     useEffect(() => {
-        setName(user.name);
-    }, [user.name]);
+        const fetchProfile = async () => {
+            if (!user.email) return;
+
+            try {
+                const res = await fetch(`/api/driver/profile?email=${user.email}`);
+                const data = await res.json();
+
+                if (res.ok) {
+                    setName(data.user.name);
+                    updateUser({
+                        name: data.user.name,
+                        email: data.user.email,
+                        documents: data.user.documents,
+                        isVerified: data.user.isVerified,
+                        // @ts-ignore - vehicleDetails might not be in UserType yet but it's fine to store
+                        vehicleDetails: data.user.vehicleDetails
+                    });
+
+                    // Check Documents Status
+                    if (data.user.documents) {
+                        const docs = data.user.documents;
+                        const totalDocs = 6; // License, Insurance, MOT, V5C, Address, Right to Work
+                        const uploadedDocs = Object.values(docs).filter((d: any) => d.url || (d.frontUrl && d.backUrl)).length;
+
+                        // If all docs uploaded
+                        if (uploadedDocs >= totalDocs) {
+                            if (data.user.isVerified) {
+                                setDocStatus("Approved");
+                            } else {
+                                setDocStatus("Pending");
+                            }
+                        } else {
+                            setDocStatus(`${uploadedDocs}/${totalDocs} Uploaded`);
+                        }
+                    }
+
+
+                    if (data.user.vehicleDetails && Object.keys(data.user.vehicleDetails).length > 1) {
+
+                        if (data.user.vehicleDetails.carModel) {
+                            setVehicleStatus("Completed");
+                        } else {
+                            setVehicleStatus("Missing");
+                        }
+                    } else {
+                        setVehicleStatus("Missing");
+                    }
+                }
+            } catch (error) {
+                console.error("Error fetching profile:", error);
+            }
+        };
+
+
+
+        fetchProfile();
+    }, [user.email]); // Depend on email to fetch when available
 
     const handleSave = async () => {
         setLoading(true);
@@ -30,13 +98,56 @@ export default function ProfilePage() {
         setTimeout(() => setShowSuccess(false), 2000);
     };
 
+    const handleChangePassword = async () => {
+        if (!currentPassword || !newPassword || !confirmNewPassword) {
+            import('react-hot-toast').then(({ toast }) => toast.error("Please fill all fields"));
+            return;
+        }
+
+        if (newPassword !== confirmNewPassword) {
+            import('react-hot-toast').then(({ toast }) => toast.error("New passwords do not match"));
+            return;
+        }
+
+        setPasswordLoading(true);
+        try {
+            const res = await fetch("/api/auth/change-password", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: user.email, currentPassword, newPassword }),
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+                import('react-hot-toast').then(({ toast }) => toast.success("Password updated successfully"));
+                setIsPasswordModalOpen(false);
+                setCurrentPassword("");
+                setNewPassword("");
+                setConfirmNewPassword("");
+            } else {
+                import('react-hot-toast').then(({ toast }) => toast.error(data.message || "Failed to update password"));
+            }
+        } catch (error) {
+            import('react-hot-toast').then(({ toast }) => toast.error("Something went wrong"));
+        } finally {
+            setPasswordLoading(false);
+        }
+    };
+
+    const handleNavigation = (path: string, status: string, isDocument: boolean = false) => {
+        if (isDocument && status === "Pending") {
+            router.push("/driver/approval");
+        } else {
+            router.push(path);
+        }
+    };
+
     const menuItems = [
-        { label: "Email", href: null },
-        { label: "Documents", href: "/driver/documents" },
-        { label: "Vehicle Details", href: "/driver/vehicle" },
-        // { label: "Referral", href: null },
-        // { label: "Account Details", href: null },
-        // { label: "Invite Friend", href: null },
+        { label: "Email", href: null, value: user.email },
+        { label: "Documents", onClick: () => handleNavigation("/driver/documents", docStatus, true), value: docStatus },
+        { label: "Vehicle Details", href: "/driver/vehicle", value: vehicleStatus }, // Direct link, no approval check
+        { label: "Change Password", onClick: () => setIsPasswordModalOpen(true) },
         { label: "Support", href: "/driver/how-it-works" }
     ];
 
@@ -85,10 +196,7 @@ export default function ProfilePage() {
                     />
                 </div>
 
-                <div className="flex items-center gap-2 text-gray-600 mb-12">
-                    <FaMapMarkerAlt className="text-sm" />
-                    <span className="text-sm font-medium">Manchester, UK</span>
-                </div>
+
 
 
                 <div className="w-full space-y-1 mb-12">
@@ -96,11 +204,15 @@ export default function ProfilePage() {
                         <div
                             key={index}
                             className="group cursor-pointer"
-                            onClick={() => item.href && router.push(item.href)}
+                            onClick={() => item.onClick ? item.onClick() : (item.href && router.push(item.href))}
                         >
                             <div className="flex justify-between items-center py-3 px-2">
-                                <span className={`text-gray-700 font-medium text-sm ${item.href ? 'group-hover:text-[#5D7DF3] transition-colors' : ''}`}>{item.label}</span>
-                                <FaChevronRight className={`text-black text-xs ${item.href ? 'group-hover:text-[#5D7DF3] transition-colors' : ''}`} />
+                                <span className={`text-gray-700 font-medium text-sm ${item.href || item.onClick ? 'group-hover:text-[#5D7DF3] transition-colors' : ''}`}>{item.label}</span>
+                                <div className="flex items-center gap-2">
+                                    {/* @ts-ignore - explicitly ignoring value prop check here as it's ad-hoc */}
+                                    {item.value && <span className="text-xs text-gray-500">{item.value}</span>}
+                                    <FaChevronRight className={`text-black text-xs ${item.href || item.onClick ? 'group-hover:text-[#5D7DF3] transition-colors' : ''}`} />
+                                </div>
                             </div>
 
                             <div className="h-[1px] w-full bg-[#5D7DF3]" />
@@ -118,6 +230,90 @@ export default function ProfilePage() {
                 </button>
 
             </div>
+
+            {/* Change Password Modal */}
+            {isPasswordModalOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="bg-white rounded-3xl p-8 shadow-2xl w-full max-w-sm mx-4 transform scale-100 animate-in zoom-in-95 duration-200">
+                        <h3 className="text-2xl font-bold text-[#110028] mb-6 text-center">Change Password</h3>
+
+                        <div className="space-y-4">
+                            <div className="space-y-1">
+                                <label className="text-xs font-semibold text-gray-500 uppercase">Current Password</label>
+                                <div className="relative">
+                                    <input
+                                        type={showCurrentPassword ? "text" : "password"}
+                                        value={currentPassword}
+                                        onChange={(e) => setCurrentPassword(e.target.value)}
+                                        className="w-full border-b border-gray-300 py-2 text-gray-800 focus:border-[#5D7DF3] outline-none pr-8"
+                                        placeholder="Enter current password"
+                                    />
+                                    <button
+                                        onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                                        className="absolute right-0 top-2 text-gray-400 hover:text-gray-600"
+                                    >
+                                        {showCurrentPassword ? <FiEyeOff /> : <FiEye />}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="space-y-1">
+                                <label className="text-xs font-semibold text-gray-500 uppercase">New Password</label>
+                                <div className="relative">
+                                    <input
+                                        type={showNewPassword ? "text" : "password"}
+                                        value={newPassword}
+                                        onChange={(e) => setNewPassword(e.target.value)}
+                                        className="w-full border-b border-gray-300 py-2 text-gray-800 focus:border-[#5D7DF3] outline-none pr-8"
+                                        placeholder="Enter new password"
+                                    />
+                                    <button
+                                        onClick={() => setShowNewPassword(!showNewPassword)}
+                                        className="absolute right-0 top-2 text-gray-400 hover:text-gray-600"
+                                    >
+                                        {showNewPassword ? <FiEyeOff /> : <FiEye />}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="space-y-1">
+                                <label className="text-xs font-semibold text-gray-500 uppercase">Confirm New Password</label>
+                                <div className="relative">
+                                    <input
+                                        type={showConfirmPassword ? "text" : "password"}
+                                        value={confirmNewPassword}
+                                        onChange={(e) => setConfirmNewPassword(e.target.value)}
+                                        className="w-full border-b border-gray-300 py-2 text-gray-800 focus:border-[#5D7DF3] outline-none pr-8"
+                                        placeholder="Confirm new password"
+                                    />
+                                    <button
+                                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                        className="absolute right-0 top-2 text-gray-400 hover:text-gray-600"
+                                    >
+                                        {showConfirmPassword ? <FiEyeOff /> : <FiEye />}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="flex gap-3 mt-8">
+                            <button
+                                onClick={() => setIsPasswordModalOpen(false)}
+                                className="flex-1 py-3 rounded-xl border border-gray-200 text-gray-600 font-bold hover:bg-gray-50 transition-colors"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={handleChangePassword}
+                                disabled={passwordLoading}
+                                className="flex-1 py-3 rounded-xl bg-[#5D7DF3] text-white font-bold hover:bg-blue-600 transition-colors disabled:opacity-70"
+                            >
+                                {passwordLoading ? 'Updating...' : 'Update'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

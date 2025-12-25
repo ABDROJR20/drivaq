@@ -1,147 +1,81 @@
 "use client";
 
-import Image from "next/image";
-import { FaClock, FaPhoneAlt, FaMapMarkerAlt, FaTimes, FaCheck } from "react-icons/fa";
-import { useState, useEffect } from "react";
+import { FaClock, FaCalendarAlt, FaStar, FaMapMarkerAlt } from "react-icons/fa";
 
 interface DriverOnTheWayProps {
     driver: any;
     pickup: string;
     dropoff: string;
     fare: string;
+    jobStatus: string;
 }
 
-export default function DriverOnTheWay({ driver, pickup, dropoff, fare }: DriverOnTheWayProps) {
-    const [isCompleted, setIsCompleted] = useState(false);
+export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatus }: DriverOnTheWayProps) {
 
-    useEffect(() => {
-        const timer = setTimeout(() => {
-            setIsCompleted(true);
-        }, 10000); // 10 seconds
+    const isAccepted = jobStatus === 'ACCEPTED' || jobStatus === 'IN_PROGRESS';
+    const isCompleted = jobStatus === 'COMPLETED';
 
-        return () => clearTimeout(timer);
-    }, []);
+    const getStatusText = () => {
+        if (isCompleted) return "COMPLETED";
+        if (isAccepted) return "IN PROGRESS";
+        return "PENDING";
+    };
 
-    if (!driver) return null;
-
-    if (isCompleted) {
-        return (
-            <div className="flex flex-col h-full relative">
-                <div className="mb-6">
-                    <h1 className="text-3xl font-bold text-[#110028]">Recovery has been Completed</h1>
-                </div>
-                <div className="flex flex-col md:flex-row gap-8 flex-1 min-h-0">
-                    {/* Left Card */}
-                    <div className="w-full md:w-[400px] border border-[#5D7DF3] rounded-3xl p-8 bg-[#EBEFFF]/50 flex flex-col gap-6 shrink-0 h-full overflow-y-auto">
-                        <div className="space-y-6">
-                            <div className="flex justify-between items-center">
-                                <span className="text-lg font-bold text-[#110028]">Distance Town:</span>
-                                <span className="text-lg text-[#110028]">4km</span>
-                            </div>
-                            <div className="flex justify-between items-center">
-                                <span className="text-lg font-bold text-[#110028]">Duration:</span>
-                                <span className="text-lg text-[#110028]">4hours 30minutes</span>
-                            </div>
-                            <div className="flex justify-between items-center">
-                                <span className="text-lg font-bold text-[#110028]">Cost:</span>
-                                <span className="text-lg text-[#110028]">£{fare}</span>
-                            </div>
-                        </div>
-
-                        <div className="flex-1 flex flex-col gap-2">
-                            <label className="text-lg font-bold text-[#110028]">Recovery Review:</label>
-                            <textarea
-                                placeholder="write a review...."
-                                className="w-full h-40 md:h-full p-4 rounded-xl border border-[#5D7DF3] bg-[#E0E7FF]/50 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400"
-                            />
-                        </div>
-                    </div>
-
-                    {/* Right Map */}
-                    <div className="flex-1 bg-[#5D7DF3]/20 rounded-3xl overflow-hidden relative min-h-[300px] border border-[#5D7DF3]">
-                        <div className="absolute inset-0 bg-[url('https://maps.googleapis.com/maps/api/staticmap?center=London&zoom=13&size=600x600&maptype=roadmap&sensor=false')] bg-cover bg-center opacity-50 grayscale mix-blend-multiply"></div>
-                        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                            <FaMapMarkerAlt className="text-6xl text-black drop-shadow-lg mb-2" />
-                            <span className="text-3xl font-bold text-black drop-shadow-md">Arrived</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        );
-    }
+    const getStatusColor = () => {
+        if (isCompleted) return "bg-[#110028] text-white";
+        if (isAccepted) return "bg-[#5D7DF3] text-white";
+        return "bg-gray-400 text-white";
+    };
 
     return (
-        <div className="flex flex-col h-full relative">
-            <div className="mb-6 flex justify-between items-start">
-                <h1 className="text-3xl font-bold text-[#110028]">Active Recovery Status</h1>
+        <div className="w-full">
+            <h2 className="text-xl md:text-2xl font-bold text-[#110028] mb-4">
+                {isAccepted ? "Active Job" : "Job Status"}
+            </h2>
 
-                {/* Toast Notification */}
-                <div className="bg-[#110028] text-white px-6 py-4 rounded-2xl flex items-center gap-4 shadow-xl z-20 max-w-sm animate-fade-in-down">
-                    <div className="w-8 h-8 rounded-full border-2 border-white flex items-center justify-center shrink-0">
-                        <FaCheck className="text-white text-sm" />
-                    </div>
-                    <span className="font-medium text-sm md:text-base">Your driver has accept this job</span>
-                    <button className="text-white hover:text-gray-300 ml-2"><FaTimes /></button>
-                </div>
-            </div>
+            <div className="bg-white border border-[#5D7DF3] rounded-2xl p-4 md:p-6 grid grid-cols-1 md:flex md:flex-row justify-between items-start md:items-center gap-6 shadow-sm">
 
-            <div className="flex flex-col md:flex-row gap-8 flex-1 min-h-0">
-                {/* Left Card */}
-                <div className="w-full md:w-[400px] border border-[#5D7DF3] rounded-3xl p-8 bg-[#EBEFFF]/50 flex flex-col gap-8 shrink-0 overflow-y-auto">
-                    <div className="flex items-center gap-4">
-                        <div className="w-20 h-20 rounded-full overflow-hidden relative shrink-0">
-                            <Image src={driver.image} alt={driver.name} fill className="object-cover" />
-                        </div>
-                        <div>
-                            <h2 className="text-2xl font-bold text-[#110028]">{driver.name}</h2>
-                            <p className="text-[#110028] font-bold text-sm">Vehicle: <span className="font-normal">Recovery truck</span></p>
-                            <p className="text-[#110028] font-bold text-sm">Vehicle Reg No: <span className="font-normal">442545</span></p>
-                        </div>
-                    </div>
-
-                    <div className="space-y-6">
-                        <div>
-                            <div className="flex items-center gap-3 mb-1">
-                                <FaPhoneAlt className="text-[#110028]" />
-                                <span className="text-xl font-bold text-[#110028]">Phone Number</span>
-                            </div>
-                            <p className="pl-8 text-[#110028] font-medium">{driver.phone || "+44-265532"}</p>
-                        </div>
-
-                        <div>
-                            <div className="flex items-center gap-3 mb-1">
-                                <FaMapMarkerAlt className="text-[#110028]" />
-                                <span className="text-xl font-bold text-[#110028]">Pickup</span>
-                            </div>
-                            <p className="pl-8 text-[#110028] font-medium break-words">{pickup}</p>
-                        </div>
-
-                        <div>
-                            <div className="flex items-center gap-3 mb-1">
-                                <FaMapMarkerAlt className="text-red-600" />
-                                <span className="text-xl font-bold text-[#110028]">Dropoff</span>
-                            </div>
-                            <p className="pl-8 text-[#110028] font-medium break-words">{dropoff}</p>
-                        </div>
-
-                        <div>
-                            <div className="flex items-center gap-3 mb-1">
-                                <FaClock className="text-[#110028]" />
-                                <span className="text-xl font-bold text-[#110028]">ETA countdown</span>
-                            </div>
-                            <p className="pl-8 text-[#110028] font-medium">4hour 30minutes</p>
-                        </div>
+                {/* Left: Driver & Vehicle Info */}
+                <div className="space-y-2 col-span-1 min-w-[200px]">
+                    <h3 className="text-xl font-bold text-[#110028]">
+                        {isAccepted ? (driver.name || "Driver Assigned") : "Searching for Driver..."}
+                    </h3>
+                    <p className="text-gray-500 text-sm">
+                        {isAccepted ? "Recovery Truck" : "Vehicle"}
+                    </p>
+                    <div className="flex items-center gap-2 text-gray-400 text-sm">
+                        <FaMapMarkerAlt />
+                        <span className="truncate max-w-[200px]" title={pickup}>{pickup || "Unknown Location"}</span>
                     </div>
                 </div>
 
-                {/* Right Map */}
-                <div className="flex-1 bg-[#5D7DF3]/20 rounded-3xl overflow-hidden relative min-h-[300px] border border-[#5D7DF3]">
-                    {/* Placeholder for Map - In a real app, Google Maps would go here */}
-                    <div className="absolute inset-0 bg-[url('https://maps.googleapis.com/maps/api/staticmap?center=London&zoom=13&size=600x600&maptype=roadmap&sensor=false')] bg-cover bg-center opacity-50 grayscale mix-blend-multiply"></div>
-                    <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                        <FaMapMarkerAlt className="text-6xl text-black drop-shadow-lg mb-2" />
-                        <span className="text-3xl font-bold text-black drop-shadow-md">Live Map View</span>
+                {/* Center: Trip Details */}
+                <div className="space-y-2 min-w-[200px] w-full md:w-auto flex flex-col items-start gap-1">
+                    <div className="flex items-center gap-2 text-gray-500 text-sm">
+                        <FaClock className="text-gray-400" />
+                        <span>{isAccepted ? "10 miles (Est)" : "Calculating..."}</span>
                     </div>
+                    <div className="flex items-center gap-2 text-gray-500 text-sm">
+                        <FaCalendarAlt className="text-gray-400" />
+                        <span>{new Date().toLocaleDateString()} {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                    </div>
+                    <div className="flex gap-1">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                            <FaStar
+                                key={star}
+                                className={`text-sm ${star <= 4 ? "text-yellow-400" : "text-gray-300"}`} // Placeholder rating
+                            />
+                        ))}
+                    </div>
+                </div>
+
+                {/* Right: Cost & Status */}
+                <div className="flex flex-col items-end gap-2 col-span-1 ml-auto">
+                    <span className="text-gray-500 text-sm">Cost</span>
+                    <span className="text-2xl font-bold text-[#110028]">£{fare || "85.00"}</span>
+                    <span className={`px-6 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider ${getStatusColor()}`}>
+                        {getStatusText()}
+                    </span>
                 </div>
             </div>
         </div>

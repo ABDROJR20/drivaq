@@ -1,86 +1,142 @@
 "use client";
-
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { FaMapMarkerAlt, FaEdit, FaTrash, FaRegCalendarAlt, FaRegClock, FaRoute, FaPaperclip } from "react-icons/fa";
+import { FiX } from "react-icons/fi";
+import { useUser } from "@/components/UserContext";
+import { toast } from "react-hot-toast";
+import CustomDatePicker from "@/components/book-ride/CustomDatePicker";
+import CustomSelect from "@/components/book-ride/CustomSelect";
 
 interface Route {
-    id: string;
-    from: string;
-    to: string;
+    _id: string;
+    fromLocation: string;
+    toLocation: string;
     startDate: string;
     endDate: string;
     time: string;
-    tripType: "Oneway" | "Return Load";
-    status: "Active" | "Expired" | "Booked";
+    tripType: string;
+    status?: string;
 }
 
-const mockRoutes: Route[] = [
-    {
-        id: "1",
-        from: "London",
-        to: "Birmingham",
-        startDate: "12-12-2025",
-        endDate: "01-01-2026",
-        time: "03:00AM",
-        tripType: "Oneway",
-        status: "Active"
-    },
-    {
-        id: "2",
-        from: "London",
-        to: "Birmingham",
-        startDate: "12-12-2025",
-        endDate: "01-01-2026",
-        time: "03:00AM",
-        tripType: "Return Load",
-        status: "Expired"
-    },
-    {
-        id: "3",
-        from: "London",
-        to: "Birmingham",
-        startDate: "12-12-2025",
-        endDate: "01-01-2026",
-        time: "03:00AM",
-        tripType: "Return Load",
-        status: "Booked"
-    },
-    {
-        id: "4",
-        from: "London",
-        to: "Birmingham",
-        startDate: "12-12-2025",
-        endDate: "01-01-2026",
-        time: "03:00AM",
-        tripType: "Oneway",
-        status: "Expired"
-    },
-    {
-        id: "5",
-        from: "London",
-        to: "Birmingham",
-        startDate: "12-12-2025",
-        endDate: "01-01-2026",
-        time: "03:00AM",
-        tripType: "Return Load",
-        status: "Booked"
-    },
-    {
-        id: "6",
-        from: "London",
-        to: "Birmingham",
-        startDate: "12-12-2025",
-        endDate: "01-01-2026",
-        time: "03:00AM",
-        tripType: "Oneway",
-        status: "Active"
-    }
-];
-
 export default function PlannedRoutesPage() {
+    const { user } = useUser();
+    const [routes, setRoutes] = useState<Route[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    // Edit Modal State
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+    const [editingRoute, setEditingRoute] = useState<Route | null>(null);
+    const [updateLoading, setUpdateLoading] = useState(false);
+
+    // Options for Selects
+    const timeOptions = Array.from({ length: 48 }).map((_, i) => {
+        const h = Math.floor(i / 2);
+        const m = i % 2 === 0 ? "00" : "30";
+        const time = `${h.toString().padStart(2, "0")}:${m}`;
+        return { value: time, label: time };
+    });
+
+    const tripTypeOptions = [
+        { value: "One Way", label: "One Way" },
+        { value: "Return Load", label: "Return Load" }
+    ];
+
+    const fetchRoutes = async () => {
+        if (!user.email) return;
+
+        try {
+            const res = await fetch(`/api/driver/routes?email=${user.email}`);
+            const data = await res.json();
+            if (res.ok) {
+                setRoutes(data.routes);
+            }
+        } catch (error) {
+            console.error("Failed to fetch routes", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchRoutes();
+    }, [user.email]);
+
+    const handleDelete = async (id: string) => {
+        if (!confirm("Are you sure you want to delete this route?")) return;
+
+        try {
+            const res = await fetch(`/api/driver/routes/${id}`, {
+                method: 'DELETE',
+            });
+
+            if (res.ok) {
+                toast.success("Route deleted successfully");
+                fetchRoutes();
+            } else {
+                toast.error("Failed to delete route");
+            }
+        } catch (error) {
+            console.error(error);
+            toast.error("Something went wrong");
+        }
+    };
+
+    const handleEditClick = (route: Route) => {
+        setEditingRoute(route);
+        setIsEditModalOpen(true);
+    };
+
+    const handleEditChange = (field: string, value: string) => {
+        if (editingRoute) {
+            setEditingRoute({ ...editingRoute, [field]: value });
+        }
+    };
+
+    const handleUpdate = async () => {
+        if (!editingRoute) return;
+
+        const { fromLocation, toLocation, startDate, endDate, time, tripType } = editingRoute;
+        if (!fromLocation || !toLocation || !startDate || !endDate || !time || !tripType) {
+            toast.error("Please fill in all fields.");
+            return;
+        }
+
+        setUpdateLoading(true);
+        try {
+            const res = await fetch(`/api/driver/routes/${editingRoute._id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    fromLocation, toLocation, startDate, endDate, time, tripType
+                }),
+            });
+
+            if (res.ok) {
+                toast.success("Route updated successfully!");
+                setIsEditModalOpen(false);
+                setEditingRoute(null);
+                fetchRoutes(); // Refresh list
+            } else {
+                const data = await res.json();
+                toast.error(data.message || "Failed to update route");
+            }
+        } catch (error) {
+            console.error(error);
+            toast.error("Something went wrong");
+        } finally {
+            setUpdateLoading(false);
+        }
+    };
+
+    // Helper to format date
+    const formatDate = (dateString: string) => {
+        if (!dateString) return "N/A";
+        return new Date(dateString).toLocaleDateString('en-GB');
+    };
+
     return (
-        <div className="w-full">
+        <div className="w-full relative">
             {/* Header */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
                 <h1 className="text-3xl font-bold text-[#110028]">Planned Routes</h1>
@@ -93,66 +149,167 @@ export default function PlannedRoutesPage() {
 
             {/* Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {mockRoutes.map((route) => (
-                    <div key={route.id} className="bg-white rounded-[32px] p-6 border border-blue-100 shadow-sm relative">
-                        {/* More Icons (Top Right) - Optional decoration if needed, strictly mock content usually */}
-
-                        {/* Card Header */}
-                        <div className="flex justify-between items-start mb-4">
-                            <div className="flex items-center gap-2">
-                                <FaMapMarkerAlt className="text-[#110028] text-lg" />
-                                <h3 className="text-[#110028] font-bold text-lg">
-                                    {route.from} to {route.to}
-                                </h3>
+                {loading ? (
+                    <p className="text-gray-500">Loading routes...</p>
+                ) : routes.length === 0 ? (
+                    <p className="text-gray-500">No planned routes found.</p>
+                ) : (
+                    routes.map((route) => (
+                        <div key={route._id} className="bg-white rounded-[32px] p-6 border border-blue-100 shadow-sm relative">
+                            {/* Card Header */}
+                            <div className="flex justify-between items-start mb-4">
+                                <div className="flex items-center gap-2">
+                                    <FaMapMarkerAlt className="text-[#110028] text-lg" />
+                                    <h3 className="text-[#110028] font-bold text-lg">
+                                        {route.fromLocation} to {route.toLocation}
+                                    </h3>
+                                </div>
+                                <div className="flex gap-3">
+                                    <button
+                                        onClick={() => handleEditClick(route)}
+                                        className="text-black hover:text-blue-600 transition-colors"
+                                    >
+                                        <FaEdit size={18} />
+                                    </button>
+                                    <button
+                                        onClick={() => handleDelete(route._id)}
+                                        className="text-black hover:text-red-500 transition-colors"
+                                    >
+                                        <FaTrash size={18} />
+                                    </button>
+                                </div>
                             </div>
-                            <div className="flex gap-3">
-                                <button className="text-black hover:text-blue-600 transition-colors">
-                                    <FaEdit size={18} />
-                                </button>
-                                <button className="text-black hover:text-red-500 transition-colors">
-                                    <FaTrash size={18} />
-                                </button>
+
+                            {/* Details */}
+                            <div className="space-y-3">
+                                {/* Date */}
+                                <div className="flex items-center gap-2 text-gray-500 text-sm">
+                                    <FaRegCalendarAlt />
+                                    <span>Start: {formatDate(route.startDate)}</span>
+                                    <span className="mx-1"></span>
+                                    <FaRegCalendarAlt />
+                                    <span>End: {formatDate(route.endDate)}</span>
+                                </div>
+
+                                {/* Time */}
+                                <div className="flex items-center gap-2 text-gray-500 text-sm">
+                                    <FaRegClock />
+                                    <span>{route.time}</span>
+                                </div>
+
+                                {/* Trip Type */}
+                                <div className="flex items-center gap-2 text-gray-500 text-sm">
+                                    <FaRoute />
+                                    <span>Trip Type: {route.tripType}</span>
+                                </div>
+
+                                {/* Status */}
+                                <div className="flex items-center gap-2 text-sm mt-2">
+                                    <FaPaperclip className="text-gray-400" />
+                                    <span className="text-gray-500">Status: </span>
+                                    <span className="font-bold text-green-600">
+                                        Active
+                                    </span>
+                                </div>
                             </div>
                         </div>
+                    ))
+                )}
+            </div>
 
-                        {/* Details */}
-                        <div className="space-y-3">
-                            {/* Date */}
-                            <div className="flex items-center gap-2 text-gray-500 text-sm">
-                                <FaRegCalendarAlt />
-                                <span>Start Date: {route.startDate}</span>
-                                <span className="mx-1"></span>
-                                <FaRegCalendarAlt />
-                                <span>End Date: {route.endDate}</span>
+            {/* Edit Modal */}
+            {isEditModalOpen && editingRoute && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+                    <div className="bg-white rounded-[20px] p-6 md:p-8 w-full max-w-2xl relative shadow-2xl max-h-[90vh] overflow-y-auto">
+                        <button
+                            onClick={() => setIsEditModalOpen(false)}
+                            className="absolute right-4 top-4 w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center text-gray-600 hover:bg-gray-200 transition-colors z-10"
+                        >
+                            <FiX size={20} />
+                        </button>
+
+                        <h2 className="text-2xl font-bold text-[#110028] mb-6">Edit Route</h2>
+
+                        <div className="space-y-6">
+                            {/* From / To Row */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div className="flex flex-col gap-2">
+                                    <label className="text-black font-bold">From</label>
+                                    <input
+                                        type="text"
+                                        value={editingRoute.fromLocation}
+                                        onChange={(e) => handleEditChange('fromLocation', e.target.value)}
+                                        className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
+                                    />
+                                </div>
+                                <div className="flex flex-col gap-2">
+                                    <label className="text-black font-bold">To</label>
+                                    <input
+                                        type="text"
+                                        value={editingRoute.toLocation}
+                                        onChange={(e) => handleEditChange('toLocation', e.target.value)}
+                                        className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
+                                    />
+                                </div>
                             </div>
 
-                            {/* Time */}
-                            <div className="flex items-center gap-2 text-gray-500 text-sm">
-                                <FaRegClock />
-                                <span>{route.time}</span>
+                            {/* Dates Row */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div className="w-full">
+                                    <CustomDatePicker
+                                        label="Start Date"
+                                        value={editingRoute.startDate}
+                                        onChange={(date) => handleEditChange('startDate', date)}
+                                        iconSrc="/Assets/date-icon.png"
+                                    />
+                                </div>
+                                <div className="w-full">
+                                    <CustomDatePicker
+                                        label="End Date"
+                                        value={editingRoute.endDate}
+                                        onChange={(date) => handleEditChange('endDate', date)}
+                                        iconSrc="/Assets/date-icon.png"
+                                    />
+                                </div>
                             </div>
 
-                            {/* Trip Type */}
-                            <div className="flex items-center gap-2 text-gray-500 text-sm">
-                                <FaRoute />
-                                <span>Trip Type: {route.tripType}</span>
+                            {/* Time & Trip Type */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div className="w-full">
+                                    <CustomSelect
+                                        label="Time"
+                                        value={editingRoute.time}
+                                        onChange={(value) => handleEditChange('time', value as string)}
+                                        options={timeOptions}
+                                        iconSrc="/Assets/time-line.png"
+                                        placeholder="Select time"
+                                    />
+                                </div>
+                                <div className="w-full">
+                                    <CustomSelect
+                                        label="Trip Type"
+                                        value={editingRoute.tripType}
+                                        onChange={(value) => handleEditChange('tripType', value as string)}
+                                        options={tripTypeOptions}
+                                        placeholder="Select Trip Type"
+                                    />
+                                </div>
                             </div>
 
-                            {/* Status */}
-                            <div className="flex items-center gap-2 text-sm mt-2">
-                                <FaPaperclip className="text-gray-400" />
-                                <span className="text-gray-500">Status: </span>
-                                <span className={`font-bold ${route.status === 'Active' ? 'text-green-600' :
-                                    route.status === 'Booked' ? 'text-green-600' :
-                                        'text-red-500'
-                                    }`}>
-                                    {route.status}
-                                </span>
+                            {/* Update Button */}
+                            <div className="flex justify-end pt-4">
+                                <button
+                                    onClick={handleUpdate}
+                                    disabled={updateLoading}
+                                    className="bg-[#5D7DF3] text-white font-bold py-3 px-8 rounded-xl hover:bg-blue-600 transition-colors shadow-lg shadow-blue-600/20 disabled:opacity-70 disabled:cursor-not-allowed"
+                                >
+                                    {updateLoading ? "Updating..." : "Update Route"}
+                                </button>
                             </div>
                         </div>
                     </div>
-                ))}
-            </div>
+                </div>
+            )}
         </div>
     );
 }
