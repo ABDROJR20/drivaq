@@ -49,7 +49,8 @@ export default function LoginPage() {
                 location: data.user.location,
                 isVerified: data.user.isVerified,
                 documents: data.user.documents,
-                vehicleDetails: data.user.vehicleDetails
+                vehicleDetails: data.user.vehicleDetails,
+                role: 'customer'
             });
 
             router.push('/customer/dashboard');

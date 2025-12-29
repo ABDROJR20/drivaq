@@ -21,11 +21,11 @@ interface UserContextType {
 }
 
 const defaultUser: UserType = {
-    name: "James",
-    email: "james@example.com",
-    phone: "+44 7700 900000",
-    avatar: "https://i.pravatar.cc/150?img=11",
-    role: "driver" // Default fallback, but better be checked
+    name: "",
+    email: "",
+    phone: "",
+    avatar: "",
+    role: undefined
 };
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
@@ -38,7 +38,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
         const storedUser = localStorage.getItem("user");
         if (storedUser) {
             try {
-                setUser({ ...defaultUser, ...JSON.parse(storedUser) });
+                setUser(JSON.parse(storedUser));
             } catch (e) {
                 console.error("Failed to parse user from local storage");
             }
@@ -48,14 +48,17 @@ export function UserProvider({ children }: { children: ReactNode }) {
 
     const updateUser = (updates: Partial<UserType>) => {
         setUser((prev) => {
-            const updated = prev ? { ...prev, ...updates } : { ...defaultUser, ...updates };
+            // If no previous user, we allow creating one from updates (assuming login provided core fields)
+            // We do NOT partially merge with "defaultUser" anymore.
+            // If prev is null, updates MUST be sufficient to form a UserType, or we cast it.
+            const updated = prev ? { ...prev, ...updates } : (updates as UserType);
             localStorage.setItem("user", JSON.stringify(updated));
             return updated;
         });
     };
 
     return (
-        <UserContext.Provider value={{ user: user || defaultUser, updateUser, loading }}>
+        <UserContext.Provider value={{ user, updateUser, loading }}>
             {children}
         </UserContext.Provider>
     );

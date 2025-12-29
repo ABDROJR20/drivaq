@@ -73,7 +73,7 @@ function BookingContent() {
         return { value: time, label: time };
     });
 
-    // Handle initial params from dashboard
+
     useEffect(() => {
         const stepParam = searchParams.get('step');
         if (stepParam && parseInt(stepParam) === 3) {
@@ -94,15 +94,13 @@ function BookingContent() {
         }
     }, [searchParams]);
 
-    // Check for active job on mount
+
     useEffect(() => {
         const checkActiveJob = async () => {
-            // ... (keep logic but remove local setIsLoading(true) if unwanted, 
-            // but we need it. However, if we found params, maybe we don't want to enforce loading screen too long?
-            // actually standard check is fine.)
+
             setIsLoading(true);
             console.log("Checking active job for:", user?.email);
-            // If we have no user/email, we wait or timeout (handled below)
+
             if (!user || !user.email) {
                 console.log("No user email available yet active check skipped.");
                 return;
@@ -148,7 +146,7 @@ function BookingContent() {
             checkActiveJob();
         } else {
             console.log("User context not ready or empty:", user);
-            // If auth is taking too long or not logged in, stop loading after 2s so form shows up
+
             const timer = setTimeout(() => {
                 console.log("User load timeout - showing form.");
                 setIsLoading(false);
@@ -157,14 +155,12 @@ function BookingContent() {
         }
     }, [user, user?.email]);
 
-    // Poll status if active job exists
     useEffect(() => {
         if (!polling || !activeJob?._id || !user?.email) return;
 
         const interval = setInterval(async () => {
             try {
-                // Here we actually want to fetch the specific job status, but re-using the 'active-booking' endpoint works
-                // or we could make a specific endpoint. Since fetching active job again basically refreshes it:
+
                 const res = await fetch(`/api/customer/booking?email=${user.email}`);
                 if (res.ok) {
                     const data = await res.json();
@@ -174,20 +170,17 @@ function BookingContent() {
                     if (updatedJobs.length > 0) {
                         setActiveJob(updatedJobs[0]);
 
-                        // Check for completion to potentially show success screen
-                        // Note: API filters out COMPLETED, so this typically won't trigger unless API changes.
-                        // However, correctly updating activeJobs (above) ensures Completed jobs disappear from the Pending view.
+
                         if (updatedJobs[0].status === 'COMPLETED') {
                             setPolling(false);
                             setShowOnTheWay(false);
                             setShowRideCompleted(true);
                         }
                     } else {
-                        // All jobs cleared/completed
+
                         setActiveJob(null);
                         setShowOnTheWay(false);
-                        // If we want to force stop polling when empty:
-                        // setPolling(false); 
+
                     }
                 }
             } catch (error) {
@@ -198,12 +191,10 @@ function BookingContent() {
         return () => clearInterval(interval);
     }, [polling, activeJob?._id, user?.email]);
 
-    // ... (keep existing effects)
 
-    // ... (keep existing effects)
 
     const handleBookNewRide = () => {
-        // Instead of clearing activeJob, just switch view
+
         setViewingNewBooking(true);
         setCurrentStep(1);
     }
@@ -213,7 +204,7 @@ function BookingContent() {
     }
 
     const handleNext = () => {
-        // Step 1 Validation: Pickup/Dropoff
+
         if (currentStep === 1) {
             if (!formData.pickup || !formData.dropoff) {
                 alert("Please enter both pickup and dropoff locations.");
@@ -221,7 +212,7 @@ function BookingContent() {
             }
         }
 
-        // Step 2 Validation: Date/Time
+
         if (currentStep === 2) {
             if (!formData.date || !formData.time) {
                 alert("Please select a date and time for your recovery.");
@@ -229,7 +220,7 @@ function BookingContent() {
             }
         }
 
-        // Step 3 Validation: Recovery Details
+
         if (currentStep === 3) {
             if (!formData.recoveryReason || !formData.hasKeys || !formData.recoveryMethod) {
                 alert("Please fill in all recovery details (Reason, Keys, Method).");
@@ -237,7 +228,7 @@ function BookingContent() {
             }
         }
 
-        // Step 4 Validation: Vehicle Details
+
         if (currentStep === 4) {
             if (!formData.vehicleType || !formData.vehicleColor || !formData.vehicleRegistration) {
                 alert("Please complete all vehicle details.");
@@ -280,7 +271,7 @@ function BookingContent() {
                         feedback
                     })
                 });
-                // Could show a toast here
+
             } catch (error) {
                 console.error("Error saving review:", error);
             }
@@ -394,7 +385,7 @@ function BookingContent() {
 
     return (
         <div className="flex flex-col h-full flex-1">
-            {/* ... Modals ... */}
+
             <SuccessModal
                 isOpen={showModal}
                 onClose={() => setShowModal(false)}
@@ -467,17 +458,17 @@ function BookingContent() {
                                                 placeholder="Enter your pickup location"
                                                 className="w-full pl-14 pr-12 md:pr-40 py-4 rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700 placeholder-gray-500 text-sm md:text-base truncate"
                                             />
-                                            {/* Live Location Trigger Icon */}
+
                                             <button
                                                 onClick={() => setShowLocationPermission(true)}
                                                 className="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 text-blue-600 hover:text-blue-800 z-10"
                                                 title="Use current location"
                                             >
-                                                {/* Desktop Text */}
+
                                                 <span className="hidden md:block text-xs font-bold border border-blue-600 px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 transition-colors">
                                                     Current Location
                                                 </span>
-                                                {/* Mobile Icon */}
+
                                                 <div className="md:hidden p-2 bg-blue-50 border border-blue-600 rounded-full">
                                                     <FaMapMarkerAlt className="text-sm" />
                                                 </div>
@@ -502,15 +493,15 @@ function BookingContent() {
                                     </div>
                                 </div>
 
-                                {/* Right: Map Preview */}
+
                                 <div className="min-h-[300px] md:min-h-[450px] relative overflow-hidden flex items-center justify-center border border-[#003A86] rounded-3xl bg-gray-50">
                                     {(() => {
-                                        // Simple regex to check for coords in the pickup field
+
                                         const match = formData.pickup.match(/Lat:\s*([0-9.-]+),\s*Long:\s*([0-9.-]+)/);
                                         if (match) {
                                             const lat = parseFloat(match[1]);
                                             const lon = parseFloat(match[2]);
-                                            // Create bbox for OSM
+
                                             const bbox = `${lon - 0.01},${lat - 0.01},${lon + 0.01},${lat + 0.01}`;
                                             return (
                                                 <iframe
@@ -568,7 +559,7 @@ function BookingContent() {
                             <h2 className="text-2xl md:text-3xl font-bold text-[#110028]">Recovery Details</h2>
                             <div className="border border-[#003A86] rounded-3xl p-6 md:p-12 bg-[#EBEFFF]/50">
 
-                                {/* Reason For Recovery */}
+
                                 <div className="border-b border-[#003A86]/20 py-4">
                                     <div
                                         className="flex items-center justify-between cursor-pointer"
@@ -608,7 +599,7 @@ function BookingContent() {
                                     )}
                                 </div>
 
-                                {/* Does vehicle have keys? */}
+
                                 <div className="border-b border-[#003A86]/20 py-6">
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-4">
@@ -635,7 +626,7 @@ function BookingContent() {
                                     </div>
                                 </div>
 
-                                {/* Recovery method */}
+
                                 <div className="py-4">
                                     <div
                                         className="flex items-center justify-between cursor-pointer"

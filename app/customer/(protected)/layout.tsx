@@ -16,13 +16,19 @@ export default function CustomerLayout({
     const router = useRouter();
 
     useEffect(() => {
-        if (!loading && !user) {
-            router.push('/customer/auth/login');
+        if (!loading) {
+            if (!user || user.role !== 'customer') {
+                router.push('/customer/auth/login');
+            }
         }
     }, [user, loading, router]);
 
     if (loading) {
-        return <div className="min-h-screen w-full flex items-center justify-center bg-[#E0E7FF] text-[#110028]">Loading...</div>;
+        return (
+            <div className="min-h-screen w-full flex items-center justify-center bg-[#E0E7FF]">
+                <div className="w-12 h-12 border-4 border-[#5D7DF3] border-t-transparent rounded-full animate-spin"></div>
+            </div>
+        );
     }
 
     if (!user) return null;

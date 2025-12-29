@@ -17,18 +17,18 @@ export default function DriverLayout({
 
     useEffect(() => {
         if (!loading) {
-            if (!user) {
+            if (!user || user.role !== 'driver') {
                 router.push('/driver/auth/login');
-            } else if (user.role !== 'driver') {
-                // Optional: redirect strict role check, though login might handle it.
-                // For now, strict login check is key.
-                // router.push('/driver/auth/login'); // Or unauthorized page
             }
         }
     }, [user, loading, router]);
 
     if (loading) {
-        return <div className="h-screen w-full flex items-center justify-center bg-[#E0E7FF] text-[#110028]">Loading...</div>;
+        return (
+            <div className="h-screen w-full flex items-center justify-center bg-[#E0E7FF]">
+                <div className="w-12 h-12 border-4 border-[#5D7DF3] border-t-transparent rounded-full animate-spin"></div>
+            </div>
+        );
     }
 
     if (!user) return null;
