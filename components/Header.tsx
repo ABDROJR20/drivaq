@@ -56,15 +56,21 @@ export default function Header({
                     }}
                     className="flex w-auto sm:w-[134px] h-[38px] items-center justify-center gap-2 sm:gap-3 bg-white rounded-[10px] border border-[#110028] px-3 sm:px-0 cursor-pointer hover:bg-gray-50 transition-colors"
                 >
-                    <div className="w-[24px] h-[24px] sm:w-[30px] sm:h-[30px] rounded-full overflow-hidden relative flex-shrink-0">
-                        <Image
-                            src={user.avatar}
-                            alt="User"
-                            fill
-                            className="object-cover"
-                        />
+                    <div className="w-[24px] h-[24px] sm:w-[30px] sm:h-[30px] rounded-full overflow-hidden relative shrink-0 bg-gray-100 flex items-center justify-center">
+                        {user?.avatar ? (
+                            <Image
+                                src={user.avatar}
+                                alt="User"
+                                fill
+                                className="object-cover"
+                            />
+                        ) : (
+                            <span className="text-[10px] font-bold text-gray-400">
+                                {user?.name?.charAt(0).toUpperCase() || "U"}
+                            </span>
+                        )}
                     </div>
-                    <span className="text-xs sm:text-sm font-medium text-[#110028]">{user.name}</span>
+                    <span className="text-xs sm:text-sm font-medium text-[#110028]">{user?.name || "Guest"}</span>
                 </div>
 
                 {isStatusToggleVisible && (

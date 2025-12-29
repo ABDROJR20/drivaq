@@ -27,7 +27,7 @@ export default function DriverDashboard() {
     const [activeJobsList, setActiveJobsList] = useState<any[]>([]);
 
     const fetchDashboardData = async () => {
-        if (!user?.email) {
+        if (!user || !user.email) {
             setLoading(false);
             return;
         }

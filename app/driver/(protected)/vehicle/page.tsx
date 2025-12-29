@@ -30,7 +30,7 @@ export default function VehiclePage() {
 
     useEffect(() => {
         const fetchVehicleDetails = async () => {
-          
+
             if (user?.email) {
                 try {
                     const res = await fetch(`/api/driver/profile?email=${user.email}`);
@@ -38,7 +38,7 @@ export default function VehiclePage() {
                         const data = await res.json();
                         if (data.user?.vehicleDetails) {
                             setFormData(prev => ({ ...prev, ...data.user.vehicleDetails }));
-                            return; 
+                            return;
                         }
                     }
                 } catch (error) {
@@ -46,7 +46,7 @@ export default function VehiclePage() {
                 }
             }
 
-           
+
             const storedVehicle = localStorage.getItem('driverVehicle');
             if (storedVehicle) {
                 setFormData(prev => ({ ...prev, ...JSON.parse(storedVehicle) }));
@@ -54,7 +54,7 @@ export default function VehiclePage() {
         };
 
         fetchVehicleDetails();
-    }, [user.email]);
+    }, [user?.email]);
 
 
     const [isVehicleTypeOpen, setIsVehicleTypeOpen] = useState(false);
@@ -109,7 +109,7 @@ export default function VehiclePage() {
         // Save to local storage
         localStorage.setItem('driverVehicle', JSON.stringify(formData));
 
-        if (!user.email) {
+        if (!user || !user.email) {
             // If no user/logged in, just local save is fine, or warn
             toast.success("Vehicle details saved locally");
             return;
@@ -138,7 +138,7 @@ export default function VehiclePage() {
     };
 
     return (
-        <div className="w-full max-w-5xl mx-auto py-6 font-sans px-4 md:px-8 min-h-screen pb-32">
+        <div className="w-full text-black max-w-5xl mx-auto py-6 font-sans px-4 md:px-8 min-h-screen pb-32">
 
             {/* Success Modal */}
             {showSuccess && (

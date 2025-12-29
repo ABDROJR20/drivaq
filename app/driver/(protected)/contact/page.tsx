@@ -33,9 +33,9 @@ export default function ContactInformationPage() {
 
     useEffect(() => {
         const fetchContactDetails = async () => {
-            if (!user.email) return;
+            if (!user?.email) return;
             try {
-                const res = await fetch(`/api/driver/contact?email=${user.email}`);
+                const res = await fetch(`/api/driver/contact?email=${user?.email}`);
                 const data = await res.json();
                 if (res.ok && data.contactDetails) {
                     setFormData({
@@ -55,14 +55,14 @@ export default function ContactInformationPage() {
         };
 
         fetchContactDetails();
-    }, [user.email]);
+    }, [user?.email]);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
     };
 
     const handleSubmit = async () => {
-        if (!user.email) {
+        if (!user || !user.email) {
             toast.error("You must be logged in.");
             return;
         }
@@ -111,7 +111,7 @@ export default function ContactInformationPage() {
                             value={formData.firstName}
                             onChange={handleChange}
                             placeholder="First Name"
-                            className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
+                            className="w-full text-black bg-[#EBEFFF] border border-[#5D7DF3] rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
                         />
                     </div>
                     <div className="flex flex-col gap-1">
@@ -122,7 +122,7 @@ export default function ContactInformationPage() {
                             value={formData.lastName}
                             onChange={handleChange}
                             placeholder="Last Name"
-                            className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
+                            className="w-full text-black bg-[#EBEFFF] border border-[#5D7DF3] rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
                         />
                     </div>
                 </div>
@@ -176,7 +176,7 @@ export default function ContactInformationPage() {
                             value={formData.phoneNumber}
                             onChange={handleChange}
                             placeholder="Phone number"
-                            className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-lg pl-32 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
+                            className="w-full text-black bg-[#EBEFFF] border border-[#5D7DF3] rounded-lg pl-32 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
                         />
                     </div>
                 </div>
@@ -190,7 +190,7 @@ export default function ContactInformationPage() {
                         value={formData.email}
                         onChange={handleChange}
                         placeholder="Enter your email"
-                        className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
+                        className="w-full text-black bg-[#EBEFFF] border border-[#5D7DF3] rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
                     />
                 </div>
 

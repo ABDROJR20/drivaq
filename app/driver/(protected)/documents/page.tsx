@@ -22,6 +22,7 @@ export default function DocumentsPage() {
     }, []);
 
     const getDocStatus = (dbKey: string, localKey: string) => {
+        if (!user) return 'pending';
         // If the driver is fully verified by admin, show all docs as completed (Green)
         if (user.isVerified) return 'completed';
 
@@ -101,7 +102,7 @@ export default function DocumentsPage() {
 
             // 1. Submit Vehicle Details (if any in storage)
             const storedVehicle = JSON.parse(localStorage.getItem('driverVehicle') || 'null');
-            if (storedVehicle) {
+            if (storedVehicle && user?.email) {
                 await fetch('/api/driver/vehicle', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -178,7 +179,7 @@ export default function DocumentsPage() {
                                     <Content />
                                 )}
 
-                                <div className="h-[1px] w-full bg-[#5D7DF3]/30" />
+                                <div className="h-px w-full bg-[#5D7DF3]/30" />
                             </div>
                         );
                     })}

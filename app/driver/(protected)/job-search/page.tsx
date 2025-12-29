@@ -12,6 +12,7 @@ import {
 } from "react-icons/fa";
 import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
+import { useUser } from "@/components/UserContext";
 
 export default function JobSearch() {
     const [activeFilter, setActiveFilter] = useState<string | null>(null);
@@ -29,6 +30,7 @@ export default function JobSearch() {
 
     const [jobs, setJobs] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
+    const [isVerified, setIsVerified] = useState(true);
 
     // Expanded mock suggestions
     const UK_LOCATIONS = [
@@ -41,65 +43,75 @@ export default function JobSearch() {
     const locationSuggestions = UK_LOCATIONS.filter(s => s.toLowerCase().includes(locationInput.toLowerCase())).slice(0, 5);
     const routeSuggestions = UK_LOCATIONS.filter(s => s.toLowerCase().includes(routeInput.toLowerCase())).slice(0, 5);
 
-    useEffect(() => {
-        const fetchJobs = async () => {
-            try {
-                setLoading(true);
-                const userStr = localStorage.getItem("user");
-                if (userStr) {
-                    const user = JSON.parse(userStr);
-                    if (user.email) {
-                        let url = `/api/driver/jobs?email=${encodeURIComponent(user.email)}`;
+    const { user } = useUser();
 
-                        if (minPrice) url += `&minPrice=${encodeURIComponent(minPrice)}`;
-                        if (maxPrice) url += `&maxPrice=${encodeURIComponent(maxPrice)}`;
-                        if (locationSearch) url += `&location=${encodeURIComponent(locationSearch)}`;
-                        if (routeSearch) url += `&route=${encodeURIComponent(routeSearch)}`;
+    const fetchJobs = async () => {
+        if (!user || !user.email) return;
 
-                        const res = await fetch(url);
-                        if (res.ok) {
-                            const data = await res.json();
-                            setJobs(data.jobs || []);
-                        }
-                    }
+        try {
+            setLoading(true);
+            let url = `/api/driver/jobs?email=${encodeURIComponent(user.email)}`;
+
+            if (minPrice) url += `&minPrice=${encodeURIComponent(minPrice)}`;
+            if (maxPrice) url += `&maxPrice=${encodeURIComponent(maxPrice)}`;
+            if (locationSearch) url += `&location=${encodeURIComponent(locationSearch)}`;
+            if (routeSearch) url += `&route=${encodeURIComponent(routeSearch)}`;
+
+            const res = await fetch(url);
+            if (res.ok) {
+                const data = await res.json();
+                if (data.isVerified === false) {
+                    setIsVerified(false);
+                    setJobs([]);
+                } else {
+                    setIsVerified(true);
+                    setJobs(data.jobs || []);
                 }
-            } catch (error) {
-                console.error("Failed to fetch jobs", error);
-            } finally {
-                setLoading(false);
             }
-        };
+        } catch (error) {
+            console.error("Failed to fetch jobs", error);
+        } finally {
+            setLoading(false);
+        }
+    };
 
+    useEffect(() => {
         fetchJobs();
-    }, [minPrice, maxPrice, locationSearch, routeSearch]);
+    }, [minPrice, maxPrice, locationSearch, routeSearch, user]);
 
-    const handleAction = (action: 'accept' | 'reject', index: number = -1) => {
+    const handleAction = async (action: 'accept' | 'decline', index: number = -1) => {
         if (index === -1) return;
 
         const job = jobs[index];
         if (!job) return;
 
-        if (action === 'accept') {
-            // Optimistic update - remove from local list immediately
-            const newJobs = jobs.filter((_, i) => i !== index);
-            setJobs(newJobs);
+        try {
+            const payload: any = { action };
+            if (action === 'accept') {
+                if (user && user.email) {
+                    payload.driverEmail = user.email;
+                } else {
+                    alert("You must be logged in to accept jobs.");
+                    return;
+                }
+            }
 
-            // Save to localStorage
-            const existingJobs = JSON.parse(localStorage.getItem('acceptedJobs') || '[]');
-            // Add current date/status if needed
-            const acceptedJob = { ...job, status: 'ACCEPTED', date: new Date().toISOString() };
-            localStorage.setItem('acceptedJobs', JSON.stringify([...existingJobs, acceptedJob]));
+            const res = await fetch(`/api/driver/jobs/${job._id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
 
-            // Show modal immediately for better UX
-            setModalMessage("You have accepted the job request.");
-            setModalOpen(true);
-
-        } else {
-            const newJobs = jobs.filter((_, i) => i !== index);
-            setJobs(newJobs);
-
-            setModalMessage("You have rejected the job request.");
-            setModalOpen(true);
+            if (res.ok) {
+                setModalMessage(action === 'accept' ? "You have accepted the job request." : "You have declined the job request.");
+                setModalOpen(true);
+                fetchJobs(); // Refresh list
+            } else {
+                const err = await res.json();
+                alert(`Failed to ${action}: ${err.message}`);
+            }
+        } catch (error) {
+            console.error(`Error performing ${action}:`, error);
         }
     };
 
@@ -117,10 +129,23 @@ export default function JobSearch() {
 
     return (
         <>
+            {!isVerified ? (
+                <div className="flex flex-col items-center justify-center p-8 bg-white rounded-3xl border border-yellow-200 shadow-sm text-center">
+                    <div className="w-16 h-16 bg-yellow-100 text-yellow-600 rounded-full flex items-center justify-center text-3xl mb-4">
+                        !
+                    </div>
+                    <h2 className="text-2xl font-bold text-[#110028] mb-2">Account Under Review</h2>
+                    <p className="text-gray-600 max-w-md">
+                        Your documents are currently being reviewed by our admin team. You will not be able to see or accept jobs until your account is verified.
+                    </p>
+                    <p className="text-sm text-gray-500 mt-4">Typical review time: 24-48 hours.</p>
+                </div>
+            ) : (
+                <>
 
-            <h1 className="text-3xl font-bold text-[#110028] mb-6">Available Jobs</h1>
+                    <h1 className="text-3xl font-bold text-[#110028] mb-6">Available Jobs</h1>
 
-            {/* <div className="relative w-full mb-6">
+                    {/* <div className="relative w-full mb-6">
                 <input
                     type="text"
                     placeholder="Search by job title or company"
@@ -130,285 +155,295 @@ export default function JobSearch() {
             </div> */}
 
 
-            <div className="flex flex-wrap items-center gap-4 mb-8 relative">
-                {/* All Jobs */}
-                <button
-                    onClick={clearAllFilters}
-                    className={`px-6 py-3 ${isAllJobsActive ? 'bg-[#5D7DF3]' : 'bg-[#88869b]'} text-white rounded-xl text-sm font-bold flex items-center gap-2 shadow-sm transition-colors`}
-                >
-                    <FaFilter className="text-base" />
-                    All Jobs
-                </button>
+                    <div className="flex flex-wrap items-center gap-4 mb-8 relative">
+                        {/* All Jobs */}
+                        <button
+                            onClick={clearAllFilters}
+                            className={`px-6 py-3 ${isAllJobsActive ? 'bg-[#5D7DF3]' : 'bg-[#88869b]'} text-white rounded-xl text-sm font-bold flex items-center gap-2 shadow-sm transition-colors`}
+                        >
+                            <FaFilter className="text-base" />
+                            All Jobs
+                        </button>
 
-                {/* Price Filter - Blue */}
-                {/* Price Filter */}
-                <div className="relative">
-                    <button
-                        onClick={() => setActiveFilter(activeFilter === "Price" ? null : "Price")}
-                        className={`px-6 py-3 ${minPrice || maxPrice ? 'bg-[#5D7DF3]' : 'bg-[#877F93]'} text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-colors shadow-sm`}
-                    >
-                        {minPrice || maxPrice ? (minPrice && maxPrice ? `${minPrice}-${maxPrice}` : (minPrice ? `> ${minPrice}` : `< ${maxPrice}`)) : "Price"}
-                        <FaChevronDown className={`text-xs transition-transform ${activeFilter === "Price" ? "rotate-180" : ""}`} />
-                    </button>
+                        {/* Price Filter - Blue */}
+                        {/* Price Filter */}
+                        <div className="relative">
+                            <button
+                                onClick={() => setActiveFilter(activeFilter === "Price" ? null : "Price")}
+                                className={`px-6 py-3 ${minPrice || maxPrice ? 'bg-[#5D7DF3]' : 'bg-[#877F93]'} text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-colors shadow-sm`}
+                            >
+                                {minPrice || maxPrice ? (minPrice && maxPrice ? `${minPrice}-${maxPrice}` : (minPrice ? `> ${minPrice}` : `< ${maxPrice}`)) : "Price"}
+                                <FaChevronDown className={`text-xs transition-transform ${activeFilter === "Price" ? "rotate-180" : ""}`} />
+                            </button>
 
-                    {activeFilter === "Price" && (
-                        <>
-                            <div className="fixed inset-0 bg-black/20 z-30 sm:hidden" onClick={() => setActiveFilter(null)} />
-                            <div className="fixed sm:absolute top-[30%] sm:top-full left-4 right-4 sm:left-0 sm:right-auto sm:mt-2 sm:w-[340px] bg-white rounded-[30px] shadow-xl border-2 border-[#110028] overflow-hidden z-40">
-                                <div className="bg-[#EBEFFF] p-5 flex items-center justify-between">
-                                    <div className="flex items-center gap-2">
-                                        <div className="w-[80px] h-[35px] border border-gray-400 rounded-xl flex items-center justify-center bg-white px-2">
+                            {activeFilter === "Price" && (
+                                <>
+                                    <div className="fixed inset-0 bg-black/20 z-30 sm:hidden" onClick={() => setActiveFilter(null)} />
+                                    <div className="fixed sm:absolute top-[30%] sm:top-full left-4 right-4 sm:left-0 sm:right-auto sm:mt-2 sm:w-[340px] bg-white rounded-[30px] shadow-xl border-2 border-[#110028] overflow-hidden z-40">
+                                        <div className="bg-[#EBEFFF] p-5 flex items-center justify-between">
+                                            <div className="flex items-center gap-2">
+                                                <div className="w-[80px] h-[35px] border border-gray-400 rounded-xl flex items-center justify-center bg-white px-2">
+                                                    <input
+                                                        type="number"
+                                                        placeholder="Min"
+                                                        className="w-full h-full bg-transparent outline-none text-sm text-center font-bold text-[#110028]"
+                                                        value={minPrice}
+                                                        onChange={(e) => setMinPrice(e.target.value)}
+                                                    />
+                                                </div>
+                                                <span className="text-sm font-bold text-[#110028]">Dollar</span>
+                                            </div>
+                                            <div className="flex items-center gap-2">
+                                                <div className="w-[80px] h-[35px] border border-gray-400 rounded-xl flex items-center justify-center bg-white px-2">
+                                                    <input
+                                                        type="number"
+                                                        placeholder="Max"
+                                                        className="w-full h-full bg-transparent outline-none text-sm text-center font-bold text-[#110028]"
+                                                        value={maxPrice}
+                                                        onChange={(e) => setMaxPrice(e.target.value)}
+                                                    />
+                                                </div>
+                                                <span className="text-sm font-bold text-[#110028]">Dollar</span>
+                                            </div>
+                                        </div>
+                                        <div className="p-4 bg-white">
+                                            <div
+                                                className="px-3 py-2 bg-[#5D7DF3] hover:bg-blue-600 rounded-lg cursor-pointer text-white font-bold text-center transition-colors"
+                                                onClick={() => setActiveFilter(null)}
+                                            >
+                                                Apply Filter
+                                            </div>
+                                        </div>
+                                    </div>
+                                </>
+                            )}
+                        </div>
+
+                        {/* Location Filter */}
+                        <div className="relative">
+                            <button
+                                onClick={() => setActiveFilter(activeFilter === "Location" ? null : "Location")}
+                                className={`px-6 py-3 ${locationSearch ? 'bg-[#5D7DF3]' : 'bg-[#88869b]'} text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-colors shadow-sm`}
+                            >
+                                {locationSearch ? (locationSearch.length > 10 ? locationSearch.substring(0, 10) + "..." : locationSearch) : "Location"}
+                                <FaChevronDown className={`text-xs transition-transform ${activeFilter === "Location" ? "rotate-180" : ""}`} />
+                            </button>
+
+                            {activeFilter === "Location" && (
+                                <>
+                                    <div className="fixed inset-0 bg-black/20 z-30 sm:hidden" onClick={() => setActiveFilter(null)} />
+                                    <div className="fixed sm:absolute top-[30%] sm:top-full left-4 right-4 sm:left-0 sm:right-auto sm:mt-2 sm:w-[300px] bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden z-40">
+                                        <div className="p-3 bg-[#E0E7FF] flex items-center gap-2 border-b border-gray-100">
+                                            <FaSearch className="text-[#110028] text-lg" />
                                             <input
-                                                type="number"
-                                                placeholder="Min"
-                                                className="w-full h-full bg-transparent outline-none text-sm text-center font-bold text-[#110028]"
-                                                value={minPrice}
-                                                onChange={(e) => setMinPrice(e.target.value)}
+                                                type="text"
+                                                placeholder="Search pickup..."
+                                                className="bg-transparent border-none outline-none text-[#110028] text-sm w-full font-bold placeholder-[#110028]/50"
+                                                autoFocus
+                                                value={locationInput}
+                                                onChange={(e) => setLocationInput(e.target.value)}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter') {
+                                                        setLocationSearch(locationInput);
+                                                        setActiveFilter(null);
+                                                    }
+                                                }}
                                             />
                                         </div>
-                                        <span className="text-sm font-bold text-[#110028]">Dollar</span>
+                                        <div className="max-h-48 overflow-y-auto bg-white p-2">
+                                            {locationInput && (
+                                                <div className="px-3 py-2 hover:bg-gray-50 rounded-lg cursor-pointer text-[#110028] font-bold"
+                                                    onClick={() => { setLocationSearch(locationInput); setActiveFilter(null); }}>
+                                                    Search "{locationInput}"
+                                                </div>
+                                            )}
+                                            {locationSuggestions.map((s, i) => (
+                                                <div key={i} className="px-3 py-2 hover:bg-gray-50 rounded-lg cursor-pointer text-gray-500 text-sm"
+                                                    onClick={() => { setLocationSearch(s); setLocationInput(s); setActiveFilter(null); }}>
+                                                    {s}
+                                                </div>
+                                            ))}
+                                            <div className="px-3 py-2 hover:bg-gray-50 rounded-lg cursor-pointer text-red-500 text-sm font-bold border-t border-gray-100 mt-1"
+                                                onClick={() => { setLocationSearch(''); setLocationInput(''); setActiveFilter(null); }}>
+                                                Clear Filter
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div className="flex items-center gap-2">
-                                        <div className="w-[80px] h-[35px] border border-gray-400 rounded-xl flex items-center justify-center bg-white px-2">
+                                </>
+                            )}
+                        </div>
+
+                        {/* Route Filter */}
+                        <div className="relative">
+                            <button
+                                onClick={() => setActiveFilter(activeFilter === "Route" ? null : "Route")}
+                                className={`px-6 py-3 ${routeSearch ? 'bg-[#5D7DF3]' : 'bg-[#88869b]'} text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-colors shadow-sm`}
+                            >
+                                {routeSearch ? (routeSearch.length > 10 ? routeSearch.substring(0, 10) + "..." : routeSearch) : "Route"}
+                                <FaChevronDown className={`text-xs transition-transform ${activeFilter === "Route" ? "rotate-180" : ""}`} />
+                            </button>
+
+                            {activeFilter === "Route" && (
+                                <>
+                                    <div className="fixed inset-0 bg-black/20 z-30 sm:hidden" onClick={() => setActiveFilter(null)} />
+                                    <div className="fixed sm:absolute top-[30%] sm:top-full left-4 right-4 sm:left-0 sm:right-auto sm:mt-2 sm:w-[300px] bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden z-40">
+                                        <div className="p-3 bg-[#E0E7FF] flex items-center gap-2 border-b border-gray-100">
+                                            <FaSearch className="text-[#110028] text-lg" />
                                             <input
-                                                type="number"
-                                                placeholder="Max"
-                                                className="w-full h-full bg-transparent outline-none text-sm text-center font-bold text-[#110028]"
-                                                value={maxPrice}
-                                                onChange={(e) => setMaxPrice(e.target.value)}
+                                                type="text"
+                                                placeholder="Search dropoff..."
+                                                className="bg-transparent border-none outline-none text-[#110028] text-sm w-full font-bold placeholder-[#110028]/50"
+                                                autoFocus
+                                                value={routeInput}
+                                                onChange={(e) => setRouteInput(e.target.value)}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter') {
+                                                        setRouteSearch(routeInput);
+                                                        setActiveFilter(null);
+                                                    }
+                                                }}
                                             />
                                         </div>
-                                        <span className="text-sm font-bold text-[#110028]">Dollar</span>
-                                    </div>
-                                </div>
-                                <div className="p-4 bg-white">
-                                    <div
-                                        className="px-3 py-2 bg-[#5D7DF3] hover:bg-blue-600 rounded-lg cursor-pointer text-white font-bold text-center transition-colors"
-                                        onClick={() => setActiveFilter(null)}
-                                    >
-                                        Apply Filter
-                                    </div>
-                                </div>
-                            </div>
-                        </>
-                    )}
-                </div>
-
-                {/* Location Filter */}
-                <div className="relative">
-                    <button
-                        onClick={() => setActiveFilter(activeFilter === "Location" ? null : "Location")}
-                        className={`px-6 py-3 ${locationSearch ? 'bg-[#5D7DF3]' : 'bg-[#88869b]'} text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-colors shadow-sm`}
-                    >
-                        {locationSearch ? (locationSearch.length > 10 ? locationSearch.substring(0, 10) + "..." : locationSearch) : "Location"}
-                        <FaChevronDown className={`text-xs transition-transform ${activeFilter === "Location" ? "rotate-180" : ""}`} />
-                    </button>
-
-                    {activeFilter === "Location" && (
-                        <>
-                            <div className="fixed inset-0 bg-black/20 z-30 sm:hidden" onClick={() => setActiveFilter(null)} />
-                            <div className="fixed sm:absolute top-[30%] sm:top-full left-4 right-4 sm:left-0 sm:right-auto sm:mt-2 sm:w-[300px] bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden z-40">
-                                <div className="p-3 bg-[#E0E7FF] flex items-center gap-2 border-b border-gray-100">
-                                    <FaSearch className="text-[#110028] text-lg" />
-                                    <input
-                                        type="text"
-                                        placeholder="Search pickup..."
-                                        className="bg-transparent border-none outline-none text-[#110028] text-sm w-full font-bold placeholder-[#110028]/50"
-                                        autoFocus
-                                        value={locationInput}
-                                        onChange={(e) => setLocationInput(e.target.value)}
-                                        onKeyDown={(e) => {
-                                            if (e.key === 'Enter') {
-                                                setLocationSearch(locationInput);
-                                                setActiveFilter(null);
-                                            }
-                                        }}
-                                    />
-                                </div>
-                                <div className="max-h-48 overflow-y-auto bg-white p-2">
-                                    {locationInput && (
-                                        <div className="px-3 py-2 hover:bg-gray-50 rounded-lg cursor-pointer text-[#110028] font-bold"
-                                            onClick={() => { setLocationSearch(locationInput); setActiveFilter(null); }}>
-                                            Search "{locationInput}"
+                                        <div className="max-h-48 overflow-y-auto bg-white p-2">
+                                            {routeInput && (
+                                                <div className="px-3 py-2 hover:bg-gray-50 rounded-lg cursor-pointer text-[#110028] font-bold"
+                                                    onClick={() => { setRouteSearch(routeInput); setActiveFilter(null); }}>
+                                                    Search "{routeInput}"
+                                                </div>
+                                            )}
+                                            {routeSuggestions.map((s, i) => (
+                                                <div key={i} className="px-3 py-2 hover:bg-gray-50 rounded-lg cursor-pointer text-gray-500 text-sm"
+                                                    onClick={() => { setRouteSearch(s); setRouteInput(s); setActiveFilter(null); }}>
+                                                    {s}
+                                                </div>
+                                            ))}
+                                            <div className="px-3 py-2 hover:bg-gray-50 rounded-lg cursor-pointer text-red-500 text-sm font-bold border-t border-gray-100 mt-1"
+                                                onClick={() => { setRouteSearch(''); setRouteInput(''); setActiveFilter(null); }}>
+                                                Clear Filter
+                                            </div>
                                         </div>
-                                    )}
-                                    {locationSuggestions.map((s, i) => (
-                                        <div key={i} className="px-3 py-2 hover:bg-gray-50 rounded-lg cursor-pointer text-gray-500 text-sm"
-                                            onClick={() => { setLocationSearch(s); setLocationInput(s); setActiveFilter(null); }}>
-                                            {s}
+                                    </div>
+                                </>
+                            )}
+                        </div>
+                    </div>
+
+
+                    <p className="text-gray-500 font-bold mb-4">{loading ? 'Loading jobs...' : `${jobs.length} Jobs available`}</p>
+
+
+                    <div className="space-y-6">
+                        {
+                            jobs.map((job, index) => (
+                                <div key={index} className="bg-white p-6 rounded-3xl border border-[#110028] shadow-sm relative overflow-hidden">
+                                    {/* Header */}
+                                    <div className="flex justify-between items-start mb-6">
+                                        <div>
+                                            <div className="flex items-center gap-3 mb-1">
+                                                <h3 className="text-2xl font-bold text-black">{job.customerName || "Customer"}</h3>
+                                                <span className={`text-white text-[10px] px-3 py-1 rounded-full font-bold whitespace-nowrap ${job.status === 'AVAILABLE' ? 'bg-green-500' : 'bg-[#110028]'}`}>
+                                                    {job.status?.toLowerCase().replace('_', ' ') || "available"}
+                                                </span>
+                                            </div>
+                                            <p className="text-gray-400 text-xs">{job.title || "Recovery Job"}</p>
                                         </div>
-                                    ))}
-                                    <div className="px-3 py-2 hover:bg-gray-50 rounded-lg cursor-pointer text-red-500 text-sm font-bold border-t border-gray-100 mt-1"
-                                        onClick={() => { setLocationSearch(''); setLocationInput(''); setActiveFilter(null); }}>
-                                        Clear Filter
-                                    </div>
-                                </div>
-                            </div>
-                        </>
-                    )}
-                </div>
-
-                {/* Route Filter */}
-                <div className="relative">
-                    <button
-                        onClick={() => setActiveFilter(activeFilter === "Route" ? null : "Route")}
-                        className={`px-6 py-3 ${routeSearch ? 'bg-[#5D7DF3]' : 'bg-[#88869b]'} text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-colors shadow-sm`}
-                    >
-                        {routeSearch ? (routeSearch.length > 10 ? routeSearch.substring(0, 10) + "..." : routeSearch) : "Route"}
-                        <FaChevronDown className={`text-xs transition-transform ${activeFilter === "Route" ? "rotate-180" : ""}`} />
-                    </button>
-
-                    {activeFilter === "Route" && (
-                        <>
-                            <div className="fixed inset-0 bg-black/20 z-30 sm:hidden" onClick={() => setActiveFilter(null)} />
-                            <div className="fixed sm:absolute top-[30%] sm:top-full left-4 right-4 sm:left-0 sm:right-auto sm:mt-2 sm:w-[300px] bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden z-40">
-                                <div className="p-3 bg-[#E0E7FF] flex items-center gap-2 border-b border-gray-100">
-                                    <FaSearch className="text-[#110028] text-lg" />
-                                    <input
-                                        type="text"
-                                        placeholder="Search dropoff..."
-                                        className="bg-transparent border-none outline-none text-[#110028] text-sm w-full font-bold placeholder-[#110028]/50"
-                                        autoFocus
-                                        value={routeInput}
-                                        onChange={(e) => setRouteInput(e.target.value)}
-                                        onKeyDown={(e) => {
-                                            if (e.key === 'Enter') {
-                                                setRouteSearch(routeInput);
-                                                setActiveFilter(null);
-                                            }
-                                        }}
-                                    />
-                                </div>
-                                <div className="max-h-48 overflow-y-auto bg-white p-2">
-                                    {routeInput && (
-                                        <div className="px-3 py-2 hover:bg-gray-50 rounded-lg cursor-pointer text-[#110028] font-bold"
-                                            onClick={() => { setRouteSearch(routeInput); setActiveFilter(null); }}>
-                                            Search "{routeInput}"
+                                        <div className="text-center">
+                                            <p className="text-2xl font-bold text-[#110028]">{job.price}</p>
+                                            <p className="text-xs text-gray-400 mb-1">{job.applicants || 0} applicants</p>
+                                            <div className="flex items-center justify-center gap-1 text-yellow-400 text-sm font-bold">
+                                                <FaStar />
+                                                <span>{job.rating || "New"}</span>
+                                            </div>
                                         </div>
-                                    )}
-                                    {routeSuggestions.map((s, i) => (
-                                        <div key={i} className="px-3 py-2 hover:bg-gray-50 rounded-lg cursor-pointer text-gray-500 text-sm"
-                                            onClick={() => { setRouteSearch(s); setRouteInput(s); setActiveFilter(null); }}>
-                                            {s}
+                                    </div>
+
+                                    {/* Info Row */}
+                                    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-gray-400 text-[10px] md:text-xs mb-8">
+                                        <div className="flex items-center gap-1.5">
+                                            <FaMapMarkerAlt className="text-lg" />
+                                            <span>{job.distance}</span>
                                         </div>
-                                    ))}
-                                    <div className="px-3 py-2 hover:bg-gray-50 rounded-lg cursor-pointer text-red-500 text-sm font-bold border-t border-gray-100 mt-1"
-                                        onClick={() => { setRouteSearch(''); setRouteInput(''); setActiveFilter(null); }}>
-                                        Clear Filter
-                                    </div>
-                                </div>
-                            </div>
-                        </>
-                    )}
-                </div>
-            </div>
-
-
-            <p className="text-gray-500 font-bold mb-4">{loading ? 'Loading jobs...' : `${jobs.length} Jobs available`}</p>
-
-
-            <div className="space-y-6">
-                {
-                    jobs.map((job, index) => (
-                        <div key={index} className="bg-white p-6 rounded-3xl border border-[#110028] shadow-sm relative overflow-hidden">
-                            {/* Header */}
-                            <div className="flex justify-between items-start mb-6">
-                                <div>
-                                    <div className="flex items-center gap-3 mb-1">
-                                        <h3 className="text-2xl font-bold text-black">{job.customerName || "Customer"}</h3>
-                                        <span className={`text-white text-[10px] px-3 py-1 rounded-full font-bold whitespace-nowrap ${job.status === 'AVAILABLE' ? 'bg-green-500' : 'bg-[#110028]'}`}>
-                                            {job.status?.toLowerCase().replace('_', ' ') || "available"}
-                                        </span>
-                                    </div>
-                                    <p className="text-gray-400 text-xs">{job.title || "Recovery Job"}</p>
-                                </div>
-                                <div className="text-center">
-                                    <p className="text-2xl font-bold text-[#110028]">{job.price}</p>
-                                    <p className="text-xs text-gray-400 mb-1">{job.applicants || 0} applicants</p>
-                                    <div className="flex items-center justify-center gap-1 text-yellow-400 text-sm font-bold">
-                                        <FaStar />
-                                        <span>{job.rating || "New"}</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Info Row */}
-                            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-gray-400 text-[10px] md:text-xs mb-8">
-                                <div className="flex items-center gap-1.5">
-                                    <FaMapMarkerAlt className="text-lg" />
-                                    <span>{job.distance}</span>
-                                </div>
-                                <div className="flex items-center gap-1.5">
-                                    <FaRegClock />
-                                    <span>{job.time}</span>
-                                </div>
-                                <span>Reg: {job.reg}</span>
-                                <span>vehicle type: {job.vehicleType}</span>
-                            </div>
-
-                            {/* Bottom Section */}
-                            <div className="flex flex-col md:flex-row justify-between items-end gap-6">
-                                {/* Route Visual */}
-                                <div className="relative pl-2 w-full md:w-auto">
-                                    {/* Connecting Line */}
-                                    <div className="absolute left-[17px] top-4 bottom-7 w-[1px] bg-gray-300" />
-
-                                    {/* Pickup */}
-                                    <div className="flex items-center gap-3 mb-4 relative z-10">
-                                        <div className="w-5 flex justify-center flex-shrink-0">
-                                            <FaMapMarkerAlt className="text-[#FF5F5F] text-lg" />
+                                        <div className="flex items-center gap-1.5">
+                                            <FaRegClock />
+                                            <span>{job.time}</span>
                                         </div>
-                                        <p className="text-gray-400 text-[10px]">Pickup: {job.pickup}</p>
+                                        <span>Reg: {job.reg}</span>
+                                        <span>vehicle type: {job.vehicleType}</span>
                                     </div>
 
-                                    {/* Dropoff */}
-                                    <div className="flex items-center gap-3 relative z-10">
-                                        <div className="w-5 flex justify-center flex-shrink-0">
-                                            <FaMapMarkerAlt className="text-[#FF5F5F] text-lg" />
+                                    {/* Bottom Section */}
+                                    <div className="flex flex-col md:flex-row justify-between items-end gap-6">
+                                        {/* Route Visual */}
+                                        <div className="relative pl-2 w-full md:w-auto">
+                                            {/* Connecting Line */}
+                                            <div className="absolute left-[17px] top-4 bottom-7 w-[1px] bg-gray-300" />
+
+                                            {/* Pickup */}
+                                            <div className="flex items-center gap-3 mb-4 relative z-10">
+                                                <div className="w-5 flex justify-center flex-shrink-0">
+                                                    <FaMapMarkerAlt className="text-[#FF5F5F] text-lg" />
+                                                </div>
+                                                <p className="text-gray-400 text-[10px]">Pickup: {job.pickup}</p>
+                                            </div>
+
+                                            {/* Dropoff */}
+                                            <div className="flex items-center gap-3 relative z-10">
+                                                <div className="w-5 flex justify-center flex-shrink-0">
+                                                    <FaMapMarkerAlt className="text-[#FF5F5F] text-lg" />
+                                                </div>
+                                                <p className="text-gray-400 text-[10px]">Dropoff: {job.dropoff}</p>
+                                            </div>
                                         </div>
-                                        <p className="text-gray-400 text-[10px]">Dropoff: {job.dropoff}</p>
+
+                                        {/* Action Button */}
+                                        <div className="flex gap-4 w-full md:w-auto">
+                                            {job.status === 'AVAILABLE' ? (
+                                                <>
+                                                    <button
+                                                        onClick={() => handleAction('accept', index)}
+                                                        className="flex-1 md:flex-none w-full md:w-[120px] bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-2.5 px-4 rounded-xl transition-all shadow-lg shadow-blue-600/20 text-sm"
+                                                    >
+                                                        Accept
+                                                    </button>
+                                                    <button
+                                                        onClick={() => handleAction('decline', index)}
+                                                        className="flex-1 md:flex-none w-full md:w-[120px] bg-white border border-[#5D7DF3] hover:bg-gray-50 text-[#110028] font-bold py-2.5 px-4 rounded-xl transition-all shadow-sm text-sm"
+                                                    >
+                                                        Decline
+                                                    </button>
+                                                </>
+                                            ) : (
+                                                <div className="bg-gray-100 text-gray-500 px-6 py-2.5 rounded-xl font-bold text-sm border border-gray-200">
+                                                    Job {job.status?.toLowerCase()}
+                                                </div>
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
+                            ))
+                        }
+                    </div>
 
-                                {/* Action Button */}
-                                <div className="flex gap-4 w-full md:w-auto">
-                                    <button
-                                        onClick={() => handleAction('accept', index)}
-                                        className="flex-1 md:flex-none w-full md:w-[120px] bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-2.5 px-4 rounded-xl transition-all shadow-lg shadow-blue-600/20 text-sm"
-                                    >
-                                        Accept
-                                    </button>
-                                    <button
-                                        onClick={() => handleAction('reject', index)}
-                                        className="flex-1 md:flex-none w-full md:w-[120px] bg-white border border-[#5D7DF3] hover:bg-gray-50 text-[#110028] font-bold py-2.5 px-4 rounded-xl transition-all shadow-sm text-sm"
-                                    >
-                                        Reject
-                                    </button>
-                                </div>
+                    {/* Modal */}
+
+                    {modalOpen && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+                            <div className="bg-white rounded-3xl p-8 w-full max-w-sm text-center shadow-2xl relative animate-in fade-in zoom-in duration-200">
+                                <h3 className="text-xl font-bold text-[#110028] mb-4">Notification</h3>
+                                <p className="text-gray-600 mb-8">{modalMessage}</p>
+                                <button
+                                    onClick={() => setModalOpen(false)}
+                                    className="w-full bg-[#5D7DF3] text-white font-bold py-3 px-6 rounded-xl hover:bg-blue-600 transition-colors"
+                                >
+                                    Close
+                                </button>
                             </div>
                         </div>
-                    ))
-                }
-            </div>
 
-            {/* Modal */}
+                    )}
 
-            {modalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-                    <div className="bg-white rounded-3xl p-8 w-full max-w-sm text-center shadow-2xl relative animate-in fade-in zoom-in duration-200">
-                        <h3 className="text-xl font-bold text-[#110028] mb-4">Notification</h3>
-                        <p className="text-gray-600 mb-8">{modalMessage}</p>
-                        <button
-                            onClick={() => setModalOpen(false)}
-                            className="w-full bg-[#5D7DF3] text-white font-bold py-3 px-6 rounded-xl hover:bg-blue-600 transition-colors"
-                        >
-                            Close
-                        </button>
-                    </div>
-                </div>
-
+                </>
             )}
-
         </>
     );
 }

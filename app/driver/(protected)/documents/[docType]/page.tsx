@@ -61,6 +61,11 @@ export default function DocumentUploadPage() {
     };
 
     const handleSubmit = async () => {
+        if (!user || !user.email) {
+            toast.error("You must be logged in to upload documents.");
+            return;
+        }
+
         if (!file) {
             toast.error("Please select a file to upload");
             return;
@@ -144,7 +149,7 @@ export default function DocumentUploadPage() {
                     ) : (
                         <div className="bg-blue-50 rounded-2xl p-4 flex items-center justify-between">
                             <div className="flex items-center gap-3 overflow-hidden">
-                                <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center text-[#5D7DF3] flex-shrink-0">
+                                <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center text-[#5D7DF3] shrink-0">
                                     <FaFile />
                                 </div>
                                 <div className="min-w-0">

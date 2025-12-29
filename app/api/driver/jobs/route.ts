@@ -100,7 +100,7 @@ export async function GET(req: Request) {
                     return true;
                 });
 
-                return NextResponse.json({ jobs: filteredJobs }, { status: 200 });
+                return NextResponse.json({ jobs: filteredJobs, isVerified: driver.isVerified }, { status: 200 });
             }
         }
 

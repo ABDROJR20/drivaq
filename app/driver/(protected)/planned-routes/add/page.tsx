@@ -40,11 +40,11 @@ export default function AddNewRoutePage() {
     };
 
     const handleSubmit = async () => {
-        console.log("Submitting route for user email:", user.email);
-        if (!user.email) {
+        if (!user || !user.email) {
             toast.error("You must be logged in to add a route.");
             return;
         }
+        console.log("Submitting route for user email:", user.email);
 
         const { fromLocation, toLocation, startDate, endDate, time, tripType } = formData;
         if (!fromLocation || !toLocation || !startDate || !endDate || !time || !tripType) {
@@ -83,7 +83,7 @@ export default function AddNewRoutePage() {
         <div className="w-full">
             <h1 className="text-3xl font-bold text-[#110028] mb-8">Add New Route</h1>
 
-            <div className="w-full max-w-4xl space-y-8">
+            <div className="w-full text-black max-w-4xl space-y-8">
 
                 {/* From / To Row */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">

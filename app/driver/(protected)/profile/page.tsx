@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 
 export default function ProfilePage() {
     const { user, updateUser } = useUser();
-    const [name, setName] = useState(user.name);
+    const [name, setName] = useState(user?.name || "");
     const [loading, setLoading] = useState(false);
     const [showSuccess, setShowSuccess] = useState(false);
     const [docStatus, setDocStatus] = useState("Pending");
@@ -28,7 +28,7 @@ export default function ProfilePage() {
 
     useEffect(() => {
         const fetchProfile = async () => {
-            if (!user.email) return;
+            if (!user || !user.email) return;
 
             try {
                 const res = await fetch(`/api/driver/profile?email=${user.email}`);
@@ -83,7 +83,7 @@ export default function ProfilePage() {
 
 
         fetchProfile();
-    }, [user.email]); // Depend on email to fetch when available
+    }, [user?.email]); // Depend on email to fetch when available
 
     const handleSave = async () => {
         setLoading(true);
@@ -114,7 +114,7 @@ export default function ProfilePage() {
             const res = await fetch("/api/auth/change-password", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email: user.email, currentPassword, newPassword }),
+                body: JSON.stringify({ email: user?.email, currentPassword, newPassword }),
             });
 
             const data = await res.json();
@@ -144,7 +144,7 @@ export default function ProfilePage() {
     };
 
     const menuItems = [
-        { label: "Email", href: null, value: user.email },
+        { label: "Email", href: null, value: user?.email || "" },
         { label: "Documents", onClick: () => handleNavigation("/driver/documents", docStatus, true), value: docStatus },
         { label: "Vehicle Details", href: "/driver/vehicle", value: vehicleStatus }, // Direct link, no approval check
         { label: "Change Password", onClick: () => setIsPasswordModalOpen(true) },
@@ -176,13 +176,19 @@ export default function ProfilePage() {
             <div className={`w-full max-w-md flex flex-col items-center bg-white/50 backdrop-blur-sm p-8 rounded-3xl shadow-sm transition-all duration-300 ${showSuccess ? 'blur-sm scale-[0.98]' : ''}`}>
 
 
-                <div className="relative w-32 h-32 rounded-full overflow-hidden mb-4 border-4 border-white shadow-lg">
-                    <Image
-                        src={user.avatar}
-                        alt="Profile"
-                        fill
-                        className="object-cover"
-                    />
+                <div className="relative w-32 h-32 rounded-full overflow-hidden mb-4 border-4 border-white shadow-lg bg-gray-100 flex items-center justify-center">
+                    {user?.avatar ? (
+                        <Image
+                            src={user.avatar}
+                            alt="Profile"
+                            fill
+                            className="object-cover"
+                        />
+                    ) : (
+                        <span className="text-4xl font-bold text-gray-400 uppercase">
+                            {user?.name?.charAt(0) || "U"}
+                        </span>
+                    )}
                 </div>
 
 

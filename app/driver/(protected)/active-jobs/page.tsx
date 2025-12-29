@@ -62,8 +62,9 @@ export default function ActiveJobs() {
         try {
             const payload: any = { action };
             if (action === 'accept') {
-                if (user.email) payload.driverEmail = user.email;
-                else {
+                if (user && user.email) {
+                    payload.driverEmail = user.email;
+                } else {
                     alert("You must be logged in to accept jobs.");
                     return;
                 }
