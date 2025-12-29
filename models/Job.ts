@@ -37,6 +37,7 @@ const JobSchema: Schema = new Schema({
     customerEmail: { type: String }, // To link job to customer
     driverEmail: { type: String },   // To link job to driver
     feedback: { type: String },
+    customerRating: { type: Number }, // Rating given by customer after completion
 }, {
     timestamps: true,
 });

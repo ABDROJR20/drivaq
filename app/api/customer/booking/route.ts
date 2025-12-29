@@ -76,6 +76,8 @@ export async function POST(req: Request) {
     }
 }
 
+import User from '@/models/User';
+
 // GET: Fetch active booking for a customer
 export async function GET(req: Request) {
     try {
@@ -98,7 +100,16 @@ export async function GET(req: Request) {
 
         console.log(`Found ${activeJobs.length} active jobs.`);
 
-        return NextResponse.json({ jobs: activeJobs }, { status: 200 });
+        // Enrich with driver names
+        const enrichedJobs = await Promise.all(activeJobs.map(async (job: any) => {
+            if (job.driverEmail) {
+                const driver = await User.findOne({ email: job.driverEmail, role: 'driver' }).select('name').lean();
+                return { ...job, driverName: driver?.name || 'Waiting for driver...' }; // Nicer fallback for active
+            }
+            return { ...job, driverName: undefined }; // Leave undefined if no driver yet (AVAILABLE)
+        }));
+
+        return NextResponse.json({ jobs: enrichedJobs }, { status: 200 });
 
     } catch (error) {
         console.error('Error fetching active job:', error);

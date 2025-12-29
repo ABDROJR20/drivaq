@@ -11,25 +11,28 @@ interface UserType {
     documents?: any;
     vehicleDetails?: any;
     isVerified?: boolean;
+    role?: string;
 }
 
 interface UserContextType {
-    user: UserType;
+    user: UserType | null;
     updateUser: (updates: Partial<UserType>) => void;
+    loading: boolean;
 }
 
 const defaultUser: UserType = {
     name: "James",
     email: "james@example.com",
     phone: "+44 7700 900000",
-    avatar: "https://i.pravatar.cc/150?img=11"
+    avatar: "https://i.pravatar.cc/150?img=11",
+    role: "driver" // Default fallback, but better be checked
 };
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
 export function UserProvider({ children }: { children: ReactNode }) {
-    const [user, setUser] = useState<UserType>(defaultUser);
-    const [isInitialized, setIsInitialized] = useState(false);
+    const [user, setUser] = useState<UserType | null>(null); // Start null to force check
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const storedUser = localStorage.getItem("user");
@@ -40,19 +43,19 @@ export function UserProvider({ children }: { children: ReactNode }) {
                 console.error("Failed to parse user from local storage");
             }
         }
-        setIsInitialized(true);
+        setLoading(false);
     }, []);
 
     const updateUser = (updates: Partial<UserType>) => {
         setUser((prev) => {
-            const updated = { ...prev, ...updates };
+            const updated = prev ? { ...prev, ...updates } : { ...defaultUser, ...updates };
             localStorage.setItem("user", JSON.stringify(updated));
             return updated;
         });
     };
 
     return (
-        <UserContext.Provider value={{ user, updateUser }}>
+        <UserContext.Provider value={{ user: user || defaultUser, updateUser, loading }}>
             {children}
         </UserContext.Provider>
     );

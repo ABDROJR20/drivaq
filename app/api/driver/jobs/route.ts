@@ -8,6 +8,10 @@ export async function GET(req: Request) {
         await dbConnect();
         const { searchParams } = new URL(req.url);
         const email = searchParams.get('email'); // Driver's email
+        const minPriceParam = searchParams.get('minPrice');
+        const maxPriceParam = searchParams.get('maxPrice');
+        const searchLocation = searchParams.get('location'); // Pickup
+        const searchRoute = searchParams.get('route'); // Dropoff
 
         let query: any = { status: 'AVAILABLE' }; // Default to available jobs
 
@@ -18,26 +22,25 @@ export async function GET(req: Request) {
             if (driver) {
                 const vehicleDetails = (driver.vehicleDetails || {}) as any;
                 const driverCity = (vehicleDetails.coverageArea || driver.location || "").toLowerCase();
-                const driverTruckType = (vehicleDetails.recoveryTruckType || "").toLowerCase();
                 const driverRecoveryVehicleType = (vehicleDetails.recoveryVehicleType || "").toLowerCase();
                 const driverVehicleType = (vehicleDetails.vehicleType || "").toLowerCase();
 
                 const hasWinch = (vehicleDetails.winchAvailability || "").toLowerCase() === "yes";
                 const supportedTypes = (vehicleDetails.vehicleTypesCarried || "").toLowerCase().split(',').map((s: string) => s.trim()).filter(Boolean);
 
-                // Add the driver's own vehicle type to supported types
-                if (driverRecoveryVehicleType) {
-                    supportedTypes.push(driverRecoveryVehicleType);
-                }
-                if (driverVehicleType) {
-                    supportedTypes.push(driverVehicleType);
-                }
+                if (driverRecoveryVehicleType) supportedTypes.push(driverRecoveryVehicleType);
+                if (driverVehicleType) supportedTypes.push(driverVehicleType);
 
-                // Initial Query: Valid available jobs or assigned jobs
+                // Initial Query: Valid available jobs or assigned jobs, excluding completed/rejected
                 const candidateJobs = await Job.find({
-                    $or: [
-                        { status: 'AVAILABLE' },
-                        { driverEmail: email }
+                    $and: [
+                        {
+                            $or: [
+                                { status: 'AVAILABLE' },
+                                { driverEmail: email }
+                            ]
+                        },
+                        { status: { $nin: ['COMPLETED', 'REJECTED', 'CANCELLED'] } }
                     ]
                 }).sort({ createdAt: -1 }).lean();
 
@@ -46,28 +49,53 @@ export async function GET(req: Request) {
                     // Rule 0: Always show if assigned
                     if (job.driverEmail === email) return true;
 
-                    // Rule 1: Recovery Vehicle Type Match (Customer car type vs Driver's recoveryVehicleType)
-                    // The user specifically requested to match customer's vehicleType with driver's recoveryVehicleType
+                    // Rule 1: Recovery Vehicle Type Match
                     const jobType = (job.vehicleType || "").toLowerCase();
                     const recoveryType = (vehicleDetails.recoveryVehicleType || "").toLowerCase();
 
-                    // We check if the customer's vehicle type is supported by the driver's recovery truck
-                    // or if they are an exact match (e.g. "Sedan" customer matches a driver listing "Sedan" capable truck)
-                    const isVehicleMatch = recoveryType.includes(jobType) || jobType.includes(recoveryType);
+                    if (!recoveryType) return false;
 
+                    const isVehicleMatch = recoveryType.includes(jobType) || jobType.includes(recoveryType);
                     if (!isVehicleMatch) {
-                        // Also check supportedTypes as a fallback
                         const isSupported = supportedTypes.some((t: string) => jobType.includes(t) || t.includes(jobType));
                         if (!isSupported) return false;
                     }
 
-                    // Rule 2: Recovery Method / Equipment Match (Keys, Winch, etc.)
+                    // Rule 2: Equipment Match
                     const jobMethod = (job.recoveryMethod || "").toLowerCase();
                     if (jobMethod.includes("winch") && !hasWinch) return false;
 
-                    // Rule 3: Location Match
+                    // Rule 3: Location Match (Pickup) & Rule 4: Route Match (Dropoff)
                     const jobPickup = (job.pickup || "").toLowerCase();
-                    if (driverCity && !jobPickup.includes(driverCity)) return false;
+                    const jobDropoff = (job.dropoff || "").toLowerCase();
+
+                    const isFilteringLocation = !!searchLocation;
+                    const isFilteringRoute = !!searchRoute;
+
+                    if (isFilteringLocation) {
+                        if (!jobPickup.includes(searchLocation.toLowerCase())) return false;
+                    }
+                    if (isFilteringRoute) {
+                        if (!jobDropoff.includes(searchRoute.toLowerCase())) return false;
+                    }
+
+                    // If NO user-specified location filters, default to Driver's Coverage Area for Pickup
+                    if (!isFilteringLocation && !isFilteringRoute && driverCity) {
+                        if (!jobPickup.includes(driverCity)) return false;
+                    }
+
+                    // Rule 5: Price Filter
+                    const jobPriceVal = parseFloat((job.price || "0").toString().replace(/[^\d.]/g, ''));
+                    // Min Price
+                    if (minPriceParam) {
+                        const min = parseFloat(minPriceParam);
+                        if (!isNaN(min) && jobPriceVal < min) return false;
+                    }
+                    // Max Price
+                    if (maxPriceParam) {
+                        const max = parseFloat(maxPriceParam);
+                        if (!isNaN(max) && jobPriceVal > max) return false;
+                    }
 
                     return true;
                 });

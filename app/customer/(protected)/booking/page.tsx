@@ -159,7 +159,7 @@ function BookingContent() {
 
     // Poll status if active job exists
     useEffect(() => {
-        if (!polling || !activeJob?._id) return;
+        if (!polling || !activeJob?._id || !user?.email) return;
 
         const interval = setInterval(async () => {
             try {
@@ -168,22 +168,26 @@ function BookingContent() {
                 const res = await fetch(`/api/customer/booking?email=${user.email}`);
                 if (res.ok) {
                     const data = await res.json();
-                    if (data.jobs && data.jobs.length > 0) {
-                        const updatedJobs = data.jobs;
-                        setActiveJobs(updatedJobs);
+                    const updatedJobs = data.jobs || [];
+                    setActiveJobs(updatedJobs);
+
+                    if (updatedJobs.length > 0) {
                         setActiveJob(updatedJobs[0]);
 
-                        // Check if ALL are completed, or just handle generally.
-                        // If any job becomes COMPLETED, we might want to show completion screen for THAT job.
-                        // For now, let's just trigger completion if the MOST RECENT one is completed
-                        // This logic might need refinement for multiple concurrent rides but fits the "most recent" focus.
+                        // Check for completion to potentially show success screen
+                        // Note: API filters out COMPLETED, so this typically won't trigger unless API changes.
+                        // However, correctly updating activeJobs (above) ensures Completed jobs disappear from the Pending view.
                         if (updatedJobs[0].status === 'COMPLETED') {
                             setPolling(false);
                             setShowOnTheWay(false);
                             setShowRideCompleted(true);
                         }
                     } else {
-                        // All cleared?
+                        // All jobs cleared/completed
+                        setActiveJob(null);
+                        setShowOnTheWay(false);
+                        // If we want to force stop polling when empty:
+                        // setPolling(false); 
                     }
                 }
             } catch (error) {
@@ -192,7 +196,7 @@ function BookingContent() {
         }, 5000); // Poll every 5s
 
         return () => clearInterval(interval);
-    }, [polling, activeJob?._id, user.email]);
+    }, [polling, activeJob?._id, user?.email]);
 
     // ... (keep existing effects)
 
@@ -282,7 +286,7 @@ function BookingContent() {
             }
         }
 
-        handleBookNext(); // Reset and go to start/dashboard
+        handleBookNext();
     };
 
     const handleBookNext = () => {
@@ -344,9 +348,7 @@ function BookingContent() {
         );
     }
 
-    // Modified condition: Show status if we have a job AND we aren't explicitly viewing the new booking form
-    // Note: showOnTheWay logic in existing code is a bit mixed, let's simplify by relying on activeJob existence + view state
-    // Modified condition: Show status if we have active jobs AND we aren't explicitly viewing the new booking form
+
     if (activeJobs.length > 0 && !viewingNewBooking) {
         return (
             <div className="flex flex-col h-full min-h-[500px]">
@@ -372,7 +374,7 @@ function BookingContent() {
                             )}
                             <DriverOnTheWay
                                 driver={{
-                                    name: job.driverEmail || "Waiting for driver...",
+                                    name: job.driverName || job.driverEmail || "Waiting for driver...",
                                     id: 999,
                                     phone: "...",
                                     image: "/Assets/driver-pfp.png"

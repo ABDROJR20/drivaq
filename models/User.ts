@@ -38,6 +38,13 @@ const UserSchema = new mongoose.Schema({
         coverageArea: String,
         status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' },
     },
+    isOnline: { type: Boolean, default: false },
+    currentSessionStart: { type: Date },
+    onlineSessions: [{
+        startTime: Date,
+        endTime: Date,
+        durationMinutes: Number
+    }],
     contactDetails: {
         firstName: String,
         lastName: String,

@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Job from '@/models/Job';
 
+import User from '@/models/User';
+
 export async function GET(req: Request) {
     try {
         await dbConnect();
@@ -20,7 +22,16 @@ export async function GET(req: Request) {
             status: 'COMPLETED'
         }).sort({ createdAt: -1 }).lean();
 
-        return NextResponse.json({ jobs: completedJobs }, { status: 200 });
+        // Enrich with driver names
+        const enrichedJobs = await Promise.all(completedJobs.map(async (job: any) => {
+            if (job.driverEmail) {
+                const driver = await User.findOne({ email: job.driverEmail, role: 'driver' }).select('name').lean();
+                return { ...job, driverName: driver?.name || 'Unknown Driver' };
+            }
+            return { ...job, driverName: 'Unknown Driver' };
+        }));
+
+        return NextResponse.json({ jobs: enrichedJobs }, { status: 200 });
 
     } catch (error) {
         console.error('Error fetching history:', error);

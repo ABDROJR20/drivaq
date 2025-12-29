@@ -73,7 +73,7 @@ export default function HistoryPage() {
                     >
 
                         <div className="space-y-1 col-span-1 order-1 md:order-none">
-                            <h3 className="text-xl font-bold text-[#110028]">{ride.driverEmail || "Driver"}</h3>
+                            <h3 className="text-xl font-bold text-[#110028]">{ride.driverName || ride.driverEmail || "Driver"}</h3>
                             <p className="text-gray-500 text-sm">{ride.vehicleType || "Vehicle"}</p>
                             <div className="flex items-center gap-2 text-gray-400 text-sm">
                                 <FaMapMarkerAlt />
