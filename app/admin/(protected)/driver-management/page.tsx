@@ -27,7 +27,7 @@ export default function DriverManagement() {
 
     // Search and Filter States
     const { searchTerm, setSearchTerm } = useAdminSearch();
-    const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'pending' | 'inactive'>('all');
+    const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'pending' | 'inactive' | 'rejected'>('all');
     const [isFilterOpen, setIsFilterOpen] = useState(false);
 
     // Fetch Drivers
@@ -69,7 +69,9 @@ export default function DriverManagement() {
                         trips: d.driverStats?.totalReviews?.toString() || "0",
                         earnings: "£0", // Placeholder
                         rating: d.driverStats?.averageRating ? d.driverStats.averageRating.toFixed(1) : "0.0",
-                        status: d.status === 'active' ? 'Active' : (d.status === 'suspended' ? 'Inactive' : 'Pending'), // Map db status
+                        status: d.status === 'active' ? 'Active' :
+                            d.status === 'suspended' ? 'Inactive' :
+                                d.status === 'rejected' ? 'Rejected' : 'Pending',
                         documents: docsArray,
                         fullData: d // Keep raw data if needed
                     };
@@ -141,30 +143,24 @@ export default function DriverManagement() {
 
     // Filter logic
     const displayedDrivers = drivers.filter(d => {
-        // 1. Search Filter
-        const searchLower = searchTerm.toLowerCase();
-        const matchesSearch =
-            (d.name && d.name.toLowerCase().includes(searchLower)) ||
-            (d.email && d.email.toLowerCase().includes(searchLower)) ||
-            (d.vehicle && d.vehicle.toLowerCase().includes(searchLower));
+        let matchesSearch = true;
+        if (searchTerm) {
+            const searchLower = searchTerm.toLowerCase();
+            matchesSearch =
+                (d.name && d.name.toLowerCase().includes(searchLower)) ||
+                (d.email && d.email.toLowerCase().includes(searchLower)) ||
+                (d.vehicle && d.vehicle.toLowerCase().includes(searchLower));
+        }
 
-        // 2. Status Filter / View Filter
-        // If view is 'pending', we override to show pending. 
-        // Otherwise use statusFilter.
         let matchesStatus = true;
-
         if (view === 'pending') {
-            matchesStatus = d.status === 'Pending';
-        } else {
-            if (statusFilter === 'all') matchesStatus = true;
-            else if (statusFilter === 'active') matchesStatus = d.status === 'Active';
-            else if (statusFilter === 'pending') matchesStatus = d.status === 'Pending';
-            else if (statusFilter === 'inactive') matchesStatus = d.status === 'Inactive';
+            matchesStatus = (d.status || "").toLowerCase() === 'pending';
+        } else if (statusFilter && statusFilter !== 'all') {
+            matchesStatus = (d.status || "").toLowerCase() === statusFilter.toLowerCase();
         }
 
         return matchesSearch && matchesStatus;
     });
-
     return (
         <div className="space-y-8 font-sans relative">
             {view === 'all' && (
@@ -219,7 +215,8 @@ export default function DriverManagement() {
                         />
                     </div>
                 </>
-            )}
+            )
+            }
 
             {/* Drivers List Section */}
             <div className="space-y-4">
@@ -247,7 +244,6 @@ export default function DriverManagement() {
                         <div className="relative">
                             <button
                                 onClick={() => setIsFilterOpen(!isFilterOpen)}
-                                onBlur={() => setTimeout(() => setIsFilterOpen(false), 200)}
                                 className={`flex items-center gap-2 px-8 py-2.5 rounded-xl border border-[#5D7DF3] font-bold transition-colors text-sm ${statusFilter !== 'all' && view !== 'pending' ? 'bg-[#5D7DF3] text-white' : 'bg-white text-[#110028]'}`}
                             >
                                 <span>Filter {statusFilter !== 'all' && view !== 'pending' ? `(${statusFilter})` : ''}</span>
@@ -256,29 +252,35 @@ export default function DriverManagement() {
                             {isFilterOpen && (
                                 <div className="absolute top-full left-0 mt-2 w-40 bg-white rounded-xl shadow-xl border border-gray-100 z-20 overflow-hidden py-1">
                                     <button
-                                        onClick={() => { setStatusFilter('all'); setView('all'); }}
-                                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${statusFilter === 'all' ? 'text-[#5D7DF3] font-bold' : 'text-gray-700'}`}
+                                        onClick={() => { setStatusFilter('all'); setView('all'); setIsFilterOpen(false); }}
+                                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${statusFilter === 'all' && view !== 'pending' ? 'text-[#5D7DF3] font-bold' : 'text-gray-700'}`}
                                     >
                                         All
                                     </button>
                                     <button
-                                        onClick={() => { setStatusFilter('active'); setView('all'); }}
+                                        onClick={() => { setStatusFilter('active'); setView('all'); setIsFilterOpen(false); }}
                                         className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${statusFilter === 'active' ? 'text-[#5D7DF3] font-bold' : 'text-gray-700'}`}
                                     >
                                         Active
                                     </button>
                                     <button
-                                        onClick={() => { setStatusFilter('pending'); setView('all'); }}
+                                        onClick={() => { setStatusFilter('pending'); setView('all'); setIsFilterOpen(false); }}
                                         className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${statusFilter === 'pending' ? 'text-[#5D7DF3] font-bold' : 'text-gray-700'}`}
                                     >
                                         Pending
                                     </button>
-                                    {/* <button
-                                        onClick={() => { setStatusFilter('inactive'); setView('all'); }}
+                                    <button
+                                        onClick={() => { setStatusFilter('inactive'); setView('all'); setIsFilterOpen(false); }}
                                         className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${statusFilter === 'inactive' ? 'text-[#5D7DF3] font-bold' : 'text-gray-700'}`}
                                     >
                                         Inactive
-                                    </button> */}
+                                    </button>
+                                    <button
+                                        onClick={() => { setStatusFilter('rejected'); setView('all'); setIsFilterOpen(false); }}
+                                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${statusFilter === 'rejected' ? 'text-[#5D7DF3] font-bold' : 'text-gray-700'}`}
+                                    >
+                                        Rejected
+                                    </button>
                                 </div>
                             )}
                         </div>
@@ -398,163 +400,169 @@ export default function DriverManagement() {
             </div>
 
             {/* Decline Modal */}
-            {isModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-                    <div className="bg-[#EBEFFF] rounded-[20px] p-8 w-full max-w-lg relative shadow-2xl">
-                        <button
-                            onClick={handleCloseModal}
-                            className="absolute right-4 top-4 w-6 h-6 bg-black rounded-full flex items-center justify-center text-white hover:bg-gray-800 transition-colors"
-                        >
-                            <FiX size={14} />
-                        </button>
-
-                        <h3 className="text-[28px] font-bold text-[#110028] mb-6">Reason for declined</h3>
-
-                        <textarea
-                            value={declineReason}
-                            onChange={(e) => setDeclineReason(e.target.value)}
-                            onKeyDown={handleKeyDown}
-                            placeholder="Write a reason for the decline.........."
-                            className="w-full h-40 p-4 rounded-xl border border-[#5D7DF3] bg-[#EBEFFF] focus:outline-none focus:ring-1 focus:ring-[#5D7DF3] resize-none text-[#110028] placeholder-gray-400"
-                        />
-
-                        <div className="mt-6 flex justify-end">
+            {
+                isModalOpen && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+                        <div className="bg-[#EBEFFF] rounded-[20px] p-8 w-full max-w-lg relative shadow-2xl">
                             <button
-                                onClick={handleSubmitDecline}
-                                className="bg-[#5D7DF3] text-white font-bold py-3 px-8 rounded-xl hover:bg-blue-600 transition-colors shadow-lg shadow-blue-600/20"
+                                onClick={handleCloseModal}
+                                className="absolute right-4 top-4 w-6 h-6 bg-black rounded-full flex items-center justify-center text-white hover:bg-gray-800 transition-colors"
                             >
-                                Submit
+                                <FiX size={14} />
                             </button>
+
+                            <h3 className="text-[28px] font-bold text-[#110028] mb-6">Reason for declined</h3>
+
+                            <textarea
+                                value={declineReason}
+                                onChange={(e) => setDeclineReason(e.target.value)}
+                                onKeyDown={handleKeyDown}
+                                placeholder="Write a reason for the decline.........."
+                                className="w-full h-40 p-4 rounded-xl border border-[#5D7DF3] bg-[#EBEFFF] focus:outline-none focus:ring-1 focus:ring-[#5D7DF3] resize-none text-[#110028] placeholder-gray-400"
+                            />
+
+                            <div className="mt-6 flex justify-end">
+                                <button
+                                    onClick={handleSubmitDecline}
+                                    className="bg-[#5D7DF3] text-white font-bold py-3 px-8 rounded-xl hover:bg-blue-600 transition-colors shadow-lg shadow-blue-600/20"
+                                >
+                                    Submit
+                                </button>
+                            </div>
                         </div>
                     </div>
-                </div>
-            )}
+                )
+            }
 
             {/* Documents Preview Modal */}
-            {isDocsModalOpen && selectedDriverForDocs && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-                    <div className="bg-[#EBEFFF] rounded-[20px] p-8 w-full max-w-2xl relative shadow-2xl max-h-[90vh] overflow-y-auto">
-                        <button
-                            onClick={() => {
-                                setIsDocsModalOpen(false);
-                                setSelectedDriverForDocs(null);
-                            }}
-                            className="absolute right-4 top-4 w-8 h-8 bg-black rounded-full flex items-center justify-center text-white hover:bg-gray-800 transition-colors z-10"
-                        >
-                            <FiX size={16} />
-                        </button>
+            {
+                isDocsModalOpen && selectedDriverForDocs && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+                        <div className="bg-[#EBEFFF] rounded-[20px] p-8 w-full max-w-2xl relative shadow-2xl max-h-[90vh] overflow-y-auto">
+                            <button
+                                onClick={() => {
+                                    setIsDocsModalOpen(false);
+                                    setSelectedDriverForDocs(null);
+                                }}
+                                className="absolute right-4 top-4 w-8 h-8 bg-black rounded-full flex items-center justify-center text-white hover:bg-gray-800 transition-colors z-10"
+                            >
+                                <FiX size={16} />
+                            </button>
 
-                        <h3 className="text-[28px] font-bold text-[#110028] mb-6 border-b border-gray-200 pb-4">
-                            Submitted Documents
-                            <span className="block text-sm font-normal text-gray-500 mt-1">Reviewing docs for: {selectedDriverForDocs.name}</span>
-                        </h3>
+                            <h3 className="text-[28px] font-bold text-[#110028] mb-6 border-b border-gray-200 pb-4">
+                                Submitted Documents
+                                <span className="block text-sm font-normal text-gray-500 mt-1">Reviewing docs for: {selectedDriverForDocs.name}</span>
+                            </h3>
 
-                        <div className="space-y-6">
-                            {selectedDriverForDocs.documents ? (
-                                selectedDriverForDocs.documents.map((doc: any, i: number) => (
-                                    <div key={i} className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-                                        <div className="flex justify-between items-center mb-3">
-                                            <h4 className="font-bold text-gray-800">{doc.title}</h4>
-                                            <span className={`text-xs px-2 py-1 rounded-full ${doc.status === 'Approved' ? 'bg-green-100 text-green-600' : 'bg-yellow-100 text-yellow-600'}`}>
-                                                {doc.status || 'Pending'}
-                                            </span>
-                                        </div>
-                                        <div className="flex gap-4">
-                                            {/* Preview Area */}
-                                            <div className="w-24 h-24 bg-gray-100 rounded-lg flex items-center justify-center overflow-hidden border border-gray-200">
-                                                {doc.url && doc.url !== 'simulated_url' ? (
-                                                    <Image
-                                                        src={doc.url}
-                                                        alt={doc.title}
-                                                        width={96}
-                                                        height={96}
-                                                        className="w-full h-full object-cover"
-                                                        unoptimized
-                                                    />
-                                                ) : (
-                                                    <span className="text-gray-400 text-xs text-center p-2">No Preview</span>
-                                                )}
+                            <div className="space-y-6">
+                                {selectedDriverForDocs.documents ? (
+                                    selectedDriverForDocs.documents.map((doc: any, i: number) => (
+                                        <div key={i} className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                                            <div className="flex justify-between items-center mb-3">
+                                                <h4 className="font-bold text-gray-800">{doc.title}</h4>
+                                                <span className={`text-xs px-2 py-1 rounded-full ${doc.status === 'Approved' ? 'bg-green-100 text-green-600' : 'bg-yellow-100 text-yellow-600'}`}>
+                                                    {doc.status || 'Pending'}
+                                                </span>
                                             </div>
-                                            <div className="flex-1">
-                                                <p className="text-sm text-gray-500 mb-2">Uploaded on: {doc.date || 'N/A'}</p>
-                                                <div className="flex gap-2">
-                                                    <button
-                                                        onClick={() => {
-                                                            if (doc.url && doc.url !== 'simulated_url') {
-                                                                setFullImagePreview(doc.url);
-                                                            }
-                                                        }}
-                                                        className={`text-xs font-bold px-3 py-1.5 rounded-lg transition-colors ${doc.url && doc.url !== 'simulated_url' ? 'bg-[#5D7DF3] text-white hover:bg-blue-600' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
-                                                        disabled={!doc.url || doc.url === 'simulated_url'}
-                                                    >
-                                                        View Full
-                                                    </button>
-                                                    <button
-                                                        onClick={() => {
-                                                            if (doc.url && doc.url !== 'simulated_url') {
-                                                                const link = document.createElement('a');
-                                                                link.href = doc.url;
-                                                                link.download = `${doc.title.replace(/\s+/g, '_')}_${selectedDriverForDocs.name.replace(/\s+/g, '_')}`;
-                                                                document.body.appendChild(link);
-                                                                link.click();
-                                                                document.body.removeChild(link);
-                                                            }
-                                                        }}
-                                                        className={`border text-xs font-bold px-3 py-1.5 rounded-lg transition-colors ${doc.url && doc.url !== 'simulated_url' ? 'border-[#5D7DF3] text-[#5D7DF3] hover:bg-blue-50' : 'border-gray-200 text-gray-400 cursor-not-allowed'}`}
-                                                        disabled={!doc.url || doc.url === 'simulated_url'}
-                                                    >
-                                                        Download
-                                                    </button>
+                                            <div className="flex gap-4">
+                                                {/* Preview Area */}
+                                                <div className="w-24 h-24 bg-gray-100 rounded-lg flex items-center justify-center overflow-hidden border border-gray-200">
+                                                    {doc.url && doc.url !== 'simulated_url' ? (
+                                                        <Image
+                                                            src={doc.url}
+                                                            alt={doc.title}
+                                                            width={96}
+                                                            height={96}
+                                                            className="w-full h-full object-cover"
+                                                            unoptimized
+                                                        />
+                                                    ) : (
+                                                        <span className="text-gray-400 text-xs text-center p-2">No Preview</span>
+                                                    )}
+                                                </div>
+                                                <div className="flex-1">
+                                                    <p className="text-sm text-gray-500 mb-2">Uploaded on: {doc.date || 'N/A'}</p>
+                                                    <div className="flex gap-2">
+                                                        <button
+                                                            onClick={() => {
+                                                                if (doc.url && doc.url !== 'simulated_url') {
+                                                                    setFullImagePreview(doc.url);
+                                                                }
+                                                            }}
+                                                            className={`text-xs font-bold px-3 py-1.5 rounded-lg transition-colors ${doc.url && doc.url !== 'simulated_url' ? 'bg-[#5D7DF3] text-white hover:bg-blue-600' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
+                                                            disabled={!doc.url || doc.url === 'simulated_url'}
+                                                        >
+                                                            View Full
+                                                        </button>
+                                                        <button
+                                                            onClick={() => {
+                                                                if (doc.url && doc.url !== 'simulated_url') {
+                                                                    const link = document.createElement('a');
+                                                                    link.href = doc.url;
+                                                                    link.download = `${doc.title.replace(/\s+/g, '_')}_${selectedDriverForDocs.name.replace(/\s+/g, '_')}`;
+                                                                    document.body.appendChild(link);
+                                                                    link.click();
+                                                                    document.body.removeChild(link);
+                                                                }
+                                                            }}
+                                                            className={`border text-xs font-bold px-3 py-1.5 rounded-lg transition-colors ${doc.url && doc.url !== 'simulated_url' ? 'border-[#5D7DF3] text-[#5D7DF3] hover:bg-blue-50' : 'border-gray-200 text-gray-400 cursor-not-allowed'}`}
+                                                            disabled={!doc.url || doc.url === 'simulated_url'}
+                                                        >
+                                                            Download
+                                                        </button>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
-                                ))
-                            ) : (
-                                <p className="text-gray-500 text-center py-8">No documents found for this driver.</p>
-                            )}
-                        </div>
+                                    ))
+                                ) : (
+                                    <p className="text-gray-500 text-center py-8">No documents found for this driver.</p>
+                                )}
+                            </div>
 
-                        <div className="mt-8 flex justify-end gap-3 border-t border-gray-200 pt-6">
-                            <button
-                                onClick={() => {
-                                    handleApproveDriver(selectedDriverForDocs._id);
-                                    setIsDocsModalOpen(false);
-                                }}
-                                className="bg-[#5D7DF3] text-white font-bold py-3 px-6 rounded-xl hover:bg-blue-600 transition-colors"
-                            >
-                                Approve All Docs
-                            </button>
+                            <div className="mt-8 flex justify-end gap-3 border-t border-gray-200 pt-6">
+                                <button
+                                    onClick={() => {
+                                        handleApproveDriver(selectedDriverForDocs._id);
+                                        setIsDocsModalOpen(false);
+                                    }}
+                                    className="bg-[#5D7DF3] text-white font-bold py-3 px-6 rounded-xl hover:bg-blue-600 transition-colors"
+                                >
+                                    Approve All Docs
+                                </button>
+                            </div>
                         </div>
                     </div>
-                </div>
-            )}
+                )
+            }
             {/* Full Image Preview Modal */}
-            {fullImagePreview && (
-                <div
-                    className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4"
-                    onClick={() => setFullImagePreview(null)}
-                >
-                    <button
-                        className="absolute top-6 right-6 text-white hover:text-gray-300 transition-colors bg-white/10 rounded-full p-2"
+            {
+                fullImagePreview && (
+                    <div
+                        className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4"
                         onClick={() => setFullImagePreview(null)}
                     >
-                        <FiX size={24} />
-                    </button>
-                    <div className="relative w-full h-full max-w-4xl max-h-[90vh] flex items-center justify-center p-4">
-                        <Image
-                            src={fullImagePreview}
-                            alt="Full Document Preview"
-                            width={1200}
-                            height={1200}
-                            className="max-w-full max-h-full object-contain rounded-lg"
-                            unoptimized
-                            onClick={(e) => e.stopPropagation()} // Prevent closing when clicking image
-                        />
+                        <button
+                            className="absolute top-6 right-6 text-white hover:text-gray-300 transition-colors bg-white/10 rounded-full p-2"
+                            onClick={() => setFullImagePreview(null)}
+                        >
+                            <FiX size={24} />
+                        </button>
+                        <div className="relative w-full h-full max-w-4xl max-h-[90vh] flex items-center justify-center p-4">
+                            <Image
+                                src={fullImagePreview}
+                                alt="Full Document Preview"
+                                width={1200}
+                                height={1200}
+                                className="max-w-full max-h-full object-contain rounded-lg"
+                                unoptimized
+                                onClick={(e) => e.stopPropagation()} // Prevent closing when clicking image
+                            />
+                        </div>
                     </div>
-                </div>
-            )}
-        </div>
+                )
+            }
+        </div >
     );
 }
 

@@ -117,7 +117,7 @@ export default function EditRoutePage() {
     if (fetching) return <div className="p-8 text-center">Loading route details...</div>;
 
     return (
-        <div className="w-full">
+        <div className="w-full text-black">
             <h1 className="text-3xl font-bold text-[#110028] mb-8">Edit Route</h1>
 
             <div className="w-full max-w-4xl space-y-8">
@@ -137,7 +137,7 @@ export default function EditRoutePage() {
                                 value={formData.fromLocation}
                                 onChange={handleChange}
                                 placeholder="Enter your location"
-                                className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-xl pl-12 pr-4 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
+                                className="w-full text-black bg-[#EBEFFF] border border-[#5D7DF3] rounded-xl pl-12 pr-4 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
                             />
                         </div>
                     </div>

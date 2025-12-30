@@ -31,41 +31,88 @@ export default function JobsManagement() {
     const [stats, setStats] = useState<JobStat[]>([]);
     const [jobs, setJobs] = useState<Job[]>([]);
     const [loading, setLoading] = useState(true);
+    const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [jobToDelete, setJobToDelete] = useState<string | null>(null);
+    const [isDeleting, setIsDeleting] = useState(false);
+
+    const fetchJobData = async () => {
+        try {
+            const response = await fetch('/api/admin/jobs');
+            const data = await response.json();
+            if (response.ok) {
+                setStats(data.stats);
+                setJobs(data.jobs);
+            }
+        } catch (error) {
+            console.error("Failed to fetch jobs data:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     useEffect(() => {
-        const fetchJobData = async () => {
-            try {
-                const response = await fetch('/api/admin/jobs');
-                const data = await response.json();
-                if (response.ok) {
-                    setStats(data.stats);
-                    setJobs(data.jobs);
-                }
-            } catch (error) {
-                console.error("Failed to fetch jobs data:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
-
         fetchJobData();
+
+        // Close menu on outside click
+        const handleClickOutside = () => setActiveMenuId(null);
+        window.addEventListener('click', handleClickOutside);
+        return () => window.removeEventListener('click', handleClickOutside);
     }, []);
 
+    const handleDeleteJob = (id: string) => {
+        setJobToDelete(id);
+        setIsDeleteModalOpen(true);
+        setActiveMenuId(null);
+    };
+
+    const confirmDelete = async () => {
+        if (!jobToDelete) return;
+        setIsDeleting(true);
+
+        try {
+            const res = await fetch(`/api/admin/jobs/${jobToDelete}`, {
+                method: 'DELETE',
+            });
+            if (res.ok) {
+                fetchJobData(); // Refresh list
+                setIsDeleteModalOpen(false);
+                setJobToDelete(null);
+            } else {
+                alert("Failed to delete job");
+            }
+        } catch (error) {
+            console.error("Error deleting job:", error);
+        } finally {
+            setIsDeleting(false);
+        }
+    };
+
     const filteredJobs = jobs.filter(job => {
-        const matchesSearch =
-            job.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            job.pickup.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            job.driverName.toLowerCase().includes(searchTerm.toLowerCase());
+        let matchesSearch = true;
+        if (searchTerm) {
+            const searchLower = searchTerm.toLowerCase();
+            matchesSearch =
+                (job.title || "").toLowerCase().includes(searchLower) ||
+                (job.pickup || "").toLowerCase().includes(searchLower) ||
+                (job.driverName || "").toLowerCase().includes(searchLower);
+        }
 
         let matchesStatus = true;
-        if (statusFilter !== "All") {
-            if (statusFilter === "Available") matchesStatus = job.status === "AVAILABLE";
-            else if (statusFilter === "Accepted") matchesStatus = ["ACCEPTED", "IN_PROGRESS"].includes(job.status);
-            else if (statusFilter === "Completed") matchesStatus = job.status === "COMPLETED";
+        if (statusFilter && statusFilter !== "All") {
+            const statusUpper = (job.status || "").toUpperCase();
+            if (statusFilter === "Available") matchesStatus = statusUpper === "AVAILABLE";
+            else if (statusFilter === "Accepted") matchesStatus = ["ACCEPTED", "IN_PROGRESS"].includes(statusUpper);
+            else if (statusFilter === "Completed") matchesStatus = statusUpper === "COMPLETED";
         }
 
         return matchesSearch && matchesStatus;
     });
+
+    const handleStatusFilterChange = (option: string) => {
+        setStatusFilter(option);
+        setIsFilterOpen(false);
+    };
 
     if (loading) {
         return (
@@ -148,7 +195,6 @@ export default function JobsManagement() {
                     <div className="relative">
                         <button
                             onClick={() => setIsFilterOpen(!isFilterOpen)}
-                            onBlur={() => setTimeout(() => setIsFilterOpen(false), 200)}
                             className="w-full sm:w-48 py-3 bg-white border border-[#5D7DF3] text-[#110028] font-bold rounded-xl hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
                         >
                             <span>Filter {statusFilter !== 'All' ? `(${statusFilter})` : ''}</span>
@@ -159,7 +205,7 @@ export default function JobsManagement() {
                                 {["All", "Available", "Accepted", "Completed"].map((option) => (
                                     <button
                                         key={option}
-                                        onClick={() => setStatusFilter(option)}
+                                        onClick={() => handleStatusFilterChange(option)}
                                         className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${statusFilter === option ? 'text-[#5D7DF3] font-bold' : 'text-gray-700'}`}
                                     >
                                         {option}
@@ -206,10 +252,27 @@ export default function JobsManagement() {
                                                 {job.status}
                                             </span>
                                         </td>
-                                        <td className="px-6 py-5 text-center">
-                                            <button className="text-[#110028] hover:bg-gray-100 p-1 rounded-full transition-colors">
+                                        <td className="px-6 py-5 text-center relative">
+                                            <button
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    setActiveMenuId(activeMenuId === job.id ? null : job.id);
+                                                }}
+                                                className="text-[#110028] hover:bg-gray-100 p-1 rounded-full transition-colors"
+                                            >
                                                 <BsThreeDotsVertical />
                                             </button>
+
+                                            {activeMenuId === job.id && (
+                                                <div className="absolute right-0 top-full mt-[-10px] w-32 bg-white rounded-lg shadow-xl border border-gray-100 z-50 overflow-hidden py-1 transform translate-x-[-20px]">
+                                                    <button
+                                                        onClick={() => handleDeleteJob(job.id)}
+                                                        className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2 font-medium"
+                                                    >
+                                                        Delete
+                                                    </button>
+                                                </div>
+                                            )}
                                         </td>
                                     </tr>
                                 ))}
@@ -225,6 +288,39 @@ export default function JobsManagement() {
                     </div>
                 </div>
             </div>
+            {/* Delete Confirmation Modal */}
+            {isDeleteModalOpen && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="bg-white rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl transform animate-in zoom-in-95 duration-200">
+                        <div className="p-8 text-center">
+                            <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-6">
+                                <svg className="w-10 h-10 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                            </div>
+                            <h3 className="text-2xl font-bold text-[#110028] mb-2 font-['Segoe UI']">Confirm Delete</h3>
+                            <p className="text-gray-500 mb-8 px-4">
+                                Are you sure you want to delete this job? This action cannot be undone and the data will be permanently removed.
+                            </p>
+                            <div className="flex gap-4">
+                                <button
+                                    onClick={() => { setIsDeleteModalOpen(false); setJobToDelete(null); }}
+                                    className="flex-1 py-4 bg-gray-100 hover:bg-gray-200 text-[#110028] font-bold rounded-2xl transition-all active:scale-95"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={confirmDelete}
+                                    disabled={isDeleting}
+                                    className="flex-1 py-4 bg-[#5D7DF3] hover:bg-[#4A69D4] text-white font-bold rounded-2xl shadow-lg shadow-blue-200 transition-all active:scale-95 disabled:opacity-50 disabled:pointer-events-none"
+                                >
+                                    {isDeleting ? 'Deleting...' : 'Delete Now'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
