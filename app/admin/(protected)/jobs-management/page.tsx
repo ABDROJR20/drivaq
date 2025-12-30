@@ -1,28 +1,65 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
-import { FiSearch } from "react-icons/fi"; // Assuming react-icons is installed, or I'll check package.json
+import { useState, useEffect } from "react";
+import { FiSearch } from "react-icons/fi";
 import { BsThreeDotsVertical } from "react-icons/bs";
+
+interface JobStat {
+    title: string;
+    value: string;
+    icon: string;
+}
+
+interface Job {
+    id: string;
+    title: string;
+    pickup: string;
+    dropoff: string;
+    driverName: string;
+    price: string;
+    createdAt: string;
+    status: string;
+}
 
 export default function JobsManagement() {
     const [searchTerm, setSearchTerm] = useState("");
+    const [stats, setStats] = useState<JobStat[]>([]);
+    const [jobs, setJobs] = useState<Job[]>([]);
+    const [loading, setLoading] = useState(true);
 
-    const stats = [
-        { title: "Active Jobs", value: "25", icon: "/Assets/admin user.png" },
-        { title: "Completed Today", value: "1,234", icon: "/Assets/admin user.png" },
-        { title: "Pending", value: "9", icon: "/Assets/pending.png" },
-        { title: "Revenue Today", value: "573", icon: "/Assets/file report.png" },
-    ];
+    useEffect(() => {
+        const fetchJobData = async () => {
+            try {
+                const response = await fetch('/api/admin/jobs');
+                const data = await response.json();
+                if (response.ok) {
+                    setStats(data.stats);
+                    setJobs(data.jobs);
+                }
+            } catch (error) {
+                console.error("Failed to fetch jobs data:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
 
-    const jobs = [
-        { id: 1, title: "City Center Delivery", location: "Downtown, NY", driver: "John Smith", amount: "£2150", date: "2025-12-01", status: "Active" },
-        { id: 2, title: "Airport Pickup", location: "JFK Airport, NY", driver: "Sarah Johnson", amount: "£2150", date: "2025-12-01", status: "Pending" },
-        { id: 3, title: "Warehouse Transport", location: "Downtown, NY", driver: "Mike Davis", amount: "£2150", date: "2025-12-01", status: "Inactive" },
-        { id: 4, title: "Emma R.", location: "JFK Airport, NY", driver: "John Smith", amount: "£2150", date: "2025-11-30", status: "Completed" },
-        { id: 5, title: "Package Delivery", location: "Downtown, NY", driver: "Sarah Johnson", amount: "£2150", date: "2025-12-01", status: "Active" },
-        { id: 6, title: "Airport Pickup", location: "JFK Airport, NY", driver: "John Smith", amount: "£2150", date: "2025-12-01", status: "Completed" },
-    ];
+        fetchJobData();
+    }, []);
+
+    const filteredJobs = jobs.filter(job =>
+        job.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        job.pickup.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        job.driverName.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+    if (loading) {
+        return (
+            <div className="flex items-center justify-center min-h-[400px]">
+                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#110028]"></div>
+            </div>
+        );
+    }
 
     return (
         <div className="space-y-8 font-sans">
@@ -100,33 +137,37 @@ export default function JobsManagement() {
                 </div>
 
                 {/* Table */}
-                <div className="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100">
-                    <div className="overflow-x-auto">
-                        <table className="w-full">
-                            <thead>
-                                <tr className="bg-[#110028] text-white">
-                                    <th className="px-8 py-5 text-left font-medium text-sm">Job Title</th>
-                                    <th className="px-6 py-5 text-left font-medium text-sm">Location</th>
-                                    <th className="px-6 py-5 text-left font-medium text-sm">Driver</th>
-                                    <th className="px-6 py-5 text-left font-medium text-sm">Amount</th>
-                                    <th className="px-6 py-5 text-left font-medium text-sm">Date</th>
-                                    <th className="px-6 py-5 text-left font-medium text-sm">Status</th>
-                                    <th className="px-6 py-5 text-center font-medium text-sm">Action</th>
+                <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div className="overflow-x-hidden overflow-y-auto max-h-[600px] custom-scrollbar">
+                        <table className="w-full border-collapse">
+                            <thead className="sticky top-0 z-10 bg-[#110028]">
+                                <tr className="text-white">
+                                    <th className="px-8 py-5 text-left font-medium text-sm whitespace-nowrap">Job Title</th>
+                                    <th className="px-6 py-5 text-left font-medium text-sm whitespace-nowrap">Location</th>
+                                    <th className="px-6 py-5 text-left font-medium text-sm whitespace-nowrap">Driver</th>
+                                    <th className="px-6 py-5 text-left font-medium text-sm whitespace-nowrap">Amount</th>
+                                    <th className="px-6 py-5 text-left font-medium text-sm whitespace-nowrap">Date</th>
+                                    <th className="px-6 py-5 text-left font-medium text-sm whitespace-nowrap">Status</th>
+                                    <th className="px-6 py-5 text-center font-medium text-sm whitespace-nowrap">Action</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100">
-                                {jobs.map((job) => (
+                                {filteredJobs.map((job) => (
                                     <tr key={job.id} className="hover:bg-gray-50/50 transition-colors">
-                                        <td className="px-8 py-5 text-sm text-[#110028]">{job.title}</td>
-                                        <td className="px-6 py-5 text-sm text-[#110028]">{job.location}</td>
-                                        <td className="px-6 py-5 text-sm text-[#110028]">{job.driver}</td>
-                                        <td className="px-6 py-5 text-sm text-[#110028]">{job.amount}</td>
-                                        <td className="px-6 py-5 text-sm text-[#110028]">{job.date}</td>
+                                        <td className="px-8 py-5 text-sm text-[#110028] font-medium">{job.title}</td>
+                                        <td className="px-6 py-5 text-sm text-[#110028] min-w-[200px]">{job.pickup}</td>
+                                        <td className="px-6 py-5 text-sm text-[#110028]">{job.driverName}</td>
+                                        <td className="px-6 py-5 text-sm text-[#110028]">
+                                            {job.price.startsWith('£') ? job.price : `£${job.price}`}
+                                        </td>
+                                        <td className="px-6 py-5 text-sm text-[#110028] whitespace-nowrap">
+                                            {new Date(job.createdAt).toLocaleDateString()}
+                                        </td>
                                         <td className="px-6 py-5">
-                                            <span className={`text-sm whitespace-nowrap ${job.status === 'Active' ? 'text-green-600' :
-                                                job.status === 'Pending' ? 'text-orange-500' :
-                                                    job.status === 'Inactive' ? 'text-red-500' :
-                                                        'text-gray-600'
+                                            <span className={`text-xs whitespace-nowrap px-3 py-1 rounded-full font-medium ${job.status === 'COMPLETED' ? 'bg-green-100 text-green-700' :
+                                                job.status === 'IN_PROGRESS' || job.status === 'ACCEPTED' ? 'bg-blue-100 text-blue-700' :
+                                                    job.status === 'AVAILABLE' ? 'bg-orange-100 text-orange-700' :
+                                                        'bg-gray-100 text-gray-700'
                                                 }`}>
                                                 {job.status}
                                             </span>
@@ -138,6 +179,13 @@ export default function JobsManagement() {
                                         </td>
                                     </tr>
                                 ))}
+                                {filteredJobs.length === 0 && (
+                                    <tr>
+                                        <td colSpan={7} className="px-8 py-10 text-center text-gray-500 font-medium">
+                                            No jobs found
+                                        </td>
+                                    </tr>
+                                )}
                             </tbody>
                         </table>
                     </div>

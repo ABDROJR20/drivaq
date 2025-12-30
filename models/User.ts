@@ -9,7 +9,7 @@ const UserSchema = new mongoose.Schema({
     otp: { type: String },
     otpExpiry: { type: Date },
     location: { type: String, default: "Manchester, UK" },
-    status: { type: String, enum: ['active', 'inactive', 'pending', 'suspended'], default: 'pending' },
+    status: { type: String, enum: ['active', 'inactive', 'pending', 'suspended', 'rejected'], default: 'pending' },
     isVerified: { type: Boolean, default: false },
     profileImage: { type: String },
     documents: {

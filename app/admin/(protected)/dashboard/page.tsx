@@ -61,22 +61,15 @@ export default function AdminDashboard() {
         fetchDashboardData();
     }, []);
 
-    // Helper to generate SVG path for driver chart
     const getChartPath = (data: any[], width: number, height: number, isArea: boolean = false) => {
         if (!data || data.length === 0) return { d: "", points: [] };
 
-        // Find max value to normalize, default to 10 if 0
         const maxVal = Math.max(...data.map(d => d.value), 10);
-        // Padding
         const paddingX = 200;
-        const drawingWidth = width - 400; // Keep centered
+        const drawingWidth = width - 400; 
         const stepX = data.length > 1 ? drawingWidth / (data.length - 1) : 0;
-
-        // Map points: value 0 is at y=250 (bottom line), value max is at y=5 (top)
         const points = data.map((d, i) => {
             const x = 200 + (i * stepX);
-            // Normalize value to 0-1 range then map to height (250 down to 5)
-            // y = 250 - (value / maxVal) * (245)
             const y = 250 - (d.value / maxVal) * 245;
             return { x, y, val: d.value, label: d.label };
         });

@@ -8,6 +8,14 @@ import { FiSearch, FiX } from "react-icons/fi";
 export default function DriverManagement() {
     const [view, setView] = useState<'all' | 'pending'>('all');
     const [drivers, setDrivers] = useState<any[]>([]); // Use any for now or define interface
+    const [stats, setStats] = useState({
+        totalDrivers: "0",
+        activeToday: "0",
+        totalApplications: "0",
+        pendingReview: "0",
+        approved: "0",
+        rejected: "0"
+    });
     const [loading, setLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedDriverId, setSelectedDriverId] = useState<string | null>(null);
@@ -22,6 +30,18 @@ export default function DriverManagement() {
             const res = await fetch('/api/admin/drivers');
             const data = await res.json();
             if (res.ok) {
+                // Update stats
+                if (data.stats) {
+                    setStats({
+                        totalDrivers: data.stats.totalDrivers.toString(),
+                        activeToday: data.stats.activeToday.toString(),
+                        totalApplications: data.stats.totalApplications.toString(),
+                        pendingReview: data.stats.pendingReview.toString(),
+                        approved: data.stats.approved.toString(),
+                        rejected: data.stats.rejected.toString()
+                    });
+                }
+
                 // Transform data to match UI
                 const formattedDrivers = data.drivers.map((d: any) => {
                     // Flatten documents for modal
@@ -139,14 +159,37 @@ export default function DriverManagement() {
                         <p className="text-gray-500 text-sm">Monitor and manage driver accounts</p>
                     </div>
 
-                    {/* Stats Cards - Static for now */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <StatCard
                             title="Total Drivers"
-                            value={drivers.length.toString()}
+                            value={stats.totalDrivers}
                             icon="/Assets/admin user.png"
                         />
-                        {/* ... other stats ... */}
+                        <StatCard
+                            title="Active Today"
+                            value={stats.activeToday}
+                            icon="/Assets/admin user.png"
+                        />
+                        <StatCard
+                            title="Total Applications"
+                            value={stats.totalApplications}
+                            icon="/Assets/subscription.png"
+                        />
+                        <StatCard
+                            title="Pending Review"
+                            value={stats.pendingReview}
+                            icon="/Assets/pending.png"
+                        />
+                        <StatCard
+                            title="Approved"
+                            value={stats.approved}
+                            icon="/Assets/mdi_approve.png"
+                        />
+                        <StatCard
+                            title="Rejected"
+                            value={stats.rejected}
+                            icon="/Assets/marketeq_rejected-file-2.png"
+                        />
                     </div>
                 </>
             )}

@@ -40,11 +40,6 @@ export default function AdminSidebar({ isOpen, onClose }: SidebarProps) {
             path: "/admin/subscription-management",
             icon: "/Assets/subscription.png"
         },
-        {
-            name: "Driver Waitlist",
-            path: "/admin/driver-waitlist",
-            icon: "/Assets/tabler_clock.png"
-        }
     ];
 
     return (
