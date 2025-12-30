@@ -13,6 +13,7 @@ import {
 import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
 import { useUser } from "@/components/UserContext";
+import { useDriverSearch } from "@/components/DriverSearchContext";
 
 export default function JobSearch() {
     const [activeFilter, setActiveFilter] = useState<string | null>(null);
@@ -31,6 +32,29 @@ export default function JobSearch() {
     const [jobs, setJobs] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [isVerified, setIsVerified] = useState(true);
+
+    const { searchTerm } = useDriverSearch();
+
+    // Filter jobs based on global search term
+    const filteredJobs = jobs.filter(job => {
+        if (!searchTerm) return true;
+        const lowerTerm = searchTerm.toLowerCase();
+
+        const priceStr = job.price ? job.price.toString() : '';
+        const displayPrice = `£${priceStr}`;
+
+        return (
+            (job.title && job.title.toLowerCase().includes(lowerTerm)) ||
+            (job.company && job.company.toLowerCase().includes(lowerTerm)) ||
+            (job.customerName && job.customerName.toLowerCase().includes(lowerTerm)) ||
+            (job.pickup && job.pickup.toLowerCase().includes(lowerTerm)) ||
+            (job.dropoff && job.dropoff.toLowerCase().includes(lowerTerm)) ||
+            (job.vehicleType && job.vehicleType.toLowerCase().includes(lowerTerm)) ||
+            (job.reg && job.reg.toLowerCase().includes(lowerTerm)) ||
+            (priceStr.toLowerCase().includes(lowerTerm)) ||
+            (displayPrice.toLowerCase().includes(lowerTerm))
+        );
+    });
 
     // Expanded mock suggestions
     const UK_LOCATIONS = [
@@ -79,10 +103,7 @@ export default function JobSearch() {
         fetchJobs();
     }, [minPrice, maxPrice, locationSearch, routeSearch, user]);
 
-    const handleAction = async (action: 'accept' | 'decline', index: number = -1) => {
-        if (index === -1) return;
-
-        const job = jobs[index];
+    const handleAction = async (action: 'accept' | 'decline', job: any) => {
         if (!job) return;
 
         try {
@@ -114,6 +135,7 @@ export default function JobSearch() {
             console.error(`Error performing ${action}:`, error);
         }
     };
+
 
     const clearAllFilters = () => {
         setMinPrice('');
@@ -334,8 +356,8 @@ export default function JobSearch() {
 
                     <div className="space-y-6">
                         {
-                            jobs.map((job, index) => (
-                                <div key={index} className="bg-white p-6 rounded-3xl border border-[#110028] shadow-sm relative overflow-hidden">
+                            filteredJobs.map((job, index) => (
+                                <div key={job._id || index} className="bg-white p-6 rounded-3xl border border-[#110028] shadow-sm relative overflow-hidden">
                                     {/* Header */}
                                     <div className="flex justify-between items-start mb-6">
                                         <div>
@@ -400,13 +422,13 @@ export default function JobSearch() {
                                             {job.status === 'AVAILABLE' ? (
                                                 <>
                                                     <button
-                                                        onClick={() => handleAction('accept', index)}
+                                                        onClick={() => handleAction('accept', job)}
                                                         className="flex-1 md:flex-none w-full md:w-[120px] bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-2.5 px-4 rounded-xl transition-all shadow-lg shadow-blue-600/20 text-sm"
                                                     >
                                                         Accept
                                                     </button>
                                                     <button
-                                                        onClick={() => handleAction('decline', index)}
+                                                        onClick={() => handleAction('decline', job)}
                                                         className="flex-1 md:flex-none w-full md:w-[120px] bg-white border border-[#5D7DF3] hover:bg-gray-50 text-[#110028] font-bold py-2.5 px-4 rounded-xl transition-all shadow-sm text-sm"
                                                     >
                                                         Decline

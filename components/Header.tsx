@@ -4,9 +4,11 @@ import Image from "next/image";
 import { FaSearch, FaBars } from "react-icons/fa";
 
 import { usePathname } from "next/navigation";
-import { useStatus } from "./StatusContext";
-import { useUser } from "./UserContext";
-import { useAdminSearch } from "./AdminSearchContext";
+import { useStatus } from "@/components/StatusContext";
+import { useUser } from "@/components/UserContext";
+import { useAdminSearch } from "@/components/AdminSearchContext";
+import { useCustomerSearch } from "@/components/CustomerSearchContext";
+import { useDriverSearch } from "@/components/DriverSearchContext";
 
 export default function Header({
     showSearch = true,
@@ -20,12 +22,30 @@ export default function Header({
     const { isOnline, toggleStatus } = useStatus();
     const { user } = useUser();
     const pathname = usePathname();
-    const { searchTerm, setSearchTerm } = useAdminSearch();
+
+    // Contexts (conditionally used based on path, but hooks must be called unconditionally)
+    // We'll handle the logic in the render or effect, but technically hooks run always.
+    // However, since we wrapped layouts with providers, these might error if used outside provider.
+    // BUT, Header is used in BOTH layouts. If I use useAdminSearch inside CustomerLayout, it will fail if not wrapped.
+    // Solution: Header should probably take props or we make a safe hook. 
+    // OR we just wrap every layout with both contexts? No.
+    // Better: Make the hooks safe (return null if no context) or separate headers?
+    // Actually, simple solution for now: Use a try-catch style or optional context? React context throws if no provider? 
+    // No, default value is provided in createContext. So it won't crash!
+    // My createContext calls provided default values. So we are safe.
+
+    const adminSearch = useAdminSearch() || { searchTerm: '', setSearchTerm: () => { } };
+    const customerSearch = useCustomerSearch() || { searchTerm: '', setSearchTerm: () => { } };
+    const driverSearch = useDriverSearch() || { searchTerm: '', setSearchTerm: () => { } };
+
+    const isAdmin = pathname?.startsWith('/admin');
+    const isCustomer = pathname?.startsWith('/customer');
+    const isDriver = pathname?.startsWith('/driver');
+
+    const searchTerm = isAdmin ? adminSearch.searchTerm : (isCustomer ? customerSearch.searchTerm : (isDriver ? driverSearch.searchTerm : ""));
+    const setSearchTerm = isAdmin ? adminSearch.setSearchTerm : (isCustomer ? customerSearch.setSearchTerm : (isDriver ? driverSearch.setSearchTerm : () => { }));
 
     const isStatusToggleVisible = showStatusToggle && !pathname?.startsWith('/admin') && !pathname?.startsWith('/customer');
-
-    // Only use global search context for admin pages
-    const isAdmin = pathname?.startsWith('/admin');
 
     return (
 
@@ -44,8 +64,8 @@ export default function Header({
                     <input
                         type="text"
                         placeholder="Search"
-                        value={isAdmin ? searchTerm : undefined}
-                        onChange={(e) => isAdmin && setSearchTerm(e.target.value)}
+                        value={(isAdmin || isCustomer || isDriver) ? searchTerm : ""}
+                        onChange={(e) => (isAdmin || isCustomer || isDriver) && setSearchTerm(e.target.value)}
                         className="w-full pl-6 pr-12 py-3 rounded-2xl border border-[#5D7DF3] bg-white text-gray-600 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-sm transition-all"
                     />
                     <FaSearch className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-500 text-lg" />

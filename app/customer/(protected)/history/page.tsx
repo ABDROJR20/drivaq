@@ -3,9 +3,12 @@
 import { FaStar, FaMapMarkerAlt, FaCalendarAlt, FaClock } from "react-icons/fa";
 import { useState, useEffect } from 'react';
 import { useUser } from "@/components/UserContext";
+import { useCustomerSearch } from "@/components/CustomerSearchContext";
 
 export default function HistoryPage() {
     const { user } = useUser();
+    const searchContext = useCustomerSearch();
+    const searchTerm = searchContext?.searchTerm || "";
     const [rides, setRides] = useState<any[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
@@ -15,6 +18,18 @@ export default function HistoryPage() {
     const [hoverRating, setHoverRating] = useState(0);
     const [feedback, setFeedback] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
+
+    // Filter Logic
+    const filteredRides = rides.filter(ride => {
+        if (!searchTerm) return true;
+        const lowerSearch = searchTerm.toLowerCase();
+        return (
+            (ride.driverName && ride.driverName.toLowerCase().includes(lowerSearch)) ||
+            (ride.pickup && ride.pickup.toLowerCase().includes(lowerSearch)) ||
+            (ride.vehicleType && ride.vehicleType.toLowerCase().includes(lowerSearch)) ||
+            (ride.status && ride.status.toLowerCase().includes(lowerSearch))
+        );
+    });
 
     const submitRating = async () => {
         if (!selectedRide || rating === 0) return;
@@ -104,7 +119,7 @@ export default function HistoryPage() {
             </div>
 
             <div className="flex-1 space-y-4 pb-10">
-                {rides.map((ride) => (
+                {filteredRides.map((ride) => (
                     <div
                         key={ride._id}
                         className="bg-white border border-[#5D7DF3] rounded-2xl p-3 md:p-6 grid grid-cols-2 md:flex md:flex-row justify-between items-start md:items-center gap-4 shadow-sm hover:shadow-md transition-shadow text-left"

@@ -9,10 +9,12 @@ import {
 } from "react-icons/fa";
 import { useStatus } from "@/components/StatusContext";
 import { useUser } from "@/components/UserContext";
+import { useDriverSearch } from "@/components/DriverSearchContext";
 
 export default function DriverDashboard() {
     const { user } = useUser();
     const { isOnline } = useStatus();
+    const { searchTerm } = useDriverSearch();
     const [activeTab, setActiveTab] = useState("dashboard");
     const [loading, setLoading] = useState(true);
 
@@ -25,6 +27,24 @@ export default function DriverDashboard() {
     ]);
 
     const [activeJobsList, setActiveJobsList] = useState<any[]>([]);
+
+    const filteredActiveJobs = activeJobsList.filter(job => {
+        if (!searchTerm) return true;
+        const lowerTerm = searchTerm.toLowerCase();
+
+        const priceStr = job.price ? job.price.toString() : '';
+        const displayPrice = `£${priceStr}`;
+
+        return (
+            (job.customerName && job.customerName.toLowerCase().includes(lowerTerm)) ||
+            (job.pickup && job.pickup.toLowerCase().includes(lowerTerm)) ||
+            (job.dropoff && job.dropoff.toLowerCase().includes(lowerTerm)) ||
+            (job.vehicleType && job.vehicleType.toLowerCase().includes(lowerTerm)) ||
+            (job.reg && job.reg.toLowerCase().includes(lowerTerm)) ||
+            (priceStr.toLowerCase().includes(lowerTerm)) ||
+            (displayPrice.toLowerCase().includes(lowerTerm))
+        );
+    });
 
     const fetchDashboardData = async () => {
         if (!user || !user.email) {
@@ -94,16 +114,16 @@ export default function DriverDashboard() {
             </div>
 
             <div className="mb-20">
-                <h2 className="text-2xl font-bold text-[#110028] mb-6">Active Jobs</h2>
+                <h2 className="text-2xl font-bold text-[#110028] mb-6">Active Jobs ({filteredActiveJobs.length})</h2>
 
-                {activeJobsList.length === 0 ? (
+                {filteredActiveJobs.length === 0 ? (
                     <div className="text-gray-500 bg-white p-6 rounded-3xl border border-gray-100 text-center">
-                        <p>No active jobs at the moment.</p>
+                        <p>No active jobs matched your search.</p>
                     </div>
                 ) : (
                     <div className="space-y-6">
-                        {activeJobsList.map((job, index) => (
-                            <div key={index} className="bg-white p-6 rounded-3xl border border-[#110028] shadow-sm relative overflow-hidden flex items-center justify-between">
+                        {filteredActiveJobs.map((job, index) => (
+                            <div key={job._id || index} className="bg-white p-6 rounded-3xl border border-[#110028] shadow-sm relative overflow-hidden flex items-center justify-between">
                                 {/* Left Content */}
                                 <div className="flex-1">
                                     <div className="mb-6">

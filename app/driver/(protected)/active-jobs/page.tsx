@@ -4,13 +4,44 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import { FaStar } from "react-icons/fa";
 import { useUser } from "@/components/UserContext";
+import { useDriverSearch } from "@/components/DriverSearchContext";
 
 export default function ActiveJobs() {
     const { user } = useUser();
+    const { searchTerm } = useDriverSearch();
     const [activeJobs, setActiveJobs] = useState<any[]>([]);
     const [incomingRequests, setIncomingRequests] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [isVerified, setIsVerified] = useState(true); // Default to true, update based on API
+
+    // Filter Logic
+    const filterJobs = (jobs: any[]) => {
+        if (!searchTerm) return jobs;
+        const lowerSearch = searchTerm.toLowerCase();
+
+        return jobs.filter(job => {
+            const priceStr = job.price ? job.price.toString() : '';
+            // Assume price might be number or string. Construct displayed price.
+            // If it already has £, don't add it. But active-jobs renders as £{job.price}, so standard assumption is it's just the value.
+            // We check both raw value and formatted value.
+            const displayPrice = `£${priceStr}`;
+
+            return (
+                (job.title && job.title.toLowerCase().includes(lowerSearch)) ||
+                (job.customerName && job.customerName.toLowerCase().includes(lowerSearch)) ||
+                (job.company && job.company.toLowerCase().includes(lowerSearch)) ||
+                (job.pickup && job.pickup.toLowerCase().includes(lowerSearch)) ||
+                (job.dropoff && job.dropoff.toLowerCase().includes(lowerSearch)) ||
+                (job.vehicleType && job.vehicleType.toLowerCase().includes(lowerSearch)) ||
+                (job.reg && job.reg.toLowerCase().includes(lowerSearch)) ||
+                (priceStr.toLowerCase().includes(lowerSearch)) ||
+                (displayPrice.toLowerCase().includes(lowerSearch))
+            );
+        });
+    };
+
+    const filteredActiveJobs = filterJobs(activeJobs);
+    const filteredIncomingRequests = filterJobs(incomingRequests);
 
     const fetchJobs = async () => {
         if (!user || !user.email) return;
@@ -112,12 +143,12 @@ export default function ActiveJobs() {
                     </div>
 
                     <div className="mb-12">
-                        <h2 className="text-2xl font-bold text-[#110028] mb-6">Currently Active ({activeJobs.length})</h2>
-                        {activeJobs.length === 0 ? (
-                            <p className="text-gray-500">No active jobs.</p>
+                        <h2 className="text-2xl font-bold text-[#110028] mb-6">Currently Active ({filteredActiveJobs.length})</h2>
+                        {filteredActiveJobs.length === 0 ? (
+                            <p className="text-gray-500">No active jobs found.</p>
                         ) : (
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                                {activeJobs.map((job, index) => (
+                                {filteredActiveJobs.map((job, index) => (
                                     <div key={job._id || index} className="bg-white p-6 rounded-3xl border border-blue-200 shadow-sm">
                                         <div className="flex justify-between items-start mb-4">
                                             <div>
@@ -186,12 +217,12 @@ export default function ActiveJobs() {
                     </div>
 
                     <div>
-                        <h2 className="text-2xl font-bold text-[#110028] mb-6">Incoming Requests ({incomingRequests.length})</h2>
-                        {incomingRequests.length === 0 ? (
-                            <p className="text-gray-500">No incoming requests.</p>
+                        <h2 className="text-2xl font-bold text-[#110028] mb-6">Incoming Requests ({filteredIncomingRequests.length})</h2>
+                        {filteredIncomingRequests.length === 0 ? (
+                            <p className="text-gray-500">No incoming requests found.</p>
                         ) : (
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                                {incomingRequests.map((request, index) => (
+                                {filteredIncomingRequests.map((request, index) => (
                                     <div key={request._id || index} className="bg-white p-6 rounded-3xl border border-blue-200 shadow-sm">
                                         <div className="flex justify-between items-start mb-4">
                                             <div>
