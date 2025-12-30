@@ -4,9 +4,13 @@ import Image from "next/image";
 import { useState } from "react";
 import { FiSearch } from "react-icons/fi";
 import { BsThreeDotsVertical } from "react-icons/bs";
+import { useAdminSearch } from "@/components/AdminSearchContext";
 
 export default function SubscriptionManagement() {
-    const [searchTerm, setSearchTerm] = useState("");
+    // Search and Filter States
+    const { searchTerm, setSearchTerm } = useAdminSearch();
+    const [cycleFilter, setCycleFilter] = useState("All");
+    const [isFilterOpen, setIsFilterOpen] = useState(false);
 
     const stats = [
         { title: "Active Subscriptions", value: "25", icon: "/Assets/subscription.png" },
@@ -21,8 +25,21 @@ export default function SubscriptionManagement() {
         { id: 3, customer: "Quick Delivery", plan: "Starter", status: "Inactive", amount: "£2150", nextBilling: "2025-12-01", cycle: "Monthly" },
         { id: 4, customer: "Acme Corp", plan: "Professional", status: "Completed", amount: "£2150", nextBilling: "2025-11-30", cycle: "Monthly" },
         { id: 5, customer: "Tech Logistics", plan: "Enterprise", status: "Active", amount: "£2150", nextBilling: "2025-12-01", cycle: "Monthly" },
-        { id: 6, customer: "Airport Pickup", plan: "Professional", status: "Completed", amount: "£2150", nextBilling: "2025-12-01", cycle: "Monthly" },
+        { id: 6, customer: "Airport Pickup", plan: "Professional", status: "Completed", amount: "£2150", nextBilling: "2025-12-01", cycle: "Yearly" },
     ];
+
+    const filteredSubscriptions = subscriptions.filter(sub => {
+        const matchesSearch =
+            sub.customer.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            sub.plan.toLowerCase().includes(searchTerm.toLowerCase());
+
+        let matchesCycle = true;
+        if (cycleFilter !== "All") {
+            matchesCycle = sub.cycle === cycleFilter;
+        }
+
+        return matchesSearch && matchesCycle;
+    });
 
     return (
         <div className="space-y-8 font-sans">
@@ -95,16 +112,36 @@ export default function SubscriptionManagement() {
                     <div className="relative flex-1 max-w-2xl">
                         <input
                             type="text"
-                            placeholder="Search Jobs"
+                            placeholder="Search Subscriptions"
                             className="w-full pl-6 pr-12 py-3 bg-white border border-[#5D7DF3] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#5D7DF3]/20 text-gray-600 placeholder:text-gray-400"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
                         <FiSearch className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-xl" />
                     </div>
-                    <button className="w-full sm:w-48 py-3 bg-white border border-[#5D7DF3] text-[#110028] font-bold rounded-xl hover:bg-gray-50 transition-colors">
-                        Filter
-                    </button>
+                    <div className="relative">
+                        <button
+                            onClick={() => setIsFilterOpen(!isFilterOpen)}
+                            onBlur={() => setTimeout(() => setIsFilterOpen(false), 200)}
+                            className="w-full sm:w-48 py-3 bg-white border border-[#5D7DF3] text-[#110028] font-bold rounded-xl hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
+                        >
+                            <span>Filter {cycleFilter !== 'All' ? `(${cycleFilter})` : ''}</span>
+                        </button>
+
+                        {isFilterOpen && (
+                            <div className="absolute top-full right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 z-20 overflow-hidden py-1">
+                                {["All", "Monthly", "Yearly"].map((option) => (
+                                    <button
+                                        key={option}
+                                        onClick={() => setCycleFilter(option)}
+                                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${cycleFilter === option ? 'text-[#5D7DF3] font-bold' : 'text-gray-700'}`}
+                                    >
+                                        {option}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
                 </div>
 
                 {/* Table */}
@@ -123,7 +160,7 @@ export default function SubscriptionManagement() {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100">
-                                {subscriptions.map((sub) => (
+                                {filteredSubscriptions.map((sub) => (
                                     <tr key={sub.id} className="hover:bg-gray-50/50 transition-colors">
                                         <td className="px-8 py-5 text-sm text-[#110028]">{sub.customer}</td>
                                         <td className="px-6 py-5 text-sm text-[#110028]">{sub.plan}</td>
@@ -146,6 +183,13 @@ export default function SubscriptionManagement() {
                                         </td>
                                     </tr>
                                 ))}
+                                {filteredSubscriptions.length === 0 && (
+                                    <tr>
+                                        <td colSpan={7} className="px-8 py-10 text-center text-gray-500 font-medium">
+                                            No subscriptions found
+                                        </td>
+                                    </tr>
+                                )}
                             </tbody>
                         </table>
                     </div>

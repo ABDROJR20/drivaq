@@ -368,7 +368,8 @@ function BookingContent() {
                                     name: job.driverName || job.driverEmail || "Waiting for driver...",
                                     id: 999,
                                     phone: "...",
-                                    image: "/Assets/driver-pfp.png"
+                                    image: "/Assets/driver-pfp.png",
+                                    rating: job.driverRating || 0
                                 }}
                                 pickup={job.pickup}
                                 dropoff={job.dropoff}

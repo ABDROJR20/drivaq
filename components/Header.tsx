@@ -6,6 +6,7 @@ import { FaSearch, FaBars } from "react-icons/fa";
 import { usePathname } from "next/navigation";
 import { useStatus } from "./StatusContext";
 import { useUser } from "./UserContext";
+import { useAdminSearch } from "./AdminSearchContext";
 
 export default function Header({
     showSearch = true,
@@ -19,8 +20,12 @@ export default function Header({
     const { isOnline, toggleStatus } = useStatus();
     const { user } = useUser();
     const pathname = usePathname();
+    const { searchTerm, setSearchTerm } = useAdminSearch();
 
     const isStatusToggleVisible = showStatusToggle && !pathname?.startsWith('/admin') && !pathname?.startsWith('/customer');
+
+    // Only use global search context for admin pages
+    const isAdmin = pathname?.startsWith('/admin');
 
     return (
 
@@ -39,6 +44,8 @@ export default function Header({
                     <input
                         type="text"
                         placeholder="Search"
+                        value={isAdmin ? searchTerm : undefined}
+                        onChange={(e) => isAdmin && setSearchTerm(e.target.value)}
                         className="w-full pl-6 pr-12 py-3 rounded-2xl border border-[#5D7DF3] bg-white text-gray-600 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-sm transition-all"
                     />
                     <FaSearch className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-500 text-lg" />

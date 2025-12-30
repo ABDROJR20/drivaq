@@ -53,6 +53,10 @@ const UserSchema = new mongoose.Schema({
         email: String,
         countryCode: String
     },
+    driverStats: {
+        averageRating: { type: Number, default: 0 },
+        totalReviews: { type: Number, default: 0 }
+    },
     createdAt: { type: Date, default: Date.now },
 });
 

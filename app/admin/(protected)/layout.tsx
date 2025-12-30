@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import { useState, useEffect } from "react";
 import { useUser } from "@/components/UserContext";
 import { useRouter } from "next/navigation";
+import { AdminSearchProvider } from "@/components/AdminSearchContext";
 
 export default function AdminLayout({
     children,
@@ -34,13 +35,15 @@ export default function AdminLayout({
     if (!user) return null;
 
     return (
-        <div className="flex min-h-screen w-full bg-[#E0E7FF] font-sans">
-            <AdminSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+        <AdminSearchProvider>
+            <div className="flex min-h-screen w-full bg-[#E0E7FF] font-sans">
+                <AdminSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-            <div className="flex-1 p-4 lg:p-8 overflow-y-auto w-full">
-                <Header onMenuClick={() => setSidebarOpen(true)} />
-                {children}
+                <div className="flex-1 p-4 lg:p-8 overflow-y-auto w-full">
+                    <Header onMenuClick={() => setSidebarOpen(true)} />
+                    {children}
+                </div>
             </div>
-        </div>
+        </AdminSearchProvider>
     );
 }

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState, useEffect } from "react";
 import { FiSearch } from "react-icons/fi";
 import { BsThreeDotsVertical } from "react-icons/bs";
+import { useAdminSearch } from "@/components/AdminSearchContext";
 
 interface JobStat {
     title: string;
@@ -23,7 +24,10 @@ interface Job {
 }
 
 export default function JobsManagement() {
-    const [searchTerm, setSearchTerm] = useState("");
+    // Search and Filter States
+    const { searchTerm, setSearchTerm } = useAdminSearch();
+    const [statusFilter, setStatusFilter] = useState("All");
+    const [isFilterOpen, setIsFilterOpen] = useState(false);
     const [stats, setStats] = useState<JobStat[]>([]);
     const [jobs, setJobs] = useState<Job[]>([]);
     const [loading, setLoading] = useState(true);
@@ -47,11 +51,21 @@ export default function JobsManagement() {
         fetchJobData();
     }, []);
 
-    const filteredJobs = jobs.filter(job =>
-        job.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        job.pickup.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        job.driverName.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    const filteredJobs = jobs.filter(job => {
+        const matchesSearch =
+            job.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            job.pickup.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            job.driverName.toLowerCase().includes(searchTerm.toLowerCase());
+
+        let matchesStatus = true;
+        if (statusFilter !== "All") {
+            if (statusFilter === "Available") matchesStatus = job.status === "AVAILABLE";
+            else if (statusFilter === "Accepted") matchesStatus = ["ACCEPTED", "IN_PROGRESS"].includes(job.status);
+            else if (statusFilter === "Completed") matchesStatus = job.status === "COMPLETED";
+        }
+
+        return matchesSearch && matchesStatus;
+    });
 
     if (loading) {
         return (
@@ -131,9 +145,29 @@ export default function JobsManagement() {
                         />
                         <FiSearch className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-xl" />
                     </div>
-                    <button className="w-full sm:w-48 py-3 bg-white border border-[#5D7DF3] text-[#110028] font-bold rounded-xl hover:bg-gray-50 transition-colors">
-                        Filter
-                    </button>
+                    <div className="relative">
+                        <button
+                            onClick={() => setIsFilterOpen(!isFilterOpen)}
+                            onBlur={() => setTimeout(() => setIsFilterOpen(false), 200)}
+                            className="w-full sm:w-48 py-3 bg-white border border-[#5D7DF3] text-[#110028] font-bold rounded-xl hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
+                        >
+                            <span>Filter {statusFilter !== 'All' ? `(${statusFilter})` : ''}</span>
+                        </button>
+
+                        {isFilterOpen && (
+                            <div className="absolute top-full right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 z-20 overflow-hidden py-1">
+                                {["All", "Available", "Accepted", "Completed"].map((option) => (
+                                    <button
+                                        key={option}
+                                        onClick={() => setStatusFilter(option)}
+                                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${statusFilter === option ? 'text-[#5D7DF3] font-bold' : 'text-gray-700'}`}
+                                    >
+                                        {option}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
                 </div>
 
                 {/* Table */}

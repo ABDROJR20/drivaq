@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import { BsThreeDotsVertical } from "react-icons/bs";
 import { FiSearch, FiX } from "react-icons/fi";
+import { useAdminSearch } from "@/components/AdminSearchContext";
 
 export default function DriverManagement() {
     const [view, setView] = useState<'all' | 'pending'>('all');
@@ -23,6 +24,11 @@ export default function DriverManagement() {
     const [isDocsModalOpen, setIsDocsModalOpen] = useState(false);
     const [selectedDriverForDocs, setSelectedDriverForDocs] = useState<any>(null);
     const [fullImagePreview, setFullImagePreview] = useState<string | null>(null);
+
+    // Search and Filter States
+    const { searchTerm, setSearchTerm } = useAdminSearch();
+    const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'pending' | 'inactive'>('all');
+    const [isFilterOpen, setIsFilterOpen] = useState(false);
 
     // Fetch Drivers
     const fetchDrivers = async () => {
@@ -60,9 +66,9 @@ export default function DriverManagement() {
                         email: d.email, // useful
                         vehicle: d.vehicleDetails?.carModel ? `${d.vehicleDetails.carModel} (${d.vehicleDetails.regNumber})` : 'No Vehicle',
                         verified: d.isVerified,
-                        trips: "0", // Placeholder for now
+                        trips: d.driverStats?.totalReviews?.toString() || "0",
                         earnings: "£0", // Placeholder
-                        rating: "0.0", // Default for new drivers
+                        rating: d.driverStats?.averageRating ? d.driverStats.averageRating.toFixed(1) : "0.0",
                         status: d.status === 'active' ? 'Active' : (d.status === 'suspended' ? 'Inactive' : 'Pending'), // Map db status
                         documents: docsArray,
                         fullData: d // Keep raw data if needed
@@ -134,9 +140,30 @@ export default function DriverManagement() {
     };
 
     // Filter logic
-    const displayedDrivers = view === 'pending'
-        ? drivers.filter(d => d.status === 'Pending') // Client-side filter or fetch specific
-        : drivers;
+    const displayedDrivers = drivers.filter(d => {
+        // 1. Search Filter
+        const searchLower = searchTerm.toLowerCase();
+        const matchesSearch =
+            (d.name && d.name.toLowerCase().includes(searchLower)) ||
+            (d.email && d.email.toLowerCase().includes(searchLower)) ||
+            (d.vehicle && d.vehicle.toLowerCase().includes(searchLower));
+
+        // 2. Status Filter / View Filter
+        // If view is 'pending', we override to show pending. 
+        // Otherwise use statusFilter.
+        let matchesStatus = true;
+
+        if (view === 'pending') {
+            matchesStatus = d.status === 'Pending';
+        } else {
+            if (statusFilter === 'all') matchesStatus = true;
+            else if (statusFilter === 'active') matchesStatus = d.status === 'Active';
+            else if (statusFilter === 'pending') matchesStatus = d.status === 'Pending';
+            else if (statusFilter === 'inactive') matchesStatus = d.status === 'Inactive';
+        }
+
+        return matchesSearch && matchesStatus;
+    });
 
     return (
         <div className="space-y-8 font-sans relative">
@@ -209,23 +236,61 @@ export default function DriverManagement() {
                         <input
                             type="text"
                             placeholder="Search Drivers"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
                             className="w-full pl-5 pr-12 py-3 rounded-xl border border-[#5D7DF3] focus:outline-none focus:ring-1 focus:ring-[#5D7DF3] text-sm placeholder-gray-400 bg-white"
                         />
                         <FiSearch className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-500 text-xl" />
                     </div>
-                    <div className="flex gap-3">
-                        <button
-                            onClick={() => setView('all')}
-                            className="flex-1 md:flex-none px-8 py-2.5 rounded-xl border border-[#5D7DF3] font-bold transition-colors text-sm bg-white text-[#110028]"
-                        >
-                            Filter
-                        </button>
-                        <button
-                            onClick={() => setView('pending')}
-                            className={`flex-1 md:flex-none px-8 py-2.5 rounded-xl font-bold transition-colors shadow-lg shadow-blue-600/20 text-sm ${view === 'pending' ? 'bg-[#5D7DF3] text-white' : 'bg-[#5D7DF3] text-white hover:bg-blue-600'}`}
-                        >
-                            Pending
-                        </button>
+                    <div className="flex gap-3 relative flex-1 md:flex-none">
+                        {/* Filter Dropdown */}
+                        <div className="relative">
+                            <button
+                                onClick={() => setIsFilterOpen(!isFilterOpen)}
+                                onBlur={() => setTimeout(() => setIsFilterOpen(false), 200)}
+                                className={`flex items-center gap-2 px-8 py-2.5 rounded-xl border border-[#5D7DF3] font-bold transition-colors text-sm ${statusFilter !== 'all' && view !== 'pending' ? 'bg-[#5D7DF3] text-white' : 'bg-white text-[#110028]'}`}
+                            >
+                                <span>Filter {statusFilter !== 'all' && view !== 'pending' ? `(${statusFilter})` : ''}</span>
+                            </button>
+
+                            {isFilterOpen && (
+                                <div className="absolute top-full left-0 mt-2 w-40 bg-white rounded-xl shadow-xl border border-gray-100 z-20 overflow-hidden py-1">
+                                    <button
+                                        onClick={() => { setStatusFilter('all'); setView('all'); }}
+                                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${statusFilter === 'all' ? 'text-[#5D7DF3] font-bold' : 'text-gray-700'}`}
+                                    >
+                                        All
+                                    </button>
+                                    <button
+                                        onClick={() => { setStatusFilter('active'); setView('all'); }}
+                                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${statusFilter === 'active' ? 'text-[#5D7DF3] font-bold' : 'text-gray-700'}`}
+                                    >
+                                        Active
+                                    </button>
+                                    <button
+                                        onClick={() => { setStatusFilter('pending'); setView('all'); }}
+                                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${statusFilter === 'pending' ? 'text-[#5D7DF3] font-bold' : 'text-gray-700'}`}
+                                    >
+                                        Pending
+                                    </button>
+                                    {/* <button
+                                        onClick={() => { setStatusFilter('inactive'); setView('all'); }}
+                                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${statusFilter === 'inactive' ? 'text-[#5D7DF3] font-bold' : 'text-gray-700'}`}
+                                    >
+                                        Inactive
+                                    </button> */}
+                                </div>
+                            )}
+                        </div>
+
+                        {view !== 'pending' && (
+                            <button
+                                onClick={() => { setView('pending'); setStatusFilter('pending'); }}
+                                className="flex-1 md:flex-none px-8 py-2.5 rounded-xl font-bold transition-colors shadow-lg shadow-blue-600/20 text-sm bg-[#5D7DF3] text-white hover:bg-blue-600"
+                            >
+                                Pending
+                            </button>
+                        )}
                     </div>
                 </div>
 

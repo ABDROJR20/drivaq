@@ -70,7 +70,7 @@ export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatu
                         {[1, 2, 3, 4, 5].map((star) => (
                             <FaStar
                                 key={star}
-                                className={`text-sm ${star <= 4 ? "text-yellow-400" : "text-gray-300"}`} // Placeholder rating
+                                className={`text-sm ${star <= (driver.rating || 0) ? "text-yellow-400" : "text-gray-300"}`}
                             />
                         ))}
                     </div>

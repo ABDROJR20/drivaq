@@ -103,8 +103,12 @@ export async function GET(req: Request) {
         // Enrich with driver names
         const enrichedJobs = await Promise.all(activeJobs.map(async (job: any) => {
             if (job.driverEmail) {
-                const driver = await User.findOne({ email: job.driverEmail, role: 'driver' }).select('name').lean();
-                return { ...job, driverName: driver?.name || 'Waiting for driver...' }; // Nicer fallback for active
+                const driver = await User.findOne({ email: job.driverEmail, role: 'driver' }).select('name driverStats').lean();
+                return {
+                    ...job,
+                    driverName: driver?.name || 'Waiting for driver...',
+                    driverRating: driver?.driverStats?.averageRating || 0
+                };
             }
             return { ...job, driverName: undefined }; // Leave undefined if no driver yet (AVAILABLE)
         }));
