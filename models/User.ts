@@ -11,6 +11,7 @@ const UserSchema = new mongoose.Schema({
     location: { type: String, default: "Manchester, UK" },
     status: { type: String, enum: ['active', 'inactive', 'pending', 'suspended'], default: 'pending' },
     isVerified: { type: Boolean, default: false },
+    profileImage: { type: String },
     documents: {
         driverLicense: {
             status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' },
@@ -56,8 +57,6 @@ const UserSchema = new mongoose.Schema({
 });
 
 
-if (mongoose.models.User) {
-    delete mongoose.models.User;
-}
-
-export default mongoose.model("User", UserSchema, "users");
+// Use standard singleton pattern to avoid OverwriteModelError
+const User = mongoose.models.User || mongoose.model("User", UserSchema, "users");
+export default User;

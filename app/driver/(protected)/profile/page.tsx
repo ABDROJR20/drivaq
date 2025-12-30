@@ -4,7 +4,7 @@ import Image from "next/image";
 import { FaChevronRight, FaCheck } from "react-icons/fa";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import { useUser } from "@/components/UserContext";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 
 export default function ProfilePage() {
@@ -14,6 +14,10 @@ export default function ProfilePage() {
     const [showSuccess, setShowSuccess] = useState(false);
     const [docStatus, setDocStatus] = useState("Pending");
     const [vehicleStatus, setVehicleStatus] = useState("Pending");
+
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [imageFile, setImageFile] = useState<File | null>(null);
+    const [imagePreview, setImagePreview] = useState<string | null>(null);
 
     // Change Password Modal State
     const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
@@ -41,9 +45,14 @@ export default function ProfilePage() {
                         email: data.user.email,
                         documents: data.user.documents,
                         isVerified: data.user.isVerified,
+                        avatar: data.user.profileImage, // Map API profileImage to context avatar
                         // @ts-ignore - vehicleDetails might not be in UserType yet but it's fine to store
                         vehicleDetails: data.user.vehicleDetails
                     });
+
+                    if (data.user.profileImage) {
+                        setImagePreview(data.user.profileImage);
+                    }
 
                     // Check Documents Status
                     if (data.user.documents) {
@@ -85,17 +94,51 @@ export default function ProfilePage() {
         fetchProfile();
     }, [user?.email]); // Depend on email to fetch when available
 
+    const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            setImageFile(file);
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setImagePreview(reader.result as string);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
     const handleSave = async () => {
         setLoading(true);
-        // Simulate API call
-        await new Promise(resolve => setTimeout(resolve, 500));
+        try {
+            const formData = new FormData();
+            formData.append('email', user?.email || '');
+            formData.append('name', name);
+            if (imageFile) {
+                formData.append('profileImage', imageFile);
+            }
 
-        updateUser({ name });
-        setLoading(false);
-        setShowSuccess(true);
+            const res = await fetch('/api/driver/profile', {
+                method: 'POST',
+                body: formData,
+            });
 
-        // Hide modal automatically after 2 seconds
-        setTimeout(() => setShowSuccess(false), 2000);
+            if (res.ok) {
+                const data = await res.json();
+                updateUser({
+                    name: data.user.name,
+                    avatar: data.user.profileImage
+                });
+
+                setShowSuccess(true);
+                setTimeout(() => setShowSuccess(false), 2000);
+            } else {
+                import('react-hot-toast').then(({ toast }) => toast.error("Failed to save profile"));
+            }
+        } catch (error) {
+            console.error("Error saving:", error);
+            import('react-hot-toast').then(({ toast }) => toast.error("Something went wrong"));
+        } finally {
+            setLoading(false);
+        }
     };
 
     const handleChangePassword = async () => {
@@ -176,20 +219,35 @@ export default function ProfilePage() {
             <div className={`w-full max-w-md flex flex-col items-center bg-white/50 backdrop-blur-sm p-8 rounded-3xl shadow-sm transition-all duration-300 ${showSuccess ? 'blur-sm scale-[0.98]' : ''}`}>
 
 
-                <div className="relative w-32 h-32 rounded-full overflow-hidden mb-4 border-4 border-white shadow-lg bg-gray-100 flex items-center justify-center">
-                    {user?.avatar ? (
+                <div
+                    className="relative w-32 h-32 rounded-full overflow-hidden mb-4 border-4 border-white shadow-lg bg-gray-100 flex items-center justify-center cursor-pointer group"
+                    onClick={() => fileInputRef.current?.click()}
+                >
+                    {imagePreview || user?.avatar ? (
                         <Image
-                            src={user.avatar}
+                            src={imagePreview || user?.avatar || ""}
                             alt="Profile"
                             fill
-                            className="object-cover"
+                            className="object-cover group-hover:opacity-80 transition-opacity"
                         />
                     ) : (
                         <span className="text-4xl font-bold text-gray-400 uppercase">
                             {user?.name?.charAt(0) || "U"}
                         </span>
                     )}
+
+                    {/* Hover Overlay */}
+                    <div className="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <span className="text-white text-xs font-bold">Change</span>
+                    </div>
                 </div>
+                <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handleImageChange}
+                    className="hidden"
+                    accept="image/*"
+                />
 
 
                 <div className="w-full mb-8">
