@@ -55,21 +55,22 @@ export default function ProfilePage() {
                     }
 
                     // Check Documents Status
-                    if (data.user.documents) {
+                    // Check Documents Status
+                    if (data.user.isVerified) {
+                        setDocStatus("Approved");
+                    } else if (data.user.documents) {
                         const docs = data.user.documents;
                         const totalDocs = 6; // License, Insurance, MOT, V5C, Address, Right to Work
                         const uploadedDocs = Object.values(docs).filter((d: any) => d.url || (d.frontUrl && d.backUrl)).length;
 
-                        // If all docs uploaded
+                        // If all docs uploaded but not verified yet
                         if (uploadedDocs >= totalDocs) {
-                            if (data.user.isVerified) {
-                                setDocStatus("Approved");
-                            } else {
-                                setDocStatus("Pending");
-                            }
+                            setDocStatus("Pending");
                         } else {
                             setDocStatus(`${uploadedDocs}/${totalDocs} Uploaded`);
                         }
+                    } else {
+                        setDocStatus("0/6 Uploaded");
                     }
 
 
