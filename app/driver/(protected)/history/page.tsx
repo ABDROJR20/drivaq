@@ -40,22 +40,40 @@ export default function HistoryPage() {
     // Filter Logic
     const filteredHistory = historyJobs.filter(job => {
         if (!searchTerm) return true;
-        const lowerTerm = searchTerm.toLowerCase();
+        const lowerTerm = searchTerm.toLowerCase().trim();
+        if (!lowerTerm) return true;
 
         const priceStr = job.price ? job.price.toString() : '';
         const displayPrice = `£${priceStr}`;
 
+        // Use fallbacks consistent with UI rendering
+        const title = (job.title || "Recovery Job").toLowerCase();
+        const customerName = (job.customerName || "Customer").toLowerCase();
+        const company = (job.company || "").toLowerCase();
+        const pickup = (job.pickup || "").toLowerCase();
+        const dropoff = (job.dropoff || "").toLowerCase();
+        const vehicleType = (job.vehicleType || "").toLowerCase();
+        const reg = (job.reg || "").toLowerCase();
+        const status = (job.status || "").toLowerCase().replace('_', ' ');
+        // Additional fields
+        const time = (job.time || "").toLowerCase();
+        const distance = (job.distance || "").toLowerCase();
+        const email = (job.customerEmail || "").toLowerCase();
+
         return (
-            (job.title && job.title.toLowerCase().includes(lowerTerm)) ||
-            (job.customerName && job.customerName.toLowerCase().includes(lowerTerm)) ||
-            (job.company && job.company.toLowerCase().includes(lowerTerm)) ||
-            (job.pickup && job.pickup.toLowerCase().includes(lowerTerm)) ||
-            (job.dropoff && job.dropoff.toLowerCase().includes(lowerTerm)) ||
-            (job.vehicleType && job.vehicleType.toLowerCase().includes(lowerTerm)) ||
-            (job.reg && job.reg.toLowerCase().includes(lowerTerm)) ||
-            (job.status && job.status.toLowerCase().includes(lowerTerm)) ||
-            (priceStr.toLowerCase().includes(lowerTerm)) ||
-            (displayPrice.toLowerCase().includes(lowerTerm))
+            title.includes(lowerTerm) ||
+            company.includes(lowerTerm) ||
+            customerName.includes(lowerTerm) ||
+            pickup.includes(lowerTerm) ||
+            dropoff.includes(lowerTerm) ||
+            vehicleType.includes(lowerTerm) ||
+            reg.includes(lowerTerm) ||
+            status.includes(lowerTerm) ||
+            priceStr.toLowerCase().includes(lowerTerm) ||
+            displayPrice.toLowerCase().includes(lowerTerm) ||
+            time.includes(lowerTerm) ||
+            distance.includes(lowerTerm) ||
+            email.includes(lowerTerm)
         );
     });
 
@@ -82,7 +100,7 @@ export default function HistoryPage() {
                                     <h3 className="text-xl font-bold text-[#110028]">{job.customerName || "Customer"}</h3>
                                     <div className="flex items-center gap-2 mt-1">
                                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${job.status === 'COMPLETED' ? 'bg-green-100 text-green-600' :
-                                                job.status === 'CANCELLED' ? 'bg-red-100 text-red-600' : 'bg-gray-100 text-gray-600'
+                                            job.status === 'CANCELLED' ? 'bg-red-100 text-red-600' : 'bg-gray-100 text-gray-600'
                                             }`}>
                                             {job.status}
                                         </span>

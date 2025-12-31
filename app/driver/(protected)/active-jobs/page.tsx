@@ -17,26 +17,30 @@ export default function ActiveJobs() {
     // Filter Logic
     const filterJobs = (jobs: any[]) => {
         if (!searchTerm) return jobs;
-        const lowerSearch = searchTerm.toLowerCase();
+        const searchTerms = searchTerm.toLowerCase().trim().split(/\s+/).filter(Boolean);
+        if (searchTerms.length === 0) return jobs;
 
         return jobs.filter(job => {
             const priceStr = job.price ? job.price.toString() : '';
-            // Assume price might be number or string. Construct displayed price.
-            // If it already has £, don't add it. But active-jobs renders as £{job.price}, so standard assumption is it's just the value.
-            // We check both raw value and formatted value.
-            const displayPrice = `£${priceStr}`;
 
-            return (
-                (job.title && job.title.toLowerCase().includes(lowerSearch)) ||
-                (job.customerName && job.customerName.toLowerCase().includes(lowerSearch)) ||
-                (job.company && job.company.toLowerCase().includes(lowerSearch)) ||
-                (job.pickup && job.pickup.toLowerCase().includes(lowerSearch)) ||
-                (job.dropoff && job.dropoff.toLowerCase().includes(lowerSearch)) ||
-                (job.vehicleType && job.vehicleType.toLowerCase().includes(lowerSearch)) ||
-                (job.reg && job.reg.toLowerCase().includes(lowerSearch)) ||
-                (priceStr.toLowerCase().includes(lowerSearch)) ||
-                (displayPrice.toLowerCase().includes(lowerSearch))
-            );
+            const searchableText = [
+                job.title || "Recovery Job",
+                job.customerName || "Customer",
+                job.company || "",
+                job.pickup || "",
+                job.dropoff || "",
+                job.vehicleType || "",
+                job.reg || "",
+                priceStr,
+                `£${priceStr}`,
+                job.time || "",
+                job.distance || "",
+                job.customerEmail || "",
+                job.status || "",
+                job.rating || "New"
+            ].join(" ").toLowerCase();
+
+            return searchTerms.every(term => searchableText.includes(term));
         });
     };
 

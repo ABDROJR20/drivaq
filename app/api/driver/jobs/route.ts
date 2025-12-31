@@ -46,8 +46,48 @@ export async function GET(req: Request) {
 
                 // Filter jobs based on strict matching
                 const filteredJobs = candidateJobs.filter((job: any) => {
-                    // Rule 0: Always show if assigned
+                    // --- 1. explicit User Filters (Must match these if params are provided) ---
+
+                    // Price Filter
+                    const jobPriceVal = parseFloat((job.price || "0").toString().replace(/[^\d.]/g, '')) || 0;
+                    if (minPriceParam) {
+                        const min = parseFloat(minPriceParam);
+                        if (!isNaN(min) && jobPriceVal < min) return false;
+                    }
+                    if (maxPriceParam) {
+                        const max = parseFloat(maxPriceParam);
+                        if (!isNaN(max) && jobPriceVal > max) return false;
+                    }
+
+                    // Location (Pickup) & Route (Dropoff) Filters
+                    const jobPickup = (job.pickup || "").toLowerCase();
+                    const jobDropoff = (job.dropoff || "").toLowerCase();
+                    const isFilteringLocation = !!searchLocation;
+                    const isFilteringRoute = !!searchRoute;
+
+                    if (isFilteringLocation) {
+                        const sLoc = searchLocation.toLowerCase().trim();
+                        const match = jobPickup.includes(sLoc) || sLoc.includes(jobPickup) || sLoc.replace(', uk', '').trim() === jobPickup;
+                        if (!match) return false;
+                    }
+                    if (isFilteringRoute) {
+                        const sRoute = searchRoute.toLowerCase().trim();
+                        const match = jobDropoff.includes(sRoute) || sRoute.includes(jobDropoff) || sRoute.replace(', uk', '').trim() === jobDropoff;
+                        if (!match) return false;
+                    }
+
+                    // --- 2. Eligibility Exemptions ---
+                    // Rule 0: If assigned to driver, strict eligibility checks below are skipped
+                    // (But it still had to pass the User Filters above!)
                     if (job.driverEmail === email) return true;
+
+                    // --- 3. Strict Eligibility Rules (For new available jobs) ---
+
+                    // Default Location Filter (Only if NO user location/route filter is active)
+                    // Defaults to Driver's Coverage Area
+                    if (!isFilteringLocation && !isFilteringRoute && driverCity) {
+                        if (!jobPickup.includes(driverCity)) return false;
+                    }
 
                     // Rule 1: Recovery Vehicle Type Match
                     const jobType = (job.vehicleType || "").toLowerCase();
@@ -64,38 +104,6 @@ export async function GET(req: Request) {
                     // Rule 2: Equipment Match
                     const jobMethod = (job.recoveryMethod || "").toLowerCase();
                     if (jobMethod.includes("winch") && !hasWinch) return false;
-
-                    // Rule 3: Location Match (Pickup) & Rule 4: Route Match (Dropoff)
-                    const jobPickup = (job.pickup || "").toLowerCase();
-                    const jobDropoff = (job.dropoff || "").toLowerCase();
-
-                    const isFilteringLocation = !!searchLocation;
-                    const isFilteringRoute = !!searchRoute;
-
-                    if (isFilteringLocation) {
-                        if (!jobPickup.includes(searchLocation.toLowerCase())) return false;
-                    }
-                    if (isFilteringRoute) {
-                        if (!jobDropoff.includes(searchRoute.toLowerCase())) return false;
-                    }
-
-                    // If NO user-specified location filters, default to Driver's Coverage Area for Pickup
-                    if (!isFilteringLocation && !isFilteringRoute && driverCity) {
-                        if (!jobPickup.includes(driverCity)) return false;
-                    }
-
-                    // Rule 5: Price Filter
-                    const jobPriceVal = parseFloat((job.price || "0").toString().replace(/[^\d.]/g, ''));
-                    // Min Price
-                    if (minPriceParam) {
-                        const min = parseFloat(minPriceParam);
-                        if (!isNaN(min) && jobPriceVal < min) return false;
-                    }
-                    // Max Price
-                    if (maxPriceParam) {
-                        const max = parseFloat(maxPriceParam);
-                        if (!isNaN(max) && jobPriceVal > max) return false;
-                    }
 
                     return true;
                 });

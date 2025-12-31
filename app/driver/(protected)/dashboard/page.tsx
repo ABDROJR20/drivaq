@@ -30,20 +30,31 @@ export default function DriverDashboard() {
 
     const filteredActiveJobs = activeJobsList.filter(job => {
         if (!searchTerm) return true;
-        const lowerTerm = searchTerm.toLowerCase();
+        const searchTerms = searchTerm.toLowerCase().trim().split(/\s+/).filter(Boolean); // Split into words
+        if (searchTerms.length === 0) return true;
 
         const priceStr = job.price ? job.price.toString() : '';
-        const displayPrice = `£${priceStr}`;
 
-        return (
-            (job.customerName && job.customerName.toLowerCase().includes(lowerTerm)) ||
-            (job.pickup && job.pickup.toLowerCase().includes(lowerTerm)) ||
-            (job.dropoff && job.dropoff.toLowerCase().includes(lowerTerm)) ||
-            (job.vehicleType && job.vehicleType.toLowerCase().includes(lowerTerm)) ||
-            (job.reg && job.reg.toLowerCase().includes(lowerTerm)) ||
-            (priceStr.toLowerCase().includes(lowerTerm)) ||
-            (displayPrice.toLowerCase().includes(lowerTerm))
-        );
+        // Combine all searchable data into one string
+        const searchableText = [
+            job.customerName || "Customer",
+            job.pickup || "",
+            job.dropoff || "",
+            job.vehicleType || "",
+            job.reg || "",
+            priceStr,
+            `£${priceStr}`,
+            job.time || "",
+            job.distance || "",
+            job.customerEmail || "",
+            job.status || "",
+            job.rating || "New",
+            job.title || "Recovery Job",
+            job.company || ""
+        ].join(" ").toLowerCase();
+
+        // Check if EVERY search term is present in the searchable text
+        return searchTerms.every(term => searchableText.includes(term));
     });
 
     const fetchDashboardData = async () => {

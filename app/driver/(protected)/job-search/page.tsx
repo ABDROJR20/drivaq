@@ -20,6 +20,9 @@ export default function JobSearch() {
     const [minPrice, setMinPrice] = useState<string>("");
     const [maxPrice, setMaxPrice] = useState<string>("");
 
+    const [tempMin, setTempMin] = useState<string>("");
+    const [tempMax, setTempMax] = useState<string>("");
+
     const [locationSearch, setLocationSearch] = useState<string>("");
     const [locationInput, setLocationInput] = useState<string>("");
 
@@ -38,30 +41,37 @@ export default function JobSearch() {
     // Filter jobs based on global search term
     const filteredJobs = jobs.filter(job => {
         if (!searchTerm) return true;
-        const lowerTerm = searchTerm.toLowerCase();
+        const searchTerms = searchTerm.toLowerCase().trim().split(/\s+/).filter(Boolean);
+        if (searchTerms.length === 0) return true;
 
         const priceStr = job.price ? job.price.toString() : '';
-        const displayPrice = `£${priceStr}`;
 
-        return (
-            (job.title && job.title.toLowerCase().includes(lowerTerm)) ||
-            (job.company && job.company.toLowerCase().includes(lowerTerm)) ||
-            (job.customerName && job.customerName.toLowerCase().includes(lowerTerm)) ||
-            (job.pickup && job.pickup.toLowerCase().includes(lowerTerm)) ||
-            (job.dropoff && job.dropoff.toLowerCase().includes(lowerTerm)) ||
-            (job.vehicleType && job.vehicleType.toLowerCase().includes(lowerTerm)) ||
-            (job.reg && job.reg.toLowerCase().includes(lowerTerm)) ||
-            (priceStr.toLowerCase().includes(lowerTerm)) ||
-            (displayPrice.toLowerCase().includes(lowerTerm))
-        );
+        const searchableText = [
+            job.title || "Recovery Job",
+            job.customerName || "Customer",
+            job.company || "",
+            job.pickup || "",
+            job.dropoff || "",
+            job.vehicleType || "",
+            job.reg || "",
+            priceStr,
+            `£${priceStr}`,
+            job.time || "",
+            job.distance || "",
+            job.customerEmail || "",
+            job.status || "",
+            job.rating || "New"
+        ].join(" ").toLowerCase();
+
+        return searchTerms.every(term => searchableText.includes(term));
     });
 
     // Expanded mock suggestions
     const UK_LOCATIONS = [
-        "London, UK", "Manchester, UK", "Birmingham, UK", "Leeds, UK", "Liverpool, UK",
-        "Glasgow, UK", "Sheffield, UK", "Bristol, UK", "Edinburgh, UK", "Leicester, UK",
-        "Coventry, UK", "Bradford, UK", "Cardiff, UK", "Belfast, UK", "Nottingham, UK",
-        "Southampton, UK", "Derby, UK", "Portsmouth, UK", "Brighton, UK", "Plymouth, UK"
+        "London", "Manchester", "Birmingham", "Leeds", "Liverpool",
+        "Glasgow", "Sheffield", "Bristol", "Edinburgh", "Leicester",
+        "Coventry", "Bradford", "Cardiff", "Belfast", "Nottingham",
+        "Southampton", "Derby", "Portsmouth", "Brighton", "Plymouth"
     ];
 
     const locationSuggestions = UK_LOCATIONS.filter(s => s.toLowerCase().includes(locationInput.toLowerCase())).slice(0, 5);
@@ -191,7 +201,15 @@ export default function JobSearch() {
                         {/* Price Filter */}
                         <div className="relative">
                             <button
-                                onClick={() => setActiveFilter(activeFilter === "Price" ? null : "Price")}
+                                onClick={() => {
+                                    if (activeFilter !== "Price") {
+                                        setTempMin(minPrice);
+                                        setTempMax(maxPrice);
+                                        setActiveFilter("Price");
+                                    } else {
+                                        setActiveFilter(null);
+                                    }
+                                }}
                                 className={`px-6 py-3 ${minPrice || maxPrice ? 'bg-[#5D7DF3]' : 'bg-[#877F93]'} text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-colors shadow-sm`}
                             >
                                 {minPrice || maxPrice ? (minPrice && maxPrice ? `${minPrice}-${maxPrice}` : (minPrice ? `> ${minPrice}` : `< ${maxPrice}`)) : "Price"}
@@ -209,8 +227,8 @@ export default function JobSearch() {
                                                         type="number"
                                                         placeholder="Min"
                                                         className="w-full h-full bg-transparent outline-none text-sm text-center font-bold text-[#110028]"
-                                                        value={minPrice}
-                                                        onChange={(e) => setMinPrice(e.target.value)}
+                                                        value={tempMin}
+                                                        onChange={(e) => setTempMin(e.target.value)}
                                                     />
                                                 </div>
                                                 <span className="text-sm font-bold text-[#110028]">Dollar</span>
@@ -221,8 +239,8 @@ export default function JobSearch() {
                                                         type="number"
                                                         placeholder="Max"
                                                         className="w-full h-full bg-transparent outline-none text-sm text-center font-bold text-[#110028]"
-                                                        value={maxPrice}
-                                                        onChange={(e) => setMaxPrice(e.target.value)}
+                                                        value={tempMax}
+                                                        onChange={(e) => setTempMax(e.target.value)}
                                                     />
                                                 </div>
                                                 <span className="text-sm font-bold text-[#110028]">Dollar</span>
@@ -231,7 +249,11 @@ export default function JobSearch() {
                                         <div className="p-4 bg-white">
                                             <div
                                                 className="px-3 py-2 bg-[#5D7DF3] hover:bg-blue-600 rounded-lg cursor-pointer text-white font-bold text-center transition-colors"
-                                                onClick={() => setActiveFilter(null)}
+                                                onClick={() => {
+                                                    setMinPrice(tempMin);
+                                                    setMaxPrice(tempMax);
+                                                    setActiveFilter(null);
+                                                }}
                                             >
                                                 Apply Filter
                                             </div>
@@ -274,9 +296,9 @@ export default function JobSearch() {
                                         </div>
                                         <div className="max-h-48 overflow-y-auto bg-white p-2">
                                             {locationInput && (
-                                                <div className="px-3 py-2 hover:bg-gray-50 rounded-lg cursor-pointer text-[#110028] font-bold"
+                                                <div className="px-3 py-2 hover:bg-gray-50 rounded-lg cursor-pointer text-[#5D7DF3] font-bold"
                                                     onClick={() => { setLocationSearch(locationInput); setActiveFilter(null); }}>
-                                                    Search "{locationInput}"
+                                                    Apply "{locationInput}"
                                                 </div>
                                             )}
                                             {locationSuggestions.map((s, i) => (
@@ -328,9 +350,9 @@ export default function JobSearch() {
                                         </div>
                                         <div className="max-h-48 overflow-y-auto bg-white p-2">
                                             {routeInput && (
-                                                <div className="px-3 py-2 hover:bg-gray-50 rounded-lg cursor-pointer text-[#110028] font-bold"
+                                                <div className="px-3 py-2 hover:bg-gray-50 rounded-lg cursor-pointer text-[#5D7DF3] font-bold"
                                                     onClick={() => { setRouteSearch(routeInput); setActiveFilter(null); }}>
-                                                    Search "{routeInput}"
+                                                    Apply "{routeInput}"
                                                 </div>
                                             )}
                                             {routeSuggestions.map((s, i) => (
