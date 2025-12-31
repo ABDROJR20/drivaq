@@ -50,7 +50,7 @@ export default function CustomerContactPage() {
         };
 
         fetchContactInfo();
-    }, [user.email]);
+    }, [user?.email]);
 
     const countries = [
         { name: "UK", code: "+44", flag: "https://flagcdn.com/w40/gb.png" },
@@ -69,6 +69,11 @@ export default function CustomerContactPage() {
             // Validation
             if (!formData.firstName || !formData.lastName || !formData.email || !formData.phoneNumber) {
                 toast.error("Please fill in all fields");
+                return;
+            }
+
+            if (!user) {
+                toast.error("User session not found. Please log in.");
                 return;
             }
 
