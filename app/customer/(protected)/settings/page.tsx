@@ -25,6 +25,10 @@ export default function SettingsPage() {
     }, [user]);
 
     const handleSaveProfile = async () => {
+        if (!user) {
+            toast.error("User session not found");
+            return;
+        }
         setLoading(true);
         try {
             const res = await fetch('/api/customer/profile', {
