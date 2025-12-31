@@ -29,6 +29,10 @@ export default function PlannedRoutesPage() {
     const [editingRoute, setEditingRoute] = useState<Route | null>(null);
     const [updateLoading, setUpdateLoading] = useState(false);
 
+    // Delete Modal State
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [routeToDelete, setRouteToDelete] = useState<string | null>(null);
+
     // Options for Selects
     const timeOptions = Array.from({ length: 48 }).map((_, i) => {
         const h = Math.floor(i / 2);
@@ -43,7 +47,7 @@ export default function PlannedRoutesPage() {
     ];
 
     const fetchRoutes = async () => {
-        if (!user.email) return;
+        if (!user?.email) return;
 
         try {
             const res = await fetch(`/api/driver/routes?email=${user.email}`);
@@ -60,19 +64,26 @@ export default function PlannedRoutesPage() {
 
     useEffect(() => {
         fetchRoutes();
-    }, [user.email]);
+    }, [user?.email]);
 
-    const handleDelete = async (id: string) => {
-        if (!confirm("Are you sure you want to delete this route?")) return;
+    const handleDelete = (id: string) => {
+        setRouteToDelete(id);
+        setIsDeleteModalOpen(true);
+    };
+
+    const confirmDelete = async () => {
+        if (!routeToDelete) return;
 
         try {
-            const res = await fetch(`/api/driver/routes/${id}`, {
+            const res = await fetch(`/api/driver/routes/${routeToDelete}`, {
                 method: 'DELETE',
             });
 
             if (res.ok) {
                 toast.success("Route deleted successfully");
                 fetchRoutes();
+                setIsDeleteModalOpen(false);
+                setRouteToDelete(null);
             } else {
                 toast.error("Failed to delete route");
             }
@@ -306,6 +317,44 @@ export default function PlannedRoutesPage() {
                                     {updateLoading ? "Updating..." : "Update Route"}
                                 </button>
                             </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Delete Confirmation Modal */}
+            {isDeleteModalOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+                    <div className="bg-white rounded-[20px] p-8 w-full max-w-md relative shadow-2xl text-center">
+                        <button
+                            onClick={() => setIsDeleteModalOpen(false)}
+                            className="absolute right-4 top-4 w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center text-gray-600 hover:bg-gray-200 transition-colors z-10"
+                        >
+                            <FiX size={20} />
+                        </button>
+
+                        <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <FaTrash className="text-red-500 text-2xl" />
+                        </div>
+
+                        <h2 className="text-2xl font-bold text-[#110028] mb-2">Delete Route?</h2>
+                        <p className="text-gray-500 mb-8">
+                            Are you sure you want to delete this planned route? This action cannot be undone.
+                        </p>
+
+                        <div className="flex gap-4 justify-center">
+                            <button
+                                onClick={() => setIsDeleteModalOpen(false)}
+                                className="px-6 py-3 rounded-xl font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-colors flex-1"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={confirmDelete}
+                                className="px-6 py-3 rounded-xl font-bold text-white bg-red-500 hover:bg-red-600 transition-colors shadow-lg shadow-red-500/30 flex-1"
+                            >
+                                Delete
+                            </button>
                         </div>
                     </div>
                 </div>
