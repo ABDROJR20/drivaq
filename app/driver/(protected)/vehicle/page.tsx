@@ -33,7 +33,7 @@ export default function VehiclePage() {
 
             if (user?.email) {
                 try {
-                    const res = await fetch(`/api/driver/profile?email=${user.email}`);
+                    const res = await fetch(`/api/driver/profile?email=${user?.email}`);
                     if (res.ok) {
                         const data = await res.json();
                         if (data.user?.vehicleDetails) {
@@ -120,7 +120,7 @@ export default function VehiclePage() {
             const res = await fetch('/api/driver/vehicle', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email: user.email, vehicleDetails: formData }),
+                body: JSON.stringify({ email: user?.email, vehicleDetails: formData }),
             });
 
             if (res.ok) {

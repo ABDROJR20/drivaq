@@ -161,7 +161,7 @@ function BookingContent() {
         const interval = setInterval(async () => {
             try {
 
-                const res = await fetch(`/api/customer/booking?email=${user.email}`);
+                const res = await fetch(`/api/customer/booking?email=${user?.email}`);
                 if (res.ok) {
                     const data = await res.json();
                     const updatedJobs = data.jobs || [];

@@ -32,6 +32,8 @@ export function StatusProvider({ children }: { children: ReactNode }) {
     }, [user?.email]);
 
     const toggleStatus = async () => {
+        if (!user) return;
+
         const newStatus = !isOnline;
         setIsOnline(newStatus); // Optimistic update
 

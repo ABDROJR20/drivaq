@@ -106,7 +106,7 @@ export default function DocumentsPage() {
                 await fetch('/api/driver/vehicle', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email: user.email, vehicleDetails: storedVehicle }),
+                    body: JSON.stringify({ email: user?.email, vehicleDetails: storedVehicle }),
                 });
             }
 

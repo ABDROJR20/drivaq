@@ -58,7 +58,7 @@ export default function AddNewRoutePage() {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    driverEmail: user.email, // Using email as identifier
+                    driverEmail: user?.email, // Using email as identifier
                     ...formData
                 }),
             });
