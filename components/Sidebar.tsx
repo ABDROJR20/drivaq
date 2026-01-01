@@ -4,7 +4,7 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
-import { BsInfoCircle } from "react-icons/bs";
+import { BsInfoCircle, BsChatDots } from "react-icons/bs";
 
 interface SidebarProps {
     isOpen?: boolean;
@@ -53,6 +53,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             path: "/driver/job-search",
             icon: "/Assets/user.png",
         },
+
         {
             name: "Active Jobs",
             path: "/driver/active-jobs",
@@ -205,7 +206,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                                                 : "text-white/70 hover:text-white hover:bg-white/10"
                                                 }`}
                                         >
-                                            <div className="flex items-center justify-center">
+                                            <div className="flex items-center justify-center min-w-[20px] w-5 h-5">
                                                 {item.icon ? (
                                                     <Image
                                                         src={item.icon}
@@ -215,7 +216,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                                                         className={`object-contain ${isActive(item.path) ? "brightness-0" : "brightness-0 invert"}`}
                                                     />
                                                 ) : item.iconComponent ? (
-                                                    <span className={isActive(item.path) ? "text-[#110028]" : "text-white"}>
+                                                    <span className={`block w-5 text-center ${isActive(item.path) ? "text-[#110028]" : "text-white"}`}>
                                                         {item.iconComponent}
                                                     </span>
                                                 ) : null}

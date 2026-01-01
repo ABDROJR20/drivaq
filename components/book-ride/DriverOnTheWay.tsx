@@ -9,9 +9,10 @@ interface DriverOnTheWayProps {
     fare: string;
     jobStatus: string;
     recoveryMethod?: string;
+    onChat?: () => void;
 }
 
-export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatus, recoveryMethod }: DriverOnTheWayProps) {
+export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatus, recoveryMethod, onChat }: DriverOnTheWayProps) {
 
     const isAccepted = jobStatus === 'ACCEPTED' || jobStatus === 'IN_PROGRESS';
     const isCompleted = jobStatus === 'COMPLETED';
@@ -83,6 +84,17 @@ export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatu
                     <span className={`px-6 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider ${getStatusColor()}`}>
                         {getStatusText()}
                     </span>
+                    {isAccepted && onChat && (
+                        <button
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onChat();
+                            }}
+                            className="mt-2 px-4 py-1.5 rounded-lg bg-[#5D7DF3] text-white text-xs font-bold hover:bg-blue-600 transition-colors"
+                        >
+                            Chat with Driver
+                        </button>
+                    )}
                 </div>
             </div>
         </div>

@@ -1,18 +1,22 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { FaStar } from "react-icons/fa";
 import { useUser } from "@/components/UserContext";
 import { useDriverSearch } from "@/components/DriverSearchContext";
+import DriverChatInterface from "@/components/DriverChatInterface";
 
 export default function ActiveJobs() {
+    const router = useRouter();
     const { user } = useUser();
     const { searchTerm } = useDriverSearch();
     const [activeJobs, setActiveJobs] = useState<any[]>([]);
-    const [incomingRequests, setIncomingRequests] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [isVerified, setIsVerified] = useState(true); // Default to true, update based on API
+    const [isChatOpen, setIsChatOpen] = useState(false);
+    const [selectedChatJobId, setSelectedChatJobId] = useState<string | null>(null);
 
     // Filter Logic
     const filterJobs = (jobs: any[]) => {
@@ -45,7 +49,6 @@ export default function ActiveJobs() {
     };
 
     const filteredActiveJobs = filterJobs(activeJobs);
-    const filteredIncomingRequests = filterJobs(incomingRequests);
 
     const fetchJobs = async () => {
         if (!user || !user.email) return;
@@ -66,13 +69,10 @@ export default function ActiveJobs() {
                 if (data.isVerified === false) {
                     setIsVerified(false);
                     setActiveJobs([]);
-                    setIncomingRequests([]);
                 } else {
                     setIsVerified(true);
                     const accepted = data.jobs.filter((job: any) => job.status === 'ACCEPTED' || job.status === 'IN_PROGRESS');
-                    const requests = data.jobs.filter((job: any) => job.status === 'AVAILABLE');
                     setActiveJobs(accepted);
-                    setIncomingRequests(requests);
                 }
             }
         } catch (error) {
@@ -124,6 +124,18 @@ export default function ActiveJobs() {
 
     if (loading) {
         return <div className="p-8 text-center">Loading jobs...</div>;
+    }
+
+    if (isChatOpen && selectedChatJobId) {
+        return (
+            <div className="h-[75vh] animate-in fade-in slide-in-from-right-8 duration-300">
+                <DriverChatInterface
+                    onClose={() => setIsChatOpen(false)}
+                    job={activeJobs.find(j => j._id === selectedChatJobId)}
+                    currentUserEmail={user?.email}
+                />
+            </div>
+        );
     }
 
     return (
@@ -210,81 +222,14 @@ export default function ActiveJobs() {
                                             >
                                                 Complete
                                             </button>
-                                            <button className="flex-1 bg-white text-[#110028] border border-[#110028] py-3 rounded-xl font-bold text-sm hover:bg-gray-50 transition-colors">
-                                                Contact
-                                            </button>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-
-                    <div>
-                        <h2 className="text-2xl font-bold text-[#110028] mb-6">Incoming Requests ({filteredIncomingRequests.length})</h2>
-                        {filteredIncomingRequests.length === 0 ? (
-                            <p className="text-gray-500">No incoming requests found.</p>
-                        ) : (
-                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                                {filteredIncomingRequests.map((request, index) => (
-                                    <div key={request._id || index} className="bg-white p-6 rounded-3xl border border-blue-200 shadow-sm">
-                                        <div className="flex justify-between items-start mb-4">
-                                            <div>
-                                                <h3 className="text-2xl font-bold text-[#110028]">{request.customerName || request.company || request.title}</h3>
-                                                <div className="flex items-center gap-2 mt-1">
-                                                    <div className="flex text-yellow-400 text-xs">
-                                                        {[...Array(5)].map((_, i) => (
-                                                            <FaStar key={i} className={i < 4 ? "" : "text-gray-300"} />
-                                                        ))}
-                                                    </div>
-                                                    <span className="text-yellow-400 text-xs font-bold">{request.rating || "New"}</span>
-                                                </div>
-                                            </div>
-                                            <div className="text-right">
-                                                <p className="text-2xl font-bold text-[#110028]">£{request.price}</p>
-                                                <p className="text-xs text-gray-400">{request.time}</p>
-                                            </div>
-                                        </div>
-
-                                        <div className="space-y-4 mb-6 relative">
-                                            {/* Vertical Line */}
-                                            <div className="absolute left-[9px] top-2 bottom-6 w-[2px] bg-gray-200 -z-10"></div>
-
-                                            <div className="flex items-start gap-3">
-                                                <div className="relative w-5 h-5 flex-shrink-0 mt-0.5">
-                                                    <Image src="/Assets/location black.png" alt="Pickup" width={20} height={20} className="object-contain" />
-                                                </div>
-                                                <div>
-                                                    <p className="text-sm font-bold text-[#110028]">Pickup</p>
-                                                    <p className="text-xs text-gray-500">{request.pickup}</p>
-                                                </div>
-                                            </div>
-
-                                            <div className="flex items-start gap-3">
-                                                <div className="relative w-5 h-5 flex-shrink-0 mt-0.5">
-                                                    <Image src="/Assets/location red.png" alt="Dropoff" width={20} height={20} className="object-contain" />
-                                                </div>
-                                                <div>
-                                                    <p className="text-sm font-bold text-[#110028]">Dropoff</p>
-                                                    <p className="text-xs text-gray-500">{request.dropoff}</p>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <p className="text-xs text-gray-500 mb-6">{request.distance}</p>
-
-                                        <div className="flex gap-4">
                                             <button
-                                                onClick={() => handleAction(request._id, 'accept')}
-                                                className="flex-1 bg-[#5D7DF3] text-white py-3 rounded-xl font-bold text-sm hover:bg-blue-600 transition-colors"
-                                            >
-                                                Accept
-                                            </button>
-                                            <button
-                                                onClick={() => handleAction(request._id, 'decline')}
+                                                onClick={() => {
+                                                    setSelectedChatJobId(job._id);
+                                                    setIsChatOpen(true);
+                                                }}
                                                 className="flex-1 bg-white text-[#110028] border border-[#110028] py-3 rounded-xl font-bold text-sm hover:bg-gray-50 transition-colors"
                                             >
-                                                Decline
+                                                Chat
                                             </button>
                                         </div>
                                     </div>

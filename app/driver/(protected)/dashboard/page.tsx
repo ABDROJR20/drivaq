@@ -20,10 +20,10 @@ export default function DriverDashboard() {
 
     // Default stats state
     const [stats, setStats] = useState([
-        { label: "Today's Earnings", value: "£0.00", icon: "/Assets/Label.png" },
-        { label: "Active Jobs", value: "0", icon: "/Assets/active jobs.png" },
-        { label: "Rating", value: "New", icon: "/Assets/file report.png" },
-        { label: "Hours Online", value: "0h", icon: "/Assets/tabler_clock.png" },
+        { label: "Today's Earnings", value: "£0.00", icon: "/Assets/Label.svg" },
+        { label: "Active Jobs", value: "0", icon: "/Assets/material-symbols_post-outline-rounded.svg" },
+        { label: "Rating", value: "New", icon: "/Assets/streamline-plump_file-report.svg" },
+        { label: "Hours Online", value: "0h", icon: "/Assets/tabler_clock.svg" },
     ]);
 
     const [activeJobsList, setActiveJobsList] = useState<any[]>([]);
@@ -69,10 +69,10 @@ export default function DriverDashboard() {
 
             if (res.ok) {
                 setStats([
-                    { label: "Today's Earnings", value: data.stats.earnings, icon: "/Assets/Label.png" },
-                    { label: "Active Jobs", value: data.stats.activeJobs.toString(), icon: "/Assets/active jobs.png" },
-                    { label: "Rating", value: data.stats.rating, icon: "/Assets/file report.png" },
-                    { label: "Hours Online", value: data.stats.hoursOnline, icon: "/Assets/tabler_clock.png" },
+                    { label: "Today's Earnings", value: data.stats.earnings, icon: "/Assets/Label.svg" },
+                    { label: "Active Jobs", value: data.stats.activeJobs.toString(), icon: "/Assets/material-symbols_post-outline-rounded.svg" },
+                    { label: "Rating", value: data.stats.rating, icon: "/Assets/streamline-plump_file-report.svg" },
+                    { label: "Hours Online", value: data.stats.hoursOnline, icon: "/Assets/tabler_clock.svg" },
                 ]);
                 setActiveJobsList(data.activeJobs);
             }
@@ -111,9 +111,9 @@ export default function DriverDashboard() {
                             <Image
                                 src={stat.icon}
                                 alt={stat.label}
-                                width={19}
-                                height={19}
-                                className="object-contain w-[19.03px] h-[19.03px]"
+                                width={22}
+                                height={22}
+                                className="object-contain w-5 h-5"
                             />
                         </div>
                         <div>

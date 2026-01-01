@@ -4,7 +4,7 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
-import { BsInfoCircle } from "react-icons/bs";
+import { BsInfoCircle, BsChatDots } from "react-icons/bs";
 
 interface SidebarProps {
     isOpen?: boolean;
@@ -57,6 +57,7 @@ export default function CustomerSidebar({ isOpen, onClose }: SidebarProps) {
             path: "/customer/history",
             icon: "/Assets/subway_refresh-time.png",
         },
+
         {
             name: "FAQ",
             path: "/customer/faq",

@@ -28,7 +28,7 @@ function BookingContent() {
         passengers: 1,
         rideType: "standard",
         recoveryReason: "",
-        hasKeys: "yes",
+        hasKeys: "",
         recoveryMethod: "",
         vehicleType: "",
         vehicleColor: "",
@@ -376,6 +376,7 @@ function BookingContent() {
                                 fare={job.price}
                                 jobStatus={job.status}
                                 recoveryMethod={job.recoveryMethod}
+                                onChat={() => router.push('/customer/chat')}
                             />
                         </div>
                     ))}
@@ -567,9 +568,13 @@ function BookingContent() {
                                         onClick={() => setActiveDetailSection(activeDetailSection === 'reason' ? null : 'reason')}
                                     >
                                         <div className="flex items-center gap-4">
-                                            <div className="w-8 h-8 rounded-full bg-black flex items-center justify-center shrink-0">
-                                                <FaCheck className="text-white text-sm" />
-                                            </div>
+                                            {formData.recoveryReason ? (
+                                                <div className="w-8 h-8 rounded-full bg-black flex items-center justify-center shrink-0">
+                                                    <FaCheck className="text-white text-sm" />
+                                                </div>
+                                            ) : (
+                                                <div className="w-8 h-8 rounded-full border-2 border-gray-300 bg-transparent shrink-0"></div>
+                                            )}
                                             <span className="text-lg font-medium text-[#110028]">{formData.recoveryReason || "Reason For Recovery"}</span>
                                         </div>
                                         {activeDetailSection === 'reason' ? <FaChevronUp /> : <FaChevronDown />}
@@ -604,9 +609,13 @@ function BookingContent() {
                                 <div className="border-b border-[#003A86]/20 py-6">
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-4">
-                                            <div className="w-8 h-8 rounded-full bg-black flex items-center justify-center shrink-0">
-                                                <FaCheck className="text-white text-sm" />
-                                            </div>
+                                            {formData.hasKeys ? (
+                                                <div className="w-8 h-8 rounded-full bg-black flex items-center justify-center shrink-0">
+                                                    <FaCheck className="text-white text-sm" />
+                                                </div>
+                                            ) : (
+                                                <div className="w-8 h-8 rounded-full border-2 border-gray-300 bg-transparent shrink-0"></div>
+                                            )}
                                             <span className="text-lg font-medium text-[#110028]">Does vehicle have keys?</span>
                                         </div>
 
@@ -634,9 +643,13 @@ function BookingContent() {
                                         onClick={() => setActiveDetailSection(activeDetailSection === 'method' ? null : 'method')}
                                     >
                                         <div className="flex items-center gap-4">
-                                            <div className="w-8 h-8 rounded-full bg-black flex items-center justify-center shrink-0">
-                                                <FaCheck className="text-white text-sm" />
-                                            </div>
+                                            {formData.recoveryMethod ? (
+                                                <div className="w-8 h-8 rounded-full bg-black flex items-center justify-center shrink-0">
+                                                    <FaCheck className="text-white text-sm" />
+                                                </div>
+                                            ) : (
+                                                <div className="w-8 h-8 rounded-full border-2 border-gray-300 bg-transparent shrink-0"></div>
+                                            )}
                                             <span className="text-lg font-medium text-[#110028]">{formData.recoveryMethod || "Recovery method"}</span>
                                         </div>
                                         {activeDetailSection === 'method' ? <FaChevronUp /> : <FaChevronDown />}
