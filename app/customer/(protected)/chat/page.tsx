@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { useUser } from "@/components/UserContext";
-import { FaPaperPlane, FaUserCircle } from "react-icons/fa";
+import { FaPaperPlane, FaUserCircle, FaArrowLeft } from "react-icons/fa";
 
 export default function CustomerChatPage() {
+    const router = useRouter();
     const { user } = useUser();
     const [job, setJob] = useState<any>(null);
     const [messages, setMessages] = useState<any[]>([]);
@@ -116,9 +118,17 @@ export default function CustomerChatPage() {
         <div className="flex flex-col h-[calc(100vh-140px)] bg-white rounded-3xl border border-[#110028] shadow-sm overflow-hidden relative">
             {/* Header */}
             <div className="p-4 border-b border-gray-100 bg-[#EBEFFF] flex items-center justify-between">
-                <div>
-                    <h2 className="font-bold text-[#110028] text-lg">Chat with Driver</h2>
-                    <p className="text-xs text-gray-500">Booking #{job._id.slice(-6).toUpperCase()}</p>
+                <div className="flex items-center gap-3">
+                    <button
+                        onClick={() => router.push('/customer/booking')}
+                        className="bg-white p-2 rounded-full hover:bg-gray-100 text-gray-600 transition-colors shadow-sm"
+                    >
+                        <FaArrowLeft className="text-sm" />
+                    </button>
+                    <div>
+                        <h2 className="font-bold text-[#110028] text-lg">Chat with Driver</h2>
+                        <p className="text-xs text-gray-500">Booking #{job._id.slice(-6).toUpperCase()}</p>
+                    </div>
                 </div>
                 <div className="text-right">
                     <p className="text-sm font-bold text-[#5D7DF3]">{job.driverName || job.driverEmail}</p>
@@ -137,8 +147,8 @@ export default function CustomerChatPage() {
                     return (
                         <div key={idx} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
                             <div className={`max-w-[75%] p-3 rounded-2xl text-sm ${isMe
-                                    ? 'bg-[#5D7DF3] text-white rounded-tr-none'
-                                    : 'bg-white border border-gray-200 text-gray-800 rounded-tl-none shadow-sm'
+                                ? 'bg-[#5D7DF3] text-white rounded-tr-none'
+                                : 'bg-white border border-gray-200 text-gray-800 rounded-tl-none shadow-sm'
                                 }`}>
                                 <p>{msg.text}</p>
                                 <span className={`text-[10px] block mt-1 text-right ${isMe ? 'text-blue-100' : 'text-gray-400'}`}>
