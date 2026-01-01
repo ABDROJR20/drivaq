@@ -236,92 +236,94 @@ export default function PlannedRoutesPage() {
 
             {/* Edit Modal */}
             {isEditModalOpen && editingRoute && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-                    <div className="bg-white rounded-[20px] p-6 md:p-8 w-full max-w-2xl relative shadow-2xl max-h-[90vh] overflow-y-auto">
-                        <button
-                            onClick={() => setIsEditModalOpen(false)}
-                            className="absolute right-4 top-4 w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center text-gray-600 hover:bg-gray-200 transition-colors z-10"
-                        >
-                            <FiX size={20} />
-                        </button>
+                <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm">
+                    <div className="flex min-h-full items-center justify-center p-4">
+                        <div className="bg-white rounded-[20px] p-6 md:p-8 w-full max-w-2xl relative shadow-2xl">
+                            <button
+                                onClick={() => setIsEditModalOpen(false)}
+                                className="absolute right-4 top-4 w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center text-gray-600 hover:bg-gray-200 transition-colors z-10"
+                            >
+                                <FiX size={20} />
+                            </button>
 
-                        <h2 className="text-2xl font-bold text-[#110028] mb-6">Edit Route</h2>
+                            <h2 className="text-2xl font-bold text-[#110028] mb-6">Edit Route</h2>
 
-                        <div className="space-y-6">
-                            {/* From / To Row */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <div className="flex flex-col gap-2">
-                                    <label className="text-black font-bold">From</label>
-                                    <input
-                                        type="text"
-                                        value={editingRoute.fromLocation}
-                                        onChange={(e) => handleEditChange('fromLocation', e.target.value)}
-                                        className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
-                                    />
+                            <div className="space-y-6">
+                                {/* From / To Row */}
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div className="flex flex-col gap-2">
+                                        <label className="text-black font-bold">From</label>
+                                        <input
+                                            type="text"
+                                            value={editingRoute.fromLocation}
+                                            onChange={(e) => handleEditChange('fromLocation', e.target.value)}
+                                            className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
+                                        />
+                                    </div>
+                                    <div className="flex flex-col gap-2">
+                                        <label className="text-black font-bold">To</label>
+                                        <input
+                                            type="text"
+                                            value={editingRoute.toLocation}
+                                            onChange={(e) => handleEditChange('toLocation', e.target.value)}
+                                            className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
+                                        />
+                                    </div>
                                 </div>
-                                <div className="flex flex-col gap-2">
-                                    <label className="text-black font-bold">To</label>
-                                    <input
-                                        type="text"
-                                        value={editingRoute.toLocation}
-                                        onChange={(e) => handleEditChange('toLocation', e.target.value)}
-                                        className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
-                                    />
-                                </div>
-                            </div>
 
-                            {/* Dates Row */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <div className="w-full">
-                                    <CustomDatePicker
-                                        label="Start Date"
-                                        value={editingRoute.startDate}
-                                        onChange={(date) => handleEditChange('startDate', date)}
-                                        iconSrc="/Assets/date-icon.png"
-                                    />
+                                {/* Dates Row */}
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div className="w-full">
+                                        <CustomDatePicker
+                                            label="Start Date"
+                                            value={editingRoute.startDate}
+                                            onChange={(date) => handleEditChange('startDate', date)}
+                                            iconSrc="/Assets/date-icon.png"
+                                        />
+                                    </div>
+                                    <div className="w-full">
+                                        <CustomDatePicker
+                                            label="End Date"
+                                            value={editingRoute.endDate}
+                                            onChange={(date) => handleEditChange('endDate', date)}
+                                            iconSrc="/Assets/date-icon.png"
+                                        />
+                                    </div>
                                 </div>
-                                <div className="w-full">
-                                    <CustomDatePicker
-                                        label="End Date"
-                                        value={editingRoute.endDate}
-                                        onChange={(date) => handleEditChange('endDate', date)}
-                                        iconSrc="/Assets/date-icon.png"
-                                    />
-                                </div>
-                            </div>
 
-                            {/* Time & Trip Type */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <div className="w-full">
-                                    <CustomSelect
-                                        label="Time"
-                                        value={editingRoute.time}
-                                        onChange={(value) => handleEditChange('time', value as string)}
-                                        options={timeOptions}
-                                        iconSrc="/Assets/time-line.png"
-                                        placeholder="Select time"
-                                    />
+                                {/* Time & Trip Type */}
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div className="w-full">
+                                        <CustomSelect
+                                            label="Time"
+                                            value={editingRoute.time}
+                                            onChange={(value) => handleEditChange('time', value as string)}
+                                            options={timeOptions}
+                                            iconSrc="/Assets/time-line.png"
+                                            placeholder="Select time"
+                                        />
+                                    </div>
+                                    <div className="w-full">
+                                        <CustomSelect
+                                            label="Trip Type"
+                                            value={editingRoute.tripType}
+                                            onChange={(value) => handleEditChange('tripType', value as string)}
+                                            options={tripTypeOptions}
+                                            placeholder="Select Trip Type"
+                                        />
+                                    </div>
                                 </div>
-                                <div className="w-full">
-                                    <CustomSelect
-                                        label="Trip Type"
-                                        value={editingRoute.tripType}
-                                        onChange={(value) => handleEditChange('tripType', value as string)}
-                                        options={tripTypeOptions}
-                                        placeholder="Select Trip Type"
-                                    />
-                                </div>
-                            </div>
 
-                            {/* Update Button */}
-                            <div className="flex justify-end pt-4">
-                                <button
-                                    onClick={handleUpdate}
-                                    disabled={updateLoading}
-                                    className="bg-[#5D7DF3] text-white font-bold py-3 px-8 rounded-xl hover:bg-blue-600 transition-colors shadow-lg shadow-blue-600/20 disabled:opacity-70 disabled:cursor-not-allowed"
-                                >
-                                    {updateLoading ? "Updating..." : "Update Route"}
-                                </button>
+                                {/* Update Button */}
+                                <div className="flex justify-end pt-4">
+                                    <button
+                                        onClick={handleUpdate}
+                                        disabled={updateLoading}
+                                        className="bg-[#5D7DF3] text-white font-bold py-3 px-8 rounded-xl hover:bg-blue-600 transition-colors shadow-lg shadow-blue-600/20 disabled:opacity-70 disabled:cursor-not-allowed"
+                                    >
+                                        {updateLoading ? "Updating..." : "Update Route"}
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
