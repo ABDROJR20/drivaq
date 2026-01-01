@@ -120,3 +120,72 @@ export async function GET(req: Request) {
         return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 });
     }
 }
+// DELETE: Cancel/Delete a job
+export async function DELETE(req: Request) {
+    try {
+        await dbConnect();
+        const { searchParams } = new URL(req.url);
+        const jobId = searchParams.get('jobId');
+
+        if (!jobId) {
+            return NextResponse.json({ message: 'Job ID is required' }, { status: 400 });
+        }
+
+        const deletedJob = await Job.findByIdAndDelete(jobId);
+
+        if (!deletedJob) {
+            return NextResponse.json({ message: 'Job not found' }, { status: 404 });
+        }
+
+        return NextResponse.json({ message: 'Job cancelled successfully' }, { status: 200 });
+
+    } catch (error) {
+        console.error('Error cancelling job:', error);
+        return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 });
+    }
+}
+// PUT: Update an existing job
+export async function PUT(req: Request) {
+    try {
+        await dbConnect();
+        const body = await req.json();
+        const { jobId, ...updateData } = body;
+
+        if (!jobId) {
+            return NextResponse.json({ message: 'Job ID is required' }, { status: 400 });
+        }
+
+        const job = await Job.findById(jobId);
+        if (!job) {
+            return NextResponse.json({ message: 'Job not found' }, { status: 404 });
+        }
+
+        if (job.status === 'IN_PROGRESS' || job.status === 'COMPLETED') {
+            return NextResponse.json({ message: 'Cannot edit an active or completed job.' }, { status: 403 });
+        }
+
+        // Update title if vehicle/reason changed
+        if (updateData.vehicleType || updateData.recoveryReason) {
+            updateData.title = `Recovery: ${updateData.vehicleType || job.vehicleType} - ${updateData.recoveryReason || job.recoveryReason}`;
+        }
+
+        // Reset driver assignment to allow re-matching
+        // If the edit changes location/time, the previous driver might not be suitable or interested
+        // So we effectively "re-open" the job to the pool
+        updateData.driverEmail = null;
+        updateData.status = 'AVAILABLE'; // Ensure it's available
+        updateData.updatedAt = new Date();
+
+        const updatedJob = await Job.findByIdAndUpdate(
+            jobId,
+            { $set: updateData },
+            { new: true }
+        );
+
+        return NextResponse.json({ message: 'Job updated successfully', job: updatedJob }, { status: 200 });
+
+    } catch (error) {
+        console.error('Error updating job:', error);
+        return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 });
+    }
+}

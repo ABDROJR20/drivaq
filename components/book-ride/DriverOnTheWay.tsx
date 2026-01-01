@@ -10,9 +10,11 @@ interface DriverOnTheWayProps {
     jobStatus: string;
     recoveryMethod?: string;
     onChat?: () => void;
+    onEdit?: () => void;
+    onCancel?: () => void;
 }
 
-export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatus, recoveryMethod, onChat }: DriverOnTheWayProps) {
+export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatus, recoveryMethod, onChat, onCancel, onEdit }: DriverOnTheWayProps) {
 
     const isAccepted = jobStatus === 'ACCEPTED' || jobStatus === 'IN_PROGRESS';
     const isCompleted = jobStatus === 'COMPLETED';
@@ -90,9 +92,33 @@ export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatu
                                 e.stopPropagation();
                                 onChat();
                             }}
-                            className="mt-2 px-4 py-1.5 rounded-lg bg-[#5D7DF3] text-white text-xs font-bold hover:bg-blue-600 transition-colors"
+                            className="mt-2 px-4 py-1.5 rounded-lg bg-[#5D7DF3] text-white text-xs font-bold hover:bg-blue-600 transition-colors w-full"
                         >
                             Chat with Driver
+                        </button>
+                    )}
+
+                    {onEdit && !isAccepted && !isCompleted && (
+                        <button
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onEdit();
+                            }}
+                            className="mt-2 px-4 py-1.5 rounded-lg bg-orange-100 text-orange-600 text-xs font-bold hover:bg-orange-200 transition-colors w-full"
+                        >
+                            Edit Booking
+                        </button>
+                    )}
+
+                    {onCancel && !isCompleted && (
+                        <button
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onCancel();
+                            }}
+                            className="mt-2 px-4 py-1.5 rounded-lg bg-red-100 text-red-600 text-xs font-bold hover:bg-red-200 transition-colors w-full"
+                        >
+                            Cancel Booking
                         </button>
                     )}
                 </div>

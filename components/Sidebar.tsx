@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { FaChevronDown, FaChevronUp } from "react-icons/fa";
+import { FaChevronDown, FaChevronUp, FaRoute } from "react-icons/fa";
 import { BsInfoCircle, BsChatDots } from "react-icons/bs";
 
 interface SidebarProps {
@@ -78,7 +78,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         {
             name: "Planned Routes",
             path: "/driver/planned-routes",
-            iconComponent: <BsInfoCircle className="text-xl" />,
+            iconComponent: <FaRoute className="text-xl" />,
             children: [
                 {
                     name: "+ Add New Route",

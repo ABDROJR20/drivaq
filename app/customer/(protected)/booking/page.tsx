@@ -10,6 +10,7 @@ import RideReview from "@/components/book-ride/RideReview";
 import CustomDatePicker from "@/components/book-ride/CustomDatePicker";
 import CustomSelect from "@/components/book-ride/CustomSelect";
 import LocationPermissionModal from "@/components/book-ride/LocationPermissionModal";
+import CancelBookingModal from "@/components/book-ride/CancelBookingModal";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useUser } from "@/components/UserContext";
 import { Suspense } from "react";
@@ -45,10 +46,12 @@ function BookingContent() {
     const [showLocationPermission, setShowLocationPermission] = useState(false);
     const [activeJobs, setActiveJobs] = useState<any[]>([]); // Array of active jobs
     const [activeJob, setActiveJob] = useState<any>(null); // Currently highlighted job (deprecated but keeping for compat if needed, or we just rely on activeJobs[0])
+    const [editingJobId, setEditingJobId] = useState<string | null>(null);
     const [polling, setPolling] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const [viewingNewBooking, setViewingNewBooking] = useState(false);
     const [activeDetailSection, setActiveDetailSection] = useState<string | null>(null);
+    const [cancelJobId, setCancelJobId] = useState<string | null>(null);
 
     const vehicleTypes = [
         { value: "sedan", label: "Sedan" },
@@ -194,7 +197,23 @@ function BookingContent() {
 
 
     const handleBookNewRide = () => {
-
+        setEditingJobId(null);
+        setFormData({
+            pickup: "",
+            dropoff: "",
+            date: "",
+            time: "",
+            passengers: 1,
+            rideType: "standard",
+            recoveryReason: "",
+            hasKeys: "",
+            recoveryMethod: "",
+            vehicleType: "",
+            vehicleColor: "",
+            vehicleRegistration: "",
+            groundClearance: "",
+            notes: ""
+        });
         setViewingNewBooking(true);
         setCurrentStep(1);
     }
@@ -377,10 +396,65 @@ function BookingContent() {
                                 jobStatus={job.status}
                                 recoveryMethod={job.recoveryMethod}
                                 onChat={() => router.push('/customer/chat')}
+                                onEdit={() => {
+                                    setEditingJobId(job._id);
+                                    setFormData({
+                                        pickup: job.pickup,
+                                        dropoff: job.dropoff,
+                                        date: job.date ? (typeof job.date === 'string' && job.date.includes('T') ? job.date.split('T')[0] : job.date) : '',
+                                        time: job.time || "",
+                                        passengers: 1,
+                                        rideType: "standard",
+                                        recoveryReason: job.title && job.title.includes(' - ') ? job.title.split(' - ')[1] : "",
+                                        hasKeys: "yes",
+                                        recoveryMethod: job.recoveryMethod || "",
+                                        vehicleType: job.vehicleType || "",
+                                        vehicleColor: job.vehicleColor || "",
+                                        vehicleRegistration: job.vehicleRegistration || "",
+                                        groundClearance: "",
+                                        notes: ""
+                                    });
+                                    setViewingNewBooking(true);
+                                    setCurrentStep(1);
+                                }}
+                                onCancel={() => {
+                                    if (job.status === 'IN_PROGRESS') {
+                                        alert("Cannot cancel a job currently in progress. Please contact support.");
+                                        return;
+                                    }
+                                    setCancelJobId(job._id);
+                                }}
                             />
                         </div>
                     ))}
                 </div>
+
+                <CancelBookingModal
+                    isOpen={!!cancelJobId}
+                    onClose={() => setCancelJobId(null)}
+                    onConfirm={async () => {
+                        if (!cancelJobId) return;
+                        try {
+                            const res = await fetch(`/api/customer/booking?jobId=${cancelJobId}`, {
+                                method: 'DELETE'
+                            });
+                            if (res.ok) {
+                                // Refresh jobs
+                                setActiveJobs(prev => prev.filter(j => j._id !== cancelJobId));
+                                if (activeJobs.length <= 1) {
+                                    setShowOnTheWay(false);
+                                    setActiveJob(null);
+                                }
+                                setCancelJobId(null);
+                            } else {
+                                alert("Failed to cancel booking.");
+                            }
+                        } catch (err) {
+                            console.error(err);
+                            alert("Error cancelling booking.");
+                        }
+                    }}
+                />
             </div>
         );
     }
@@ -791,51 +865,57 @@ function BookingContent() {
                             type="button"
                             onClick={currentStep === 5 ? async () => {
                                 try {
-                                    // Debugging: Verify email existence
                                     if (!user || !user.email) {
                                         alert("System Error: No user email found. Please logout and login again.");
                                         return;
                                     }
 
-                                    // alert(`Booking for: ${user.email}`); // Temporary debug alert
-
                                     const payload = {
                                         ...formData,
                                         price: "85.00",
                                         email: user.email,
-                                        customerEmail: user.email, // Send both keys to be sure
-                                        customerName: user.name
+                                        customerEmail: user.email,
+                                        customerName: user.name,
+                                        jobId: editingJobId // Include ID if editing
                                     };
 
+                                    const method = editingJobId ? 'PUT' : 'POST';
+
                                     const res = await fetch('/api/customer/booking', {
-                                        method: 'POST',
+                                        method: method,
                                         headers: { 'Content-Type': 'application/json' },
                                         body: JSON.stringify(payload)
                                     });
 
                                     if (res.ok) {
                                         const data = await res.json();
-                                        console.log("Job created:", data);
+                                        console.log(`Job ${editingJobId ? 'updated' : 'created'}:`, data);
 
-                                        // Update local state to include the new job immediately
-                                        // We fetch again or push to array. Fetching is safer to ensure consistency
-                                        const updatedJobs = [data.job, ...activeJobs];
-                                        setActiveJobs(updatedJobs);
+                                        if (editingJobId) {
+                                            // Update existing job in list
+                                            setActiveJobs(prev => prev.map(j => j._id === editingJobId ? data.job : j));
+                                        } else {
+                                            // Add new job
+                                            setActiveJobs(prev => [data.job, ...prev]);
+                                        }
+
                                         setActiveJob(data.job);
-
                                         setShowOnTheWay(true);
                                         setPolling(true);
-                                        setViewingNewBooking(false); // Switch to tracking view
+                                        setViewingNewBooking(false);
+                                        setEditingJobId(null); // Reset edit state
                                     } else {
                                         const errorData = await res.json();
-                                        console.error("Failed to create job", errorData);
-                                        alert(`Failed to create booking: ${errorData.message}`);
+                                        console.error("Failed to save job", errorData);
+                                        alert(`Failed to confirm booking: ${errorData.message}`);
                                     }
                                 } catch (error) {
                                     console.error("Error submitting booking:", error);
                                     alert("An error occurred. Please try again.");
                                 }
                             } : handleNext}
+
+
                             className="w-1/2 py-3.5 rounded-xl bg-[#5D7DF3] text-white font-bold hover:bg-blue-600 transition-colors shadow-lg shadow-blue-500/20"
                         >
                             {currentStep === 5 ? "Confirm" : "Next"}
@@ -845,7 +925,7 @@ function BookingContent() {
                 </div>
             </div>
 
-        </div>
+        </div >
     );
 }
 

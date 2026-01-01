@@ -69,7 +69,7 @@ export default function DriverDashboard() {
 
             if (res.ok) {
                 setStats([
-                    { label: "Today's Earnings", value: data.stats.earnings, icon: "/Assets/Label.svg" },
+                    { label: "Today's Earnings", value: data.stats.earnings, icon: "/Assets/iconoir_dollar.svg" },
                     { label: "Active Jobs", value: data.stats.activeJobs.toString(), icon: "/Assets/material-symbols_post-outline-rounded.svg" },
                     { label: "Rating", value: data.stats.rating, icon: "/Assets/streamline-plump_file-report.svg" },
                     { label: "Hours Online", value: data.stats.hoursOnline, icon: "/Assets/tabler_clock.svg" },
