@@ -127,7 +127,7 @@ export default function BookRideForm() {
                     onClick={handleFindRider}
                     className="w-full bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-4 rounded-xl transition-all shadow-lg shadow-blue-600/20 mt-4"
                 >
-                    Find a Rider
+                    Find a Driver
                 </button>
             </form>
         </div>
