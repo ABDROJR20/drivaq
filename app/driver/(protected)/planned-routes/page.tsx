@@ -94,7 +94,13 @@ export default function PlannedRoutesPage() {
     };
 
     const handleEditClick = (route: Route) => {
-        setEditingRoute(route);
+        // Format dates to YYYY-MM-DD for the input
+        const formattedRoute = {
+            ...route,
+            startDate: route.startDate ? route.startDate.split('T')[0] : '',
+            endDate: route.endDate ? route.endDate.split('T')[0] : ''
+        };
+        setEditingRoute(formattedRoute);
         setIsEditModalOpen(true);
     };
 
