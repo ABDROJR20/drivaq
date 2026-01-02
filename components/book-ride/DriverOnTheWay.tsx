@@ -69,13 +69,20 @@ export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatu
                         <FaCalendarAlt className="text-gray-400" />
                         <span>{new Date().toLocaleDateString()} {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                     </div>
-                    <div className="flex gap-1">
-                        {[1, 2, 3, 4, 5].map((star) => (
-                            <FaStar
-                                key={star}
-                                className={`text-sm ${star <= (driver.rating || 0) ? "text-yellow-400" : "text-gray-300"}`}
-                            />
-                        ))}
+                    <div className="flex items-center gap-2">
+                        <div className="flex gap-1">
+                            {[1, 2, 3, 4, 5].map((star) => (
+                                <FaStar
+                                    key={star}
+                                    className={`text-sm ${star <= Math.round(driver.rating || 0) ? "text-yellow-400" : "text-gray-300"}`}
+                                />
+                            ))}
+                        </div>
+                        {(driver.rating > 0) && (
+                            <span className="text-xs font-bold text-gray-500">
+                                {Number(driver.rating).toFixed(1)}
+                            </span>
+                        )}
                     </div>
                 </div>
 

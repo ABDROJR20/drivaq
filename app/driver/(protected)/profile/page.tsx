@@ -128,6 +128,7 @@ export default function ProfilePage() {
                     name: data.user.name,
                     avatar: data.user.profileImage
                 });
+                setImagePreview(null);
 
                 setShowSuccess(true);
                 setTimeout(() => setShowSuccess(false), 2000);
@@ -230,6 +231,7 @@ export default function ProfilePage() {
                             alt="Profile"
                             fill
                             className="object-cover group-hover:opacity-80 transition-opacity"
+                            unoptimized
                         />
                     ) : (
                         <span className="text-4xl font-bold text-gray-400 uppercase">
