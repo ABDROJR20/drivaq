@@ -157,7 +157,7 @@ export default function HistoryPage() {
                                             {[1, 2, 3, 4, 5].map((star) => (
                                                 <FaStar
                                                     key={star}
-                                                    className={`text-sm ${star <= ride.customerRating ? "text-yellow-400" : "text-gray-300"}`}
+                                                    className={`text-sm ${star <= ride.customerRating ? "text-yellow-400" : "text-black"}`}
                                                 />
                                             ))}
                                         </div>
@@ -209,7 +209,7 @@ export default function HistoryPage() {
                         </div>
 
                         <textarea
-                            className="w-full p-3 border border-gray-200 rounded-xl mb-6 text-sm focus:ring-2 focus:ring-[#5D7DF3] focus:border-transparent outline-none resize-none bg-gray-50"
+                            className="w-full p-3 border border-gray-200 rounded-xl mb-6 text-sm text-black focus:ring-2 focus:ring-[#5D7DF3] focus:border-transparent outline-none resize-none bg-gray-50"
                             placeholder="Write a review (optional)..."
                             rows={3}
                             value={feedback}

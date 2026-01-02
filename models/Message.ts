@@ -6,7 +6,7 @@ const MessageSchema = new mongoose.Schema({
     senderRole: { type: String, enum: ['customer', 'driver'], required: true },
     text: { type: String, required: true },
     createdAt: { type: Date, default: Date.now },
-    readBy: [{ type: String }] // Array of emails who read it, for future use
+    readBy: { type: [String], default: [] } // Array of emails who read it
 });
 
 const Message = mongoose.models.Message || mongoose.model('Message', MessageSchema);

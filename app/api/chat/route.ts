@@ -9,9 +9,21 @@ export async function GET(req: Request) {
         await dbConnect();
         const { searchParams } = new URL(req.url);
         const jobId = searchParams.get('jobId');
+        const userEmail = searchParams.get('userEmail');
 
         if (!jobId) {
             return NextResponse.json({ message: 'Job ID is required' }, { status: 400 });
+        }
+
+        // If userEmail is provided, mark messages from OTHERS as read by THIS user
+        if (userEmail) {
+            await Message.updateMany(
+                {
+                    jobId: jobId,
+                    senderEmail: { $ne: userEmail } // Messages NOT sent by me
+                },
+                { $addToSet: { readBy: userEmail } } // Add me to read list
+            );
         }
 
         const messages = await Message.find({ jobId }).sort({ createdAt: 1 });

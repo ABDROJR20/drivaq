@@ -8,12 +8,11 @@ import { useUser } from "@/components/UserContext";
 import { toast } from "react-hot-toast";
 
 const vehicleTypeOptions = [
-    "Flatbed recovery truck",
-    "Spec lift (wheel lift / spectacle lift)",
-    "Beavertail / tilt & slide",
-    "Low loader",
-    "Transporter (single car / multi-car)",
-    "4x4 recovery vehicle"
+   "Truck",
+   "Sedan",
+   "SUV",
+   " Bike",
+   "Van"
 ];
 
 const vehicleTypesCarriedOptions = [
@@ -63,6 +62,9 @@ export default function VehiclePage() {
     const [isVehicleTypesCarriedOpen, setIsVehicleTypesCarriedOpen] = useState(false);
     const [vehicleTypesCarriedSearch, setVehicleTypesCarriedSearch] = useState("");
 
+    const [isRecoveryVehicleTypeOpen, setIsRecoveryVehicleTypeOpen] = useState(false);
+    const [recoveryVehicleTypeSearch, setRecoveryVehicleTypeSearch] = useState("");
+
     const [formData, setFormData] = useState({
         carModel: "",
         regNumber: "",
@@ -104,6 +106,12 @@ export default function VehiclePage() {
             option.toLowerCase().includes(vehicleTypesCarriedSearch.toLowerCase())
         );
     }, [vehicleTypesCarriedSearch]);
+
+    const filteredRecoveryVehicleTypes = useMemo(() => {
+        return vehicleTypeOptions.filter(option =>
+            option.toLowerCase().includes(recoveryVehicleTypeSearch.toLowerCase())
+        );
+    }, [recoveryVehicleTypeSearch]);
 
     const handleSave = async () => {
         // Save to local storage
@@ -276,17 +284,63 @@ export default function VehiclePage() {
                         />
                     </div>
 
-                    {/* Recovery vehicle type */}
-                    <div className="flex flex-col gap-1">
+                    {/* Recovery vehicle type - CUSTOM DROPDOWN */}
+                    <div className="flex flex-col gap-1 relative z-40">
                         <label className="text-black text-sm font-medium ml-1">Recovery vehicle type</label>
-                        <input
-                            type="text"
-                            name="recoveryVehicleType"
-                            value={formData.recoveryVehicleType}
-                            onChange={handleChange}
-                            placeholder="write a recovery vehicle type......."
-                            className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
-                        />
+
+                        {/* Trigger */}
+                        <div
+                            onClick={() => setIsRecoveryVehicleTypeOpen(!isRecoveryVehicleTypeOpen)}
+                            className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-lg px-4 py-3 text-sm flex items-center justify-between cursor-pointer"
+                        >
+                            <span className={formData.recoveryVehicleType ? "text-black" : "text-gray-400"}>
+                                {formData.recoveryVehicleType || "Select a recovery vehicle type......."}
+                            </span>
+                            <FaChevronDown className={`text-gray-400 transition-transform duration-200 mr-3 ${isRecoveryVehicleTypeOpen ? 'rotate-180' : ''}`} />
+                        </div>
+
+                        {/* Dropdown Menu */}
+                        {isRecoveryVehicleTypeOpen && (
+                            <div className="absolute top-full left-0 right-0 mt-2 bg-[#EBEFFF] border border-blue-600/30 rounded-2xl shadow-xl z-50 overflow-hidden">
+                                {/* Search Bar */}
+                                <div className="p-3 border-b border-blue-100">
+                                    <div className="flex items-center gap-2 bg-transparent px-2">
+                                        <FaSearch className="text-black text-lg" />
+                                        <input
+                                            type="text"
+                                            value={recoveryVehicleTypeSearch}
+                                            onChange={(e) => setRecoveryVehicleTypeSearch(e.target.value)}
+                                            placeholder="Search types..."
+                                            className="w-full bg-transparent outline-none text-black text-sm placeholder-black"
+                                            autoFocus
+                                            onClick={(e) => e.stopPropagation()}
+                                        />
+                                    </div>
+                                </div>
+
+                                {/* Options List */}
+                                <div className="max-h-60 overflow-y-auto bg-white">
+                                    {filteredRecoveryVehicleTypes.map((option, index) => (
+                                        <div
+                                            key={index}
+                                            onClick={() => {
+                                                handleManualChange("recoveryVehicleType", option);
+                                                setIsRecoveryVehicleTypeOpen(false);
+                                                setRecoveryVehicleTypeSearch("");
+                                            }}
+                                            className="px-5 py-3 text-black text-sm hover:bg-blue-600/10 cursor-pointer transition-colors"
+                                        >
+                                            {option}
+                                        </div>
+                                    ))}
+                                    {filteredRecoveryVehicleTypes.length === 0 && (
+                                        <div className="px-5 py-3 text-gray-500 text-sm italic">
+                                            No vehicle types found.
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        )}
                     </div>
 
                     {/* Vehicle type - CUSTOM DROPDOWN */}

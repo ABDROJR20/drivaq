@@ -47,6 +47,9 @@ export default function Header({
 
     const isStatusToggleVisible = showStatusToggle && !pathname?.startsWith('/admin') && !pathname?.startsWith('/customer');
 
+    const extraHiddenRoutes = ['/driver/profile', '/driver/vehicle', '/driver/documents'];
+    const shouldHideSearch = !showSearch || extraHiddenRoutes.includes(pathname || '');
+
     return (
 
         <div className="flex justify-between items-center mb-8 gap-4">
@@ -60,7 +63,7 @@ export default function Header({
                     <FaBars size={24} />
                 </button>
                 {/* Search - Hidden on mobile, visible on tablet+ */}
-                <div className={`relative hidden md:block w-48 lg:w-96 ${!showSearch ? "opacity-0 pointer-events-none" : ""}`}>
+                <div className={`relative hidden md:block w-48 lg:w-96 ${shouldHideSearch ? "opacity-0 pointer-events-none" : ""}`}>
                     <input
                         type="text"
                         placeholder="Search"

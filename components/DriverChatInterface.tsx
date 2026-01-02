@@ -18,7 +18,7 @@ export default function DriverChatInterface({ onClose, job, currentUserEmail }: 
     const fetchMessages = async () => {
         if (!job?._id) return;
         try {
-            const res = await fetch(`/api/chat?jobId=${job._id}`);
+            const res = await fetch(`/api/chat?jobId=${job._id}&userEmail=${currentUserEmail}`);
             if (res.ok) {
                 const data = await res.json();
                 setMessages(data.messages || []);
@@ -114,8 +114,8 @@ export default function DriverChatInterface({ onClose, job, currentUserEmail }: 
                     return (
                         <div key={idx} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
                             <div className={`max-w-[85%] md:max-w-[70%] p-3 md:p-4 rounded-2xl text-sm shadow-sm ${isMe
-                                    ? 'bg-[#5D7DF3] text-white rounded-tr-none'
-                                    : 'bg-white text-gray-800 border border-gray-100 rounded-tl-none'
+                                ? 'bg-[#5D7DF3] text-white rounded-tr-none'
+                                : 'bg-white text-gray-800 border border-gray-100 rounded-tl-none'
                                 }`}>
                                 <p>{msg.text}</p>
                                 <p className={`text-[10px] mt-1 text-right ${isMe ? 'text-blue-100' : 'text-gray-400'}`}>

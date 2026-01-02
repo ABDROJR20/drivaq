@@ -2,45 +2,49 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useUser } from "@/components/UserContext";
-import { FaPaperPlane, FaUserCircle } from "react-icons/fa";
+import { FaPaperPlane, FaArrowLeft } from "react-icons/fa";
+import { BsChatDots } from "react-icons/bs";
+
 
 export default function DriverChatPage() {
     const { user } = useUser();
-    const [job, setJob] = useState<any>(null);
+
+    // State
+    const [conversations, setConversations] = useState<any[]>([]);
+    const [selectedJob, setSelectedJob] = useState<any>(null);
     const [messages, setMessages] = useState<any[]>([]);
     const [text, setText] = useState("");
     const [loading, setLoading] = useState(true);
+
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
-    // 1. Fetch Active Job
-    const fetchActiveJob = async () => {
+    // Fetch All Conversations (Sorted by Latest Message)
+    const fetchConversations = async () => {
         if (!user || !user.email) return;
         try {
-            // Find jobs assigned to this driver
-            const res = await fetch(`/api/driver/jobs?email=${user.email}`);
+            const res = await fetch(`/api/chat/conversations?email=${user.email}&role=driver`);
             if (res.ok) {
                 const data = await res.json();
-                const allJobs = data.jobs || [];
+                const sortedJobs = data.jobs || [];
+                setConversations(sortedJobs);
 
-                // Find ONLY Accepted or In-Progress jobs
-                const currentJob = allJobs.find((j: any) =>
-                    ['ACCEPTED', 'IN_PROGRESS'].includes(j.status)
-                );
-
-                setJob(currentJob || null);
+                // Auto-select first job if none selected
+                if (!selectedJob && sortedJobs.length > 0) {
+                    setSelectedJob(sortedJobs[0]);
+                }
             }
         } catch (error) {
-            console.error("Error fetching job:", error);
+            console.error("Error fetching conversations:", error);
         } finally {
             setLoading(false);
         }
     };
 
-    // 2. Fetch Messages
+    // Fetch Messages for Selected Job
     const fetchMessages = async () => {
-        if (!job || !job._id) return;
+        if (!selectedJob || !selectedJob._id) return;
         try {
-            const res = await fetch(`/api/chat?jobId=${job._id}`);
+            const res = await fetch(`/api/chat?jobId=${selectedJob._id}&userEmail=${user?.email}`);
             if (res.ok) {
                 const data = await res.json();
                 setMessages(data.messages || []);
@@ -52,28 +56,32 @@ export default function DriverChatPage() {
 
     // Initial Load
     useEffect(() => {
-        fetchActiveJob();
+        fetchConversations();
     }, [user?.email]);
 
-    // Poll for messages
+    // Poll for messages when job is selected
     useEffect(() => {
-        if (job) {
-            fetchMessages();
-            const interval = setInterval(fetchMessages, 3000); // Poll every 3s
-            return () => clearInterval(interval);
+        let interval: NodeJS.Timeout;
+        if (selectedJob) {
+            fetchMessages(); // Immediate fetch
+            interval = setInterval(fetchMessages, 3000); // Poll
         }
-    }, [job?._id]);
+        return () => clearInterval(interval);
+    }, [selectedJob?._id]);
 
-    // Auto-scroll to bottom
+    // Auto-scroll
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages]);
 
     const handleSend = async () => {
-        if (!text.trim() || !job) return;
+        if (!text.trim() || !selectedJob) return;
+
+        // Double check status client side
+        if (selectedJob.status === 'COMPLETED' || selectedJob.status === 'CANCELLED') return;
 
         const payload = {
-            jobId: job._id,
+            jobId: selectedJob._id,
             senderEmail: user?.email,
             senderRole: 'driver',
             text: text.trim()
@@ -91,82 +99,152 @@ export default function DriverChatPage() {
                 body: JSON.stringify(payload)
             });
 
-            fetchMessages(); // Sync
+            fetchMessages(); // Sync with server
         } catch (error) {
             console.error("Failed to send message", error);
         }
     };
 
-    if (loading) return <div className="p-8 text-center">Loading...</div>;
+    const isJobActive = (status: string) => ['ACCEPTED', 'IN_PROGRESS', 'ARRIVED'].includes(status);
 
-    if (!job) {
+    if (loading) return (
+        <div className="flex flex-col items-center justify-center p-8 min-h-[400px]">
+            <div className="w-12 h-12 border-4 border-[#5D7DF3] border-t-transparent rounded-full animate-spin mb-4"></div>
+            <p className="text-[#110028] font-medium">Loading conversations...</p>
+        </div>
+    );
+
+    if (conversations.length === 0) {
         return (
             <div className="flex flex-col items-center justify-center p-8 bg-white rounded-3xl border border-gray-100 shadow-sm text-center min-h-[400px]">
                 <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center text-3xl mb-4 text-gray-400">
-                    <FaUserCircle />
+                    <BsChatDots />
                 </div>
-                <h2 className="text-2xl font-bold text-[#110028] mb-2">No Active Chat</h2>
-                <p className="text-gray-500">You can only chat with the customer during an active job.</p>
+                <h2 className="text-2xl font-bold text-[#110028] mb-2">No Conversations</h2>
+                <p className="text-gray-500">You don't have any chat history yet.</p>
             </div>
         );
     }
 
     return (
-        <div className="flex flex-col h-[calc(100vh-140px)] bg-white rounded-3xl border border-[#110028] shadow-sm overflow-hidden relative">
-            {/* Header */}
-            <div className="p-4 border-b border-gray-100 bg-[#EBEFFF] flex items-center justify-between">
-                <div>
-                    <h2 className="font-bold text-[#110028] text-lg">Chat with Customer</h2>
-                    <p className="text-xs text-gray-500">Job #{job._id.slice(-6).toUpperCase()}</p>
+        <div className="flex h-[calc(100vh-120px)] bg-white rounded-3xl border border-[#110028] shadow-sm overflow-hidden">
+
+            {/* Sidebar List (Visible on Large Screens or if no job selected on mobile) */}
+            <div className={`${selectedJob ? 'hidden lg:flex' : 'flex'} flex-col w-full lg:w-80 border-r border-gray-100 bg-gray-50/50`}>
+                <div className="p-4 border-b border-gray-100 bg-white">
+                    <h2 className="font-bold text-[#110028] text-lg">Messages</h2>
                 </div>
-                <div className="text-right">
-                    <p className="text-sm font-bold text-[#5D7DF3]">{job.customerName || "Customer"}</p>
-                    <p className="text-[10px] text-gray-400">Customer</p>
+                <div className="flex-1 overflow-y-auto">
+                    {conversations.map((job) => {
+                        const active = isJobActive(job.status);
+                        return (
+                            <div
+                                key={job._id}
+                                onClick={() => setSelectedJob(job)}
+                                className={`p-4 border-b border-gray-100 cursor-pointer hover:bg-white transition-colors ${selectedJob?._id === job._id ? 'bg-white border-l-4 border-l-[#5D7DF3]' : 'border-l-4 border-l-transparent'}`}
+                            >
+                                <div className="flex justify-between items-start mb-1">
+                                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${active ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-600'}`}>
+                                        {active ? 'Active' : job.status}
+                                    </span>
+                                    <span className="text-[10px] text-gray-400">
+                                        {new Date(job.createdAt).toLocaleDateString()}
+                                    </span>
+                                </div>
+                                <h3 className="font-bold text-[#110028] text-sm mb-0.5 max-w-[140px] truncate">{job.displayName || job.customerName || "Customer"}</h3>
+                                <p className="text-xs text-gray-500 truncate">{job.pickup} • {job.vehicleType}</p>
+                            </div>
+                        );
+                    })}
                 </div>
             </div>
 
-            {/* Messages Area */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50/50">
-                {messages.length === 0 && (
-                    <p className="text-center text-gray-400 text-sm mt-10">Start the conversation...</p>
-                )}
-
-                {messages.map((msg, idx) => {
-                    const isMe = msg.senderRole === 'driver';
-                    return (
-                        <div key={idx} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
-                            <div className={`max-w-[75%] p-3 rounded-2xl text-sm ${isMe
-                                    ? 'bg-[#5D7DF3] text-white rounded-tr-none'
-                                    : 'bg-white border border-gray-200 text-gray-800 rounded-tl-none shadow-sm'
-                                }`}>
-                                <p>{msg.text}</p>
-                                <span className={`text-[10px] block mt-1 text-right ${isMe ? 'text-blue-100' : 'text-gray-400'}`}>
-                                    {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            {/* Chat Area */}
+            <div className={`${!selectedJob ? 'hidden lg:flex' : 'flex'} flex-1 flex-col bg-white relative`}>
+                {selectedJob ? (
+                    <>
+                        {/* Chat Header */}
+                        <div className="p-4 border-b border-gray-100 bg-[#EBEFFF] flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                                <button
+                                    onClick={() => setSelectedJob(null)}
+                                    className="lg:hidden bg-white p-2 rounded-full hover:bg-gray-100 text-gray-600 shadow-sm"
+                                >
+                                    <FaArrowLeft className="text-sm" />
+                                </button>
+                                <div>
+                                    <h2 className="font-bold text-[#110028] text-lg">{selectedJob.displayName || selectedJob.customerName || "Customer"}</h2>
+                                    <p className="text-xs text-gray-500">
+                                        {isJobActive(selectedJob.status) ? 'Active Job' : 'Job Completed'} • #{selectedJob._id.slice(-6).toUpperCase()}
+                                    </p>
+                                </div>
+                            </div>
+                            <div className="bg-white/50 px-3 py-1 rounded-lg">
+                                <span className={`text-xs font-bold ${isJobActive(selectedJob.status) ? 'text-green-600' : 'text-gray-500'}`}>
+                                    {selectedJob.status}
                                 </span>
                             </div>
                         </div>
-                    );
-                })}
-                <div ref={messagesEndRef} />
-            </div>
 
-            {/* Input Area */}
-            <div className="p-4 bg-white border-t border-gray-100 flex gap-2">
-                <input
-                    type="text"
-                    value={text}
-                    onChange={(e) => setText(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-                    placeholder="Type a message..."
-                    className="flex-1 bg-[#F3F4F6] text-gray-800 rounded-full px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-sm"
-                />
-                <button
-                    onClick={handleSend}
-                    disabled={!text.trim()}
-                    className="w-12 h-12 bg-[#110028] text-white rounded-full flex items-center justify-center hover:bg-black transition-colors disabled:opacity-50"
-                >
-                    <FaPaperPlane className="text-sm" />
-                </button>
+                        {/* Messages */}
+                        <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50">
+                            {messages.length === 0 && (
+                                <div className="flex flex-col items-center justify-center h-full text-gray-400">
+                                    <BsChatDots className="text-4xl mb-2 opacity-50" />
+                                    <p className="text-sm">No messages yet.</p>
+                                </div>
+                            )}
+
+                            {messages.map((msg, idx) => {
+                                const isMe = msg.senderRole === 'driver';
+                                return (
+                                    <div key={idx} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
+                                        <div className={`max-w-[75%] p-3 rounded-2xl text-sm shadow-sm ${isMe
+                                            ? 'bg-[#5D7DF3] text-white rounded-tr-none'
+                                            : 'bg-white border border-gray-200 text-gray-800 rounded-tl-none'
+                                            }`}>
+                                            <p>{msg.text}</p>
+                                            <span className={`text-[10px] block mt-1 text-right ${isMe ? 'text-blue-100' : 'text-gray-400'}`}>
+                                                {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                            </span>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                            <div ref={messagesEndRef} />
+                        </div>
+
+                        {/* Input Area */}
+                        {isJobActive(selectedJob.status) ? (
+                            <div className="p-4 bg-white border-t border-gray-100 flex gap-2">
+                                <input
+                                    type="text"
+                                    value={text}
+                                    onChange={(e) => setText(e.target.value)}
+                                    onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+                                    placeholder="Type a message..."
+                                    className="flex-1 bg-[#F3F4F6] text-gray-800 rounded-full px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-sm"
+                                />
+                                <button
+                                    onClick={handleSend}
+                                    disabled={!text.trim()}
+                                    className="w-12 h-12 bg-[#110028] text-white rounded-full flex items-center justify-center hover:bg-black transition-colors disabled:opacity-50"
+                                >
+                                    <FaPaperPlane className="text-sm" />
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="p-4 bg-gray-50 border-t border-gray-100 text-center text-gray-500 text-sm font-medium">
+                                Job completed. Chat closed.
+                            </div>
+                        )}
+                    </>
+                ) : (
+                    <div className="hidden lg:flex flex-col items-center justify-center h-full text-gray-400">
+                        <BsChatDots className="text-6xl mb-4 opacity-20" />
+                        <p className="font-medium">Select a conversation to start chatting</p>
+                    </div>
+                )}
             </div>
         </div>
     );

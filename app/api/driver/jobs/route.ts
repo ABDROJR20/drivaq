@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
-import Job from '@/models/Job';
-import User from '@/models/User';
+import Route from '@/models/Route';
 
 export async function GET(req: Request) {
     try {
@@ -30,6 +29,11 @@ export async function GET(req: Request) {
 
                 if (driverRecoveryVehicleType) supportedTypes.push(driverRecoveryVehicleType);
                 if (driverVehicleType) supportedTypes.push(driverVehicleType);
+
+                // Fetch Planned Routes for this driver
+                const plannedRoutes = await Route.find({ driverEmail: email }).lean();
+                const routeLocations = plannedRoutes.map((r: any) => (r.fromLocation || "").toLowerCase());
+
 
                 // Initial Query: Valid available jobs or assigned jobs, excluding completed/rejected
                 const candidateJobs = await Job.find({
@@ -84,9 +88,14 @@ export async function GET(req: Request) {
                     // --- 3. Strict Eligibility Rules (For new available jobs) ---
 
                     // Default Location Filter (Only if NO user location/route filter is active)
-                    // Defaults to Driver's Coverage Area
-                    if (!isFilteringLocation && !isFilteringRoute && driverCity) {
-                        if (!jobPickup.includes(driverCity)) return false;
+                    // Defaults to Driver's Coverage Area OR Planned Routes
+                    if (!isFilteringLocation && !isFilteringRoute) {
+                        const matchesCoverage = driverCity && jobPickup.includes(driverCity);
+                        // Check if job pickup matches any planned route 'from' location
+                        const matchesPlannedRoute = routeLocations.some((loc: string) => loc && jobPickup.includes(loc));
+
+                        // If NEITHER matches, hide job
+                        if (!matchesCoverage && !matchesPlannedRoute) return false;
                     }
 
                     // Rule 1: Recovery Vehicle Type Match

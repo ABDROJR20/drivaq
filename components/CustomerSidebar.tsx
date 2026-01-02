@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 import { BsInfoCircle, BsChatDots } from "react-icons/bs";
+import { useUser } from "@/components/UserContext";
 
 interface SidebarProps {
     isOpen?: boolean;
@@ -17,12 +18,15 @@ interface NavItem {
     icon?: string;
     iconComponent?: React.ReactNode;
     children?: NavItem[];
+    badge?: number;
 }
 
 export default function CustomerSidebar({ isOpen, onClose }: SidebarProps) {
     const pathname = usePathname();
     const router = useRouter();
+    const { user } = useUser();
     const [expandedItems, setExpandedItems] = useState<string[]>(["Help"]);
+    const [unreadCount, setUnreadCount] = useState(0);
 
     const toggleExpand = (name: string) => {
         setExpandedItems(prev =>
@@ -41,6 +45,28 @@ export default function CustomerSidebar({ isOpen, onClose }: SidebarProps) {
         }
     };
 
+    // Poll for notifications
+    useEffect(() => {
+        const fetchNotifications = async () => {
+            if (!user || !user.email) return;
+            try {
+                const res = await fetch(`/api/notifications/chat?email=${user.email}&role=customer`);
+                if (res.ok) {
+                    const data = await res.json();
+                    setUnreadCount(data.count || 0);
+                }
+            } catch (error) {
+                console.error("Error fetching notifications:", error);
+            }
+        };
+
+        if (user?.email) {
+            fetchNotifications();
+            const interval = setInterval(fetchNotifications, 10000);
+            return () => clearInterval(interval);
+        }
+    }, [user?.email]);
+
     const navItems: NavItem[] = [
         {
             name: "Dashboard",
@@ -57,7 +83,12 @@ export default function CustomerSidebar({ isOpen, onClose }: SidebarProps) {
             path: "/customer/history",
             icon: "/Assets/subway_refresh-time.png",
         },
-
+        {
+            name: "Chat",
+            path: "/customer/chat",
+            iconComponent: <BsChatDots className="text-xl" />,
+            badge: unreadCount,
+        },
         {
             name: "FAQ",
             path: "/customer/faq",
@@ -213,9 +244,14 @@ export default function CustomerSidebar({ isOpen, onClose }: SidebarProps) {
                                                     </span>
                                                 ) : null}
                                             </div>
-                                            <span className={`text-sm ${isActive(item.path) ? "font-bold" : "font-medium"}`}>
+                                            <span className={`text-sm flex-1 ${isActive(item.path) ? "font-bold" : "font-medium"}`}>
                                                 {item.name}
                                             </span>
+                                            {item.badge && item.badge > 0 ? (
+                                                <span className="bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center">
+                                                    {item.badge}
+                                                </span>
+                                            ) : null}
                                         </div>
                                     </div>
                                 )}
