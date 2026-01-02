@@ -3,16 +3,16 @@
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { FaChevronLeft, FaCheck, FaChevronDown, FaSearch } from "react-icons/fa";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useUser } from "@/components/UserContext";
 import { toast } from "react-hot-toast";
 
 const vehicleTypeOptions = [
-   "Truck",
-   "Sedan",
-   "SUV",
-   " Bike",
-   "Van"
+    "Truck",
+    "Sedan",
+    "SUV",
+    " Bike",
+    "Van"
 ];
 
 const vehicleTypesCarriedOptions = [
@@ -58,12 +58,34 @@ export default function VehiclePage() {
 
     const [isVehicleTypeOpen, setIsVehicleTypeOpen] = useState(false);
     const [vehicleTypeSearch, setVehicleTypeSearch] = useState("");
+    const vehicleTypeRef = useRef<HTMLDivElement>(null);
 
     const [isVehicleTypesCarriedOpen, setIsVehicleTypesCarriedOpen] = useState(false);
     const [vehicleTypesCarriedSearch, setVehicleTypesCarriedSearch] = useState("");
+    const vehicleTypesCarriedRef = useRef<HTMLDivElement>(null);
 
     const [isRecoveryVehicleTypeOpen, setIsRecoveryVehicleTypeOpen] = useState(false);
     const [recoveryVehicleTypeSearch, setRecoveryVehicleTypeSearch] = useState("");
+    const recoveryVehicleTypeRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        function handleClickOutside(event: MouseEvent) {
+            if (isVehicleTypeOpen && vehicleTypeRef.current && !vehicleTypeRef.current.contains(event.target as Node)) {
+                setIsVehicleTypeOpen(false);
+            }
+            if (isVehicleTypesCarriedOpen && vehicleTypesCarriedRef.current && !vehicleTypesCarriedRef.current.contains(event.target as Node)) {
+                setIsVehicleTypesCarriedOpen(false);
+            }
+            if (isRecoveryVehicleTypeOpen && recoveryVehicleTypeRef.current && !recoveryVehicleTypeRef.current.contains(event.target as Node)) {
+                setIsRecoveryVehicleTypeOpen(false);
+            }
+        }
+
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+        };
+    }, [isVehicleTypeOpen, isVehicleTypesCarriedOpen, isRecoveryVehicleTypeOpen]);
 
     const [formData, setFormData] = useState({
         carModel: "",
@@ -285,7 +307,7 @@ export default function VehiclePage() {
                     </div>
 
                     {/* Recovery vehicle type - CUSTOM DROPDOWN */}
-                    <div className="flex flex-col gap-1 relative z-40">
+                    <div className="flex flex-col gap-1 relative z-40" ref={recoveryVehicleTypeRef}>
                         <label className="text-black text-sm font-medium ml-1">Recovery vehicle type</label>
 
                         {/* Trigger */}
@@ -344,7 +366,7 @@ export default function VehiclePage() {
                     </div>
 
                     {/* Vehicle type - CUSTOM DROPDOWN */}
-                    <div className="flex flex-col gap-1 relative z-30">
+                    <div className="flex flex-col gap-1 relative z-30" ref={vehicleTypeRef}>
                         <label className="text-black text-sm font-medium ml-1">Recovery truck type</label>
 
                         {/* Trigger */}
@@ -416,7 +438,7 @@ export default function VehiclePage() {
                     </div>
 
                     {/* Vehicle types you can carry - CUSTOM DROPDOWN */}
-                    <div className="flex flex-col gap-1 relative z-20">
+                    <div className="flex flex-col gap-1 relative z-20" ref={vehicleTypesCarriedRef}>
                         <label className="text-black text-sm font-medium ml-1">Vehicle types you can carry</label>
 
                         {/* Trigger */}
