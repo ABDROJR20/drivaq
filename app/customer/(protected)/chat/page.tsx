@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useUser } from "@/components/UserContext";
 import { FaPaperPlane, FaArrowLeft, FaStar } from "react-icons/fa";
 import { BsChatDots } from "react-icons/bs";
-
+import { io as ClientIO } from "socket.io-client";
 
 export default function CustomerChatPage() {
     const router = useRouter();
@@ -18,8 +18,65 @@ export default function CustomerChatPage() {
     const [text, setText] = useState("");
     const [loading, setLoading] = useState(true);
     const [loadingMessages, setLoadingMessages] = useState(false);
+    const [socket, setSocket] = useState<any>(null);
+
+    const [ratingModalOpen, setRatingModalOpen] = useState(false);
+    const [rating, setRating] = useState(0);
+    const [hoverRating, setHoverRating] = useState(0);
+    const [feedback, setFeedback] = useState("");
+    const [isSubmittingRating, setIsSubmittingRating] = useState(false);
 
     const messagesEndRef = useRef<HTMLDivElement>(null);
+
+    // Initialize Socket
+    useEffect(() => {
+        const initSocket = async () => {
+            await fetch("/api/socket/io");
+            const newSocket = ClientIO({
+                path: "/api/socket/io",
+                addTrailingSlash: false,
+            });
+
+            newSocket.on("connect", () => {
+                console.log("Socket connected:", newSocket.id);
+            });
+
+            setSocket(newSocket);
+        };
+
+        if (user?.email) {
+            initSocket();
+        }
+
+        return () => {
+            if (socket) socket.disconnect();
+        };
+    }, [user?.email]);
+
+    // Listen for incoming messages
+    useEffect(() => {
+        if (!socket) return;
+
+        socket.on("receive_message", (message: any) => {
+            setMessages((prev) => {
+                const exists = prev.some(m => m._id === message._id);
+                if (exists) return prev;
+                return [...prev, message];
+            });
+        });
+
+        return () => {
+            socket.off("receive_message");
+        };
+    }, [socket]);
+
+    // Join Room when Job Selected
+    useEffect(() => {
+        if (socket && selectedJob?._id) {
+            socket.emit("join_room", selectedJob._id);
+            fetchMessages();
+        }
+    }, [selectedJob?._id, socket]);
 
     // Fetch All Conversations (Sorted by Latest Message)
     const fetchConversations = async () => {
@@ -46,8 +103,6 @@ export default function CustomerChatPage() {
     // Fetch Messages for Selected Job
     const fetchMessages = async () => {
         if (!selectedJob || !selectedJob._id) return;
-        // Don't set loading on poll, only initial select
-        // setLoadingMessages(true); 
 
         try {
             const res = await fetch(`/api/chat?jobId=${selectedJob._id}&userEmail=${user?.email}`);
@@ -57,8 +112,6 @@ export default function CustomerChatPage() {
             }
         } catch (error) {
             console.error("Error fetching messages:", error);
-        } finally {
-            setLoadingMessages(false);
         }
     };
 
@@ -67,15 +120,6 @@ export default function CustomerChatPage() {
         fetchConversations();
     }, [user?.email]);
 
-    // Poll for messages when job is selected
-    useEffect(() => {
-        let interval: NodeJS.Timeout;
-        if (selectedJob) {
-            fetchMessages(); // Immediate fetch
-            interval = setInterval(fetchMessages, 3000); // Poll
-        }
-        return () => clearInterval(interval);
-    }, [selectedJob?._id]);
 
     // Auto-scroll
     useEffect(() => {
@@ -97,50 +141,34 @@ export default function CustomerChatPage() {
 
         try {
             // Optimistic update
-            const tempMsg = { ...payload, createdAt: new Date().toISOString() };
+            const tempMsg = { ...payload, createdAt: new Date().toISOString(), _id: "temp-" + Date.now() };
             setMessages(prev => [...prev, tempMsg]);
             setText("");
 
-            await fetch('/api/chat', {
+            const res = await fetch('/api/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
 
-            fetchMessages(); // Sync
+            if (res.ok) {
+                const data = await res.json();
+                const savedMessage = data.data;
+
+                // Emit to updates
+                if (socket) {
+                    socket.emit("send_message", savedMessage, selectedJob._id);
+                }
+
+                // Replace temp message
+                setMessages(prev => prev.map(m => m._id === tempMsg._id ? savedMessage : m));
+            }
         } catch (error) {
             console.error("Failed to send message", error);
         }
     };
 
     const isJobActive = (status: string) => ['ACCEPTED', 'IN_PROGRESS', 'ARRIVED'].includes(status);
-
-    if (loading) {
-        return (
-            <div className="flex flex-col items-center justify-center h-full min-h-[50vh]">
-                <div className="w-12 h-12 border-4 border-[#5D7DF3] border-t-transparent rounded-full animate-spin mb-4"></div>
-                <p className="text-[#110028] font-medium">Loading conversations...</p>
-            </div>
-        );
-    }
-
-    if (conversations.length === 0) {
-        return (
-            <div className="flex flex-col items-center justify-center p-8 bg-white rounded-3xl border border-gray-100 shadow-sm text-center min-h-[400px]">
-                <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center text-3xl mb-4 text-gray-400">
-                    <BsChatDots />
-                </div>
-                <h2 className="text-2xl font-bold text-[#110028] mb-2">No Conversations</h2>
-                <p className="text-gray-500">You don't have any chat history yet. Book a ride to start chatting!</p>
-            </div>
-        );
-    }
-
-    const [ratingModalOpen, setRatingModalOpen] = useState(false);
-    const [rating, setRating] = useState(0);
-    const [hoverRating, setHoverRating] = useState(0);
-    const [feedback, setFeedback] = useState("");
-    const [isSubmittingRating, setIsSubmittingRating] = useState(false);
 
     const submitRating = async () => {
         if (!selectedJob || rating === 0) return;
@@ -178,6 +206,28 @@ export default function CustomerChatPage() {
             setIsSubmittingRating(false);
         }
     };
+
+    if (loading) {
+        return (
+            <div className="flex flex-col items-center justify-center h-full min-h-[50vh]">
+                <div className="w-12 h-12 border-4 border-[#5D7DF3] border-t-transparent rounded-full animate-spin mb-4"></div>
+                <p className="text-[#110028] font-medium">Loading conversations...</p>
+            </div>
+        );
+    }
+
+    if (conversations.length === 0) {
+        return (
+            <div className="flex flex-col items-center justify-center p-8 bg-white rounded-3xl border border-gray-100 shadow-sm text-center min-h-[400px]">
+                <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center text-3xl mb-4 text-gray-400">
+                    <BsChatDots />
+                </div>
+                <h2 className="text-2xl font-bold text-[#110028] mb-2">No Conversations</h2>
+                <p className="text-gray-500">You don't have any chat history yet. Book a ride to start chatting!</p>
+            </div>
+        );
+    }
+
 
     return (
         <div className="flex h-[calc(100vh-120px)] bg-white rounded-3xl border border-[#110028] shadow-sm overflow-hidden relative">
@@ -228,7 +278,7 @@ export default function CustomerChatPage() {
                                 <div>
                                     <h2 className="font-bold text-[#110028] text-lg">{selectedJob.displayName || selectedJob.driverName || "Driver"}</h2>
                                     <p className="text-xs text-gray-500">
-                                        {isJobActive(selectedJob.status) ? 'Active Journey' : 'Journey Completed'} • #{selectedJob._id.slice(-6).toUpperCase()}
+                                        {isJobActive(selectedJob.status) ? 'Active Journey' : 'Journey Completed'}
                                     </p>
                                 </div>
                             </div>

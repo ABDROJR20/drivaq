@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { useUser } from "@/components/UserContext";
 import { FaPaperPlane, FaArrowLeft } from "react-icons/fa";
 import { BsChatDots } from "react-icons/bs";
-
+import { io as ClientIO } from "socket.io-client";
 
 export default function DriverChatPage() {
     const { user } = useUser();
@@ -15,8 +15,63 @@ export default function DriverChatPage() {
     const [messages, setMessages] = useState<any[]>([]);
     const [text, setText] = useState("");
     const [loading, setLoading] = useState(true);
+    const [socket, setSocket] = useState<any>(null);
 
     const messagesEndRef = useRef<HTMLDivElement>(null);
+
+    // Initialize Socket
+    useEffect(() => {
+        const initSocket = async () => {
+            await fetch("/api/socket/io");
+            const newSocket = ClientIO({
+                path: "/api/socket/io",
+                addTrailingSlash: false,
+            });
+
+            newSocket.on("connect", () => {
+                console.log("Socket connected:", newSocket.id);
+            });
+
+            setSocket(newSocket);
+        };
+
+        if (user?.email) {
+            initSocket();
+        }
+
+        return () => {
+            if (socket) socket.disconnect();
+        };
+    }, [user?.email]);
+
+    // Listen for incoming messages
+    useEffect(() => {
+        if (!socket) return;
+
+        socket.on("receive_message", (message: any) => {
+            setMessages((prev) => {
+                // Check if ID exists (real DB ID)
+                const exists = prev.some(m => m._id === message._id);
+                if (exists) return prev;
+                return [...prev, message];
+            });
+        });
+
+        return () => {
+            socket.off("receive_message");
+        };
+    }, [socket]);
+
+
+    // Join Room when Job Selected
+    useEffect(() => {
+        if (socket && selectedJob?._id) {
+            socket.emit("join_room", selectedJob._id);
+            // Also fetch history
+            fetchMessages();
+        }
+    }, [selectedJob?._id, socket]);
+
 
     // Fetch All Conversations (Sorted by Latest Message)
     const fetchConversations = async () => {
@@ -59,16 +114,6 @@ export default function DriverChatPage() {
         fetchConversations();
     }, [user?.email]);
 
-    // Poll for messages when job is selected
-    useEffect(() => {
-        let interval: NodeJS.Timeout;
-        if (selectedJob) {
-            fetchMessages(); // Immediate fetch
-            interval = setInterval(fetchMessages, 3000); // Poll
-        }
-        return () => clearInterval(interval);
-    }, [selectedJob?._id]);
-
     // Auto-scroll
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -89,17 +134,29 @@ export default function DriverChatPage() {
 
         try {
             // Optimistic update
-            const tempMsg = { ...payload, createdAt: new Date().toISOString() };
+            const tempMsg = { ...payload, createdAt: new Date().toISOString(), _id: "temp-" + Date.now() };
             setMessages(prev => [...prev, tempMsg]);
             setText("");
 
-            await fetch('/api/chat', {
+            const res = await fetch('/api/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
 
-            fetchMessages(); // Sync with server
+            if (res.ok) {
+                const data = await res.json();
+                const savedMessage = data.data; // The real message from DB
+
+                // Emit to others via Socket
+                if (socket) {
+                    socket.emit("send_message", savedMessage, selectedJob._id);
+                }
+
+                // Replace temp message with real one
+                setMessages(prev => prev.map(m => m._id === tempMsg._id ? savedMessage : m));
+            }
+
         } catch (error) {
             console.error("Failed to send message", error);
         }
@@ -175,7 +232,7 @@ export default function DriverChatPage() {
                                 <div>
                                     <h2 className="font-bold text-[#110028] text-lg">{selectedJob.displayName || selectedJob.customerName || "Customer"}</h2>
                                     <p className="text-xs text-gray-500">
-                                        {isJobActive(selectedJob.status) ? 'Active Job' : 'Job Completed'} • #{selectedJob._id.slice(-6).toUpperCase()}
+                                        {isJobActive(selectedJob.status) ? 'Active Job' : 'Job Completed'}
                                     </p>
                                 </div>
                             </div>

@@ -9,12 +9,14 @@ interface DriverOnTheWayProps {
     fare: string;
     jobStatus: string;
     recoveryMethod?: string;
+    date?: string;
+    time?: string;
     onChat?: () => void;
     onEdit?: () => void;
     onCancel?: () => void;
 }
 
-export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatus, recoveryMethod, onChat, onCancel, onEdit }: DriverOnTheWayProps) {
+export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatus, recoveryMethod, date, time, onChat, onCancel, onEdit }: DriverOnTheWayProps) {
 
     const isAccepted = jobStatus === 'ACCEPTED' || jobStatus === 'IN_PROGRESS';
     const isCompleted = jobStatus === 'COMPLETED';
@@ -30,6 +32,12 @@ export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatu
         if (isAccepted) return "bg-[#5D7DF3] text-white";
         return "bg-gray-400 text-white";
     };
+
+    // Format date specifically if it's an ISO string, otherwise just show it
+    const formattedDate = date ? (date.includes('T') ? new Date(date).toLocaleDateString() : date) : new Date().toLocaleDateString();
+
+    // Use provided time or current formatted time
+    const displayTime = time || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
     return (
         <div className="w-full">
@@ -67,7 +75,7 @@ export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatu
                     )}
                     <div className="flex items-center gap-2 text-gray-500 text-sm">
                         <FaCalendarAlt className="text-gray-400" />
-                        <span>{new Date().toLocaleDateString()} {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                        <span>{formattedDate} {displayTime}</span>
                     </div>
                     <div className="flex items-center gap-2">
                         <div className="flex gap-1">

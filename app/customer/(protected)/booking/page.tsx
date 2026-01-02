@@ -58,6 +58,7 @@ function BookingContent() {
         { value: "suv", label: "SUV" },
         { value: "van", label: "Van" },
         { value: "bike", label: "Bike" },
+        { value: "truck", label: "Truck" },
     ];
 
     const vehicleColors = [
@@ -395,6 +396,8 @@ function BookingContent() {
                                 fare={job.price}
                                 jobStatus={job.status}
                                 recoveryMethod={job.recoveryMethod}
+                                date={job.date}
+                                time={job.time}
                                 onChat={() => router.push('/customer/chat')}
                                 onEdit={() => {
                                     setEditingJobId(job._id);

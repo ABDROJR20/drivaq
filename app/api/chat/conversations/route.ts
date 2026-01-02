@@ -62,10 +62,18 @@ export async function GET(req: Request) {
             };
         }));
 
-        // 3. Sort by lastMessageAt descending
-        enrichedJobs.sort((a, b) => new Date(b.lastMessageAt).getTime() - new Date(a.lastMessageAt).getTime());
+        // 3. Filter out irrelevant conversations
+        // Show if: Job is Active OR Job has messages
+        const relevantJobs = enrichedJobs.filter(job => {
+            const isActive = ['ACCEPTED', 'IN_PROGRESS', 'ARRIVED'].includes(job.status);
+            const hasMessages = !!job.lastMessageText;
+            return isActive || hasMessages;
+        });
 
-        return NextResponse.json({ jobs: enrichedJobs }, { status: 200 });
+        // 4. Sort by lastMessageAt descending
+        relevantJobs.sort((a, b) => new Date(b.lastMessageAt).getTime() - new Date(a.lastMessageAt).getTime());
+
+        return NextResponse.json({ jobs: relevantJobs }, { status: 200 });
 
     } catch (error) {
         console.error('Error fetching conversations:', error);
