@@ -79,12 +79,12 @@ function BookingContent() {
 
 
     useEffect(() => {
-        const stepParam = searchParams.get('step');
+        const stepParam = searchParams?.get('step');
         if (stepParam && parseInt(stepParam) === 3) {
-            const pickup = searchParams.get('pickup') || "";
-            const dropoff = searchParams.get('dropoff') || "";
-            const date = searchParams.get('date') || "";
-            const time = searchParams.get('time') || "";
+            const pickup = searchParams?.get('pickup') || "";
+            const dropoff = searchParams?.get('dropoff') || "";
+            const date = searchParams?.get('date') || "";
+            const time = searchParams?.get('time') || "";
 
             setFormData(prev => ({
                 ...prev,
