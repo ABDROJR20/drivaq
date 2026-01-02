@@ -7,7 +7,7 @@ import { Suspense, useState, useRef, useEffect } from "react";
 
 function OTPContent() {
     const searchParams = useSearchParams();
-    const phone = searchParams.get("phone") || "+44 456789";
+    const phone = searchParams?.get("phone") || "+44 456789";
 
 
     const [otp, setOtp] = useState(["", "", "", "", "", ""]);
