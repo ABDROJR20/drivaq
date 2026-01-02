@@ -8,7 +8,7 @@ import { toast } from "react-hot-toast";
 function OTPContent() {
     const searchParams = useSearchParams();
     const router = useRouter();
-    const email = searchParams.get("email") || "";
+    const email = searchParams?.get("email") || "";
 
     const [otp, setOtp] = useState(["", "", "", "", "", ""]);
     const inputRefs = useRef<(HTMLInputElement | null)[]>([]);

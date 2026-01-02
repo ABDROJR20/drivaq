@@ -9,7 +9,7 @@ import { toast } from "react-hot-toast";
 function OTPContent() {
     const searchParams = useSearchParams();
     const router = useRouter();
-    const email = searchParams.get("email") || "";
+    const email = searchParams?.get("email") || "";
     // const phone = searchParams.get("phone") || "+44 456789";
 
 

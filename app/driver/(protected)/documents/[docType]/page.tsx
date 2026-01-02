@@ -28,7 +28,7 @@ const DOC_TYPES: Record<string, { title: string; subtitle: string }> = {
 export default function DocumentUploadPage() {
     const params = useParams();
     const router = useRouter();
-    const docType = params.docType as string;
+    const docType = params?.docType as string;
     const docInfo = DOC_TYPES[docType];
 
     const { user } = useUser();

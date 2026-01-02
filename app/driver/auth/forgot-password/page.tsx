@@ -10,8 +10,8 @@ import { FiEye, FiEyeOff } from "react-icons/fi";
 function ForgotPasswordContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const email = searchParams.get("email") || "";
-    const otp = searchParams.get("otp") || "";
+    const email = searchParams?.get("email") || "";
+    const otp = searchParams?.get("otp") || "";
 
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
