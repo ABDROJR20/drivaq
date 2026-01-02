@@ -21,18 +21,29 @@ export default function DriverChatPage() {
 
     // Initialize Socket
     useEffect(() => {
+        let socketInstance: any = null;
+
         const initSocket = async () => {
-            await fetch("/api/socket/io");
-            const newSocket = ClientIO({
-                path: "/api/socket/io",
-                addTrailingSlash: false,
-            });
+            try {
+                await fetch("/api/socket/io");
 
-            newSocket.on("connect", () => {
-                console.log("Socket connected:", newSocket.id);
-            });
+                socketInstance = ClientIO({
+                    path: "/api/socket/io",
+                    addTrailingSlash: false,
+                });
 
-            setSocket(newSocket);
+                socketInstance.on("connect", () => {
+                    console.log("Socket connected:", socketInstance.id);
+                });
+
+                socketInstance.on("connect_error", (err: any) => {
+                    console.error("Socket connect error:", err);
+                });
+
+                setSocket(socketInstance);
+            } catch (error) {
+                console.error("Failed to initialize socket:", error);
+            }
         };
 
         if (user?.email) {
@@ -40,7 +51,7 @@ export default function DriverChatPage() {
         }
 
         return () => {
-            if (socket) socket.disconnect();
+            if (socketInstance) socketInstance.disconnect();
         };
     }, [user?.email]);
 
