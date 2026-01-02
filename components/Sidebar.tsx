@@ -150,9 +150,9 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                     />
                 </div>
 
-                <div className="relative z-10 flex flex-col h-full p-6 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none']">
+                <div className="relative z-10 flex flex-col h-full p-6">
 
-                    <div className="relative w-full h-10 mb-6 mx-auto">
+                    <div className="relative w-full h-10 mb-6 mx-auto shrink-0">
                         <Image
                             src="/Assets/Drivaq_Logo-White 1.png"
                             alt="Drivaq"
@@ -161,128 +161,130 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                         />
                     </div>
 
-                    <nav className="flex-1 space-y-2">
-                        {navItems.map((item) => (
-                            <div key={item.name}>
-                                {item.children ? (
-                                    // Collapsible Item
-                                    <div className="space-y-2">
-                                        <div
-                                            onClick={() => {
-                                                toggleExpand(item.name);
-                                                handleNavigation(item.path);
-                                            }}
-                                            className={`flex items-center justify-between px-4 py-3 rounded-xl cursor-pointer transition-colors ${item.path && isActive(item.path)
-                                                ? "bg-[#EBEFFF] text-[#110028]"
-                                                : "text-white/70 hover:text-white hover:bg-white/10"
-                                                }`}
-                                        >
-                                            <div className="flex items-center gap-3">
-                                                <div className="relative w-5 h-5 flex items-center justify-center">
+                    <div className="flex-1 overflow-y-auto custom-scrollbar min-h-0 flex flex-col">
+                        <nav className="space-y-2">
+                            {navItems.map((item) => (
+                                <div key={item.name}>
+                                    {item.children ? (
+                                        // Collapsible Item
+                                        <div className="space-y-2">
+                                            <div
+                                                onClick={() => {
+                                                    toggleExpand(item.name);
+                                                    handleNavigation(item.path);
+                                                }}
+                                                className={`flex items-center justify-between px-4 py-3 rounded-xl cursor-pointer transition-colors ${item.path && isActive(item.path)
+                                                    ? "bg-[#EBEFFF] text-[#110028]"
+                                                    : "text-white/70 hover:text-white hover:bg-white/10"
+                                                    }`}
+                                            >
+                                                <div className="flex items-center gap-3">
+                                                    <div className="relative w-5 h-5 flex items-center justify-center">
+                                                        {item.icon ? (
+                                                            <Image
+                                                                src={item.icon}
+                                                                alt={item.name}
+                                                                fill
+                                                                className={`object-contain ${item.path && isActive(item.path) ? "brightness-0" : "brightness-0 invert"}`}
+                                                            />
+                                                        ) : item.iconComponent ? (
+                                                            <span className={item.path && isActive(item.path) ? "text-[#110028]" : "text-white"}>
+                                                                {item.iconComponent}
+                                                            </span>
+                                                        ) : null}
+                                                    </div>
+                                                    <span className="font-bold text-sm">
+                                                        {item.name}
+                                                    </span>
+                                                </div>
+                                                {expandedItems.includes(item.name) ? <FaChevronUp className="text-xs" /> : <FaChevronDown className="text-xs" />}
+                                            </div>
+
+                                            {/* Dropdown Content */}
+                                            {expandedItems.includes(item.name) && (
+                                                <div className="pl-4 pr-1 space-y-3 pt-2 pb-4">
+                                                    {item.children.map((child, idx) => (
+                                                        <div key={idx}>
+                                                            <div onClick={() => handleNavigation(child.path)}>
+                                                                <div className={`flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer transition-colors ${isActive(child.path)
+                                                                    ? "bg-[#5D7DF3] text-white font-bold shadow-sm"
+                                                                    : "text-white/70 hover:text-white hover:bg-white/10 font-medium"
+                                                                    }`}>
+                                                                    {child.icon ? (
+                                                                        <div className="relative w-5 h-5">
+                                                                            <Image
+                                                                                src={child.icon}
+                                                                                alt=""
+                                                                                fill
+                                                                                className={`object-contain ${isActive(child.path) ? "brightness-0 invert" : "brightness-0 invert"}`}
+                                                                            />
+                                                                        </div>
+                                                                    ) : (
+                                                                        <div className="w-5" /> // spacer
+                                                                    )}
+                                                                    <span className="text-sm">{child.name}</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+                                    ) : (
+                                        // Regular Item
+                                        <div onClick={() => handleNavigation(item.path)}>
+                                            <div
+                                                className={`flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer transition-colors ${isActive(item.path)
+                                                    ? "bg-white text-[#110028] shadow-lg text-black"
+                                                    : "text-white/70 hover:text-white hover:bg-white/10"
+                                                    }`}
+                                            >
+                                                <div className="flex items-center justify-center min-w-[20px] w-5 h-5">
                                                     {item.icon ? (
                                                         <Image
                                                             src={item.icon}
                                                             alt={item.name}
-                                                            fill
-                                                            className={`object-contain ${item.path && isActive(item.path) ? "brightness-0" : "brightness-0 invert"}`}
+                                                            width={20}
+                                                            height={20}
+                                                            className={`object-contain ${isActive(item.path) ? "brightness-0" : "brightness-0 invert"}`}
                                                         />
                                                     ) : item.iconComponent ? (
-                                                        <span className={item.path && isActive(item.path) ? "text-[#110028]" : "text-white"}>
+                                                        <span className={`block w-5 text-center ${isActive(item.path) ? "text-[#110028]" : "text-white"}`}>
                                                             {item.iconComponent}
                                                         </span>
                                                     ) : null}
                                                 </div>
-                                                <span className="font-bold text-sm">
+                                                <span className={`text-sm flex-1 ${isActive(item.path) ? "font-bold" : "font-medium"}`}>
                                                     {item.name}
                                                 </span>
-                                            </div>
-                                            {expandedItems.includes(item.name) ? <FaChevronUp className="text-xs" /> : <FaChevronDown className="text-xs" />}
-                                        </div>
-
-                                        {/* Dropdown Content */}
-                                        {expandedItems.includes(item.name) && (
-                                            <div className="pl-4 pr-1 space-y-3 pt-2 pb-4">
-                                                {item.children.map((child, idx) => (
-                                                    <div key={idx}>
-                                                        <div onClick={() => handleNavigation(child.path)}>
-                                                            <div className={`flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer transition-colors ${isActive(child.path)
-                                                                ? "bg-[#5D7DF3] text-white font-bold shadow-sm"
-                                                                : "text-white/70 hover:text-white hover:bg-white/10 font-medium"
-                                                                }`}>
-                                                                {child.icon ? (
-                                                                    <div className="relative w-5 h-5">
-                                                                        <Image
-                                                                            src={child.icon}
-                                                                            alt=""
-                                                                            fill
-                                                                            className={`object-contain ${isActive(child.path) ? "brightness-0 invert" : "brightness-0 invert"}`}
-                                                                        />
-                                                                    </div>
-                                                                ) : (
-                                                                    <div className="w-5" /> // spacer
-                                                                )}
-                                                                <span className="text-sm">{child.name}</span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        )}
-                                    </div>
-                                ) : (
-                                    // Regular Item
-                                    <div onClick={() => handleNavigation(item.path)}>
-                                        <div
-                                            className={`flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer transition-colors ${isActive(item.path)
-                                                ? "bg-white text-[#110028] shadow-lg text-black"
-                                                : "text-white/70 hover:text-white hover:bg-white/10"
-                                                }`}
-                                        >
-                                            <div className="flex items-center justify-center min-w-[20px] w-5 h-5">
-                                                {item.icon ? (
-                                                    <Image
-                                                        src={item.icon}
-                                                        alt={item.name}
-                                                        width={20}
-                                                        height={20}
-                                                        className={`object-contain ${isActive(item.path) ? "brightness-0" : "brightness-0 invert"}`}
-                                                    />
-                                                ) : item.iconComponent ? (
-                                                    <span className={`block w-5 text-center ${isActive(item.path) ? "text-[#110028]" : "text-white"}`}>
-                                                        {item.iconComponent}
+                                                {item.badge && item.badge > 0 ? (
+                                                    <span className="bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center">
+                                                        {item.badge}
                                                     </span>
                                                 ) : null}
                                             </div>
-                                            <span className={`text-sm flex-1 ${isActive(item.path) ? "font-bold" : "font-medium"}`}>
-                                                {item.name}
-                                            </span>
-                                            {item.badge && item.badge > 0 ? (
-                                                <span className="bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center">
-                                                    {item.badge}
-                                                </span>
-                                            ) : null}
                                         </div>
-                                    </div>
-                                )}
-                            </div>
-                        ))}
-                    </nav>
+                                    )}
+                                </div>
+                            ))}
+                        </nav>
 
-                    <div className="mt-auto pt-6 border-t border-white/10">
-                        <button
-                            onClick={() => window.location.href = '/driver/auth/login'}
-                            className="flex items-center gap-3 px-4 py-2 text-white/70 hover:text-white transition-colors w-full cursor-pointer"
-                        >
-                            <div className="relative w-5 h-5">
-                                <Image
-                                    src="/Assets/logout.png"
-                                    alt="Logout"
-                                    fill
-                                    className="object-contain"
-                                />
-                            </div>
-                            <span className="font-medium">Logout</span>
-                        </button>
+                        <div className="mt-auto pt-6 border-t border-white/10 shrink-0">
+                            <button
+                                onClick={() => window.location.href = '/driver/auth/login'}
+                                className="flex items-center gap-3 px-4 py-2 text-white/70 hover:text-white transition-colors w-full cursor-pointer"
+                            >
+                                <div className="relative w-5 h-5">
+                                    <Image
+                                        src="/Assets/logout.png"
+                                        alt="Logout"
+                                        fill
+                                        className="object-contain"
+                                    />
+                                </div>
+                                <span className="font-medium">Logout</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>

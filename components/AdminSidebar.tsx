@@ -67,9 +67,9 @@ export default function AdminSidebar({ isOpen, onClose }: SidebarProps) {
                 </div>
 
 
-                <div className="relative z-10 flex flex-col h-full p-6 overflow-y-auto custom-scrollbar">
+                <div className="relative z-10 flex flex-col h-full p-6">
 
-                    <div className="relative w-40 h-12 mb-12 mx-4">
+                    <div className="relative w-40 h-12 mb-12 mx-auto shrink-0">
                         <Image
                             src="/Assets/Drivaq_Logo-White 1.png"
                             alt="Drivaq"
@@ -78,49 +78,50 @@ export default function AdminSidebar({ isOpen, onClose }: SidebarProps) {
                         />
                     </div>
 
-
-                    <nav className="flex-1 space-y-2">
-                        {menuItems.map((item) => (
-                            <div key={item.path} onClick={() => handleNavigation(item.path)}>
-                                <div
-                                    className={`flex items-center gap-4 px-4 py-4 rounded-xl cursor-pointer transition-all group ${isActive(item.path)
-                                        ? "bg-white text-[#110028] shadow-lg"
-                                        : "text-white/80 hover:text-white hover:bg-white/10"
-                                        }`}
-                                >
-                                    <div className="relative w-6 h-6 flex-shrink-0">
-                                        <Image
-                                            src={item.icon}
-                                            alt={item.name}
-                                            fill
-                                            className={`object-contain transition-all opacity-100 ${isActive(item.path) ? "brightness-0" : "brightness-0 invert"}`}
-                                            unoptimized
-                                        />
+                    <div className="flex-1 overflow-y-auto custom-scrollbar min-h-0 flex flex-col">
+                        <nav className="space-y-2">
+                            {menuItems.map((item) => (
+                                <div key={item.path} onClick={() => handleNavigation(item.path)}>
+                                    <div
+                                        className={`flex items-center gap-4 px-4 py-4 rounded-xl cursor-pointer transition-all group ${isActive(item.path)
+                                            ? "bg-white text-[#110028] shadow-lg"
+                                            : "text-white/80 hover:text-white hover:bg-white/10"
+                                            }`}
+                                    >
+                                        <div className="relative w-6 h-6 flex-shrink-0">
+                                            <Image
+                                                src={item.icon}
+                                                alt={item.name}
+                                                fill
+                                                className={`object-contain transition-all opacity-100 ${isActive(item.path) ? "brightness-0" : "brightness-0 invert"}`}
+                                                unoptimized
+                                            />
+                                        </div>
+                                        <span className={`text-[15px] whitespace-nowrap ${isActive(item.path) ? "font-bold" : "font-medium"}`}>
+                                            {item.name}
+                                        </span>
                                     </div>
-                                    <span className={`text-[15px] whitespace-nowrap ${isActive(item.path) ? "font-bold" : "font-medium"}`}>
-                                        {item.name}
-                                    </span>
                                 </div>
-                            </div>
-                        ))}
-                    </nav>
+                            ))}
+                        </nav>
 
 
-                    <div className="mt-auto pt-6 border-t border-white/10 mx-4">
-                        <button
-                            onClick={() => window.location.href = '/admin/auth/login'}
-                            className="flex items-center gap-4 text-white/80 hover:text-white transition-colors w-full group cursor-pointer"
-                        >
-                            <div className="relative w-6 h-6">
-                                <Image
-                                    src="/Assets/logout.png"
-                                    alt="Logout"
-                                    fill
-                                    className="object-contain brightness-0 invert-[1]"
-                                />
-                            </div>
-                            <span className="font-medium text-[15px]">Logout</span>
-                        </button>
+                        <div className="mt-auto pt-6 border-t border-white/10 mx-4 shrink-0">
+                            <button
+                                onClick={() => window.location.href = '/admin/auth/login'}
+                                className="flex items-center gap-4 text-white/80 hover:text-white transition-colors w-full group cursor-pointer"
+                            >
+                                <div className="relative w-6 h-6">
+                                    <Image
+                                        src="/Assets/logout.png"
+                                        alt="Logout"
+                                        fill
+                                        className="object-contain brightness-0 invert-[1]"
+                                    />
+                                </div>
+                                <span className="font-medium text-[15px]">Logout</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
