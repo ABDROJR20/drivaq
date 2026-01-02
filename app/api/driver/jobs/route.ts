@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Route from '@/models/Route';
+import Job from '@/models/Job';
+import User from '@/models/User';
 
 export async function GET(req: Request) {
     try {
