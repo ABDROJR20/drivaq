@@ -32,10 +32,7 @@ export default function LoginPage() {
             const data = await res.json();
 
             if (!res.ok) {
-                const errorMessage = data.error || 'Login failed';
-                setError(errorMessage);
-                toast.error(errorMessage);
-                return;
+                throw new Error(data.error || 'Login failed');
             }
 
             toast.success('Login successful!');
@@ -54,8 +51,9 @@ export default function LoginPage() {
 
             // Redirect to admin dashboard
             router.push('/admin/dashboard');
-        } catch (err) {
-            const errorMessage = 'Something went wrong. Please try again.';
+        } catch (err: any) {
+            console.error("Login error:", err);
+            const errorMessage = err.message || 'Something went wrong. Please try again.';
             setError(errorMessage);
             toast.error(errorMessage);
         } finally {
@@ -94,7 +92,7 @@ export default function LoginPage() {
                                 id="email"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                className="w-full px-0 py-3 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white placeholder-transparent outline-none transition-all"
+                                className="w-full px-0 py-3 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white placeholder-transparent outline-none transition-all dark-autofill"
                                 placeholder="Enter your email"
                                 required
                             />
@@ -108,7 +106,7 @@ export default function LoginPage() {
                                     id="password"
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
-                                    className="w-full px-0 py-3 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white placeholder-transparent outline-none transition-all pr-10"
+                                    className="w-full px-0 py-3 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white placeholder-transparent outline-none transition-all pr-10 dark-autofill"
                                     placeholder="Enter your password"
                                     required
                                 />

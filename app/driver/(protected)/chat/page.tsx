@@ -273,7 +273,7 @@ export default function DriverChatPage() {
                                             }`}>
                                             <p>{msg.text}</p>
                                             <span className={`text-[10px] block mt-1 text-right ${isMe ? 'text-blue-100' : 'text-gray-400'}`}>
-                                                {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                                {new Date(msg.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true })}
                                             </span>
                                         </div>
                                     </div>

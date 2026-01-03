@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
 import { FiEye, FiEyeOff } from "react-icons/fi";
@@ -25,7 +25,21 @@ export default function SignUp() {
   const [registrationType, setRegistrationType] = useState("driver");
   const [country, setCountry] = useState(countries[0]);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const [phoneNumber, setPhoneNumber] = useState("");
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
   const [formData, setFormData] = useState({
     name: "",
     lastName: "",
@@ -47,6 +61,12 @@ export default function SignUp() {
 
     if (!name || !lastName || !email || !phoneNumber || !password || !confirmPassword || !registrationType) {
       toast.error("Please fill in all fields");
+      return;
+    }
+
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    if (!emailRegex.test(email)) {
+      toast.error("Please enter a valid email address");
       return;
     }
 
@@ -152,7 +172,7 @@ export default function SignUp() {
               <div className="flex items-center border-b-2 border-blue-600/50 focus-within:border-blue-500 transition-all pb-0.5">
 
 
-                <div className="relative">
+                <div className="relative" ref={dropdownRef}>
                   <button
                     type="button"
                     onClick={() => setIsDropdownOpen(!isDropdownOpen)}

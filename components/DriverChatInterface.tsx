@@ -119,7 +119,7 @@ export default function DriverChatInterface({ onClose, job, currentUserEmail }: 
                                 }`}>
                                 <p>{msg.text}</p>
                                 <p className={`text-[10px] mt-1 text-right ${isMe ? 'text-blue-100' : 'text-gray-400'}`}>
-                                    {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                    {new Date(msg.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true })}
                                 </p>
                             </div>
                         </div>

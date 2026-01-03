@@ -30,13 +30,11 @@ export default function LoginPage() {
             const data = await res.json();
 
             if (!res.ok) {
-                toast.error(data.error || 'Login failed');
-                return;
+                throw new Error(data.error || 'Login failed');
             }
 
             if (data.user.role !== 'driver') {
-                toast.error("Unauthorized access. Driver account required.");
-                return;
+                throw new Error("Unauthorized access. Driver account required.");
             }
 
             // Update user context with login data
@@ -53,8 +51,9 @@ export default function LoginPage() {
 
             toast.success('Login successful!');
             router.push('/driver/dashboard');
-        } catch (err) {
-            toast.error('Something went wrong. Please try again.');
+        } catch (err: any) {
+            console.error("Login error:", err);
+            toast.error(err.message || 'Something went wrong. Please try again.');
         } finally {
             setLoading(false);
         }
@@ -91,7 +90,7 @@ export default function LoginPage() {
                                 id="email"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                className="w-full px-0 py-3 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white placeholder-transparent outline-none transition-all"
+                                className="w-full px-0 py-3 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white placeholder-transparent outline-none transition-all dark-autofill"
                                 placeholder="Enter your email"
                                 required
                             />
@@ -105,7 +104,7 @@ export default function LoginPage() {
                                     id="password"
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
-                                    className="w-full px-0 py-3 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white placeholder-transparent outline-none transition-all pr-10"
+                                    className="w-full px-0 py-3 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white placeholder-transparent outline-none transition-all pr-10 dark-autofill"
                                     placeholder="Enter your password"
                                     required
                                 />
