@@ -1,11 +1,13 @@
 "use client";
 
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import {
     FaStar,
     FaRegClock,
-    FaMapMarkerAlt
+    FaMapMarkerAlt,
+    FaExclamationTriangle
 } from "react-icons/fa";
 import { useStatus } from "@/components/StatusContext";
 import { useUser } from "@/components/UserContext";
@@ -13,6 +15,7 @@ import { useDriverSearch } from "@/components/DriverSearchContext";
 
 export default function DriverDashboard() {
     const { user } = useUser();
+    const router = useRouter();
     const { isOnline } = useStatus();
     const { searchTerm } = useDriverSearch();
     const [activeTab, setActiveTab] = useState("dashboard");
@@ -102,6 +105,33 @@ export default function DriverDashboard() {
 
     return (
         <>
+            {/* Onboarding Banner for New/Unverified Drivers */}
+            {(user?.status === 'pending' || !user?.isVerified) && (
+                <div className="bg-[#110028] rounded-2xl p-6 md:p-8 mb-8 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl relative overflow-hidden">
+                    {/* Background Pattern */}
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
+
+                    <div className="flex-1 relative z-10">
+                        <div className="flex items-center gap-3 mb-2">
+                            <div className="w-10 h-10 rounded-full bg-yellow-400 flex items-center justify-center text-[#110028]">
+                                <FaExclamationTriangle className="text-xl" />
+                            </div>
+                            <h2 className="text-xl md:text-2xl font-bold">Complete Your Profile</h2>
+                        </div>
+                        <p className="text-white/80 max-w-xl">
+                            Welcome to Drivaq! To start accepting jobs and earning money, you need to verify your account by uploading the required documents.
+                        </p>
+                    </div>
+
+                    <button
+                        onClick={() => router.push('/driver/documents')}
+                        className="relative z-10 bg-white text-[#110028] px-8 py-3 rounded-xl font-bold hover:bg-gray-100 transition-colors shadow-lg whitespace-nowrap"
+                    >
+                        Upload Documents
+                    </button>
+                </div>
+            )}
+
             <h1 className="text-3xl font-bold text-[#110028] mb-8">Dashboard</h1>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
