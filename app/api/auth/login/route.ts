@@ -5,7 +5,7 @@ import bcrypt from 'bcryptjs';
 
 export async function POST(req: Request) {
     try {
-        const { email, password } = await req.json();
+        const { email, password, requiredRole } = await req.json();
 
         if (!email || !password) {
             return NextResponse.json({ error: 'Email and password are required' }, { status: 400 });
@@ -17,6 +17,14 @@ export async function POST(req: Request) {
 
         if (!user) {
             return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 });
+        }
+
+        // Check for specific role requirement (e.g. Admin Panel login)
+        if (requiredRole && user.role !== requiredRole) {
+            return NextResponse.json(
+                { error: 'Access denied. Authorized personnel only.' },
+                { status: 403 }
+            );
         }
 
         if (user.role !== 'admin' && user.role !== 'customer' && user.role !== 'driver') {
@@ -47,7 +55,7 @@ export async function POST(req: Request) {
             }
         }, { status: 200 });
 
-    } catch (error) {
+    } catch (error: any) {
         console.error('Login error:', error);
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
     }

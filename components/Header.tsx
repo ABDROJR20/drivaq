@@ -47,7 +47,7 @@ export default function Header({
 
     const isStatusToggleVisible = showStatusToggle && !pathname?.startsWith('/admin') && !pathname?.startsWith('/customer');
 
-    const extraHiddenRoutes = ['/driver/profile', '/driver/vehicle', '/driver/documents'];
+    const extraHiddenRoutes = ['/driver/profile', '/driver/vehicle', '/driver/documents', '/admin/dashboard'];
     const shouldHideSearch = !showSearch || extraHiddenRoutes.includes(pathname || '');
 
     return (

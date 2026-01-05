@@ -157,6 +157,11 @@ export default function JobSearch() {
         setActiveFilter(null);
     };
 
+    // Reset filters when the component mounts ensuring fresh state on navigation
+    useEffect(() => {
+        clearAllFilters();
+    }, []);
+
     const isAllJobsActive = !minPrice && !maxPrice && !locationSearch && !routeSearch;
 
     return (
@@ -228,7 +233,8 @@ export default function JobSearch() {
                                                         placeholder="Min"
                                                         className="w-full h-full bg-transparent outline-none text-sm text-center font-bold text-[#110028]"
                                                         value={tempMin}
-                                                        onChange={(e) => setTempMin(e.target.value)}
+                                                        min={0}
+                                                        onChange={(e) => { const val = e.target.value; if (val === '' || parseFloat(val) >= 0) setTempMin(val); }}
                                                     />
                                                 </div>
                                                 <span className="text-sm font-bold text-[#110028]">Dollar</span>
@@ -240,7 +246,8 @@ export default function JobSearch() {
                                                         placeholder="Max"
                                                         className="w-full h-full bg-transparent outline-none text-sm text-center font-bold text-[#110028]"
                                                         value={tempMax}
-                                                        onChange={(e) => setTempMax(e.target.value)}
+                                                        min={0}
+                                                        onChange={(e) => { const val = e.target.value; if (val === '' || parseFloat(val) >= 0) setTempMax(val); }}
                                                     />
                                                 </div>
                                                 <span className="text-sm font-bold text-[#110028]">Dollar</span>

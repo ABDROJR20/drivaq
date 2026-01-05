@@ -66,7 +66,7 @@ export default function AdminDashboard() {
 
         const maxVal = Math.max(...data.map(d => d.value), 10);
         const paddingX = 200;
-        const drawingWidth = width - 400; 
+        const drawingWidth = width - 400;
         const stepX = data.length > 1 ? drawingWidth / (data.length - 1) : 0;
         const points = data.map((d, i) => {
             const x = 200 + (i * stepX);
@@ -94,6 +94,9 @@ export default function AdminDashboard() {
         lineHeight: '100%',
         letterSpacing: '0.9px',
     };
+
+    const maxDataVal = driverChartData.length > 0 ? Math.max(...driverChartData.map(d => d.value)) : 0;
+    const maxVal = Math.max(maxDataVal, 10);
 
     return (
         <div className="space-y-8">
@@ -160,20 +163,21 @@ export default function AdminDashboard() {
                                     </defs>
 
                                     {/* Grid Lines */}
-                                    <line x1="40" y1="250" x2="1160" y2="250" stroke="#CBD5E1" strokeWidth="1.2" /> {/* 0.5 */}
-                                    <line x1="40" y1="190" x2="1160" y2="190" stroke="#CBD5E1" strokeWidth="1.2" /> {/* 0.6 */}
-                                    <line x1="40" y1="130" x2="1160" y2="130" stroke="#CBD5E1" strokeWidth="1.2" /> {/* 0.7 */}
-                                    <line x1="40" y1="70" x2="1160" y2="70" stroke="#CBD5E1" strokeWidth="1.2" />  {/* 0.8 */}
-                                    <line x1="40" y1="10" x2="1160" y2="10" stroke="#CBD5E1" strokeWidth="1.2" />  {/* 0.9 */}
-                                    <line x1="40" y1="-50" x2="1160" y2="-50" stroke="#CBD5E1" strokeWidth="1.2" /> {/* 1.0 */}
-
-                                    {/* Y-Axis Labels */}
-                                    <text x="30" y="255" textAnchor="end" style={labelStyle} className="fill-[#110028]">0.5</text>
-                                    <text x="30" y="195" textAnchor="end" style={labelStyle} className="fill-[#110028]">0.6</text>
-                                    <text x="30" y="135" textAnchor="end" style={labelStyle} className="fill-[#110028]">0.7</text>
-                                    <text x="30" y="75" textAnchor="end" style={labelStyle} className="fill-[#110028]">0.8</text>
-                                    <text x="30" y="15" textAnchor="end" style={labelStyle} className="fill-[#110028]">0.9</text>
-                                    <text x="30" y="-45" textAnchor="end" style={labelStyle} className="fill-[#110028]">1</text>
+                                    {/* Dynamic Grid Lines and Labels */}
+                                    {[0, 1, 2, 3, 4, 5].map((i) => {
+                                        const value = Math.round((maxVal / 5) * i);
+                                        const y = 250 - (i / 5) * 245;
+                                        return (
+                                            <g key={i}>
+                                                {/* Grid Line */}
+                                                <line x1="40" y1={y} x2="1160" y2={y} stroke="#CBD5E1" strokeWidth="1.2" />
+                                                {/* Y-Axis Label */}
+                                                <text x="30" y={y + 5} textAnchor="end" style={labelStyle} className="fill-[#110028]">
+                                                    {value}
+                                                </text>
+                                            </g>
+                                        );
+                                    })}
 
                                     {/* Tooltip */}
                                     {hoveredPoint && (

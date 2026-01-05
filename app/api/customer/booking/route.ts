@@ -44,16 +44,18 @@ export async function POST(req: Request) {
         const newJobDoc = {
             title: `Recovery: ${vehicleType || "Vehicle"} - ${recoveryReason || "General"}`,
             company: customerName || "Customer Booking",
-            distance: "10 miles", // Mock
-            time: "20 mins",      // Mock
+            distance: `${(Math.random() * 20 + 2).toFixed(1)} miles`, // Simulated calculated distance
+            // time: "20 mins",      // REMOVED hardcoded overwrite so scheduled time is used
+            time: time || "ASAP",    // Use scheduled time
             rating: "N/A",        // Mock
             pickup: pickup || "Unknown Location",
             dropoff: dropoff || "Unknown Location",
+            date: date,           // Added date
             price: price || "85.00",
             applicants: 0,
-            vehicleType: vehicleType || "sedan", // Added
-            vehicleColor: vehicleColor || "unknown", // Added
-            vehicleRegistration: vehicleRegistration || "unknown", // Added
+            vehicleType: vehicleType || "sedan",
+            vehicleColor: vehicleColor || "unknown",
+            vehicleRegistration: vehicleRegistration || "unknown",
             recoveryMethod: recoveryMethod || "Winching",
             status: 'AVAILABLE',
             customerName: customerName || "Unknown Customer",

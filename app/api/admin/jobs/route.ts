@@ -13,16 +13,18 @@ export async function GET(req: Request) {
         // Enrich jobs with driver names
         const enrichedJobs = await Promise.all(allJobs.map(async (job: any) => {
             if (job.driverEmail) {
-                const driver = await User.findOne({ email: job.driverEmail, role: 'driver' }).select('name').lean();
+                const driver = await User.findOne({ email: job.driverEmail, role: 'driver' }).select('name _id').lean();
                 return {
                     ...job,
                     driverName: driver?.name || 'Assigned Driver',
+                    driverId: driver?._id ? driver._id.toString() : null,
                     id: job._id.toString()
                 };
             }
             return {
                 ...job,
                 driverName: 'Not Assigned',
+                driverId: null,
                 id: job._id.toString()
             };
         }));

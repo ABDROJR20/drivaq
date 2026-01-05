@@ -12,12 +12,15 @@ interface UserType {
     vehicleDetails?: any;
     isVerified?: boolean;
     role?: string;
+    status?: string;
+    declineReason?: string;
 }
 
 interface UserContextType {
     user: UserType | null;
     updateUser: (updates: Partial<UserType>) => void;
     loading: boolean;
+    logout: () => void;
 }
 
 const defaultUser: UserType = {
@@ -57,8 +60,14 @@ export function UserProvider({ children }: { children: ReactNode }) {
         });
     };
 
+    const logout = () => {
+        setUser(null);
+        localStorage.removeItem("user");
+        localStorage.removeItem("token");
+    };
+
     return (
-        <UserContext.Provider value={{ user, updateUser, loading }}>
+        <UserContext.Provider value={{ user, updateUser, loading, logout }}>
             {children}
         </UserContext.Provider>
     );

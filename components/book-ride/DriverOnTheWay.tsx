@@ -11,12 +11,15 @@ interface DriverOnTheWayProps {
     recoveryMethod?: string;
     date?: string;
     time?: string;
+    vehicleType?: string;
+    vehicleColor?: string;
+    distance?: string;
     onChat?: () => void;
     onEdit?: () => void;
     onCancel?: () => void;
 }
 
-export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatus, recoveryMethod, date, time, onChat, onCancel, onEdit }: DriverOnTheWayProps) {
+export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatus, recoveryMethod, date, time, vehicleType, vehicleColor, distance, onChat, onCancel, onEdit }: DriverOnTheWayProps) {
 
     const isAccepted = jobStatus === 'ACCEPTED' || jobStatus === 'IN_PROGRESS';
     const isCompleted = jobStatus === 'COMPLETED';
@@ -52,8 +55,8 @@ export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatu
                     <h3 className="text-xl font-bold text-[#110028]">
                         {isAccepted ? (driver.name || "Driver Assigned") : "Searching for Driver..."}
                     </h3>
-                    <p className="text-gray-500 text-sm">
-                        {isAccepted ? "Recovery Truck" : "Vehicle"}
+                    <p className="text-gray-500 text-sm capitalize">
+                        {isAccepted ? "Recovery Truck" : `${vehicleColor || ""} ${vehicleType || "Vehicle"}`}
                     </p>
                     <div className="flex items-center gap-2 text-gray-400 text-sm">
                         <FaMapMarkerAlt />
@@ -65,7 +68,7 @@ export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatu
                 <div className="space-y-2 min-w-[200px] w-full md:w-auto flex flex-col items-start gap-1">
                     <div className="flex items-center gap-2 text-gray-500 text-sm">
                         <FaClock className="text-gray-400" />
-                        <span>{isAccepted ? "10 miles (Est)" : "Calculating..."}</span>
+                        <span>{distance || "Pending..."}</span>
                     </div>
                     {recoveryMethod && (
                         <div className="flex items-center gap-2 text-gray-500 text-sm">
@@ -138,6 +141,6 @@ export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatu
                     )}
                 </div>
             </div>
-        </div>
+        </div >
     );
 }

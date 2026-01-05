@@ -10,19 +10,21 @@ const UserSchema = new mongoose.Schema({
     otpExpiry: { type: Date },
     location: { type: String, default: "Manchester, UK" },
     status: { type: String, enum: ['active', 'inactive', 'pending', 'suspended', 'rejected'], default: 'pending' },
+    declineReason: { type: String },
     isVerified: { type: Boolean, default: false },
     profileImage: { type: String },
     documents: {
         driverLicense: {
             status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' },
+            declineReason: String,
             frontUrl: String,
             backUrl: String
         },
-        insurance: { status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' }, url: String },
-        mot: { status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' }, url: String },
-        v5c: { status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' }, url: String },
-        proofOfAddress: { status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' }, url: String },
-        rightToWork: { status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' }, url: String },
+        insurance: { status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' }, url: String, declineReason: String },
+        mot: { status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' }, url: String, declineReason: String },
+        v5c: { status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' }, url: String, declineReason: String },
+        proofOfAddress: { status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' }, url: String, declineReason: String },
+        rightToWork: { status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' }, url: String, declineReason: String },
     },
     vehicleDetails: {
         carModel: String,

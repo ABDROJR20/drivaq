@@ -91,6 +91,14 @@ export default function InsurancePage() {
                 </button>
             </div>
 
+            {/* Rejection Alert */}
+            {user?.documents?.insurance?.status === 'rejected' && user.documents.insurance.declineReason && (
+                <div className="mb-6 bg-red-50 border border-red-200 rounded-xl p-4 max-w-xl mx-auto">
+                    <p className="text-red-800 text-sm font-bold mb-1">Document Declined</p>
+                    <p className="text-red-600 text-xs">{user.documents.insurance.declineReason}</p>
+                </div>
+            )}
+
             {/* Title */}
             <h1 className="text-2xl md:text-3xl font-bold text-black mb-12 text-center max-w-xl mx-auto">
                 Valid UK Motor Insurance Certificate

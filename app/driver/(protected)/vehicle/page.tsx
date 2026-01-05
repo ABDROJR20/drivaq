@@ -15,6 +15,20 @@ const vehicleTypeOptions = [
     "Van"
 ];
 
+const recoveryTruckOptions = [
+    "3.5t Flatbed",
+    "7.5t Flatbed",
+    "10t Flatbed",
+    "12t+ Flatbed",
+    "Spec Lift",
+    "Tilt & Slide",
+    "Low Loader",
+    "Heavy Wrecker",
+    "Service Van",
+    "4x4 Unit",
+    "Motorcycle Transporter"
+];
+
 const vehicleTypesCarriedOptions = [
     "Light Duty",
     "Medium Duty",
@@ -118,7 +132,7 @@ export default function VehiclePage() {
     }
 
     const filteredVehicleTypes = useMemo(() => {
-        return vehicleTypeOptions.filter(option =>
+        return recoveryTruckOptions.filter(option =>
             option.toLowerCase().includes(vehicleTypeSearch.toLowerCase())
         );
     }, [vehicleTypeSearch]);
@@ -178,7 +192,7 @@ export default function VehiclePage() {
                             <FaCheck className="text-3xl" />
                         </div>
                         <h3 className="text-xl font-bold text-[#110028] mb-2">Success!</h3>
-                        <p className="text-gray-500 text-center mb-6 text-sm">Vehicle details saved successfully.</p>
+                        <p className="text-gray-500 text-center mb-6 text-sm">Information has been updated successfully.</p>
                         <button
                             onClick={() => setShowSuccess(false)}
                             className="bg-[#5D7DF3] text-white font-bold py-2.5 px-8 rounded-xl hover:bg-blue-600 transition-colors shadow-lg shadow-blue-500/20"

@@ -35,6 +35,15 @@ export default function DocumentUploadPage() {
     const [file, setFile] = useState<File | null>(null);
     const [loading, setLoading] = useState(false);
 
+    const toCamelCase = (str: string) => {
+        return str.replace(/-([a-z])/g, (g) => g[1].toUpperCase());
+    };
+
+    const camelCaseDocType = docType ? toCamelCase(docType) : ""; // Handled if docType is valid
+    // @ts-ignore - Indexing user.documents with dynamic key
+    const existingDoc = user?.documents?.[camelCaseDocType];
+    const rejectionReason = existingDoc?.status === 'rejected' ? existingDoc.declineReason : null;
+
     if (!docInfo) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-[#E0E7FF]">
@@ -56,10 +65,6 @@ export default function DocumentUploadPage() {
         }
     };
 
-    const toCamelCase = (str: string) => {
-        return str.replace(/-([a-z])/g, (g) => g[1].toUpperCase());
-    };
-
     const handleSubmit = async () => {
         if (!user || !user.email) {
             toast.error("You must be logged in to upload documents.");
@@ -73,8 +78,6 @@ export default function DocumentUploadPage() {
 
         setLoading(true);
         try {
-            const camelCaseDocType = toCamelCase(docType); // e.g., proof-of-address -> proofOfAddress
-
             const formData = new FormData();
             if (user?.email) formData.append('email', user.email);
             formData.append('documentType', camelCaseDocType);
@@ -123,6 +126,14 @@ export default function DocumentUploadPage() {
                         <p className="text-xs text-gray-500">{docInfo.subtitle}</p>
                     </div>
                 </div>
+
+                {/* Rejection Alert */}
+                {rejectionReason && (
+                    <div className="mb-6 bg-red-50 border border-red-200 rounded-xl p-4">
+                        <p className="text-red-800 text-sm font-bold mb-1">Document Declined</p>
+                        <p className="text-red-600 text-xs">{rejectionReason}</p>
+                    </div>
+                )}
 
                 {/* Upload Area */}
                 <div className="mb-8">

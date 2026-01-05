@@ -398,6 +398,9 @@ function BookingContent() {
                                 recoveryMethod={job.recoveryMethod}
                                 date={job.date}
                                 time={job.time}
+                                vehicleType={job.vehicleType}
+                                vehicleColor={job.vehicleColor}
+                                distance={job.distance}
                                 onChat={() => router.push('/customer/chat')}
                                 onEdit={() => {
                                     setEditingJobId(job._id);
@@ -873,9 +876,12 @@ function BookingContent() {
                                         return;
                                     }
 
+                                    // Mock calculation: Base £40 + random amount
+                                    const calculatedPrice = (40 + Math.floor(Math.random() * 60)).toFixed(2);
+
                                     const payload = {
                                         ...formData,
-                                        price: "85.00",
+                                        price: calculatedPrice,
                                         email: user.email,
                                         customerEmail: user.email,
                                         customerName: user.name,

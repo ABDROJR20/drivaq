@@ -20,23 +20,27 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
             const docs = user.documents as any;
             if (docs && docs[documentId]) {
                 docs[documentId].status = documentStatus;
+                if (documentStatus === 'rejected' && declineReason) {
+                    docs[documentId].declineReason = declineReason;
+                } else if (documentStatus === 'approved') {
+                    // Clear previous decline reason on approval if desired, or keep history. 
+                    // Usually better to clear or ignore. Let's clear it to be clean.
+                    docs[documentId].declineReason = undefined;
+                }
             }
         }
 
         // Scenario 2: Approve/Decline entire driver (e.g. verification status)
-        // For now, we might not have a global 'verified' field besides specific docs.
-        // But often there is an account status. The User model has 'role' but not explicit 'accountStatus'.
-        // The mock UI shows 'verified' boolean and 'status' string.
-        // We might simply check if all docs are approved to verify?
-        // Or we assume this action creates a flag. 
-        // Let's assume we are toggling a 'verified' field if we add it, or we rely on the mocked status.
-
         if (status) {
             user.status = status;
             if (status === 'active') {
                 user.isVerified = true;
+                user.declineReason = undefined; // Clear global decline reason
             } else if (status === 'rejected' || status === 'suspended') {
                 user.isVerified = false;
+                if (declineReason) {
+                    user.declineReason = declineReason;
+                }
             }
         }
 

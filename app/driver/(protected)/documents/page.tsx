@@ -29,72 +29,105 @@ export default function DocumentsPage() {
         // Prioritize User Context (Server Data)
         if (user.documents && user.documents[dbKey]) {
             const doc = user.documents[dbKey];
-            // If it has a status of approved or pending, or if it has a URL, consider it done/pending
+            if (doc.status === 'rejected') return 'rejected';
             if (doc.status === 'approved') return 'completed';
             if (doc.status === 'pending' || doc.url || doc.frontUrl) return 'pending'; // or 'uploaded'
         }
-        // Fallback to local storage (legacy flow)
+        // Fallback to local storage
         return localDocs[localKey]?.status === 'completed' ? 'completed' : 'pending';
+    };
+
+    const getDeclineReason = (dbKey: string) => {
+        if (user?.documents?.[dbKey]?.status === 'rejected') {
+            return user.documents[dbKey].declineReason;
+        }
+        return null;
     };
 
     const documents = [
         {
-            id: 'terms', // No upload page for this yet
+            id: 'terms',
+            dbKey: 'terms', // Not really in DB yet
             title: "Terms and Conditions",
             subtitle: "Recommended next step",
             status: "completed",
         },
         {
             id: 'driver-license',
+            dbKey: 'driverLicense',
             title: "Valid UK Driver's License",
             subtitle: "Front and Back",
-            status: getDocStatus('driverLicense', 'driver-license'),
             hasArrow: true,
             href: "/driver/documents/driver-license",
         },
         {
             id: 'insurance',
+            dbKey: 'insurance',
             title: "Proof of Insurance (Valid UK motor insurance certificate)",
             subtitle: "Recommended next step",
-            status: getDocStatus('insurance', 'insurance'),
             hasArrow: true,
             href: "/driver/documents/insurance",
         },
         {
             id: 'mot',
+            dbKey: 'mot',
             title: "MOT Certificate (if vehicle is over 3 years old)",
             subtitle: "Recommended next step",
-            status: getDocStatus('mot', 'mot'),
             hasArrow: true,
             href: "/driver/documents/mot",
         },
         {
             id: 'v5c',
+            dbKey: 'v5c',
             title: "V5C Logbook (proof of vehicle ownership)",
             subtitle: "Recommended next step",
-            status: getDocStatus('v5c', 'v5c'),
             hasArrow: true,
             href: "/driver/documents/v5c",
         },
         {
             id: 'proof-of-address',
+            dbKey: 'proofOfAddress',
             title: "Proof of Address (e.g., utility bill or bank statement)",
             subtitle: "Recommended next step",
-            status: getDocStatus('proofOfAddress', 'proof-of-address'),
             hasArrow: true,
             href: "/driver/documents/proof-of-address",
         },
         {
             id: 'right-to-work',
+            dbKey: 'rightToWork',
             title: "Right to Work in the UK (if applicable)",
             subtitle: "Recommended next step",
-            status: getDocStatus('rightToWork', 'right-to-work'),
             hasArrow: true,
             href: "/driver/documents/right-to-work",
         },
     ];
 
     const handleSubmitDocuments = async () => {
+        // Validation: Check mandatory documents
+        const mandatoryIds = ['driver-license', 'insurance', 'v5c', 'proof-of-address'];
+        const missing = mandatoryIds.filter(id => {
+            const docDef = documents.find(d => d.id === id);
+            if (!docDef) return false;
+
+            const dbKey = docDef.dbKey;
+
+            // Check Server data
+            const serverDoc = user?.documents?.[dbKey];
+            // Consider uploaded if status is present or urls are present
+            const hasServer = serverDoc && (serverDoc.status === 'pending' || serverDoc.status === 'approved' || serverDoc.url || serverDoc.frontUrl);
+
+            // Check Local storage (newly uploaded in this session)
+            const localDoc = localDocs[id];
+            const hasLocal = localDoc && localDoc.status === 'completed';
+
+            return !hasServer && !hasLocal;
+        });
+
+        if (missing.length > 0) {
+            toast.error("Please upload all mandatory documents: License, Insurance, V5C, and Proof of Address.");
+            return;
+        }
+
         setLoading(true);
         try {
             // Documents are already uploaded individually to the server in previous steps.
@@ -142,6 +175,25 @@ export default function DocumentsPage() {
 
                 <h1 className="text-3xl font-bold text-black mb-12">Document</h1>
 
+                {/* Global Rejection Banner */}
+                {user?.status === 'rejected' && (
+                    <div className="w-full bg-red-50 border-l-4 border-red-500 p-4 mb-8 rounded-r">
+                        <div className="flex">
+                            <div className="flex-shrink-0">
+                                <svg className="h-5 w-5 text-red-500" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                                </svg>
+                            </div>
+                            <div className="ml-3">
+                                <p className="text-sm text-red-700">
+                                    <span className="font-bold">Verification Failed:</span>
+                                    {' '}{user.declineReason || "Your account verification was declined. Please check the documents below."}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
                 <div className="w-full mb-6">
                     <h2 className="text-[#5D7DF3] font-bold text-lg mb-1">Document Needed</h2>
                     <p className="text-gray-600 text-sm">Here's what you need to do to set up your account.</p>
@@ -149,11 +201,26 @@ export default function DocumentsPage() {
 
                 <div className="w-full space-y-0 mb-12">
                     {documents.map((doc, index) => {
+                        const status = doc.id === 'terms' ? 'completed' : getDocStatus(doc.dbKey, doc.id);
+                        const reason = doc.id !== 'terms' ? getDeclineReason(doc.dbKey) : null;
+
+                        // Determine status color and icon
+                        let statusColor = "text-gray-300";
+                        if (status === 'completed') statusColor = "text-green-500";
+                        else if (status === 'pending') statusColor = "text-yellow-500";
+                        else if (status === 'rejected') statusColor = "text-red-500";
+
                         const Content = () => (
                             <div className={`flex items-center gap-4 py-4 px-2 ${doc.hasArrow ? 'hover:bg-blue-50/50 transition-colors rounded-lg -mx-2 px-4' : ''}`}>
 
-                                <div className={`text-2xl ${doc.status === 'completed' ? 'text-green-500' : (doc.status === 'pending' ? 'text-yellow-500' : 'text-gray-300')}`}>
-                                    <FaCheckCircle />
+                                <div className={`text-2xl ${statusColor}`}>
+                                    {status === 'rejected' ? (
+                                        <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                                        </svg>
+                                    ) : (
+                                        <FaCheckCircle />
+                                    )}
                                 </div>
 
                                 <div className="flex-1">
@@ -161,6 +228,11 @@ export default function DocumentsPage() {
                                     <p className="text-xs text-[#5D7DF3] font-medium">
                                         {doc.subtitle}
                                     </p>
+                                    {status === 'rejected' && reason && (
+                                        <p className="text-xs text-red-500 font-bold mt-1 bg-red-50 p-2 rounded">
+                                            Reason: {reason}
+                                        </p>
+                                    )}
                                 </div>
 
                                 {doc.hasArrow && (

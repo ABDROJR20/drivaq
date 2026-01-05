@@ -1,6 +1,7 @@
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 
 interface CustomerSearchContextType {
     searchTerm: string;
@@ -14,6 +15,11 @@ const CustomerSearchContext = createContext<CustomerSearchContextType>({
 
 export function CustomerSearchProvider({ children }: { children: ReactNode }) {
     const [searchTerm, setSearchTerm] = useState('');
+    const pathname = usePathname();
+
+    useEffect(() => {
+        setSearchTerm('');
+    }, [pathname]);
 
     return (
         <CustomerSearchContext.Provider value={{ searchTerm, setSearchTerm }}>

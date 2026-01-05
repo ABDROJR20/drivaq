@@ -1,6 +1,7 @@
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 
 interface AdminSearchContextType {
     searchTerm: string;
@@ -14,6 +15,11 @@ const AdminSearchContext = createContext<AdminSearchContextType>({
 
 export function AdminSearchProvider({ children }: { children: ReactNode }) {
     const [searchTerm, setSearchTerm] = useState('');
+    const pathname = usePathname();
+
+    useEffect(() => {
+        setSearchTerm('');
+    }, [pathname]);
 
     return (
         <AdminSearchContext.Provider value={{ searchTerm, setSearchTerm }}>

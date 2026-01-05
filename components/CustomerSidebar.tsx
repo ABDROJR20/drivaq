@@ -24,7 +24,7 @@ interface NavItem {
 export default function CustomerSidebar({ isOpen, onClose }: SidebarProps) {
     const pathname = usePathname();
     const router = useRouter();
-    const { user } = useUser();
+    const { user, logout } = useUser();
     const [expandedItems, setExpandedItems] = useState<string[]>(["Help"]);
     const [unreadCount, setUnreadCount] = useState(0);
 
@@ -262,7 +262,7 @@ export default function CustomerSidebar({ isOpen, onClose }: SidebarProps) {
 
                         <div className="mt-auto pt-6 border-t border-white/10 shrink-0">
                             <button
-                                onClick={() => window.location.href = '/customer/auth/login'}
+                                onClick={() => { logout(); router.push('/customer/auth/login'); }}
                                 className="flex items-center gap-3 px-4 py-2 text-white/70 hover:text-white transition-colors w-full cursor-pointer"
                             >
                                 <div className="relative w-5 h-5">

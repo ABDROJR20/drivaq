@@ -102,6 +102,14 @@ export default function DriverLicensePage() {
                 </button>
             </div>
 
+            {/* Rejection Alert */}
+            {user?.documents?.driverLicense?.status === 'rejected' && user.documents.driverLicense.declineReason && (
+                <div className="mb-6 bg-red-50 border border-red-200 rounded-xl p-4">
+                    <p className="text-red-800 text-sm font-bold mb-1">Document Declined</p>
+                    <p className="text-red-600 text-xs">{user.documents.driverLicense.declineReason}</p>
+                </div>
+            )}
+
             <h1 className="text-xl md:text-3xl font-bold text-black mb-4 text-center">
                 Valid UK Driver’s License
             </h1>

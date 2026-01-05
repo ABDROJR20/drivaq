@@ -1,16 +1,21 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { FiSearch } from "react-icons/fi";
 import { BsThreeDotsVertical } from "react-icons/bs";
 import { useAdminSearch } from "@/components/AdminSearchContext";
+import Pagination from "@/components/Pagination";
 
 export default function SubscriptionManagement() {
     // Search and Filter States
     const { searchTerm, setSearchTerm } = useAdminSearch();
     const [cycleFilter, setCycleFilter] = useState("All");
     const [isFilterOpen, setIsFilterOpen] = useState(false);
+
+    // Pagination State
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 10;
 
     const stats = [
         { title: "Active Subscriptions", value: "25", icon: "/Assets/subscription.png" },
@@ -40,6 +45,17 @@ export default function SubscriptionManagement() {
 
         return matchesSearch && matchesCycle;
     });
+
+    // Reset pagination when filter/search changes
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [searchTerm, cycleFilter]);
+
+    const paginatedSubscriptions = filteredSubscriptions.slice(
+        (currentPage - 1) * itemsPerPage,
+        currentPage * itemsPerPage
+    );
+
 
     return (
         <div className="space-y-8 font-sans">
@@ -145,22 +161,22 @@ export default function SubscriptionManagement() {
                 </div>
 
                 {/* Table */}
-                <div className="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100">
-                    <div className="overflow-x-auto">
-                        <table className="w-full">
-                            <thead>
-                                <tr className="bg-[#110028] text-white">
-                                    <th className="px-8 py-5 text-left font-medium text-sm">Customer</th>
-                                    <th className="px-6 py-5 text-left font-medium text-sm">Plan</th>
-                                    <th className="px-6 py-5 text-left font-medium text-sm">Status</th>
-                                    <th className="px-6 py-5 text-left font-medium text-sm">Amount</th>
-                                    <th className="px-6 py-5 text-left font-medium text-sm">Next Billing</th>
-                                    <th className="px-6 py-5 text-left font-medium text-sm">Billing Cycle</th>
-                                    <th className="px-6 py-5 text-center font-medium text-sm">Action</th>
+                <div className="bg-white rounded-[20px] shadow-sm overflow-hidden border border-gray-100">
+                    <div className="overflow-x-hidden overflow-y-auto max-h-[600px] custom-scrollbar">
+                        <table className="w-full relative">
+                            <thead className="sticky top-0 z-10 bg-[#110028]">
+                                <tr className="text-white">
+                                    <th className="py-5 px-6 font-bold text-sm text-left whitespace-nowrap">Customer</th>
+                                    <th className="py-5 px-6 font-bold text-sm text-center whitespace-nowrap">Plan</th>
+                                    <th className="py-5 px-6 font-bold text-sm text-center whitespace-nowrap">Status</th>
+                                    <th className="py-5 px-6 font-bold text-sm text-center whitespace-nowrap">Amount</th>
+                                    <th className="py-5 px-6 font-bold text-sm text-center whitespace-nowrap">Next Billing</th>
+                                    <th className="py-5 px-6 font-bold text-sm text-center whitespace-nowrap">Billing Cycle</th>
+                                    <th className="py-5 px-6 font-bold text-sm text-center whitespace-nowrap">Action</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100">
-                                {filteredSubscriptions.map((sub) => (
+                                {paginatedSubscriptions.map((sub) => (
                                     <tr key={sub.id} className="hover:bg-gray-50/50 transition-colors">
                                         <td className="px-8 py-5 text-sm text-[#110028]">{sub.customer}</td>
                                         <td className="px-6 py-5 text-sm text-[#110028]">{sub.plan}</td>
@@ -194,6 +210,11 @@ export default function SubscriptionManagement() {
                         </table>
                     </div>
                 </div>
+                <Pagination
+                    currentPage={currentPage}
+                    totalPages={Math.ceil(filteredSubscriptions.length / itemsPerPage)}
+                    onPageChange={setCurrentPage}
+                />
             </div>
         </div>
     );

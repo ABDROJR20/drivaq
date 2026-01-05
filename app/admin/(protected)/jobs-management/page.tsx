@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import { FiSearch } from "react-icons/fi";
 import { BsThreeDotsVertical } from "react-icons/bs";
 import { useAdminSearch } from "@/components/AdminSearchContext";
+import Pagination from "@/components/Pagination";
 
 interface JobStat {
     title: string;
@@ -18,6 +19,7 @@ interface Job {
     pickup: string;
     dropoff: string;
     driverName: string;
+    driverId?: string | null;
     price: string;
     createdAt: string;
     status: string;
@@ -33,8 +35,21 @@ export default function JobsManagement() {
     const [loading, setLoading] = useState(true);
     const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+
+
     const [jobToDelete, setJobToDelete] = useState<string | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
+
+    // New Actions State
+    const [driverToBlock, setDriverToBlock] = useState<{ id: string, name: string } | null>(null);
+    const [isBlockModalOpen, setIsBlockModalOpen] = useState(false);
+    const [jobToRevert, setJobToRevert] = useState<string | null>(null);
+    const [isRevertModalOpen, setIsRevertModalOpen] = useState(false);
+    const [isProcessing, setIsProcessing] = useState(false);
+
+    // Pagination State
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 10;
 
     const fetchJobData = async () => {
         try {
@@ -88,6 +103,53 @@ export default function JobsManagement() {
         }
     };
 
+    const handleBlockDriver = async () => {
+        if (!driverToBlock) return;
+        setIsProcessing(true);
+        try {
+            const res = await fetch(`/api/admin/drivers/${driverToBlock.id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: 'suspended' }),
+            });
+            if (res.ok) {
+                alert(`Driver ${driverToBlock.name} has been blocked.`);
+                fetchJobData();
+                setIsBlockModalOpen(false);
+                setDriverToBlock(null);
+            } else {
+                alert("Failed to block driver");
+            }
+        } catch (error) {
+            console.error("Error blocking driver:", error);
+        } finally {
+            setIsProcessing(false);
+        }
+    };
+
+    const handleRevertStatus = async () => {
+        if (!jobToRevert) return;
+        setIsProcessing(true);
+        try {
+            const res = await fetch(`/api/admin/jobs/${jobToRevert}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: 'AVAILABLE', driverEmail: null }),
+            });
+            if (res.ok) {
+                fetchJobData();
+                setIsRevertModalOpen(false);
+                setJobToRevert(null);
+            } else {
+                alert("Failed to revert job status");
+            }
+        } catch (error) {
+            console.error("Error reverting job:", error);
+        } finally {
+            setIsProcessing(false);
+        }
+    };
+
     const filteredJobs = jobs.filter(job => {
         let matchesSearch = true;
         if (searchTerm) {
@@ -108,6 +170,17 @@ export default function JobsManagement() {
 
         return matchesSearch && matchesStatus;
     });
+
+    // Reset pagination
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [searchTerm, statusFilter]);
+
+    const paginatedJobs = filteredJobs.slice(
+        (currentPage - 1) * itemsPerPage,
+        currentPage * itemsPerPage
+    );
+
 
     const handleStatusFilterChange = (option: string) => {
         setStatusFilter(option);
@@ -222,28 +295,28 @@ export default function JobsManagement() {
                         <table className="w-full border-collapse">
                             <thead className="sticky top-0 z-10 bg-[#110028]">
                                 <tr className="text-white">
-                                    <th className="px-8 py-5 text-left font-medium text-sm whitespace-nowrap">Job Title</th>
-                                    <th className="px-6 py-5 text-left font-medium text-sm whitespace-nowrap">Location</th>
-                                    <th className="px-6 py-5 text-left font-medium text-sm whitespace-nowrap">Driver</th>
-                                    <th className="px-6 py-5 text-left font-medium text-sm whitespace-nowrap">Amount</th>
-                                    <th className="px-6 py-5 text-left font-medium text-sm whitespace-nowrap">Date</th>
-                                    <th className="px-6 py-5 text-left font-medium text-sm whitespace-nowrap">Status</th>
-                                    <th className="px-6 py-5 text-center font-medium text-sm whitespace-nowrap">Action</th>
+                                    <th className="px-8 py-5 text-center font-bold text-sm whitespace-nowrap">Job Title</th>
+                                    <th className="px-6 py-5 text-center font-bold text-sm whitespace-nowrap">Location</th>
+                                    <th className="px-6 py-5 text-center font-bold text-sm whitespace-nowrap">Driver</th>
+                                    <th className="px-6 py-5 text-center font-bold text-sm whitespace-nowrap">Amount</th>
+                                    <th className="px-6 py-5 text-center font-bold text-sm whitespace-nowrap">Date</th>
+                                    <th className="px-6 py-5 text-center font-bold text-sm whitespace-nowrap">Status</th>
+                                    <th className="px-6 py-5 text-center font-bold text-sm whitespace-nowrap">Action</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100">
-                                {filteredJobs.map((job) => (
+                                {paginatedJobs.map((job) => (
                                     <tr key={job.id} className="hover:bg-gray-50/50 transition-colors">
-                                        <td className="px-8 py-5 text-sm text-[#110028] font-medium">{job.title}</td>
-                                        <td className="px-6 py-5 text-sm text-[#110028] min-w-[200px]">{job.pickup}</td>
-                                        <td className="px-6 py-5 text-sm text-[#110028]">{job.driverName}</td>
-                                        <td className="px-6 py-5 text-sm text-[#110028]">
+                                        <td className="px-8 py-5 text-sm text-[#110028] font-medium text-center">{job.title}</td>
+                                        <td className="px-6 py-5 text-sm text-[#110028] min-w-[200px] text-center">{job.pickup}</td>
+                                        <td className="px-6 py-5 text-sm text-[#110028] text-center">{job.driverName}</td>
+                                        <td className="px-6 py-5 text-sm text-[#110028] text-center">
                                             {job.price.startsWith('£') ? job.price : `£${job.price}`}
                                         </td>
-                                        <td className="px-6 py-5 text-sm text-[#110028] whitespace-nowrap">
+                                        <td className="px-6 py-5 text-sm text-[#110028] whitespace-nowrap text-center">
                                             {new Date(job.createdAt).toLocaleDateString()}
                                         </td>
-                                        <td className="px-6 py-5">
+                                        <td className="px-6 py-5 text-center">
                                             <span className={`text-xs whitespace-nowrap px-3 py-1 rounded-full font-medium ${job.status === 'COMPLETED' ? 'bg-green-100 text-green-700' :
                                                 job.status === 'IN_PROGRESS' || job.status === 'ACCEPTED' ? 'bg-blue-100 text-blue-700' :
                                                     job.status === 'AVAILABLE' ? 'bg-orange-100 text-orange-700' :
@@ -264,12 +337,36 @@ export default function JobsManagement() {
                                             </button>
 
                                             {activeMenuId === job.id && (
-                                                <div className="absolute right-0 top-full mt-[-10px] w-32 bg-white rounded-lg shadow-xl border border-gray-100 z-50 overflow-hidden py-1 transform translate-x-[-20px]">
+                                                <div className="absolute right-0 top-full mt-[-10px] w-48 bg-white rounded-lg shadow-xl border border-gray-100 z-50 overflow-hidden py-1 transform translate-x-[-20px]">
+                                                    {['ACCEPTED', 'IN_PROGRESS'].includes(job.status) && (
+                                                        <button
+                                                            onClick={() => {
+                                                                setJobToRevert(job.id);
+                                                                setIsRevertModalOpen(true);
+                                                                setActiveMenuId(null);
+                                                            }}
+                                                            className="w-full text-left px-4 py-2 text-sm text-orange-600 hover:bg-orange-50 flex items-center gap-2 font-medium"
+                                                        >
+                                                            Revert to Pending
+                                                        </button>
+                                                    )}
+                                                    {job.driverId && (
+                                                        <button
+                                                            onClick={() => {
+                                                                setDriverToBlock({ id: job.driverId!, name: job.driverName });
+                                                                setIsBlockModalOpen(true);
+                                                                setActiveMenuId(null);
+                                                            }}
+                                                            className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2 font-medium"
+                                                        >
+                                                            Block Driver
+                                                        </button>
+                                                    )}
                                                     <button
                                                         onClick={() => handleDeleteJob(job.id)}
-                                                        className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2 font-medium"
+                                                        className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2 font-medium"
                                                     >
-                                                        Delete
+                                                        Delete Job
                                                     </button>
                                                 </div>
                                             )}
@@ -287,6 +384,11 @@ export default function JobsManagement() {
                         </table>
                     </div>
                 </div>
+                <Pagination
+                    currentPage={currentPage}
+                    totalPages={Math.ceil(filteredJobs.length / itemsPerPage)}
+                    onPageChange={setCurrentPage}
+                />
             </div>
             {/* Delete Confirmation Modal */}
             {isDeleteModalOpen && (
@@ -300,7 +402,7 @@ export default function JobsManagement() {
                             </div>
                             <h3 className="text-2xl font-bold text-[#110028] mb-2 font-['Segoe UI']">Confirm Delete</h3>
                             <p className="text-gray-500 mb-8 px-4">
-                                Are you sure you want to delete this job? This action cannot be undone and the data will be permanently removed.
+                                Are you sure you want to delete this job? This action cannot be undone.
                             </p>
                             <div className="flex gap-4">
                                 <button
@@ -312,9 +414,67 @@ export default function JobsManagement() {
                                 <button
                                     onClick={confirmDelete}
                                     disabled={isDeleting}
-                                    className="flex-1 py-4 bg-[#5D7DF3] hover:bg-[#4A69D4] text-white font-bold rounded-2xl shadow-lg shadow-blue-200 transition-all active:scale-95 disabled:opacity-50 disabled:pointer-events-none"
+                                    className="flex-1 py-4 bg-[#5D7DF3] hover:bg-[#4A69D4] text-white font-bold rounded-2xl shadow-lg shadow-blue-200 transition-all active:scale-95 disabled:opacity-50"
                                 >
                                     {isDeleting ? 'Deleting...' : 'Delete Now'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Block Driver Modal */}
+            {isBlockModalOpen && driverToBlock && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="bg-white rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl transform animate-in zoom-in-95 duration-200">
+                        <div className="p-8 text-center">
+                            <h3 className="text-2xl font-bold text-[#110028] mb-2">Block Driver?</h3>
+                            <p className="text-gray-500 mb-8 px-4">
+                                Are you sure you want to block <strong>{driverToBlock.name}</strong>? They will no longer be able to accept jobs.
+                            </p>
+                            <div className="flex gap-4">
+                                <button
+                                    onClick={() => { setIsBlockModalOpen(false); setDriverToBlock(null); }}
+                                    className="flex-1 py-4 bg-gray-100 hover:bg-gray-200 text-[#110028] font-bold rounded-2xl transition-all active:scale-95"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={handleBlockDriver}
+                                    disabled={isProcessing}
+                                    className="flex-1 py-4 bg-red-500 hover:bg-red-600 text-white font-bold rounded-2xl shadow-lg shadow-red-200 transition-all active:scale-95 disabled:opacity-50"
+                                >
+                                    {isProcessing ? 'Blocking...' : 'Block Driver'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Revert Job Modal */}
+            {isRevertModalOpen && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="bg-white rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl transform animate-in zoom-in-95 duration-200">
+                        <div className="p-8 text-center">
+                            <h3 className="text-2xl font-bold text-[#110028] mb-2">Revert Job?</h3>
+                            <p className="text-gray-500 mb-8 px-4">
+                                This will change the job status back to <strong>Pending/Available</strong> and unassign the current driver.
+                            </p>
+                            <div className="flex gap-4">
+                                <button
+                                    onClick={() => { setIsRevertModalOpen(false); setJobToRevert(null); }}
+                                    className="flex-1 py-4 bg-gray-100 hover:bg-gray-200 text-[#110028] font-bold rounded-2xl transition-all active:scale-95"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={handleRevertStatus}
+                                    disabled={isProcessing}
+                                    className="flex-1 py-4 bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold rounded-2xl shadow-lg shadow-blue-200 transition-all active:scale-95 disabled:opacity-50"
+                                >
+                                    {isProcessing ? 'Reverting...' : 'Revert Job'}
                                 </button>
                             </div>
                         </div>

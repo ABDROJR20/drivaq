@@ -27,6 +27,7 @@ const JobSchema: Schema = new Schema({
     rating: { type: String, required: true },
     pickup: { type: String, required: true },
     dropoff: { type: String, required: true },
+    date: { type: String, required: false }, // Added date field
     price: { type: String, required: true },
     applicants: { type: Number, required: false },
     reg: { type: String, required: false },

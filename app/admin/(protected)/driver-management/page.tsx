@@ -5,6 +5,7 @@ import Image from "next/image";
 import { BsThreeDotsVertical } from "react-icons/bs";
 import { FiSearch, FiX } from "react-icons/fi";
 import { useAdminSearch } from "@/components/AdminSearchContext";
+import Pagination from "@/components/Pagination";
 
 export default function DriverManagement() {
     const [view, setView] = useState<'all' | 'pending'>('all');
@@ -29,6 +30,10 @@ export default function DriverManagement() {
     const { searchTerm, setSearchTerm } = useAdminSearch();
     const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'pending' | 'inactive' | 'rejected'>('all');
     const [isFilterOpen, setIsFilterOpen] = useState(false);
+
+    // Pagination State
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 10;
 
     // Fetch Drivers
     const fetchDrivers = async () => {
@@ -161,6 +166,17 @@ export default function DriverManagement() {
 
         return matchesSearch && matchesStatus;
     });
+
+    // Reset pagination when filter/search changes
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [searchTerm, statusFilter, view]);
+
+    const paginatedDrivers = displayedDrivers.slice(
+        (currentPage - 1) * itemsPerPage,
+        currentPage * itemsPerPage
+    );
+
     return (
         <div className="space-y-8 font-sans relative">
             {view === 'all' && (
@@ -299,30 +315,30 @@ export default function DriverManagement() {
 
                 {/* Table */}
                 <div className="bg-white rounded-[20px] overflow-hidden border border-gray-100 shadow-sm">
-                    <div className="overflow-x-auto">
-                        <table className="w-full">
-                            <thead>
+                    <div className="overflow-x-hidden overflow-y-auto max-h-[600px] custom-scrollbar">
+                        <table className="w-full relative">
+                            <thead className="sticky top-0 z-10">
                                 <tr className="bg-[#110028] text-white text-left">
-                                    <th className="py-4 px-6 font-bold text-sm">Name</th>
-                                    <th className="py-4 px-6 font-bold text-sm">Vehicle</th>
-                                    <th className="py-4 px-6 font-bold text-sm">Verified</th>
+                                    <th className="py-5 px-6 font-bold text-sm whitespace-nowrap">Name</th>
+                                    <th className="py-5 px-6 font-bold text-sm whitespace-nowrap">Vehicle</th>
+                                    <th className="py-5 px-6 font-bold text-sm whitespace-nowrap">Verified</th>
                                     {view === 'all' && (
                                         <>
-                                            <th className="py-4 px-6 font-bold text-sm">Trips</th>
-                                            <th className="py-4 px-6 font-bold text-sm">Earnings</th>
-                                            <th className="py-4 px-6 font-bold text-sm">Rating</th>
+                                            <th className="py-5 px-6 font-bold text-sm whitespace-nowrap">Trips</th>
+                                            <th className="py-5 px-6 font-bold text-sm whitespace-nowrap">Earnings</th>
+                                            <th className="py-5 px-6 font-bold text-sm whitespace-nowrap">Rating</th>
                                         </>
                                     )}
-                                    {view === 'pending' && <th className="py-4 px-6 font-bold text-sm">Documents</th>}
-                                    <th className="py-4 px-6 font-bold text-sm">Status</th>
-                                    <th className="py-4 px-6 font-bold text-sm text-center">Action</th>
+                                    {view === 'pending' && <th className="py-5 px-6 font-bold text-sm whitespace-nowrap">Documents</th>}
+                                    <th className="py-5 px-6 font-bold text-sm whitespace-nowrap">Status</th>
+                                    <th className="py-5 px-6 font-bold text-sm text-center whitespace-nowrap">Action</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100">
                                 {loading ? (
                                     <tr><td colSpan={8} className="text-center py-6">Loading drivers...</td></tr>
                                 ) : (
-                                    displayedDrivers.map((driver, index) => (
+                                    paginatedDrivers.map((driver, index) => (
                                         <tr key={driver._id} className="hover:bg-gray-50 transition-colors">
                                             <td className="py-4 px-6 text-sm font-medium text-gray-700">{driver.name}</td>
                                             <td className="py-4 px-6 text-sm text-gray-600">{driver.vehicle}</td>
@@ -397,6 +413,12 @@ export default function DriverManagement() {
                         </table>
                     </div>
                 </div>
+
+                <Pagination
+                    currentPage={currentPage}
+                    totalPages={Math.ceil(displayedDrivers.length / itemsPerPage)}
+                    onPageChange={setCurrentPage}
+                />
             </div>
 
             {/* Decline Modal */}

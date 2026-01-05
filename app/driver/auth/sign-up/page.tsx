@@ -139,7 +139,7 @@ export default function SignUp() {
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
-                  className="w-full px-0 py-1.5 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white outline-none transition-all text-sm"
+                  className="w-full px-0 py-1.5 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white outline-none transition-all text-sm dark-autofill"
                 />
               </div>
               <div className="space-y-1">
@@ -149,7 +149,7 @@ export default function SignUp() {
                   name="lastName"
                   value={formData.lastName}
                   onChange={handleChange}
-                  className="w-full px-0 py-1.5 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white outline-none transition-all text-sm"
+                  className="w-full px-0 py-1.5 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white outline-none transition-all text-sm dark-autofill"
                 />
               </div>
             </div>
@@ -162,7 +162,7 @@ export default function SignUp() {
                 name="email"
                 value={formData.email}
                 onChange={handleChange}
-                className="w-full px-0 py-1.5 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white outline-none transition-all text-sm"
+                className="w-full px-0 py-1.5 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white outline-none transition-all text-sm dark-autofill"
               />
             </div>
 
@@ -223,7 +223,7 @@ export default function SignUp() {
                   type="tel"
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
-                  className="w-full px-0 py-1.5 bg-transparent outline-none text-white placeholder-gray-500 text-sm"
+                  className="w-full px-0 py-1.5 bg-transparent outline-none text-white placeholder-gray-500 text-sm dark-autofill"
                   placeholder="Enter phone number"
                 />
               </div>
@@ -252,7 +252,7 @@ export default function SignUp() {
                   name="password"
                   value={formData.password}
                   onChange={handleChange}
-                  className="w-full px-0 py-1.5 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white outline-none transition-all text-sm pr-10"
+                  className="w-full px-0 py-1.5 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white outline-none transition-all text-sm pr-10 dark-autofill"
                 />
                 <button
                   type="button"
@@ -273,7 +273,7 @@ export default function SignUp() {
                   name="confirmPassword"
                   value={formData.confirmPassword}
                   onChange={handleChange}
-                  className="w-full px-0 py-1.5 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white outline-none transition-all text-sm pr-10"
+                  className="w-full px-0 py-1.5 bg-transparent border-b-2 border-blue-600/50 focus:border-blue-500 text-white outline-none transition-all text-sm pr-10 dark-autofill"
                 />
                 <button
                   type="button"

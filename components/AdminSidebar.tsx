@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
+import { useUser } from "@/components/UserContext";
 
 interface SidebarProps {
     isOpen?: boolean;
@@ -11,6 +12,7 @@ interface SidebarProps {
 export default function AdminSidebar({ isOpen, onClose }: SidebarProps) {
     const pathname = usePathname();
     const router = useRouter();
+    const { logout } = useUser();
 
     const isActive = (path: string) => pathname === path;
 
@@ -108,7 +110,7 @@ export default function AdminSidebar({ isOpen, onClose }: SidebarProps) {
 
                         <div className="mt-auto pt-6 border-t border-white/10 mx-4 shrink-0">
                             <button
-                                onClick={() => window.location.href = '/admin/auth/login'}
+                                onClick={() => { logout(); router.push('/admin/auth/login'); }}
                                 className="flex items-center gap-4 text-white/80 hover:text-white transition-colors w-full group cursor-pointer"
                             >
                                 <div className="relative w-6 h-6">
