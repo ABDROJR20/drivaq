@@ -26,7 +26,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     const pathname = usePathname();
     const router = useRouter();
     const { user, logout } = useUser();
-    const [expandedItems, setExpandedItems] = useState<string[]>(["Help"]);
+    const [expandedItems, setExpandedItems] = useState<string[]>([]);
     const [unreadCount, setUnreadCount] = useState(0);
 
     const toggleExpand = (name: string) => {
