@@ -178,7 +178,7 @@ function BookingContent() {
                         if (updatedJobs[0].status === 'COMPLETED') {
                             setPolling(false);
                             setShowOnTheWay(false);
-                            setShowRideCompleted(true);
+                            setShowRideReview(true);
                         }
                     } else {
 
