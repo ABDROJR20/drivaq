@@ -51,7 +51,7 @@ export default function InsurancePage() {
                 if (!res.ok) throw new Error('Upload failed');
             }
 
-            // Update local storage for immediate UI feedback elsewhere
+           
             const currentDocs = JSON.parse(localStorage.getItem('driverDocuments') || '{}');
             currentDocs['insurance'] = {
                 status: 'completed',
