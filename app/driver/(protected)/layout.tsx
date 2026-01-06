@@ -4,7 +4,7 @@ import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
 import { useState, useEffect } from "react";
 import { useUser } from "@/components/UserContext";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { DriverSearchProvider } from "@/components/DriverSearchContext";
 
 export default function DriverLayout({
@@ -15,14 +15,62 @@ export default function DriverLayout({
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const { user, loading } = useUser();
     const router = useRouter();
+    const pathname = usePathname();
 
     useEffect(() => {
         if (!loading) {
             if (!user || user.role !== 'driver') {
                 router.push('/driver/auth/login');
+                return;
+            }
+
+            // Enforce Onboarding Flow for Unverified Drivers
+            if (!user.isVerified && user.status !== 'rejected') {
+                // Check if profile is complete (Documents + Vehicle)
+                const hasDocuments = user.documents && (
+                    user.documents.driverLicense?.status === 'pending' ||
+                    user.documents.driverLicense?.frontUrl ||
+                    user.documents.insurance?.url
+                );
+
+                // Check for vehicle details
+                const hasVehicleDetails = user.vehicleDetails && (
+                    user.vehicleDetails.regNumber ||
+                    user.vehicleDetails.carModel
+                );
+
+                const isProfileComplete = hasDocuments && hasVehicleDetails;
+
+                // 1. Profile Complete (Pending Review) -> Lock to Approval Page
+                if (isProfileComplete) {
+                    if (pathname !== '/driver/approval') {
+                        router.push('/driver/approval');
+                    }
+                }
+                // 2. Profile Incomplete -> Lock to Profile/Documents/Vehicle
+                else {
+                    const allowedPaths = [
+                        '/driver/profile',
+                        '/driver/documents',
+                        '/driver/documents/driver-license',
+                        '/driver/documents/insurance',
+                        '/driver/documents/mot',
+                        '/driver/documents/v5c',
+                        '/driver/documents/proof-of-address',
+                        '/driver/documents/right-to-work',
+                        '/driver/vehicle'
+                    ];
+
+                    // Allow sub-paths handling (simple startsWith check)
+                    const isAllowed = allowedPaths.some(path => pathname === path || pathname?.startsWith(path + '/'));
+
+                    if (!isAllowed) {
+                        router.push('/driver/profile');
+                    }
+                }
             }
         }
-    }, [user, loading, router]);
+    }, [user, loading, router, pathname]);
 
     if (loading) {
         return (

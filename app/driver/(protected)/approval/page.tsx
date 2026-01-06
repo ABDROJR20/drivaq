@@ -7,9 +7,8 @@ export default function ApprovalPage() {
     const router = useRouter();
 
     return (
-        <div className="w-full max-w-lg mx-auto py-6 font-sans">
-
-            <div className="mb-8">
+        <div className="fixed inset-0 bg-[#E8E8FF] z-50 flex flex-col items-center justify-center font-sans overflow-hidden">
+            <div className="absolute top-8 left-8">
                 <button
                     onClick={() => router.back()}
                     className="w-10 h-10 bg-[#5D7DF3] rounded-full flex items-center justify-center text-white shadow-lg hover:bg-blue-600 transition-colors"
@@ -18,22 +17,22 @@ export default function ApprovalPage() {
                 </button>
             </div>
 
-            <div className="flex flex-col items-center text-center px-4 mt-8">
-                <h1 className="text-3xl font-bold text-black mb-2">
+            <div className="flex flex-col items-center text-center px-4 max-w-lg">
+                <h1 className="text-3xl md:text-4xl font-bold text-[#110028] mb-2">
                     Approval in process
                 </h1>
 
-                <p className="text-black text-sm mb-12">
+                <p className="text-[#110028] text-sm md:text-base font-medium mb-12">
                     We're Reviewing your documents
                 </p>
 
-                <p className="text-black text-lg leading-relaxed mb-16">
-                    Please be patient, We’ll notify<br />
-                    you as soon as your process<br />
+                <p className="text-[#110028] text-lg md:text-xl leading-relaxed mb-16 max-w-xs md:max-w-md">
+                    Please be patience , We'll notify<br className="hidden md:block" />
+                    you as soon as your process<br className="hidden md:block" />
                     complete.
                 </p>
 
-                <button className="w-48 bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-3 rounded-xl shadow-lg shadow-blue-600/20 transition-all text-sm">
+                <button className="w-56 bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-600/20 transition-all text-sm uppercase tracking-wide">
                     Need Help ?
                 </button>
             </div>
