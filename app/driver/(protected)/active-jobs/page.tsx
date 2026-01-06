@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { FaStar } from "react-icons/fa";
+import { FaStar, FaExclamationTriangle } from "react-icons/fa";
 import { useUser } from "@/components/UserContext";
 import { useDriverSearch } from "@/components/DriverSearchContext";
 import DriverChatInterface from "@/components/DriverChatInterface";
@@ -169,15 +169,54 @@ export default function ActiveJobs() {
             )}
 
             {!isVerified ? (
-                <div className="flex flex-col items-center justify-center p-8 bg-white rounded-3xl border border-yellow-200 shadow-sm text-center">
-                    <div className="w-16 h-16 bg-yellow-100 text-yellow-600 rounded-full flex items-center justify-center text-3xl mb-4">
-                        !
-                    </div>
-                    <h2 className="text-2xl font-bold text-[#110028] mb-2">Account Under Review</h2>
-                    <p className="text-gray-600 max-w-md">
-                        Your documents are currently being reviewed by our admin team. You will not be able to see or accept jobs until your account is verified.
-                    </p>
-                    <p className="text-sm text-gray-500 mt-4">Typical review time: 24-48 hours.</p>
+                <div className="flex flex-col items-center justify-center p-8 bg-white rounded-3xl border border-gray-100 shadow-sm text-center min-h-[400px]">
+                    {/* Check if user has uploaded documents AND vehicle details to decide which screen to show */}
+                    {(
+                        (user?.documents?.driverLicense?.status === 'pending' ||
+                            user?.documents?.driverLicense?.frontUrl ||
+                            user?.documents?.insurance?.url
+                        ) && (
+                            user?.vehicleDetails?.regNumber ||
+                            user?.vehicleDetails?.carModel
+                        )
+                    ) ? (
+                        // CASE 1: PROFILE COMPLETE (Docs + Vehicle) -> UNDER REVIEW (Image 2 Style)
+                        <>
+                            <div className="w-16 h-16 bg-yellow-50 text-yellow-500 rounded-full flex items-center justify-center text-3xl mb-6">
+                                <FaExclamationTriangle />
+                            </div>
+                            <h2 className="text-2xl font-bold text-[#110028] mb-3">Account Under Review</h2>
+                            <p className="text-gray-500 max-w-md mb-2">
+                                Your documents and vehicle details are currently being reviewed by our admin team. You will not be able to see or accept jobs until your account is verified.
+                            </p>
+                            <p className="text-sm text-gray-400">Typical review time: 24-48 hours.</p>
+                        </>
+                    ) : (
+                        // CASE 2: INCOMPLETE PROFILE -> PROMPT TO UPLOAD (Image 1 Style)
+                        <>
+                            <div className="w-20 h-20 bg-[#110028] text-white rounded-full flex items-center justify-center text-3xl mb-6 shadow-lg shadow-purple-900/20">
+                                <FaExclamationTriangle />
+                            </div>
+                            <h2 className="text-2xl font-bold text-[#110028] mb-3">Complete Your Profile</h2>
+                            <p className="text-gray-500 max-w-md mb-8">
+                                You need to complete your profile verification (Documents & Vehicle Details) before you can view and accept jobs.
+                            </p>
+                            <div className="flex flex-col gap-3 w-full max-w-xs">
+                                <button
+                                    onClick={() => router.push('/driver/documents')}
+                                    className="bg-[#110028] text-white px-8 py-3 rounded-xl font-bold hover:bg-opacity-90 transition-all shadow-lg"
+                                >
+                                    Upload Documents
+                                </button>
+                                <button
+                                    onClick={() => router.push('/driver/vehicle')}
+                                    className="bg-white border-2 border-[#110028] text-[#110028] px-8 py-3 rounded-xl font-bold hover:bg-gray-50 transition-all"
+                                >
+                                    Add Vehicle Details
+                                </button>
+                            </div>
+                        </>
+                    )}
                 </div>
             ) : (
                 <>

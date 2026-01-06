@@ -172,14 +172,15 @@ export default function JobSearch() {
     return (
         <>
             {!isVerified ? (
-                hasUploadedDocuments ? (
+                // CHECK IF PROFILE IS COMPLETE (DOCS + VEHICLE)
+                ((hasUploadedDocuments) && (user?.vehicleDetails?.regNumber || user?.vehicleDetails?.carModel)) ? (
                     <div className="flex flex-col items-center justify-center p-8 bg-white rounded-3xl border border-yellow-200 shadow-sm text-center">
                         <div className="w-16 h-16 bg-yellow-100 text-yellow-600 rounded-full flex items-center justify-center text-3xl mb-4">
                             !
                         </div>
                         <h2 className="text-2xl font-bold text-[#110028] mb-2">Account Under Review</h2>
                         <p className="text-gray-600 max-w-md">
-                            Your documents are currently being reviewed by our admin team. You will not be able to see or accept jobs until your account is verified.
+                            Your profile is currently being reviewed. You will not be able to see or accept jobs until your account is verified.
                         </p>
                         <p className="text-sm text-gray-500 mt-4">Typical review time: 24-48 hours.</p>
                     </div>
@@ -190,14 +191,22 @@ export default function JobSearch() {
                         </div>
                         <h2 className="text-2xl font-bold text-[#110028] mb-2">Action Required</h2>
                         <p className="text-gray-600 max-w-md mb-6">
-                            Please upload your documents to verify your account and start accepting jobs.
+                            Please upload your documents and vehicle details to verify your account and start accepting jobs.
                         </p>
-                        <Link
-                            href="/driver/documents"
-                            className="inline-flex items-center gap-2 bg-[#5D7DF3] text-white font-bold py-3 px-6 rounded-xl hover:bg-blue-600 transition-colors"
-                        >
-                            Upload Documents <FaArrowRight />
-                        </Link>
+                        <div className="flex flex-col items-center gap-2">
+                            <Link
+                                href="/driver/documents"
+                                className="inline-flex items-center gap-2 bg-[#5D7DF3] text-white font-bold py-3 px-6 rounded-xl hover:bg-blue-600 transition-colors w-full justify-center"
+                            >
+                                Upload Documents <FaArrowRight />
+                            </Link>
+                            <Link
+                                href="/driver/vehicle"
+                                className="inline-flex items-center gap-2 bg-white text-[#5D7DF3] border border-[#5D7DF3] font-bold py-3 px-6 rounded-xl hover:bg-blue-50 transition-colors w-full justify-center"
+                            >
+                                Add Vehicle Details <FaArrowRight />
+                            </Link>
+                        </div>
                     </div>
                 )
             ) : (
