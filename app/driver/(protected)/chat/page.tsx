@@ -291,7 +291,7 @@ export default function DriverChatPage() {
                                     onChange={(e) => setText(e.target.value)}
                                     onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                                     placeholder="Type a message..."
-                                    className="flex-1 bg-[#F3F4F6] text-gray-800 rounded-full px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-sm"
+                                    className="flex-1 bg-[#F3F4F6] text-black rounded-full px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-sm"
                                 />
                                 <button
                                     onClick={handleSend}
