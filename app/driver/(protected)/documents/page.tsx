@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { FaChevronLeft, FaCheckCircle, FaChevronRight } from "react-icons/fa";
+import { FaChevronLeft, FaCheckCircle, FaChevronRight, FaClock, FaRegCircle } from "react-icons/fa";
 
 import { useUser } from "@/components/UserContext";
 import { useState, useEffect } from "react";
@@ -22,19 +22,22 @@ export default function DocumentsPage() {
     }, []);
 
     const getDocStatus = (dbKey: string, localKey: string) => {
-        if (!user) return 'pending';
-        // If the driver is fully verified by admin, show all docs as completed (Green)
-        if (user.isVerified) return 'completed';
+        if (!user) return 'missing';
 
-        // Prioritize User Context (Server Data)
+        // 1. Check Server Data (Prioritized)
         if (user.documents && user.documents[dbKey]) {
             const doc = user.documents[dbKey];
             if (doc.status === 'rejected') return 'rejected';
             if (doc.status === 'approved') return 'completed';
-            if (doc.status === 'pending' || doc.url || doc.frontUrl) return 'pending'; // or 'uploaded'
+            // If status is pending, it means it's uploaded and waiting for review
+            // We check for URL existence to be sure it's not just a default empty state with 'pending'
+            if (doc.status === 'pending' && (doc.url || doc.frontUrl)) return 'uploaded';
         }
-        // Fallback to local storage
-        return localDocs[localKey]?.status === 'completed' ? 'completed' : 'pending';
+
+        // 2. Check Local Storage (For session-based uploads not yet submitted to 'documents' object fully, though usually they are)
+        if (localDocs[localKey]?.status === 'completed') return 'uploaded'; // Locally completed means ready for submission/uploaded
+
+        return 'missing';
     };
 
     const getDeclineReason = (dbKey: string) => {
@@ -204,11 +207,29 @@ export default function DocumentsPage() {
                         const status = doc.id === 'terms' ? 'completed' : getDocStatus(doc.dbKey, doc.id);
                         const reason = doc.id !== 'terms' ? getDeclineReason(doc.dbKey) : null;
 
-                        // Determine status color and icon
+                        // Determine status visuals
+                        let StatusIcon = FaRegCircle;
                         let statusColor = "text-gray-300";
-                        if (status === 'completed') statusColor = "text-green-500";
-                        else if (status === 'pending') statusColor = "text-yellow-500";
-                        else if (status === 'rejected') statusColor = "text-red-500";
+                        let statusText = doc.subtitle;
+
+                        if (status === 'completed') {
+                            StatusIcon = FaCheckCircle;
+                            statusColor = "text-green-500";
+                            statusText = "Verified";
+                        } else if (status === 'uploaded') { // Pending Review
+                            StatusIcon = FaClock;
+                            statusColor = "text-blue-500";
+                            statusText = "Under Review";
+                        } else if (status === 'rejected') {
+                            // StatusIcon handled below with SVG
+                            statusColor = "text-red-500";
+                            statusText = "Action Required";
+                        } else {
+                            // missing
+                            StatusIcon = FaRegCircle;
+                            statusColor = "text-gray-300";
+                            statusText = "Recommended next step";
+                        }
 
                         const Content = () => (
                             <div className={`flex items-center gap-4 py-4 px-2 ${doc.hasArrow ? 'hover:bg-blue-50/50 transition-colors rounded-lg -mx-2 px-4' : ''}`}>
@@ -219,14 +240,14 @@ export default function DocumentsPage() {
                                             <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
                                         </svg>
                                     ) : (
-                                        <FaCheckCircle />
+                                        <StatusIcon />
                                     )}
                                 </div>
 
                                 <div className="flex-1">
                                     <h3 className="text-black font-bold text-sm">{doc.title}</h3>
-                                    <p className="text-xs text-[#5D7DF3] font-medium">
-                                        {doc.subtitle}
+                                    <p className={`text-xs font-medium ${status === 'uploaded' ? 'text-blue-500 uppercase' : 'text-[#5D7DF3]'}`}>
+                                        {statusText}
                                     </p>
                                     {status === 'rejected' && reason && (
                                         <p className="text-xs text-red-500 font-bold mt-1 bg-red-50 p-2 rounded">

@@ -29,6 +29,10 @@ export default function SignUp() {
   const [phoneNumber, setPhoneNumber] = useState("");
 
   useEffect(() => {
+    // Clear any potential leftover data from previous sessions
+    localStorage.removeItem("driverVehicle");
+    localStorage.removeItem("driverDocuments");
+
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsDropdownOpen(false);

@@ -12,6 +12,20 @@ const nextConfig: NextConfig = {
         hostname: "i.pravatar.cc",
       },
     ],
+    localPatterns: [
+      {
+        pathname: '/api/driver/documents/view',
+        search: '?id=*',
+      },
+      {
+        pathname: '/Assets/**',
+        search: '',
+      },
+      {
+        pathname: '/uploads/**',
+        search: '',
+      },
+    ],
   },
 };
 

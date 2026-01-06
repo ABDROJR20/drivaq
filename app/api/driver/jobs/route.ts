@@ -119,7 +119,21 @@ export async function GET(req: Request) {
                     return true;
                 });
 
-                return NextResponse.json({ jobs: filteredJobs, isVerified: driver.isVerified }, { status: 200 });
+                // Check if driver has uploaded documents
+                const hasUploadedDocuments = driver.documents && (
+                    driver.documents.driverLicense?.frontUrl ||
+                    driver.documents.insurance?.url ||
+                    driver.documents.mot?.url ||
+                    driver.documents.v5c?.url ||
+                    driver.documents.proofOfAddress?.url ||
+                    driver.documents.rightToWork?.url
+                );
+
+                return NextResponse.json({
+                    jobs: filteredJobs,
+                    isVerified: driver.isVerified,
+                    hasUploadedDocuments: !!hasUploadedDocuments
+                }, { status: 200 });
             }
         }
 

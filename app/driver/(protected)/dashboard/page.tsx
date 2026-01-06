@@ -103,10 +103,19 @@ export default function DriverDashboard() {
         return <div className="p-8 text-center text-[#110028]">Loading dashboard...</div>;
     }
 
+    const hasUploadedDocuments = user?.documents && (
+        user.documents?.driverLicense?.status === 'pending' ||
+        user.documents?.driverLicense?.frontUrl ||
+        user.documents?.insurance?.url
+    );
+
+    // Only show "Complete Your Profile" if not verified AND documents are NOT uploaded
+    const showOnboardingBanner = (!user?.isVerified) && !hasUploadedDocuments;
+
     return (
         <>
             {/* Onboarding Banner for New/Unverified Drivers */}
-            {(user?.status === 'pending' || !user?.isVerified) && (
+            {showOnboardingBanner && (
                 <div className="bg-[#110028] rounded-2xl p-6 md:p-8 mb-8 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl relative overflow-hidden">
                     {/* Background Pattern */}
                     <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />

@@ -64,6 +64,9 @@ export function UserProvider({ children }: { children: ReactNode }) {
         setUser(null);
         localStorage.removeItem("user");
         localStorage.removeItem("token");
+        // Clear temporary driver signup data
+        localStorage.removeItem("driverVehicle");
+        localStorage.removeItem("driverDocuments");
     };
 
     return (
