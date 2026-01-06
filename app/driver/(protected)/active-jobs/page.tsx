@@ -7,6 +7,7 @@ import { FaStar, FaExclamationTriangle } from "react-icons/fa";
 import { useUser } from "@/components/UserContext";
 import { useDriverSearch } from "@/components/DriverSearchContext";
 import DriverChatInterface from "@/components/DriverChatInterface";
+import JobTrackingView from "@/components/JobTrackingView";
 
 export default function ActiveJobs() {
     const router = useRouter();
@@ -93,7 +94,7 @@ export default function ActiveJobs() {
         return () => clearInterval(interval);
     }, [user]);
 
-    const [confirmCompleteId, setConfirmCompleteId] = useState<string | null>(null);
+    const [selectedTrackingJobId, setSelectedTrackingJobId] = useState<string | null>(null);
 
     const handleAction = async (jobId: string, action: 'accept' | 'complete' | 'decline') => {
         try {
@@ -130,7 +131,7 @@ export default function ActiveJobs() {
 
     if (isChatOpen && selectedChatJobId) {
         return (
-            <div className="h-[75vh] animate-in fade-in slide-in-from-right-8 duration-300">
+            <div className="h-[85vh] animate-in fade-in slide-in-from-right-8 duration-300">
                 <DriverChatInterface
                     onClose={() => setIsChatOpen(false)}
                     job={activeJobs.find(j => j._id === selectedChatJobId)}
@@ -140,34 +141,19 @@ export default function ActiveJobs() {
         );
     }
 
+    if (selectedTrackingJobId) {
+        return (
+            <div className="h-[85vh] animate-in fade-in slide-in-from-right-8 duration-300">
+                <JobTrackingView
+                    onClose={() => setSelectedTrackingJobId(null)}
+                    job={activeJobs.find(j => j._id === selectedTrackingJobId)}
+                />
+            </div>
+        );
+    }
+
     return (
         <>
-            {confirmCompleteId && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-                    <div className="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl animate-in zoom-in duration-200">
-                        <h3 className="text-xl font-bold text-[#110028] mb-2">Complete Job?</h3>
-                        <p className="text-gray-500 mb-6">Are you sure you have completed this recovery job? This action cannot be undone.</p>
-                        <div className="flex gap-3">
-                            <button
-                                onClick={() => setConfirmCompleteId(null)}
-                                className="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-600 font-bold hover:bg-gray-50 transition-colors"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                onClick={() => {
-                                    handleAction(confirmCompleteId, 'complete');
-                                    setConfirmCompleteId(null);
-                                }}
-                                className="flex-1 py-2.5 rounded-xl bg-[#5D7DF3] text-white font-bold hover:bg-blue-600 transition-colors shadow-lg shadow-blue-500/30"
-                            >
-                                Confirm
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
             {!isVerified ? (
                 <div className="flex flex-col items-center justify-center p-8 bg-white rounded-3xl border border-gray-100 shadow-sm text-center min-h-[400px]">
                     {/* Check if user has uploaded documents AND vehicle details to decide which screen to show */}
@@ -284,10 +270,10 @@ export default function ActiveJobs() {
 
                                         <div className="flex gap-4">
                                             <button
-                                                onClick={() => setConfirmCompleteId(job._id)}
-                                                className="flex-1 bg-[#5D7DF3] text-white py-3 rounded-xl font-bold text-sm hover:bg-blue-600 transition-colors"
+                                                onClick={() => setSelectedTrackingJobId(job._id)}
+                                                className="flex-1 bg-[#110028] text-white py-3 rounded-xl font-bold text-sm hover:bg-gray-900 transition-colors shadow-lg"
                                             >
-                                                Complete
+                                                Update Status
                                             </button>
                                             <button
                                                 onClick={() => {
