@@ -32,7 +32,15 @@ export async function POST(req: Request) {
             price,
             email,
             customerEmail,
-            customerName
+            customerName,
+            // New fields
+            needsWinch,
+            needsSpecLift,
+            isMotorway,
+            isOutOfHours,
+            canRoll,
+            keysAvailable,
+            recoveryType
         } = body;
 
         // Use direct database access to bypass potentially stale Mongoose schema cache
@@ -60,6 +68,17 @@ export async function POST(req: Request) {
             vehicleColor: vehicleColor || "unknown",
             vehicleRegistration: vehicleRegistration || "unknown",
             recoveryMethod: recoveryMethod || "Winching",
+
+            // New fields
+            needsWinch: needsWinch || "no",
+            needsSpecLift: needsSpecLift || "no",
+            isMotorway: isMotorway || "no",
+            isOutOfHours: isOutOfHours || "no",
+            canRoll: canRoll || "yes", // default to yes
+            keysAvailable: keysAvailable || "yes", // default to yes
+            recoveryType: recoveryType || "Breakdown",
+            groundClearance: groundClearance || "",
+            notes: notes || "",
             status: 'AVAILABLE',
             customerName: customerName || "Unknown Customer",
             customerEmail: customerEmail || email || "unknown@example.com",
