@@ -1079,14 +1079,35 @@ function BookingContent() {
                     {currentStep === 5 && (
                         <div className="flex flex-col gap-6">
                             <h2 className="text-2xl md:text-3xl font-bold text-[#110028]">Confirm Your Booking</h2>
+
+                            {/* Price Estimate Card */}
+                            <div className="bg-[#110028] text-white rounded-3xl p-8 md:p-10 shadow-xl relative overflow-hidden">
+                                <div className="absolute top-0 right-0 w-64 h-64 bg-[#5D7DF3] rounded-full blur-[80px] opacity-20 -mr-16 -mt-16"></div>
+
+                                <div className="relative z-10 text-center space-y-2">
+                                    <p className="text-gray-300 font-medium uppercase tracking-wider text-xs md:text-sm">Estimated Price Range</p>
+                                    <h3 className="text-4xl md:text-5xl font-bold">£85 - £120</h3>
+                                    <div className="pt-4">
+                                        <div className="inline-flex items-center gap-2 bg-white/10 px-4 py-2 rounded-lg border border-white/10 backdrop-blur-sm">
+                                            <div className="w-2 h-2 rounded-full bg-[#5D7DF3] animate-pulse"></div>
+                                            <p className="text-xs md:text-sm text-gray-200">
+                                                Final price confirmed once a suitable recovery driver accepts the job.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Booking Summary */}
                             <div className="border border-[#5D7DF3] rounded-3xl p-8 md:p-12 space-y-6 bg-[#EBEFFF]/50">
+                                <h4 className="text-lg font-bold text-[#110028] mb-4 border-b border-gray-200 pb-2">Trip Summary</h4>
                                 <div className="flex justify-between items-center">
                                     <span className="text-[#110028] text-lg md:text-xl">Pickup</span>
-                                    <span className="text-[#110028] text-lg md:text-xl font-medium">{formData.pickup || "abc"}</span>
+                                    <span className="text-[#110028] text-lg md:text-xl font-medium text-right ml-4 truncate max-w-[200px]">{formData.pickup || "abc"}</span>
                                 </div>
                                 <div className="flex justify-between items-center">
                                     <span className="text-[#110028] text-lg md:text-xl">Dropoff</span>
-                                    <span className="text-[#110028] text-lg md:text-xl font-medium">{formData.dropoff || "abc"}</span>
+                                    <span className="text-[#110028] text-lg md:text-xl font-medium text-right ml-4 truncate max-w-[200px]">{formData.dropoff || "abc"}</span>
                                 </div>
                                 <div className="flex justify-between items-center">
                                     <span className="text-[#110028] text-lg md:text-xl">Date & Time</span>
@@ -1094,6 +1115,8 @@ function BookingContent() {
                                         {formData.date ? formData.date.split('-').reverse().join('-') : ''} at {formData.time || "02:05"}
                                     </span>
                                 </div>
+
+                                <h4 className="text-lg font-bold text-[#110028] mt-8 mb-4 border-b border-gray-200 pb-2">Vehicle & Recovery</h4>
                                 <div className="flex justify-between items-center">
                                     <span className="text-[#110028] text-lg md:text-xl">Recovery Method</span>
                                     <span className="text-[#110028] text-lg md:text-xl font-medium">{formData.recoveryMethod || "Not specified"}</span>
@@ -1189,7 +1212,7 @@ function BookingContent() {
 
                             className="w-1/2 py-3.5 rounded-xl bg-[#5D7DF3] text-white font-bold hover:bg-blue-600 transition-colors shadow-lg shadow-blue-500/20"
                         >
-                            {currentStep === 5 ? "Confirm" : "Next"}
+                            {currentStep === 5 ? "Request Recovery" : "Next"}
                         </button>
 
                     </div>

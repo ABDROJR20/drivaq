@@ -60,6 +60,10 @@ export default function Header({
             { id: 1, title: 'Verification Pending', message: 'New driver "John Doe" submitted documents.', time: '5 mins ago', unread: true },
             { id: 2, title: 'New Support Ticket', message: 'Customer #420 reported an issue.', time: '1 hour ago', unread: true },
             { id: 3, title: 'Server Load High', message: 'Traffic spike detected in London region.', time: '2 hours ago', unread: false },
+            { id: 4, title: 'Job created by customer', message: 'New job created', time: '2 hours ago', unread: false },
+            { id: 5, title: 'Job unassigned / delayed by customer', message: 'Job unassigned / delayed', time: '2 hours ago', unread: false },
+            { id: 6, title: 'Payment issue by customer', message: 'Payment issue', time: '5 mins ago ', unread: false },
+            { id: 7, title: 'Job cancel by driver', message: 'Job cancel', time: '5 mins ago', unread: false },
         ];
     } else if (isDriver) {
         notifications = [

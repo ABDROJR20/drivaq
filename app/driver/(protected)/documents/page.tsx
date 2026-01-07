@@ -30,6 +30,9 @@ export default function DocumentsPage() {
     const getDocStatus = (dbKey: string, localKey: string) => {
         if (!user) return 'missing';
 
+        // 0. Global Override: If user is fully approved, show all docs as verified
+        if (user.status === 'approved' || user.isVerified) return 'completed';
+
         // 1. Check Server Data (Prioritized)
         if (user.documents && user.documents[dbKey]) {
             const doc = user.documents[dbKey];
