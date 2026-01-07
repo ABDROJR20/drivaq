@@ -11,6 +11,7 @@ import CustomDatePicker from "@/components/book-ride/CustomDatePicker";
 import CustomSelect from "@/components/book-ride/CustomSelect";
 import LocationPermissionModal from "@/components/book-ride/LocationPermissionModal";
 import CancelBookingModal from "@/components/book-ride/CancelBookingModal";
+import ValidationModal from "@/components/book-ride/ValidationModal";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useUser } from "@/components/UserContext";
 import { Suspense } from "react";
@@ -42,6 +43,12 @@ function BookingContent() {
     const [showOnTheWay, setShowOnTheWay] = useState(false);
     const [showRideCompleted, setShowRideCompleted] = useState(false);
     const [showRideReview, setShowRideReview] = useState(false);
+
+    const [validationModal, setValidationModal] = useState({
+        isOpen: false,
+        title: "Missing Information",
+        message: ""
+    });
 
     const [showLocationPermission, setShowLocationPermission] = useState(false);
     const [activeJobs, setActiveJobs] = useState<any[]>([]); // Array of active jobs
@@ -227,7 +234,11 @@ function BookingContent() {
 
         if (currentStep === 1) {
             if (!formData.pickup || !formData.dropoff) {
-                alert("Please enter both pickup and dropoff locations.");
+                setValidationModal({
+                    isOpen: true,
+                    title: "Location Required",
+                    message: "Please enter both pickup and dropoff locations to proceed."
+                });
                 return;
             }
         }
@@ -235,7 +246,11 @@ function BookingContent() {
 
         if (currentStep === 2) {
             if (!formData.date || !formData.time) {
-                alert("Please select a date and time for your recovery.");
+                setValidationModal({
+                    isOpen: true,
+                    title: "Date & Time Required",
+                    message: "Please select a date and time for your recovery."
+                });
                 return;
             }
         }
@@ -243,7 +258,11 @@ function BookingContent() {
 
         if (currentStep === 3) {
             if (!formData.recoveryReason || !formData.hasKeys || !formData.recoveryMethod) {
-                alert("Please fill in all recovery details (Reason, Keys, Method).");
+                setValidationModal({
+                    isOpen: true,
+                    title: "Details Required",
+                    message: "Please fill in all recovery details (Reason, Keys, Method)."
+                });
                 return;
             }
         }
@@ -251,7 +270,11 @@ function BookingContent() {
 
         if (currentStep === 4) {
             if (!formData.vehicleType || !formData.vehicleColor || !formData.vehicleRegistration) {
-                alert("Please complete all vehicle details.");
+                setValidationModal({
+                    isOpen: true,
+                    title: "Vehicle Details Required",
+                    message: "Please complete all vehicle details including type, color and registration."
+                });
                 return;
             }
         }
@@ -425,7 +448,11 @@ function BookingContent() {
                                 }}
                                 onCancel={() => {
                                     if (job.status === 'IN_PROGRESS') {
-                                        alert("Cannot cancel a job currently in progress. Please contact support.");
+                                        setValidationModal({
+                                            isOpen: true,
+                                            title: "Cannot Cancel",
+                                            message: "Cannot cancel a job currently in progress. Please contact support."
+                                        });
                                         return;
                                     }
                                     setCancelJobId(job._id);
@@ -453,11 +480,19 @@ function BookingContent() {
                                 }
                                 setCancelJobId(null);
                             } else {
-                                alert("Failed to cancel booking.");
+                                setValidationModal({
+                                    isOpen: true,
+                                    title: "Cancellation Failed",
+                                    message: "Failed to cancel booking. Please try again."
+                                });
                             }
                         } catch (err) {
                             console.error(err);
-                            alert("Error cancelling booking.");
+                            setValidationModal({
+                                isOpen: true,
+                                title: "Error",
+                                message: "An error occurred while cancelling booking."
+                            });
                         }
                     }}
                 />
@@ -472,6 +507,13 @@ function BookingContent() {
                 isOpen={showModal}
                 onClose={() => setShowModal(false)}
                 onConfirm={handleModalConfirm}
+            />
+
+            <ValidationModal
+                isOpen={validationModal.isOpen}
+                onClose={() => setValidationModal(prev => ({ ...prev, isOpen: false }))}
+                title={validationModal.title}
+                message={validationModal.message}
             />
 
             <LocationPermissionModal
