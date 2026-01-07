@@ -17,6 +17,7 @@ import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
 import { useUser } from "@/components/UserContext";
 import { useDriverSearch } from "@/components/DriverSearchContext";
+import JobTrackingView from "@/components/JobTrackingView";
 
 export default function JobSearch() {
     const [activeFilter, setActiveFilter] = useState<string | null>(null);
@@ -167,7 +168,20 @@ export default function JobSearch() {
         clearAllFilters();
     }, []);
 
+    const [selectedTrackingJobId, setSelectedTrackingJobId] = useState<string | null>(null);
+
     const isAllJobsActive = !minPrice && !maxPrice && !locationSearch && !routeSearch;
+
+    if (selectedTrackingJobId) {
+        return (
+            <div className="h-[85vh] animate-in fade-in slide-in-from-right-8 duration-300">
+                <JobTrackingView
+                    onClose={() => setSelectedTrackingJobId(null)}
+                    job={jobs.find(j => j._id === selectedTrackingJobId)}
+                />
+            </div>
+        );
+    }
 
     return (
         <>
@@ -496,9 +510,18 @@ export default function JobSearch() {
                                                     </button>
                                                 </>
                                             ) : (
-                                                <div className="bg-gray-100 text-gray-500 px-6 py-2.5 rounded-xl font-bold text-sm border border-gray-200">
-                                                    Job {job.status?.toLowerCase()}
-                                                </div>
+                                                ['ACCEPTED', 'IN_PROGRESS', 'EN_ROUTE', 'ARRIVED', 'COMPLETED'].includes(job.status) ? (
+                                                    <button
+                                                        onClick={() => setSelectedTrackingJobId(job._id)}
+                                                        className="flex-1 md:flex-none w-full md:w-[150px] bg-[#110028] text-white font-bold py-2.5 px-4 rounded-xl hover:bg-gray-900 transition-colors shadow-lg shadow-black/20 text-sm flex items-center justify-center gap-2"
+                                                    >
+                                                        Update Status <FaArrowRight className="text-xs" />
+                                                    </button>
+                                                ) : (
+                                                    <div className="bg-gray-100 text-gray-500 px-6 py-2.5 rounded-xl font-bold text-sm border border-gray-200">
+                                                        Job {job.status?.toLowerCase().replace('_', ' ')}
+                                                    </div>
+                                                )
                                             )}
                                         </div>
                                     </div>

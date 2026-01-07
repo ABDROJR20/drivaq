@@ -1,0 +1,256 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import { FaChevronLeft, FaCommentDots, FaMapMarkerAlt, FaCheckCircle, FaRoute, FaTruckLoading, FaFlagCheckered, FaPoundSign } from "react-icons/fa";
+import DriverChatInterface from "./DriverChatInterface";
+import { useUser } from "./UserContext";
+
+interface JobTrackingViewProps {
+    job: any;
+    onClose: () => void;
+}
+
+const STEPS = [
+    { id: 'ACCEPTED', label: 'Job Accepted', icon: FaCheckCircle },
+    { id: 'EN_ROUTE', label: 'En Route', icon: FaRoute },
+    { id: 'ARRIVED', label: 'Arrived', icon: FaMapMarkerAlt },
+    { id: 'IN_PROGRESS', label: 'Recovery Started', icon: FaTruckLoading },
+    { id: 'COMPLETED', label: 'Job Completed', icon: FaFlagCheckered },
+];
+
+export default function JobTrackingView({ job, onClose }: JobTrackingViewProps) {
+    // Mock local state for UI demonstration since backend is not to be touched
+    const [currentStatus, setCurrentStatus] = useState(job.status || 'ACCEPTED');
+    const [showPriceModal, setShowPriceModal] = useState(false);
+    const [newPrice, setNewPrice] = useState(job.price?.toString() || "");
+
+    const [isChatOpen, setIsChatOpen] = useState(false);
+    const { user } = useUser();
+
+    // Determine current step index
+    const getCurrentStepIndex = () => {
+        // Map common DB statuses to our steps
+        if (currentStatus === 'ACCEPTED') return 0;
+        if (currentStatus === 'EN_ROUTE') return 1;
+        if (currentStatus === 'ARRIVED') return 2;
+        if (currentStatus === 'IN_PROGRESS') return 3;
+        if (currentStatus === 'COMPLETED') return 4;
+        return 0;
+    };
+
+    const activeStepIndex = getCurrentStepIndex();
+
+    const handleNextStep = () => {
+        if (activeStepIndex < STEPS.length - 1) {
+            const nextStatus = STEPS[activeStepIndex + 1].id;
+            // logic to update server would go here
+            setCurrentStatus(nextStatus);
+        }
+    };
+
+    const getButtonText = () => {
+        switch (currentStatus) {
+            case 'ACCEPTED': return "Start Journey (En Route)";
+            case 'EN_ROUTE': return "I Have Arrived";
+            case 'ARRIVED': return "Start Recovery / Load Vehicle";
+            case 'IN_PROGRESS': return "Complete Job";
+            default: return "Job Completed";
+        }
+    };
+
+    if (isChatOpen) {
+        return (
+            <div className="h-full animate-in fade-in zoom-in duration-300">
+                <DriverChatInterface
+                    onClose={() => setIsChatOpen(false)}
+                    job={job}
+                    currentUserEmail={user?.email}
+                />
+            </div>
+        );
+    }
+
+    return (
+        <div className="bg-white rounded-3xl h-full flex flex-col shadow-xl overflow-hidden border border-gray-100 font-sans relative">
+
+            {/* Header */}
+            <div className="p-4 border-b border-gray-100 flex items-center justify-between bg-white z-10">
+                <button
+                    onClick={onClose}
+                    className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-600 hover:bg-gray-200 transition-colors"
+                >
+                    <FaChevronLeft />
+                </button>
+                <div className="text-center">
+                    <h2 className="text-lg font-bold text-[#110028]">Job Tracking</h2>
+                    <p className="text-xs text-gray-400">Notifying Customer</p>
+                </div>
+                <button
+                    onClick={() => setIsChatOpen(true)}
+                    className="w-10 h-10 bg-[#5D7DF3]/10 rounded-full flex items-center justify-center text-[#5D7DF3] hover:bg-[#5D7DF3]/20 transition-colors"
+                >
+                    <FaCommentDots />
+                </button>
+            </div>
+
+            {/* Scrollable Content */}
+            <div className="flex-1 overflow-y-auto overflow-x-hidden w-full">
+                {/* Map Placeholder */}
+                <div className="w-full h-48 bg-gray-100 relative mb-6 group cursor-pointer overflow-hidden">
+                    <Image
+                        src="/Assets/map-placeholder.png" // Ensuring we have a fallback or using a generic color if not found, but standardizing on a div is safer if image missing.
+                        alt="Map"
+                        fill
+                        className="object-cover opacity-60"
+                        unoptimized
+                    />
+                    <div className="absolute inset-0 flex items-center justify-center">
+                        <div className="bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full text-xs font-bold text-gray-600 flex items-center gap-2 shadow-sm">
+                            <FaMapMarkerAlt className="text-[#5D7DF3]" />
+                            Live Tracking Active
+                        </div>
+                    </div>
+                </div>
+
+                {/* Customer Info Card */}
+                <div className="mx-6 mb-8 p-6 bg-white border border-gray-100 rounded-3xl shadow-sm">
+                    <div className="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 className="text-xl font-bold text-[#110028]">{job.customerName || "Customer Name"}</h3>
+                            <p className="text-sm text-gray-400">{job.vehicleType || "Vehicle"} • {job.reg || "REG123"}</p>
+                        </div>
+                        <div className="text-right">
+                            <div className="text-lg font-bold text-[#110028]">£{job.price}</div>
+                            <button
+                                onClick={() => setShowPriceModal(true)}
+                                className="text-[10px] text-[#5D7DF3] font-bold underline cursor-pointer hover:text-blue-700"
+                            >
+                                Update Price
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Route */}
+                    <div className="space-y-4 relative pl-2">
+                        <div className="absolute left-[7px] top-2 bottom-6 w-[2px] bg-gray-100"></div>
+                        <div className="flex items-start gap-4 relative z-10">
+                            <div className="w-4 h-4 rounded-full bg-white border-4 border-[#5D7DF3] flex-shrink-0"></div>
+                            <div>
+                                <p className="text-xs text-gray-400 uppercase font-bold tracking-wider">Pickup</p>
+                                <p className="text-sm font-bold text-[#110028]">{job.pickup}</p>
+                            </div>
+                        </div>
+                        <div className="flex items-start gap-4 relative z-10">
+                            <div className="w-4 h-4 rounded-full bg-white border-4 border-[#FF5F5F] flex-shrink-0"></div>
+                            <div>
+                                <p className="text-xs text-gray-400 uppercase font-bold tracking-wider">Dropoff</p>
+                                <p className="text-sm font-bold text-[#110028]">{job.dropoff}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Timeline Progress */}
+                <div className="mx-6 mb-6">
+                    <h3 className="text-lg font-bold text-[#110028] mb-6">Status Update</h3>
+                    <div className="relative flex justify-between items-start pt-2">
+                        {/* Connecting Line */}
+                        <div className="absolute top-[22px] left-4 right-4 h-[2px] bg-gray-100 -z-0" />
+
+                        {STEPS.map((step, index) => {
+                            const isCompleted = index <= activeStepIndex;
+                            const isActive = index === activeStepIndex;
+
+                            return (
+                                <div key={step.id} className={`relative z-10 flex flex-col items-center gap-2 w-20 flex-shrink-0 ${isActive ? 'scale-110 transition-transform' : isCompleted ? 'opacity-100' : 'opacity-50'}`}>
+                                    <div className={`w-11 h-11 rounded-full flex items-center justify-center border-[3px] shadow-sm transition-all duration-300
+                                        ${isCompleted ? 'bg-[#5D7DF3] border-[#5D7DF3] text-white' : 'bg-white border-gray-100 text-gray-300'}`}>
+                                        <step.icon className="text-sm" />
+                                    </div>
+
+                                    <div className="text-center px-1">
+                                        <p className={`text-[9px] font-bold leading-tight ${isCompleted ? 'text-[#110028]' : 'text-gray-400'}`}>
+                                            {step.label}
+                                        </p>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            </div>
+
+            {/* Bottom Actions */}
+            <div className="p-6 bg-white border-t border-gray-100 shadow-[0_-5px_20px_rgba(0,0,0,0.05)] z-20">
+                {currentStatus !== 'COMPLETED' ? (
+                    <div className="flex flex-col gap-3">
+                        <button
+                            onClick={handleNextStep}
+                            className="w-full py-4 bg-[#110028] text-white rounded-2xl font-bold hover:bg-gray-900 transition-colors shadow-lg flex items-center justify-center gap-3 text-sm md:text-base group"
+                        >
+                            <span>{getButtonText()}</span>
+                            <FaChevronLeft className="rotate-180 group-hover:translate-x-1 transition-transform" />
+                        </button>
+
+                        <button className="text-red-500 text-xs font-bold py-2 hover:bg-red-50 rounded-lg transition-colors">
+                            Cancel Job
+                        </button>
+                    </div>
+                ) : (
+                    <div className="text-center">
+                        <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 text-green-500 rounded-full mb-4">
+                            <FaCheckCircle className="text-3xl" />
+                        </div>
+                        <h3 className="text-xl font-bold text-[#110028] mb-2">Job Completed!</h3>
+                        <p className="text-gray-500 text-sm mb-4">The customer has been notified.</p>
+                        <button onClick={onClose} className="w-full py-3 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition-colors">
+                            Back to Dashboard
+                        </button>
+                    </div>
+                )}
+            </div>
+
+            {/* Price Update Modal */}
+            {showPriceModal && (
+                <div className="absolute inset-0 z-50 bg-black/50 flex items-center justify-center p-6 backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="bg-white rounded-3xl p-6 w-full max-w-xs shadow-2xl">
+                        <div className="flex items-center gap-3 mb-4 text-[#110028]">
+                            <div className="w-10 h-10 bg-blue-50 rounded-full flex items-center justify-center text-[#5D7DF3]">
+                                <FaPoundSign />
+                            </div>
+                            <h3 className="font-bold text-lg">Update Price</h3>
+                        </div>
+                        <p className="text-xs text-gray-500 mb-4">Change the price if extra charges apply (e.g. waiting time, extra mileage).</p>
+
+                        <div className="relative mb-6">
+                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold">£</span>
+                            <input
+                                type="number"
+                                value={newPrice}
+                                onChange={(e) => setNewPrice(e.target.value)}
+                                className="w-full bg-gray-50 border border-gray-200 rounded-xl py-3 pl-8 pr-4 text-xl font-bold text-[#110028] focus:outline-none focus:border-[#5D7DF3]"
+                            />
+                        </div>
+
+                        <div className="flex gap-3">
+                            <button
+                                onClick={() => setShowPriceModal(false)}
+                                className="flex-1 py-3 text-gray-500 font-bold hover:bg-gray-50 rounded-xl transition-colors text-sm"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={() => setShowPriceModal(false)}
+                                className="flex-1 py-3 bg-[#5D7DF3] text-white font-bold rounded-xl hover:bg-blue-600 transition-colors shadow-lg shadow-blue-500/20 text-sm"
+                            >
+                                Update
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+        </div>
+    );
+}
