@@ -6,8 +6,10 @@ import { useState, useEffect } from "react";
 import {
     FaStar,
     FaRegClock,
-    FaMapMarkerAlt
+    FaMapMarkerAlt,
+    FaPoundSign
 } from "react-icons/fa";
+import { HiCurrencyPound } from "react-icons/hi2";
 import { useStatus } from "@/components/StatusContext";
 import { useUser } from "@/components/UserContext";
 import { useDriverSearch } from "@/components/DriverSearchContext";
@@ -156,6 +158,21 @@ export default function DriverDashboard() {
                                         </div>
                                         {job.reg && <span>Reg: {job.reg}</span>}
                                         <span>vehicle type: {job.vehicleType}</span>
+                                        <div className="flex items-center gap-1.5">
+                                            <FaRegClock />
+                                            <strong>Estimated time:</strong>
+                                            <span>4 hrs</span>
+                                        </div>
+                                        <div className="flex items-center gap-1.5">
+                                            <HiCurrencyPound />
+                                            <strong>Drivaq commission:</strong>
+                                            <span>4%</span>
+                                        </div>
+                                        <div className="flex items-center gap-1.5">
+                                            <FaPoundSign />
+                                            <strong>Net driver earnings:</strong>
+                                            <span>26$</span>
+                                        </div>
                                     </div>
 
                                     {/* Route Visual */}
@@ -183,6 +200,7 @@ export default function DriverDashboard() {
 
                                 {/* Right Content - Price & Rating */}
                                 <div className="text-center pl-6">
+                                    <p className="font-bold text-[#110028] text-xs">Total Price</p>
                                     <p className="text-2xl font-bold text-[#110028]">{job.price}</p>
                                     <div className="flex items-center justify-center gap-1 text-yellow-400 text-sm font-bold mt-1">
                                         <FaStar />
@@ -191,9 +209,10 @@ export default function DriverDashboard() {
                                 </div>
                             </div>
                         ))}
-                    </div>
-                )}
-            </div>
+                    </div >
+                )
+                }
+            </div >
         </>
     );
 }
