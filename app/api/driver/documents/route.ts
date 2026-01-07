@@ -9,6 +9,7 @@ export async function POST(req: Request) {
         const file = formData.get('file') as File | null;
         const email = formData.get('email') as string | null;
         const documentType = formData.get('documentType') as string | null;
+        const expiryDate = formData.get('expiryDate') as string | null;
 
         if (!email || !documentType) {
             return NextResponse.json({ message: 'Email and document type are required' }, { status: 400 });
@@ -22,7 +23,15 @@ export async function POST(req: Request) {
             return NextResponse.json({ message: 'User not found' }, { status: 404 });
         }
 
-        // Convert file to Base64
+        // Handle Metadata Updates (e.g. Expiry Date)
+        if (expiryDate) {
+            // For now, only driver license has expiry date in this context
+            if (documentType.includes('driverLicense')) {
+                user.set('documents.driverLicense.expiryDate', expiryDate);
+            }
+        }
+
+        // Handle File Upload
         if (file) {
             const buffer = Buffer.from(await file.arrayBuffer());
             const base64Data = buffer.toString('base64');
@@ -67,6 +76,14 @@ export async function POST(req: Request) {
             // Update user document record
             user.set(dbFieldPath, fileUrl);
             user.set(statusFieldPath, 'pending'); // Reset status on new upload
+        }
+
+        // Handle metadata-only update (no file) - specifically specifically for our manual frontend case
+        if (documentType === 'driverLicenseUpdate' && !file) {
+            // Just ensure status is pending if significant change? 
+            // Or maybe keep as is. Usually updating expiry doesn't invalidate verification unless expired.
+            // But let's set to pending to be safe if they changed details.
+            user.set('documents.driverLicense.status', 'pending');
         }
 
         // If there are other fields in `documents` that might be passed (e.g. from JSON body mixed in FormData?)
