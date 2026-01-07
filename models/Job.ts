@@ -17,6 +17,17 @@ export interface IJob extends Document {
     customerName?: string;
     createdAt: Date;
     updatedAt: Date;
+    vehicleColor?: string;
+    vehicleRegistration?: string;
+    recoveryType?: string;
+    needsWinch?: string;
+    needsSpecLift?: string;
+    keysAvailable?: string;
+    canRoll?: string;
+    groundClearance?: string;
+    isMotorway?: string;
+    isOutOfHours?: string;
+    notes?: string;
 }
 
 const JobSchema: Schema = new Schema({
@@ -39,6 +50,20 @@ const JobSchema: Schema = new Schema({
     driverEmail: { type: String },   // To link job to driver
     feedback: { type: String },
     customerRating: { type: Number }, // Rating given by customer after completion
+
+    // Detailed fields
+    vehicleColor: { type: String },
+    vehicleRegistration: { type: String },
+    recoveryType: { type: String },
+    needsWinch: { type: String }, // "yes" | "no"
+    needsSpecLift: { type: String }, // "yes" | "no"
+    keysAvailable: { type: String }, // "yes" | "no"
+    canRoll: { type: String }, // "yes" | "no"
+    groundClearance: { type: String },
+    isMotorway: { type: String }, // "yes" | "no"
+    isOutOfHours: { type: String }, // "yes" | "no"
+    notes: { type: String },
+
 }, {
     timestamps: true,
 });
