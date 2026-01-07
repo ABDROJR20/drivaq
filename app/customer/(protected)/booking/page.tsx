@@ -349,6 +349,9 @@ function BookingContent() {
             vehicleType: "",
             vehicleColor: "",
             vehicleRegistration: "",
+            canRoll: "",
+            needsWinch: "",
+            keysAvailable: "",
             groundClearance: "",
             notes: ""
         });
