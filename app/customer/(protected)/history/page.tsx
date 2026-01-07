@@ -146,7 +146,7 @@ export default function HistoryPage() {
                             onClick={() => setDateFilter(filter)}
                             className={`px-4 py-1.5 rounded-full text-sm font-bold transition-all ${dateFilter === filter
                                 ? "bg-[#110028] text-white shadow-md"
-                                : "bg-white text-gray-500 border border-gray-200 hover:bg-gray-50"
+                                : "bg-white text-gray-500 hover:bg-gray-50"
                                 }`}
                         >
                             {filter}
