@@ -10,6 +10,7 @@ import { useUser } from "@/components/UserContext";
 import { useAdminSearch } from "@/components/AdminSearchContext";
 import { useCustomerSearch } from "@/components/CustomerSearchContext";
 import { useDriverSearch } from "@/components/DriverSearchContext";
+import { useNotifications } from "@/components/NotificationProvider";
 
 export default function Header({
     showSearch = true,
@@ -50,30 +51,18 @@ export default function Header({
 
     const [showNotifications, setShowNotifications] = useState(false);
 
-    // Mock Notifications - UI Only (Dynamic based on Role)
-    let notifications = [
-        { id: 1, title: 'System Update', message: 'Maintenance scheduled for tonight.', time: '1 day ago', unread: false },
-    ];
+    const { notifications: realNotifications, unreadCount, markAsRead, markAllRead } = useNotifications();
 
-    if (isAdmin) {
-        notifications = [
-            { id: 1, title: 'Verification Pending', message: 'New driver "John Doe" submitted documents.', time: '5 mins ago', unread: true },
-            { id: 2, title: 'New Support Ticket', message: 'Customer #420 reported an issue.', time: '1 hour ago', unread: true },
-            { id: 3, title: 'Server Load High', message: 'Traffic spike detected in London region.', time: '2 hours ago', unread: false },
-        ];
-    } else if (isDriver) {
-        notifications = [
-            { id: 1, title: 'Document Verified', message: 'Your driving license has been approved.', time: '2 mins ago', unread: true },
-            { id: 2, title: 'New Job Available', message: 'Recovery required in Central London.', time: '15 mins ago', unread: true },
-            { id: 3, title: 'Wallet Credited', message: 'You received £85.00 for Job #123.', time: '1 day ago', unread: false },
-        ];
-    } else if (isCustomer) {
-        notifications = [
-            { id: 1, title: 'Driver Arrived', message: 'Your recovery driver has arrived at the location.', time: 'Just now', unread: true },
-            { id: 2, title: 'Booking Confirmed', message: 'Your request for a recovery vehicle is confirmed.', time: '10 mins ago', unread: true },
-            { id: 3, title: 'Receipt Ready', message: 'Receipt for your last trip is available.', time: '1 day ago', unread: false },
-        ];
-    }
+    // Map real notifications for the UI
+    const notifications = realNotifications.length > 0 ? realNotifications.map(n => ({
+        id: n._id,
+        title: n.title,
+        message: n.message,
+        time: n.createdAt ? new Date(n.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Just now',
+        unread: !n.read
+    })) : [
+        { id: 'empty', title: 'No Notifications', message: 'You have no notifications at this time.', time: '', unread: false },
+    ];
 
     // Show notifications for everyone now (Admin, Driver, Customer)
     const shouldShowNotifications = isDriver || isCustomer || isAdmin;
@@ -158,8 +147,12 @@ export default function Header({
                             className="w-10 h-10 flex items-center justify-center bg-white rounded-full border border-gray-100 shadow-sm hover:bg-gray-50 transition-colors relative"
                         >
                             <FaBell className="text-[#110028] text-lg" />
-                            {/* Red Dot for unread */}
-                            <span className="absolute top-2 right-2.5 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
+                            {/* Unread Count Badge */}
+                            {unreadCount > 0 && (
+                                <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-[10px] flex items-center justify-center rounded-full border-2 border-white font-bold animate-pulse">
+                                    {unreadCount}
+                                </span>
+                            )}
                         </button>
 
                         {/* Dropdown */}
@@ -169,11 +162,15 @@ export default function Header({
                                 <div className="absolute top-12 right-0 w-80 bg-white rounded-2xl shadow-xl border border-gray-100 z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
                                     <div className="p-4 border-b border-gray-100 flex justify-between items-center">
                                         <h3 className="font-bold text-[#110028]">Notifications</h3>
-                                        <span className="text-xs text-[#5D7DF3] font-bold cursor-pointer hover:underline">Mark all read</span>
+                                        <span onClick={markAllRead} className="text-xs text-[#5D7DF3] font-bold cursor-pointer hover:underline">Mark all read</span>
                                     </div>
                                     <div className="max-h-[300px] overflow-y-auto">
                                         {notifications.map((notif) => (
-                                            <div key={notif.id} className={`p-4 border-b border-gray-50 hover:bg-gray-50 cursor-pointer transition-colors ${notif.unread ? 'bg-blue-50/30' : ''}`}>
+                                            <div
+                                                key={notif.id}
+                                                onClick={() => notif.id !== 'empty' && markAsRead(notif.id)}
+                                                className={`p-4 border-b border-gray-50 hover:bg-gray-50 cursor-pointer transition-colors ${notif.unread ? 'bg-blue-50/30' : ''}`}
+                                            >
                                                 <div className="flex justify-between items-start mb-1">
                                                     <h4 className="text-sm font-bold text-[#110028]">{notif.title}</h4>
                                                     <span className="text-[10px] text-gray-400">{notif.time}</span>

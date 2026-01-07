@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { FaChevronLeft, FaCommentDots, FaMapMarkerAlt, FaCheckCircle, FaRoute, FaTruckLoading, FaFlagCheckered, FaPoundSign } from "react-icons/fa";
 import DriverChatInterface from "./DriverChatInterface";
@@ -25,6 +25,14 @@ export default function JobTrackingView({ job, onClose }: JobTrackingViewProps) 
     const [showPriceModal, setShowPriceModal] = useState(false);
     const [newPrice, setNewPrice] = useState(job.price?.toString() || "");
 
+    useEffect(() => {
+        console.log('[JobTrackingView] Initialized with job:', job);
+        console.log('[JobTrackingView] Current Status:', job.status);
+        console.log('[JobTrackingView] Customer Email:', job.customerEmail);
+    }, [job]);
+
+    console.log(job);
+
     const [isChatOpen, setIsChatOpen] = useState(false);
     const { user } = useUser();
 
@@ -41,11 +49,39 @@ export default function JobTrackingView({ job, onClose }: JobTrackingViewProps) 
 
     const activeStepIndex = getCurrentStepIndex();
 
-    const handleNextStep = () => {
+    const handleNextStep = async () => {
         if (activeStepIndex < STEPS.length - 1) {
-            const nextStatus = STEPS[activeStepIndex + 1].id;
-            // logic to update server would go here
-            setCurrentStatus(nextStatus);
+            const nextStep = STEPS[activeStepIndex + 1];
+            const nextStatus = nextStep.id;
+
+            // Map frontend status ID to backend action
+            let action = '';
+            switch (nextStatus) {
+                case 'EN_ROUTE': action = 'en_route'; break;
+                case 'ARRIVED': action = 'arrived'; break;
+                case 'IN_PROGRESS': action = 'start_recovery'; break;
+                case 'COMPLETED': action = 'complete'; break;
+            }
+
+            if (!action) return;
+
+            try {
+                const response = await fetch(`/api/driver/jobs/${job._id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action, driverEmail: user?.email })
+                });
+
+                if (response.ok) {
+                    setCurrentStatus(nextStatus);
+                } else {
+                    const error = await response.json();
+                    alert(error.message || 'Failed to update status');
+                }
+            } catch (err) {
+                console.error('Error updating step:', err);
+                alert('An error occurred while updating status');
+            }
         }
     };
 
@@ -56,6 +92,48 @@ export default function JobTrackingView({ job, onClose }: JobTrackingViewProps) 
             case 'ARRIVED': return "Start Recovery / Load Vehicle";
             case 'IN_PROGRESS': return "Complete Job";
             default: return "Job Completed";
+        }
+    };
+
+    const handleCancelJob = async () => {
+        if (!window.confirm("Are you sure you want to cancel this job?")) return;
+
+        try {
+            const response = await fetch(`/api/driver/jobs/${job._id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'cancel', driverEmail: user?.email })
+            });
+
+            if (response.ok) {
+                onClose();
+            } else {
+                const error = await response.json();
+                alert(error.message || 'Failed to cancel job');
+            }
+        } catch (err) {
+            console.error('Error cancelling job:', err);
+        }
+    };
+
+    const handleUpdatePrice = async () => {
+        try {
+            const response = await fetch(`/api/driver/jobs/${job._id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'update_price', price: newPrice, driverEmail: user?.email })
+            });
+
+            if (response.ok) {
+                setShowPriceModal(false);
+                // Optionally update local job object if possible, or just rely on the notification
+                job.price = newPrice;
+            } else {
+                const error = await response.json();
+                alert(error.message || 'Failed to update price');
+            }
+        } catch (err) {
+            console.error('Error updating price:', err);
         }
     };
 
@@ -193,7 +271,10 @@ export default function JobTrackingView({ job, onClose }: JobTrackingViewProps) 
                             <FaChevronLeft className="rotate-180 group-hover:translate-x-1 transition-transform" />
                         </button>
 
-                        <button className="text-red-500 text-xs font-bold py-2 hover:bg-red-50 rounded-lg transition-colors">
+                        <button
+                            onClick={handleCancelJob}
+                            className="text-red-500 text-xs font-bold py-2 hover:bg-red-50 rounded-lg transition-colors"
+                        >
                             Cancel Job
                         </button>
                     </div>
@@ -241,7 +322,7 @@ export default function JobTrackingView({ job, onClose }: JobTrackingViewProps) 
                                 Cancel
                             </button>
                             <button
-                                onClick={() => setShowPriceModal(false)}
+                                onClick={handleUpdatePrice}
                                 className="flex-1 py-3 bg-[#5D7DF3] text-white font-bold rounded-xl hover:bg-blue-600 transition-colors shadow-lg shadow-blue-500/20 text-sm"
                             >
                                 Update

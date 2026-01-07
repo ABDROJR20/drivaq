@@ -1,0 +1,57 @@
+import { NextResponse } from 'next/server';
+import dbConnect from '@/lib/mongodb';
+import Notification from '@/models/Notification';
+import mongoose from 'mongoose';
+
+export async function GET(req: Request) {
+    try {
+        await dbConnect();
+        const { searchParams } = new URL(req.url);
+        const userId = searchParams.get('userId');
+
+        if (!userId) {
+            return NextResponse.json({ message: 'User ID is required' }, { status: 400 });
+        }
+
+        if (!mongoose.Types.ObjectId.isValid(userId)) {
+            return NextResponse.json({ message: 'Invalid User ID' }, { status: 400 });
+        }
+
+        const notifications = await Notification.find({ recipientId: userId })
+            .sort({ createdAt: -1 })
+            .limit(50);
+
+
+        return NextResponse.json({ notifications }, { status: 200 });
+    } catch (error: any) {
+        console.error('Error fetching notifications:', error);
+        return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 });
+    }
+}
+
+// Optional: Add a PUT or PATCH to mark notifications as read
+export async function PATCH(req: Request) {
+    try {
+        await dbConnect();
+        const body = await req.json();
+        const { notificationId, userId, markAllRead } = body;
+
+        if (markAllRead && userId) {
+            await Notification.updateMany(
+                { recipientId: userId, read: false },
+                { $set: { read: true } }
+            );
+            return NextResponse.json({ message: 'All notifications marked as read' }, { status: 200 });
+        }
+
+        if (notificationId) {
+            await Notification.findByIdAndUpdate(notificationId, { $set: { read: true } });
+            return NextResponse.json({ message: 'Notification marked as read' }, { status: 200 });
+        }
+
+        return NextResponse.json({ message: 'Invalid parameters' }, { status: 400 });
+    } catch (error: any) {
+        console.error('Error updating notification:', error);
+        return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 });
+    }
+}

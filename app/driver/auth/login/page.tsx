@@ -39,6 +39,7 @@ export default function LoginPage() {
 
             // Update user context with login data
             updateUser({
+                id: data.user._id,
                 name: data.user.name,
                 email: data.user.email,
                 phone: data.user.phone,
