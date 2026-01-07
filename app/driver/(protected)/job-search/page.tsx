@@ -468,6 +468,16 @@ export default function JobSearch() {
                                         <span>vehicle type: {job.vehicleType}</span>
                                     </div>
 
+                                    {/* Add-ons Row */}
+                                    <div className="flex flex-wrap gap-2 mb-6">
+                                        {(job.needsWinch === 'yes' || job.needsWinch === true) && <span className="text-[10px] font-bold px-2 py-1 bg-purple-50 text-purple-600 rounded border border-purple-100">Winching</span>}
+                                        {(job.needsSpecLift === 'yes' || job.needsSpecLift === true) && <span className="text-[10px] font-bold px-2 py-1 bg-purple-50 text-purple-600 rounded border border-purple-100">Spec Lift</span>}
+                                        {(job.keysAvailable === 'no' || job.keysAvailable === false) && <span className="text-[10px] font-bold px-2 py-1 bg-red-50 text-red-600 rounded border border-red-100">No Keys</span>}
+                                        {(job.canRoll === 'no' || job.canRoll === false) && <span className="text-[10px] font-bold px-2 py-1 bg-red-50 text-red-600 rounded border border-red-100">Non-Rolling</span>}
+                                        {(job.isMotorway === 'yes' || job.isMotorway === true) && <span className="text-[10px] font-bold px-2 py-1 bg-orange-50 text-orange-600 rounded border border-orange-100">Motorway</span>}
+                                        {(job.isOutOfHours === 'yes' || job.isOutOfHours === true) && <span className="text-[10px] font-bold px-2 py-1 bg-blue-50 text-blue-600 rounded border border-blue-100">Out of Hours</span>}
+                                    </div>
+
                                     {/* Bottom Section */}
                                     <div className="flex flex-col md:flex-row justify-between items-end gap-6">
                                         {/* Route Visual */}
