@@ -24,16 +24,23 @@ function BookingContent() {
     const [formData, setFormData] = useState({
         pickup: "",
         dropoff: "",
+        locationType: "",
         date: "",
         time: "",
+        normalHours: "",
+        outOfHours: "",
         passengers: 1,
         rideType: "standard",
         recoveryReason: "",
         hasKeys: "",
         recoveryMethod: "",
+        recoveryType: "",
         vehicleType: "",
         vehicleColor: "",
         vehicleRegistration: "",
+        canRoll: "",
+        needsWinch: "",
+        keysAvailable: "",
         groundClearance: "",
         notes: ""
     });
@@ -54,11 +61,11 @@ function BookingContent() {
     const [cancelJobId, setCancelJobId] = useState<string | null>(null);
 
     const vehicleTypes = [
-        { value: "sedan", label: "Sedan" },
+        { value: "car", label: "Car" },
         { value: "suv", label: "SUV" },
         { value: "van", label: "Van" },
-        { value: "bike", label: "Bike" },
-        { value: "truck", label: "Truck" },
+        { value: "EV", label: "EV" },
+        { value: "commercial", label: "Commercial" },
     ];
 
     const vehicleColors = [
@@ -68,6 +75,11 @@ function BookingContent() {
         { value: "blue", label: "Blue" },
         { value: "red", label: "Red" },
         { value: "other", label: "Other" },
+    ];
+
+    const locationTypes = [
+        { value: "motorway", label: "Motorway" },
+        { value: "residential", label: "Residential / roadside" },
     ];
 
     const timeOptions = Array.from({ length: 48 }).map((_, i) => {
@@ -202,16 +214,23 @@ function BookingContent() {
         setFormData({
             pickup: "",
             dropoff: "",
+            locationType: "",
             date: "",
             time: "",
+            normalHours: "",
+            outOfHours: "",
             passengers: 1,
             rideType: "standard",
             recoveryReason: "",
             hasKeys: "",
             recoveryMethod: "",
+            recoveryType: "",
             vehicleType: "",
             vehicleColor: "",
             vehicleRegistration: "",
+            canRoll: "",
+            needsWinch: "",
+            keysAvailable: "",
             groundClearance: "",
             notes: ""
         });
@@ -226,8 +245,8 @@ function BookingContent() {
     const handleNext = () => {
 
         if (currentStep === 1) {
-            if (!formData.pickup || !formData.dropoff) {
-                alert("Please enter both pickup and dropoff locations.");
+            if (!formData.pickup || !formData.dropoff || !formData.locationType) {
+                alert("Please enter pickup, dropoff locations and location type.");
                 return;
             }
         }
@@ -242,16 +261,16 @@ function BookingContent() {
 
 
         if (currentStep === 3) {
-            if (!formData.recoveryReason || !formData.hasKeys || !formData.recoveryMethod) {
-                alert("Please fill in all recovery details (Reason, Keys, Method).");
+            if (!formData.recoveryReason || !formData.hasKeys || !formData.recoveryMethod || !formData.recoveryType) {
+                alert("Please fill in all recovery details (Reason, Keys, Method, Type).");
                 return;
             }
         }
 
 
         if (currentStep === 4) {
-            if (!formData.vehicleType || !formData.vehicleColor || !formData.vehicleRegistration) {
-                alert("Please complete all vehicle details.");
+            if (!formData.vehicleType || !formData.vehicleColor || !formData.vehicleRegistration || !formData.canRoll || !formData.needsWinch || !formData.keysAvailable) {
+                alert("Please complete all vehicle details including condition fields.");
                 return;
             }
         }
@@ -305,13 +324,17 @@ function BookingContent() {
         setFormData({
             pickup: "",
             dropoff: "",
+            locationType: "",
             date: "",
             time: "",
+            normalHours: "",
+            outOfHours: "",
             passengers: 1,
             rideType: "standard",
             recoveryReason: "",
             hasKeys: "yes",
             recoveryMethod: "",
+            recoveryType: "",
             vehicleType: "",
             vehicleColor: "",
             vehicleRegistration: "",
@@ -407,16 +430,23 @@ function BookingContent() {
                                     setFormData({
                                         pickup: job.pickup,
                                         dropoff: job.dropoff,
+                                        locationType: job.locationType || "",
                                         date: job.date ? (typeof job.date === 'string' && job.date.includes('T') ? job.date.split('T')[0] : job.date) : '',
                                         time: job.time || "",
+                                        normalHours: job.normalHours || "",
+                                        outOfHours: job.outOfHours || "",
                                         passengers: 1,
                                         rideType: "standard",
                                         recoveryReason: job.title && job.title.includes(' - ') ? job.title.split(' - ')[1] : "",
                                         hasKeys: "yes",
                                         recoveryMethod: job.recoveryMethod || "",
+                                        recoveryType: job.recoveryType || "",
                                         vehicleType: job.vehicleType || "",
                                         vehicleColor: job.vehicleColor || "",
                                         vehicleRegistration: job.vehicleRegistration || "",
+                                        canRoll: job.canRoll || "",
+                                        needsWinch: job.needsWinch || "",
+                                        keysAvailable: job.keysAvailable || "",
                                         groundClearance: "",
                                         notes: ""
                                     });
@@ -573,6 +603,15 @@ function BookingContent() {
                                             />
                                         </div>
                                     </div>
+                                    <div className="space-y-3">
+                                        <CustomSelect
+                                            label="Location type"
+                                            value={formData.locationType}
+                                            onChange={(val) => setFormData({ ...formData, locationType: val as string })}
+                                            options={locationTypes}
+                                            placeholder="Select location type"
+                                        />
+                                    </div>
                                 </div>
 
 
@@ -631,6 +670,28 @@ function BookingContent() {
                                     iconSrc="/Assets/time-line.png"
                                     placeholder="Select time"
                                 />
+
+                                <div className="space-y-3">
+                                    <label className="block text-base font-bold text-[#110028]">Normal hours</label>
+                                    <input
+                                        type="text"
+                                        value={formData.normalHours}
+                                        onChange={(e) => setFormData({ ...formData, normalHours: e.target.value })}
+                                        placeholder="Enter normal hours"
+                                        className="w-full px-6 py-4 rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] text-[#110028] focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400"
+                                    />
+                                </div>
+
+                                <div className="space-y-3">
+                                    <label className="block text-base font-bold text-[#110028]">Out of hours</label>
+                                    <input
+                                        type="text"
+                                        value={formData.outOfHours}
+                                        onChange={(e) => setFormData({ ...formData, outOfHours: e.target.value })}
+                                        placeholder="Enter out of hours"
+                                        className="w-full px-6 py-4 rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] text-[#110028] focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400"
+                                    />
+                                </div>
                             </div>
                         </div>
                     )}
@@ -717,7 +778,7 @@ function BookingContent() {
                                 </div>
 
 
-                                <div className="py-4">
+                                <div className="border-b border-[#003A86]/20 py-4">
                                     <div
                                         className="flex items-center justify-between cursor-pointer"
                                         onClick={() => setActiveDetailSection(activeDetailSection === 'method' ? null : 'method')}
@@ -747,6 +808,49 @@ function BookingContent() {
                                                             key={item}
                                                             onClick={() => {
                                                                 setFormData({ ...formData, recoveryMethod: item });
+                                                                setActiveDetailSection(null);
+                                                            }}
+                                                            className="px-4 py-2 hover:bg-gray-50 cursor-pointer rounded-lg text-gray-700 transition-colors"
+                                                        >
+                                                            {item}
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+
+                                <div className="py-4">
+                                    <div
+                                        className="flex items-center justify-between cursor-pointer"
+                                        onClick={() => setActiveDetailSection(activeDetailSection === 'type' ? null : 'type')}
+                                    >
+                                        <div className="flex items-center gap-4">
+                                            {formData.recoveryType ? (
+                                                <div className="w-8 h-8 rounded-full bg-black flex items-center justify-center shrink-0">
+                                                    <FaCheck className="text-white text-sm" />
+                                                </div>
+                                            ) : (
+                                                <div className="w-8 h-8 rounded-full border-2 border-gray-300 bg-transparent shrink-0"></div>
+                                            )}
+                                            <span className="text-lg font-medium text-[#110028]">{formData.recoveryType || "Recovery Type"}</span>
+                                        </div>
+                                        {activeDetailSection === 'type' ? <FaChevronUp /> : <FaChevronDown />}
+                                    </div>
+
+                                    {activeDetailSection === 'type' && (
+                                        <div className="mt-4 pl-12">
+                                            <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+                                                <div className="bg-[#EBEFFF] p-4 border-b border-gray-100 font-medium text-[#110028]">
+                                                    Recovery Type
+                                                </div>
+                                                <div className="p-2 space-y-1">
+                                                    {["Breakdown", "Accident", "Transport"].map((item) => (
+                                                        <div
+                                                            key={item}
+                                                            onClick={() => {
+                                                                setFormData({ ...formData, recoveryType: item });
                                                                 setActiveDetailSection(null);
                                                             }}
                                                             className="px-4 py-2 hover:bg-gray-50 cursor-pointer rounded-lg text-gray-700 transition-colors"
@@ -800,6 +904,103 @@ function BookingContent() {
                                     />
                                 </div>
 
+                                <div className="space-y-4">
+                                    <label className="block text-base font-bold text-[#110028]">Vehicle condition</label>
+
+                                    {/* Can Roll */}
+                                    <div className="border-b border-[#003A86]/20 py-4">
+                                        <div className="flex items-center justify-between">
+                                            <div className="flex items-center gap-4">
+                                                {formData.canRoll ? (
+                                                    <div className="w-8 h-8 rounded-full bg-black flex items-center justify-center shrink-0">
+                                                        <FaCheck className="text-white text-sm" />
+                                                    </div>
+                                                ) : (
+                                                    <div className="w-8 h-8 rounded-full border-2 border-gray-300 bg-transparent shrink-0"></div>
+                                                )}
+                                                <span className="text-lg font-medium text-[#110028]">Can roll?</span>
+                                            </div>
+
+                                            <div className="flex gap-3">
+                                                <button
+                                                    onClick={() => setFormData({ ...formData, canRoll: "yes" })}
+                                                    className={`px-6 py-1.5 rounded-lg text-sm font-bold transition-colors ${formData.canRoll === "yes" ? "bg-[#5D7DF3] text-white" : "bg-white border border-gray-200 text-gray-600"}`}
+                                                >
+                                                    Yes
+                                                </button>
+                                                <button
+                                                    onClick={() => setFormData({ ...formData, canRoll: "no" })}
+                                                    className={`px-6 py-1.5 rounded-lg text-sm font-bold transition-colors ${formData.canRoll === "no" ? "bg-[#5D7DF3] text-white" : "bg-white border border-gray-200 text-gray-600"}`}
+                                                >
+                                                    No
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Needs Winch */}
+                                    <div className="border-b border-[#003A86]/20 py-4">
+                                        <div className="flex items-center justify-between">
+                                            <div className="flex items-center gap-4">
+                                                {formData.needsWinch ? (
+                                                    <div className="w-8 h-8 rounded-full bg-black flex items-center justify-center shrink-0">
+                                                        <FaCheck className="text-white text-sm" />
+                                                    </div>
+                                                ) : (
+                                                    <div className="w-8 h-8 rounded-full border-2 border-gray-300 bg-transparent shrink-0"></div>
+                                                )}
+                                                <span className="text-lg font-medium text-[#110028]">Needs winch?</span>
+                                            </div>
+
+                                            <div className="flex gap-3">
+                                                <button
+                                                    onClick={() => setFormData({ ...formData, needsWinch: "yes" })}
+                                                    className={`px-6 py-1.5 rounded-lg text-sm font-bold transition-colors ${formData.needsWinch === "yes" ? "bg-[#5D7DF3] text-white" : "bg-white border border-gray-200 text-gray-600"}`}
+                                                >
+                                                    Yes
+                                                </button>
+                                                <button
+                                                    onClick={() => setFormData({ ...formData, needsWinch: "no" })}
+                                                    className={`px-6 py-1.5 rounded-lg text-sm font-bold transition-colors ${formData.needsWinch === "no" ? "bg-[#5D7DF3] text-white" : "bg-white border border-gray-200 text-gray-600"}`}
+                                                >
+                                                    No
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Keys Available */}
+                                    <div className="py-4">
+                                        <div className="flex items-center justify-between">
+                                            <div className="flex items-center gap-4">
+                                                {formData.keysAvailable ? (
+                                                    <div className="w-8 h-8 rounded-full bg-black flex items-center justify-center shrink-0">
+                                                        <FaCheck className="text-white text-sm" />
+                                                    </div>
+                                                ) : (
+                                                    <div className="w-8 h-8 rounded-full border-2 border-gray-300 bg-transparent shrink-0"></div>
+                                                )}
+                                                <span className="text-lg font-medium text-[#110028]">Keys available?</span>
+                                            </div>
+
+                                            <div className="flex gap-3">
+                                                <button
+                                                    onClick={() => setFormData({ ...formData, keysAvailable: "yes" })}
+                                                    className={`px-6 py-1.5 rounded-lg text-sm font-bold transition-colors ${formData.keysAvailable === "yes" ? "bg-[#5D7DF3] text-white" : "bg-white border border-gray-200 text-gray-600"}`}
+                                                >
+                                                    Yes
+                                                </button>
+                                                <button
+                                                    onClick={() => setFormData({ ...formData, keysAvailable: "no" })}
+                                                    className={`px-6 py-1.5 rounded-lg text-sm font-bold transition-colors ${formData.keysAvailable === "no" ? "bg-[#5D7DF3] text-white" : "bg-white border border-gray-200 text-gray-600"}`}
+                                                >
+                                                    No
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 {/* Whether car has low ground clearance */}
                                 <div className="space-y-2">
                                     <label className="block text-base font-bold text-[#110028]">Whether car has low ground clearance</label>
@@ -851,6 +1052,22 @@ function BookingContent() {
                                 <div className="flex justify-between items-center">
                                     <span className="text-[#110028] text-lg md:text-xl">Recovery Method</span>
                                     <span className="text-[#110028] text-lg md:text-xl font-medium">{formData.recoveryMethod || "Not specified"}</span>
+                                </div>
+                                <div className="flex justify-between items-center">
+                                    <span className="text-[#110028] text-lg md:text-xl">Recovery Type</span>
+                                    <span className="text-[#110028] text-lg md:text-xl font-medium">{formData.recoveryType || "Not specified"}</span>
+                                </div>
+                                <div className="flex justify-between items-center">
+                                    <span className="text-[#110028] text-lg md:text-xl">Can Roll?</span>
+                                    <span className="text-[#110028] text-lg md:text-xl font-medium">{formData.canRoll === "yes" ? "Yes" : "No"}</span>
+                                </div>
+                                <div className="flex justify-between items-center">
+                                    <span className="text-[#110028] text-lg md:text-xl">Needs Winch?</span>
+                                    <span className="text-[#110028] text-lg md:text-xl font-medium">{formData.needsWinch === "yes" ? "Yes" : "No"}</span>
+                                </div>
+                                <div className="flex justify-between items-center">
+                                    <span className="text-[#110028] text-lg md:text-xl">Keys Available?</span>
+                                    <span className="text-[#110028] text-lg md:text-xl font-medium">{formData.keysAvailable === "yes" ? "Yes" : "No"}</span>
                                 </div>
                             </div>
                         </div>
@@ -933,7 +1150,6 @@ function BookingContent() {
                     </div>
                 </div>
             </div>
-
         </div >
     );
 }
