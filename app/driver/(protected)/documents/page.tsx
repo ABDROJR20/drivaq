@@ -7,12 +7,18 @@ import { FaChevronLeft, FaCheckCircle, FaChevronRight, FaClock, FaRegCircle } fr
 import { useUser } from "@/components/UserContext";
 import { useState, useEffect } from "react";
 import { toast } from "react-hot-toast";
+import ValidationModal from "@/components/book-ride/ValidationModal";
 
 export default function DocumentsPage() {
     const router = useRouter();
     const { user } = useUser();
     const [localDocs, setLocalDocs] = useState<Record<string, any>>({});
     const [loading, setLoading] = useState(false);
+    const [validationModal, setValidationModal] = useState({
+        isOpen: false,
+        title: "Missing Information",
+        message: ""
+    });
 
     useEffect(() => {
         const storedDocs = localStorage.getItem('driverDocuments');
@@ -23,6 +29,9 @@ export default function DocumentsPage() {
 
     const getDocStatus = (dbKey: string, localKey: string) => {
         if (!user) return 'missing';
+
+        // 0. Global Override: If user is fully approved, show all docs as verified
+        if (user.status === 'approved' || user.isVerified) return 'completed';
 
         // 1. Check Server Data (Prioritized)
         if (user.documents && user.documents[dbKey]) {
@@ -127,7 +136,11 @@ export default function DocumentsPage() {
         });
 
         if (missing.length > 0) {
-            toast.error("Please upload all mandatory documents: License, Insurance, V5C, and Proof of Address.");
+            setValidationModal({
+                isOpen: true,
+                title: "Missing Documents",
+                message: "Please upload all mandatory documents: License, Insurance, V5C, and Proof of Address to proceed."
+            });
             return;
         }
 
@@ -157,7 +170,11 @@ export default function DocumentsPage() {
 
         } catch (error) {
             console.error("Submission error:", error);
-            toast.error("Failed to submit details.");
+            setValidationModal({
+                isOpen: true,
+                title: "Submission Failed",
+                message: "Failed to submit your documents at this time. Please try again later."
+            });
         } finally {
             setLoading(false);
         }
@@ -173,6 +190,13 @@ export default function DocumentsPage() {
                     <FaChevronLeft />
                 </button>
             </div>
+
+            <ValidationModal
+                isOpen={validationModal.isOpen}
+                onClose={() => setValidationModal(prev => ({ ...prev, isOpen: false }))}
+                title={validationModal.title}
+                message={validationModal.message}
+            />
 
             <div className="w-full flex flex-col items-center">
 

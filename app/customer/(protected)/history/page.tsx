@@ -11,6 +11,7 @@ export default function HistoryPage() {
     const searchTerm = searchContext?.searchTerm || "";
     const [rides, setRides] = useState<any[]>([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [dateFilter, setDateFilter] = useState("All");
 
     // Rating Modal State
     const [selectedRide, setSelectedRide] = useState<any | null>(null);
@@ -21,14 +22,48 @@ export default function HistoryPage() {
 
     // Filter Logic
     const filteredRides = rides.filter(ride => {
-        if (!searchTerm) return true;
-        const lowerSearch = searchTerm.toLowerCase();
-        return (
-            (ride.driverName && ride.driverName.toLowerCase().includes(lowerSearch)) ||
-            (ride.pickup && ride.pickup.toLowerCase().includes(lowerSearch)) ||
-            (ride.vehicleType && ride.vehicleType.toLowerCase().includes(lowerSearch)) ||
-            (ride.status && ride.status.toLowerCase().includes(lowerSearch))
-        );
+        // Search Term Filter
+        const matchesSearch = (() => {
+            if (!searchTerm) return true;
+            const lowerSearch = searchTerm.toLowerCase();
+            return (
+                (ride.driverName && ride.driverName.toLowerCase().includes(lowerSearch)) ||
+                (ride.pickup && ride.pickup.toLowerCase().includes(lowerSearch)) ||
+                (ride.vehicleType && ride.vehicleType.toLowerCase().includes(lowerSearch)) ||
+                (ride.status && ride.status.toLowerCase().includes(lowerSearch))
+            );
+        })();
+
+        // Date Filter
+        const matchesDate = (() => {
+            if (dateFilter === "All") return true;
+
+            const rideDate = new Date(ride.createdAt);
+            const now = new Date();
+            // Reset time part for accurate day comparison for 'Today'
+            const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const rideDateStart = new Date(rideDate.getFullYear(), rideDate.getMonth(), rideDate.getDate());
+
+            if (dateFilter === "Today") {
+                return rideDateStart.getTime() === todayStart.getTime();
+            }
+
+            const diffTime = Math.abs(now.getTime() - rideDate.getTime());
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            if (dateFilter === "Weekly") {
+                return diffDays <= 7;
+            }
+            if (dateFilter === "Monthly") {
+                return diffDays <= 30;
+            }
+            if (dateFilter === "Yearly") {
+                return diffDays <= 365;
+            }
+            return true;
+        })();
+
+        return matchesSearch && matchesDate;
     });
 
     const submitRating = async () => {
@@ -97,93 +132,99 @@ export default function HistoryPage() {
         );
     }
 
-    if (rides.length === 0) {
-        return (
-            <div className="flex flex-col h-full flex-1">
-                <div className="mb-8">
-                    <h1 className="text-4xl font-bold text-[#110028] mb-2">History</h1>
-                    <p className="text-[#110028] font-medium text-sm">View your complete recovery history</p>
-                </div>
-                <div className="flex-1 flex flex-col items-center justify-center text-gray-400">
-                    <p>No completed rides found.</p>
-                </div>
-            </div>
-        );
-    }
-
     return (
         <div className="flex flex-col h-full flex-1 relative">
-            <div className="mb-8">
+            <div className="mb-6">
                 <h1 className="text-4xl font-bold text-[#110028] mb-2">History</h1>
-                <p className="text-[#110028] font-medium text-sm">View your complete recovery history</p>
+                <p className="text-[#110028] font-medium text-sm mb-4">View your complete recovery history</p>
+
+                {/* Date Filter Pills */}
+                <div className="flex flex-wrap gap-2">
+                    {["All", "Today", "Weekly", "Monthly", "Yearly"].map((filter) => (
+                        <button
+                            key={filter}
+                            onClick={() => setDateFilter(filter)}
+                            className={`px-4 py-1.5 rounded-full text-sm font-bold transition-all ${dateFilter === filter
+                                ? "bg-[#110028] text-white shadow-md"
+                                : "bg-white text-gray-500 border border-gray-200 hover:bg-gray-50"
+                                }`}
+                        >
+                            {filter}
+                        </button>
+                    ))}
+                </div>
             </div>
 
-            <div className="flex-1 space-y-4 pb-10">
-                {filteredRides.map((ride) => (
-                    <div
-                        key={ride._id}
-                        className="bg-white border border-[#5D7DF3] rounded-2xl p-3 md:p-6 grid grid-cols-2 md:flex md:flex-row justify-between items-start md:items-center gap-4 shadow-sm hover:shadow-md transition-shadow text-left"
-                    >
-                        <div className="space-y-1 col-span-1 order-1 md:order-none">
-                            <h3 className="text-xl font-bold text-[#110028]">{ride.driverName || ride.driverEmail || "Driver"}</h3>
-                            <p className="text-gray-500 text-sm">{ride.vehicleType || "Vehicle"}</p>
-                            <div className="flex items-center gap-2 text-gray-400 text-sm">
-                                <FaMapMarkerAlt />
-                                <span className="truncate max-w-[150px]" title={ride.pickup}>{ride.pickup || "Unknown Location"}</span>
-                            </div>
-                        </div>
-
-                        <div className="space-y-2 min-w-[200px] col-span-2 order-3 md:order-none w-full md:w-auto flex flex-row flex-wrap md:flex-col items-center justify-between md:justify-start md:items-start gap-2 md:gap-0">
-                            <div className="flex items-center gap-2 text-gray-500 text-sm">
-                                <FaClock className="text-gray-400" />
-                                <span>{ride.distance || "N/A"}</span>
-                            </div>
-                            <div className="flex items-center gap-2 text-gray-500 text-sm">
-                                <FaCalendarAlt className="text-gray-400" />
-                                <span>{new Date(ride.createdAt).toLocaleDateString()} {new Date(ride.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                            </div>
-                            {ride.recoveryMethod && (
-                                <div className="flex items-center gap-2 text-gray-500 text-sm w-full md:w-auto">
-                                    <span className="font-bold text-[#5D7DF3]">Method:</span>
-                                    <span>{ride.recoveryMethod}</span>
+            {filteredRides.length === 0 ? (
+                <div className="flex-1 flex flex-col items-center justify-center text-gray-400">
+                    <p>No rides found matching your filters.</p>
+                </div>
+            ) : (
+                <div className="flex-1 space-y-4 pb-10">
+                    {filteredRides.map((ride) => (
+                        <div
+                            key={ride._id}
+                            className="bg-white border border-[#5D7DF3] rounded-2xl p-3 md:p-6 grid grid-cols-2 md:flex md:flex-row justify-between items-start md:items-center gap-4 shadow-sm hover:shadow-md transition-shadow text-left"
+                        >
+                            <div className="space-y-1 col-span-1 order-1 md:order-none">
+                                <h3 className="text-xl font-bold text-[#110028]">{ride.driverName || ride.driverEmail || "Driver"}</h3>
+                                <p className="text-gray-500 text-sm">{ride.vehicleType || "Vehicle"}</p>
+                                <div className="flex items-center gap-2 text-gray-400 text-sm">
+                                    <FaMapMarkerAlt />
+                                    <span className="truncate max-w-[150px]" title={ride.pickup}>{ride.pickup || "Unknown Location"}</span>
                                 </div>
-                            )}
+                            </div>
 
-                            {/* Rating Section */}
-                            <div className="flex items-center gap-2 mt-1">
-                                {ride.customerRating ? (
-                                    <div className="flex flex-col items-start">
-                                        <div className="flex gap-1">
-                                            {[1, 2, 3, 4, 5].map((star) => (
-                                                <FaStar
-                                                    key={star}
-                                                    className={`text-sm ${star <= ride.customerRating ? "text-yellow-400" : "text-black"}`}
-                                                />
-                                            ))}
-                                        </div>
-                                        <span className="text-xs text-green-600 font-medium">Rated</span>
+                            <div className="space-y-2 min-w-[200px] col-span-2 order-3 md:order-none w-full md:w-auto flex flex-row flex-wrap md:flex-col items-center justify-between md:justify-start md:items-start gap-2 md:gap-0">
+                                <div className="flex items-center gap-2 text-gray-500 text-sm">
+                                    <FaClock className="text-gray-400" />
+                                    <span>{ride.distance || "N/A"}</span>
+                                </div>
+                                <div className="flex items-center gap-2 text-gray-500 text-sm">
+                                    <FaCalendarAlt className="text-gray-400" />
+                                    <span>{new Date(ride.createdAt).toLocaleDateString()} {new Date(ride.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                </div>
+                                {ride.recoveryMethod && (
+                                    <div className="flex items-center gap-2 text-gray-500 text-sm w-full md:w-auto">
+                                        <span className="font-bold text-[#5D7DF3]">Method:</span>
+                                        <span>{ride.recoveryMethod}</span>
                                     </div>
-                                ) : (
-                                    <button
-                                        onClick={() => setSelectedRide(ride)}
-                                        className="text-xs font-bold text-white bg-[#5D7DF3] px-3 py-1.5 rounded-full hover:bg-blue-600 transition-colors shadow-sm"
-                                    >
-                                        Rate Driver
-                                    </button>
                                 )}
                             </div>
-                        </div>
 
-                        <div className="flex flex-col items-end gap-2 col-span-1 order-2 md:order-none">
-                            <span className="text-gray-500 text-sm">Cost</span>
-                            <span className="text-2xl font-bold text-[#110028]">£{ride.price || "0.00"}</span>
-                            <span className="px-4 py-1 rounded-full bg-[#110028] text-white text-xs font-bold whitespace-nowrap">
-                                {ride.status}
-                            </span>
+                            {/* Rating Section - moved to separate check for better layout control/consistency if needed but kept logic */}
+                            <div className="flex flex-col items-end gap-2 col-span-1 order-2 md:order-none">
+                                <span className="text-gray-500 text-sm">Cost</span>
+                                <span className="text-2xl font-bold text-[#110028]">£{ride.price || "0.00"}</span>
+                                <div className="flex flex-col items-end gap-1">
+                                    <span className="px-4 py-1 rounded-full bg-[#110028] text-white text-xs font-bold whitespace-nowrap">
+                                        {ride.status}
+                                    </span>
+                                    <div className="mt-1">
+                                        {ride.customerRating ? (
+                                            <div className="flex gap-1" title={`You rated: ${ride.customerRating}`}>
+                                                {[1, 2, 3, 4, 5].map((star) => (
+                                                    <FaStar
+                                                        key={star}
+                                                        className={`text-xs ${star <= ride.customerRating ? "text-yellow-400" : "text-gray-300"}`}
+                                                    />
+                                                ))}
+                                            </div>
+                                        ) : (
+                                            <button
+                                                onClick={() => setSelectedRide(ride)}
+                                                className="text-[10px] font-bold text-[#5D7DF3] border border-[#5D7DF3] px-3 py-1 rounded-full hover:bg-blue-50 transition-colors"
+                                            >
+                                                Rate Driver
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                ))}
-            </div>
+                    ))}
+                </div>
+            )}
 
             {/* Rating Modal */}
             {selectedRide && (

@@ -6,6 +6,7 @@ import { FaChevronLeft, FaCheck, FaChevronDown, FaSearch } from "react-icons/fa"
 import { useState, useMemo, useEffect, useRef } from "react";
 import { useUser } from "@/components/UserContext";
 import { toast } from "react-hot-toast";
+import ValidationModal from "@/components/book-ride/ValidationModal";
 
 const vehicleTypeOptions = [
     "Truck",
@@ -40,6 +41,11 @@ export default function VehiclePage() {
     const { user } = useUser();
     const [showSuccess, setShowSuccess] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [validationModal, setValidationModal] = useState({
+        isOpen: false,
+        title: "Missing Information",
+        message: ""
+    });
 
     useEffect(() => {
         const fetchVehicleDetails = async () => {
@@ -150,6 +156,24 @@ export default function VehiclePage() {
     }, [recoveryVehicleTypeSearch]);
 
     const handleSave = async () => {
+        // Validation
+        const requiredFields = [
+            'carModel', 'regNumber', 'weightCapacity', 'winchType', 'rampType',
+            'winchAvailability', 'recoveryVehicleType', 'vehicleType',
+            'sizeLimits', 'vehicleTypesCarried', 'coverageArea'
+        ];
+
+        const missingFields = requiredFields.filter(field => !formData[field as keyof typeof formData]);
+
+        if (missingFields.length > 0) {
+            setValidationModal({
+                isOpen: true,
+                title: "Incomplete Vehicle Details",
+                message: "Please fill in all vehicle details to proceed. All fields are required to ensure you receive relevant job requests."
+            });
+            return;
+        }
+
         // Save to local storage
         localStorage.setItem('driverVehicle', JSON.stringify(formData));
 
@@ -202,6 +226,13 @@ export default function VehiclePage() {
                     </div>
                 </div>
             )}
+
+            <ValidationModal
+                isOpen={validationModal.isOpen}
+                onClose={() => setValidationModal(prev => ({ ...prev, isOpen: false }))}
+                title={validationModal.title}
+                message={validationModal.message}
+            />
 
             <div className="mb-4">
                 <button

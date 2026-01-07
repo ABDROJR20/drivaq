@@ -42,6 +42,11 @@ export default function AdminSidebar({ isOpen, onClose }: SidebarProps) {
             path: "/admin/subscription-management",
             icon: "/Assets/subscription.png"
         },
+        {
+            name: "Pricing Settings",
+            path: "/admin/pricing",
+            icon: "/Assets/uil_setting.png"
+        },
     ];
 
     return (
