@@ -10,8 +10,10 @@ import {
     FaChevronDown,
     FaFilter,
     FaIdCard,
-    FaArrowRight
+    FaArrowRight,
+    FaPoundSign
 } from "react-icons/fa";
+import { HiCurrencyPound } from "react-icons/hi2";
 import Link from "next/link";
 import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
@@ -445,6 +447,7 @@ export default function JobSearch() {
                                             <p className="text-gray-400 text-xs">{job.title || "Recovery Job"}</p>
                                         </div>
                                         <div className="text-center">
+                                            <p className="font-bold text-[#110028] text-xs">Total Price</p>
                                             <p className="text-2xl font-bold text-[#110028]">{job.price}</p>
                                             <p className="text-xs text-gray-400 mb-1">{job.applicants || 0} applicants</p>
                                             <div className="flex items-center justify-center gap-1 text-yellow-400 text-sm font-bold">
@@ -466,6 +469,21 @@ export default function JobSearch() {
                                         </div>
                                         <span>Reg: {job.reg}</span>
                                         <span>vehicle type: {job.vehicleType}</span>
+                                        <div className="flex items-center gap-1.5">
+                                            <FaRegClock />
+                                            <strong>Estimated time:</strong>
+                                            <span>4 hrs</span>
+                                        </div>
+                                        <div className="flex items-center gap-1.5">
+                                            <HiCurrencyPound />
+                                            <strong>Drivaq commission:</strong>
+                                            <span>4%</span>
+                                        </div>
+                                        <div className="flex items-center gap-1.5">
+                                            <FaPoundSign />
+                                            <strong>Net driver earnings:</strong>
+                                            <span>26$</span>
+                                        </div>
                                     </div>
 
                                     {/* Add-ons Row */}

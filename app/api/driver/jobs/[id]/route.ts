@@ -1,7 +1,12 @@
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Job from '@/models/Job';
+import User from '@/models/User';
+import Notification from '@/models/Notification';
 import mongoose from 'mongoose';
+import { notificationEmitter, NOTIFICATION_EVENT } from '@/lib/events';
+import { emitNotification } from "@/lib/events";
+
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
     try {
@@ -27,34 +32,129 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
         if (!job) {
             return NextResponse.json({ message: 'Job not found' }, { status: 404 });
         }
+        console.log(action, 'action');
 
-        if (action === 'accept') {
-            if (job.status !== 'AVAILABLE') {
-                return NextResponse.json({ message: 'Job is no longer available' }, { status: 409 });
-            }
-            if (!driverEmail) {
-                return NextResponse.json({ message: 'Driver email is required to accept job' }, { status: 400 });
-            }
-            job.status = 'ACCEPTED';
-            job.driverEmail = driverEmail;
-            await job.save({ validateBeforeSave: false });
-            return NextResponse.json({ message: 'Job accepted', job }, { status: 200 });
+        let nextStatus = '';
+        let notificationTitle = '';
+        let notificationMessage = '';
+        let notificationType = 'job_update';
+        const metadata: any = {
+            jobId: job._id,
+            driverEmail: job.driverEmail
+        };
+
+        switch (action) {
+            case 'accept':
+                if (job.status !== 'AVAILABLE') {
+                    return NextResponse.json({ message: 'Job is no longer available' }, { status: 409 });
+                }
+                if (!driverEmail) {
+                    return NextResponse.json({ message: 'Driver email is required to accept job' }, { status: 400 });
+                }
+                job.status = 'ACCEPTED';
+                job.driverEmail = driverEmail;
+                nextStatus = 'ACCEPTED';
+                notificationTitle = 'Driver Assigned';
+                notificationMessage = `Your driver has been assigned and will be starting shortly.`;
+                break;
+
+            case 'en_route':
+                job.status = 'EN_ROUTE';
+                nextStatus = 'EN_ROUTE';
+                notificationTitle = 'Driver En Route';
+                notificationMessage = `Your driver is now on the way. ETA: 12 mins.`;
+                metadata.eta = "12 mins";
+                metadata.liveTracking = true;
+                break;
+
+            case 'arrived':
+                job.status = 'ARRIVED';
+                nextStatus = 'ARRIVED';
+                notificationTitle = 'Driver Arrived';
+                notificationMessage = `Your driver has arrived at the pickup location.`;
+                break;
+
+            case 'start_recovery':
+                job.status = 'IN_PROGRESS';
+                nextStatus = 'IN_PROGRESS';
+                notificationTitle = 'Vehicle Loaded';
+                notificationMessage = `The vehicle has been loaded and recovery has started.`;
+                break;
+
+            case 'complete':
+                if (job.status !== 'ACCEPTED' && job.status !== 'IN_PROGRESS' && job.status !== 'ARRIVED' && job.status !== 'EN_ROUTE') {
+                    return NextResponse.json({ message: 'Job cannot be completed in current status' }, { status: 400 });
+                }
+                job.status = 'COMPLETED';
+                nextStatus = 'COMPLETED';
+                notificationTitle = 'Job Completed';
+                notificationMessage = `Your vehicle recovery has been successfully completed. Thank you!`;
+                break;
+
+            case 'cancel':
+                job.status = 'CANCELLED';
+                nextStatus = 'CANCELLED';
+                notificationTitle = 'Job Cancelled';
+                notificationType = 'job_cancelled';
+                notificationMessage = `Your job has been cancelled by the driver. Please contact support if you need assistance.`;
+                break;
+
+            case 'update_price':
+                const { price } = body;
+                if (!price) return NextResponse.json({ message: 'Price is required' }, { status: 400 });
+                job.price = price;
+                nextStatus = job.status;
+                notificationTitle = 'Price Updated';
+                notificationType = 'price_update';
+                notificationMessage = `The job price has been updated to £${price} due to extra mileage/time.`;
+                metadata.newPrice = price;
+                break;
+
+            case 'decline':
+                return NextResponse.json({ message: 'Job declined' }, { status: 200 });
+
+            default:
+                return NextResponse.json({ message: 'Invalid action provided' }, { status: 400 });
         }
 
-        if (action === 'complete') {
-            if (job.status !== 'ACCEPTED' && job.status !== 'IN_PROGRESS') {
-                return NextResponse.json({ message: 'Job cannot be completed in current status' }, { status: 400 });
+        await job.save({ validateBeforeSave: false });
+        console.log(`[Job Update] Job ${id} saved with status: ${job.status}`);
+
+        // Create and send notification if it's a status update
+        if (notificationTitle) {
+            if (job.customerEmail) {
+                console.log(`[Job Update] Finding customer with email: ${job.customerEmail}`);
+                const customer = await User.findOne({ email: job.customerEmail });
+                if (customer) {
+                    console.log(`[Job Update] Found customer: ${customer._id}. Creating notification...`);
+                    const newNotification = await Notification.create({
+                        title: notificationTitle,
+                        message: notificationMessage,
+                        recipientRole: 'customer',
+                        recipientId: customer._id,
+                        type: notificationType,
+                        metadata: {
+                            ...metadata,
+                            status: nextStatus,
+                            recipientEmail: job.customerEmail // Fallback for socket room
+                        }
+                    });
+
+                    console.log(`[Job Update] Notification created: ${newNotification._id}. Emitting event...`);
+
+                    // Use helper to emit with standard logging
+                    emitNotification(newNotification);
+
+                    console.log(`[Job Update] Event emitted to notificationEmitter.`);
+                } else {
+                    console.error(`[Job Update] ERROR: Customer not found for email: ${job.customerEmail}`);
+                }
+            } else {
+                console.warn(`[Job Update] WARNING: Job ${job._id} has no customerEmail, notification skipped.`);
             }
-            job.status = 'COMPLETED';
-            await job.save({ validateBeforeSave: false });
-            return NextResponse.json({ message: 'Job completed', job }, { status: 200 });
         }
 
-        if (action === 'decline') {
-            return NextResponse.json({ message: 'Job declined' }, { status: 200 });
-        }
-
-        return NextResponse.json({ message: 'Invalid action provided' }, { status: 400 });
+        return NextResponse.json({ message: `Job updated to ${job.status}`, job }, { status: 200 });
 
     } catch (error: any) {
         console.error('Error updating job:', error);

@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Job from '@/models/Job';
 import mongoose from 'mongoose'; // Added for direct collection access
+import User from '@/models/User';
+import Notification from '@/models/Notification';
+import { emitNotification } from '@/lib/events';
 
 // POST: Create a new job from the customer booking
 export async function POST(req: Request) {
@@ -70,6 +73,72 @@ export async function POST(req: Request) {
         // Return the inserted doc (needs to construct job object or just return payload + id)
         const savedJob = { ...newJobDoc, _id: result.insertedId };
 
+        // Send notification for job request submitted (confirmation to customer)
+        const recipientEmail = customerEmail || email;
+        if (recipientEmail) {
+            const customer = await User.findOne({ email: recipientEmail });
+            if (customer) {
+                const newNotification = await Notification.create({
+                    title: 'Job Request Submitted',
+                    message: `Your booking for vehicle recovery (${vehicleType}) has been confirmed. Identifying nearby drivers...`,
+                    recipientRole: 'customer',
+                    recipientId: customer._id,
+                    type: 'job_confirmed',
+                    metadata: {
+                        jobId: savedJob._id,
+                        status: 'AVAILABLE',
+                        recipientEmail: recipientEmail
+                    }
+                });
+                emitNotification(newNotification);
+            }
+        }
+
+        // --- NEW: Notify Matching Drivers ---
+        try {
+            const searchType = vehicleType || 'sedan';
+            const matchingDrivers = await User.find({
+                role: 'driver',
+                status: 'active',
+                isVerified: true,
+                isOnline: true,
+                $or: [
+                    { "vehicleDetails.vehicleTypesCarried": { $exists: false } },
+                    { "vehicleDetails.vehicleTypesCarried": { $regex: new RegExp(searchType.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), "i") } }
+                ]
+            });
+
+            console.log(`[Matching] Found ${matchingDrivers.length} active online drivers for type: ${searchType}`);
+
+            for (const driver of matchingDrivers) {
+                // Determine if driver matches (simple check for now)
+                // In a real app, this would use geospatial queries or specific capability flags
+                const driverMatches = true; // Placeholder for more complex logic
+
+                if (driverMatches) {
+                    const driverNotification = await Notification.create({
+                        title: 'New Job Available!',
+                        message: `A new ${vehicleType} recovery job is available near ${pickup}.`,
+                        recipientRole: 'driver',
+                        recipientId: driver._id,
+                        type: 'new_job',
+                        metadata: {
+                            jobId: savedJob._id,
+                            pickup: pickup,
+                            price: price,
+                            vehicleType: vehicleType,
+                            recipientEmail: driver.email
+                        }
+                    });
+                    emitNotification(driverNotification);
+                    console.log(`[Matching] Notification sent to driver: ${driver.email}`);
+                }
+            }
+        } catch (matchError) {
+            console.error('[Matching] Error notifying matching drivers:', matchError);
+            // Don't fail the whole request if driver notification fails
+        }
+
         return NextResponse.json({ message: 'Job created successfully', job: savedJob }, { status: 201 });
 
     } catch (error: any) {
@@ -77,8 +146,6 @@ export async function POST(req: Request) {
         return NextResponse.json({ message: error.message || 'Internal Server Error' }, { status: 500 });
     }
 }
-
-import User from '@/models/User';
 
 // GET: Fetch active booking for a customer
 export async function GET(req: Request) {

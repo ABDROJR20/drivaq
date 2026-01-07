@@ -33,7 +33,7 @@ const JobSchema: Schema = new Schema({
     reg: { type: String, required: false },
     vehicleType: { type: String, required: true },
     recoveryMethod: { type: String },
-    status: { type: String, enum: ['AVAILABLE', 'ACCEPTED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'], default: 'AVAILABLE' },
+    status: { type: String, enum: ['AVAILABLE', 'ACCEPTED', 'EN_ROUTE', 'ARRIVED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'], default: 'AVAILABLE' },
     customerName: { type: String },
     customerEmail: { type: String }, // To link job to customer
     driverEmail: { type: String },   // To link job to driver

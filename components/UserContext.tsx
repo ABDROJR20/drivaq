@@ -3,6 +3,7 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 
 interface UserType {
+    id: string;
     name: string;
     email: string;
     phone: string;
@@ -24,6 +25,7 @@ interface UserContextType {
 }
 
 const defaultUser: UserType = {
+    id: "",
     name: "",
     email: "",
     phone: "",
