@@ -37,9 +37,8 @@ export default function LoginPage() {
                 throw new Error("Unauthorized access. Driver account required.");
             }
 
-            // Update user context with login data
             updateUser({
-                id: data.user._id,
+                id: data.user.id,
                 name: data.user.name,
                 email: data.user.email,
                 phone: data.user.phone,

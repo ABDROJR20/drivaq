@@ -80,8 +80,8 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
             }
             
             if (user.email) {
-                console.log('[SocketIO] Identifying with Email fallback:', user.email);
-                socketInstance.emit('identify', user.email);
+                console.log('[SocketIO] Identifying with Email fallback:', user.email.toLowerCase());
+                socketInstance.emit('identify', user.email.toLowerCase());
             }
 
             socketInstance.emit('ping_test', { from: 'client', timestamp: Date.now() });
@@ -89,12 +89,14 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
         socketInstance.on('identified', (data) => {
             console.log('%c[SocketIO] Identified successfully on server!', 'color: #3b82f6; font-weight: bold', data);
-            toast.success('Real-time updates enabled', { id: 'socket-status', duration: 2000 });
+            // toast.success('Real-time updates enabled', { id: 'socket-status', duration: 2000 });
         });
 
-        socketInstance.on('pong_test', (data) => {
-            console.log('[SocketIO] Pong received from server:', data);
+        socketInstance.on('connect_error', (error) => {
+            console.error('[SocketIO] Connection error:', error);
+            // toast.error('Connection to update server failed', { id: 'socket-error' });
         });
+
 
         socketInstance.on('notification', (newNotification: Notification) => {
             console.log('%c[SocketIO] RECEIVED NOTIFICATION:', 'color: #f59e0b; font-weight: bold', newNotification);

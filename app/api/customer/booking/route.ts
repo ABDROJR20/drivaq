@@ -73,13 +73,10 @@ export async function POST(req: Request) {
         // Return the inserted doc (needs to construct job object or just return payload + id)
         const savedJob = { ...newJobDoc, _id: result.insertedId };
 
-        // Send notification for job request submitted (confirmation)
+        // Send notification for job request submitted (confirmation to customer)
         const recipientEmail = customerEmail || email;
         if (recipientEmail) {
-
-
             const customer = await User.findOne({ email: recipientEmail });
-
             if (customer) {
                 const newNotification = await Notification.create({
                     title: 'Job Request Submitted',
@@ -95,6 +92,51 @@ export async function POST(req: Request) {
                 });
                 emitNotification(newNotification);
             }
+        }
+
+        // --- NEW: Notify Matching Drivers ---
+        try {
+            const searchType = vehicleType || 'sedan';
+            const matchingDrivers = await User.find({
+                role: 'driver',
+                status: 'active',
+                isVerified: true,
+                isOnline: true,
+                $or: [
+                    { "vehicleDetails.vehicleTypesCarried": { $exists: false } },
+                    { "vehicleDetails.vehicleTypesCarried": { $regex: new RegExp(searchType.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), "i") } }
+                ]
+            });
+
+            console.log(`[Matching] Found ${matchingDrivers.length} active online drivers for type: ${searchType}`);
+
+            for (const driver of matchingDrivers) {
+                // Determine if driver matches (simple check for now)
+                // In a real app, this would use geospatial queries or specific capability flags
+                const driverMatches = true; // Placeholder for more complex logic
+
+                if (driverMatches) {
+                    const driverNotification = await Notification.create({
+                        title: 'New Job Available!',
+                        message: `A new ${vehicleType} recovery job is available near ${pickup}.`,
+                        recipientRole: 'driver',
+                        recipientId: driver._id,
+                        type: 'new_job',
+                        metadata: {
+                            jobId: savedJob._id,
+                            pickup: pickup,
+                            price: price,
+                            vehicleType: vehicleType,
+                            recipientEmail: driver.email
+                        }
+                    });
+                    emitNotification(driverNotification);
+                    console.log(`[Matching] Notification sent to driver: ${driver.email}`);
+                }
+            }
+        } catch (matchError) {
+            console.error('[Matching] Error notifying matching drivers:', matchError);
+            // Don't fail the whole request if driver notification fails
         }
 
         return NextResponse.json({ message: 'Job created successfully', job: savedJob }, { status: 201 });
