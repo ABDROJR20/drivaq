@@ -253,7 +253,11 @@ function BookingContent() {
 
         if (currentStep === 1) {
             if (!formData.pickup || !formData.dropoff || !formData.locationType) {
-                alert("Please enter pickup, dropoff locations and location type.");
+                setValidationModal({
+                    isOpen: true,
+                    title: "Missing Information",
+                    message: "Please enter pickup, dropoff locations and location type to proceed."
+                });
                 return;
             }
         }
@@ -273,7 +277,11 @@ function BookingContent() {
 
         if (currentStep === 3) {
             if (!formData.recoveryReason || !formData.hasKeys || !formData.recoveryMethod || !formData.recoveryType) {
-                alert("Please fill in all recovery details (Reason, Keys, Method, Type).");
+                setValidationModal({
+                    isOpen: true,
+                    title: "Incomplete Recovery Details",
+                    message: "Please fill in all recovery details (Reason, Keys, Method, Type)."
+                });
                 return;
             }
         }
@@ -281,7 +289,11 @@ function BookingContent() {
 
         if (currentStep === 4) {
             if (!formData.vehicleType || !formData.vehicleColor || !formData.vehicleRegistration || !formData.canRoll || !formData.needsWinch || !formData.keysAvailable) {
-                alert("Please complete all vehicle details including condition fields.");
+                setValidationModal({
+                    isOpen: true,
+                    title: "Vehicle Details Missing",
+                    message: "Please complete all vehicle details including type, color, registration and condition fields."
+                });
                 return;
             }
         }
