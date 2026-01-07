@@ -62,8 +62,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
                 job.status = 'EN_ROUTE';
                 nextStatus = 'EN_ROUTE';
                 notificationTitle = 'Driver En Route';
-                notificationMessage = `Your driver is now on the way. ETA: 12 mins.`;
-                metadata.eta = "12 mins";
+                notificationMessage = `Your driver is now on the way.`;
                 metadata.liveTracking = true;
                 break;
 

@@ -3,6 +3,7 @@ import dbConnect from '@/lib/mongodb';
 import Notification from '@/models/Notification';
 import mongoose from 'mongoose';
 
+
 export async function GET(req: Request) {
     try {
         await dbConnect();
@@ -17,11 +18,12 @@ export async function GET(req: Request) {
             return NextResponse.json({ message: 'Invalid User ID' }, { status: 400 });
         }
 
+        console.log(`[API Notifications] Fetching for recipientId: ${userId}`);
         const notifications = await Notification.find({ recipientId: userId })
             .sort({ createdAt: -1 })
             .limit(50);
 
-
+        console.log(`[API Notifications] Found ${notifications.length} notifications.`);
         return NextResponse.json({ notifications }, { status: 200 });
     } catch (error: any) {
         console.error('Error fetching notifications:', error);

@@ -29,110 +29,110 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [socket, setSocket] = useState<Socket | null>(null);
 
+    // 1. Fetch historical notifications on load/login
     useEffect(() => {
-        console.log('[NotificationProvider] User ID:', user?.id);
         const fetchInitialNotifications = async () => {
             if (!user?.id) return;
             try {
-                const res = await fetch(`/api/notifications?userId=${user.id}`);
+                const url = `/api/notifications?userId=${user.id}`;
+                console.log('[NotificationProvider] Fetching history:', user.id);
+                const res = await fetch(url);
                 const data = await res.json();
                 if (res.ok) {
                     setNotifications(data.notifications || []);
                 }
             } catch (error) {
-                console.error('[NotificationProvider] Failed to fetch notifications:', error);
+                console.error('[NotificationProvider] Failed to fetch history:', error);
             }
         };
 
         if (user?.id) {
             fetchInitialNotifications();
+        } else {
+            setNotifications([]);
         }
     }, [user?.id]);
 
+    // 2. Setup Socket.io connection for real-time notifications
     useEffect(() => {
         if (!user?.id && !user?.email) {
-            console.warn('[NotificationProvider] No user ID or Email found. Notifications will not be received.');
+            console.log('[NotificationProvider] Waiting for user identification...');
             return;
         }
 
-        console.log('[NotificationProvider] Initializing Socket.io for user:', user.id || user.email);
-
-        // Initialize Socket.io
         const socketInstance = io(window.location.origin, {
             path: '/api/socket/io',
             addTrailingSlash: false,
-            transports: ['polling', 'websocket'], // Ensure compatibility
+            transports: ['polling', 'websocket'],
+            reconnectionAttempts: 5,
         });
 
         socketInstance.on('connect', () => {
-            const msg = '[SocketIO] Connected! ID: ' + socketInstance.id;
-            console.log('%c' + msg, 'color: #10b981; font-weight: bold');
+            console.log('%c[SocketIO] Connected! ID: ' + socketInstance.id, 'color: #10b981; font-weight: bold');
             
-            // Helpful for debugging in production/dev
-            if (typeof window !== 'undefined') {
-                (window as any).socketDebug = socketInstance;
-                (window as any).sendTestPing = () => socketInstance.emit('ping_test', { time: Date.now() });
-            }
-
+            // Identify with both ID and Email to ensure we catch all notifications
             if (user.id) {
                 console.log('[SocketIO] Identifying with ID:', user.id);
                 socketInstance.emit('identify', user.id);
             }
             
             if (user.email) {
-                console.log('[SocketIO] Identifying with Email fallback:', user.email.toLowerCase());
+                console.log('[SocketIO] Identifying with Email:', user.email);
                 socketInstance.emit('identify', user.email.toLowerCase());
             }
-
-            socketInstance.emit('ping_test', { from: 'client', timestamp: Date.now() });
         });
 
         socketInstance.on('identified', (data) => {
-            console.log('%c[SocketIO] Identified successfully on server!', 'color: #3b82f6; font-weight: bold', data);
-            // toast.success('Real-time updates enabled', { id: 'socket-status', duration: 2000 });
+            console.log('%c[SocketIO] Identified on server', 'color: #3b82f6; font-weight: bold', data);
         });
-
-        socketInstance.on('connect_error', (error) => {
-            console.error('[SocketIO] Connection error:', error);
-            // toast.error('Connection to update server failed', { id: 'socket-error' });
-        });
-
 
         socketInstance.on('notification', (newNotification: Notification) => {
-            console.log('%c[SocketIO] RECEIVED NOTIFICATION:', 'color: #f59e0b; font-weight: bold', newNotification);
+            console.log('%c[SocketIO] RECEIVED:', 'color: #f59e0b; font-weight: bold', newNotification.title);
             
-            setNotifications((prev) => [newNotification, ...prev]);
-
-            // Show beautiful toast sliding from the right
-            toast.custom((t) => (
-                <div className={`${t.visible ? 'animate-enter' : 'animate-leave'} max-w-sm w-full bg-white shadow-2xl rounded-2xl pointer-events-auto flex ring-1 ring-black ring-opacity-5 border-l-4 border-[#5D7DF3] overflow-hidden`}>
-                    <div className="flex-1 w-0 p-4">
-                        <div className="flex items-start">
-                            <div className="ml-3 flex-1">
-                                <p className="text-sm font-bold text-[#110028]">{newNotification.title}</p>
-                                <p className="mt-1 text-sm text-gray-500">{newNotification.message}</p>
-                                {newNotification.metadata?.eta && (
-                                    <p className="mt-2 text-xs font-bold text-[#5D7DF3]">ETA: {newNotification.metadata.eta}</p>
-                                )}
+            setNotifications((prev) => {
+                // Prevent duplicate entries in state (matching by _id)
+                if (prev.some(n => n._id === newNotification._id)) {
+                    console.log('[SocketIO] Ignored duplicate notification:', newNotification._id);
+                    return prev;
+                }
+                
+                // Show floating toast
+                toast.custom((t) => (
+                    <div className={`${t.visible ? 'animate-enter' : 'animate-leave'} max-w-sm w-full bg-white shadow-2xl rounded-2xl pointer-events-auto flex ring-1 ring-black ring-opacity-5 border-l-4 border-[#5D7DF3] overflow-hidden`}>
+                        <div className="flex-1 w-0 p-4">
+                            <div className="flex items-start">
+                                <div className="ml-3 flex-1">
+                                    <p className="text-sm font-bold text-[#110028]">{newNotification.title}</p>
+                                    <p className="mt-1 text-sm text-gray-500">{newNotification.message}</p>
+                                    {newNotification.metadata?.eta && (
+                                        <p className="mt-2 text-xs font-bold text-[#5D7DF3]">ETA: {newNotification.metadata.eta}</p>
+                                    )}
+                                </div>
                             </div>
                         </div>
+                        <div className="flex border-l border-gray-200">
+                            <button
+                                onClick={() => toast.dismiss(t.id)}
+                                className="w-full border border-transparent rounded-none rounded-r-lg p-4 flex items-center justify-center text-xs font-bold text-gray-400 hover:text-gray-600 focus:outline-none uppercase tracking-wider transition-colors"
+                            >
+                                Close
+                            </button>
+                        </div>
                     </div>
-                    <div className="flex border-l border-gray-200">
-                        <button
-                            onClick={() => toast.dismiss(t.id)}
-                            className="w-full border border-transparent rounded-none rounded-r-lg p-4 flex items-center justify-center text-xs font-bold text-gray-400 hover:text-gray-600 focus:outline-none uppercase tracking-wider transition-colors"
-                        >
-                            Close
-                        </button>
-                    </div>
-                </div>
-            ), { duration: 6000 });
+                ), { duration: 6000 });
+
+                return [newNotification, ...prev];
+            });
+        });
+
+        socketInstance.on('connect_error', (err) => {
+            console.error('[SocketIO] Connection error:', err.message);
         });
 
         setSocket(socketInstance);
 
         return () => {
-            console.log('[NotificationProvider] Cleaning up socket connection...');
+            console.log('[NotificationProvider] Cleaning up socket...');
             socketInstance.disconnect();
         };
     }, [user?.id, user?.email]);

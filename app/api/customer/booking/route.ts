@@ -96,19 +96,41 @@ export async function POST(req: Request) {
 
         // --- NEW: Notify Matching Drivers ---
         try {
-            const searchType = vehicleType || 'sedan';
+            const searchType = (vehicleType || 'sedan').toLowerCase();
+            const pickupLocation = pickup || '';
+            const locationCity = pickupLocation.split(',')[0].trim();
+
+            console.log(`[Matching] Logic: Searching for "${searchType}" vehicles near "${locationCity}"`);
+
             const matchingDrivers = await User.find({
                 role: 'driver',
                 status: 'active',
                 isVerified: true,
                 isOnline: true,
-                $or: [
-                    { "vehicleDetails.vehicleTypesCarried": { $exists: false } },
-                    { "vehicleDetails.vehicleTypesCarried": { $regex: new RegExp(searchType.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), "i") } }
+                $and: [
+                    {
+                        $or: [
+                            { "vehicleDetails.coverageArea": { $exists: false } },
+                            { "vehicleDetails.coverageArea": "" },
+                            { "vehicleDetails.coverageArea": { $regex: new RegExp(locationCity, "i") } },
+                            { "location": { $regex: new RegExp(locationCity, "i") } } // Also check their base location
+                        ]
+                    },
+                    {
+                        $or: [
+                            { "vehicleDetails.vehicleTypesCarried": { $exists: false } },
+                            { "vehicleDetails.vehicleTypesCarried": "" },
+                            { "vehicleDetails.vehicleTypesCarried": { $regex: new RegExp(searchType, "i") } },
+                            { "vehicleDetails.recoveryVehicleType": { $regex: new RegExp(searchType, "i") } } // Check both fields
+                        ]
+                    }
                 ]
             });
 
-            console.log(`[Matching] Found ${matchingDrivers.length} active online drivers for type: ${searchType}`);
+            console.log(`[Matching] Found ${matchingDrivers.length} matching drivers.`);
+            if (matchingDrivers.length > 0) {
+                console.log(`[Matching] Drivers: ${matchingDrivers.map(d => d.email).join(', ')}`);
+            }
 
             for (const driver of matchingDrivers) {
                 // Determine if driver matches (simple check for now)

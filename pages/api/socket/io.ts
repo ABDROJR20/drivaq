@@ -19,6 +19,7 @@ export const config = {
 };
 
 const ioHandler = (req: NextApiRequest, res: NextApiResponseServerIO) => {
+    // 1. Initialize Socket.IO Server if it doesn't exist
     if (!res.socket.server.io) {
         console.log("[SocketIO] INITIALIZING SERVER...");
         const path = "/api/socket/io";
@@ -27,55 +28,80 @@ const ioHandler = (req: NextApiRequest, res: NextApiResponseServerIO) => {
             path: path,
             addTrailingSlash: false,
             cors: { origin: "*", methods: ["GET", "POST"] },
-            pingInterval: 25000,
-            pingTimeout: 10000,
+            pingInterval: 10000,
+            pingTimeout: 5000,
         });
 
         io.on("connection", (socket: any) => {
-            console.log(`[SocketIO] New connection: ${socket.id}`);
+            console.log(`[SocketIO] NEW CONNECTION: ${socket.id}`);
 
             socket.on("identify", (userId: string) => {
                 if (!userId || userId === 'undefined') return;
-                socket.join(`user_${userId}`);
-                console.log(`[SocketIO] Client ${socket.id} joined room: user_${userId}`);
-                socket.emit("identified", { userId });
+
+                // Join both ID and potentially lowercase version for safety
+                const rooms = [`user_${userId}`];
+                if (userId.toLowerCase() !== userId) rooms.push(`user_${userId.toLowerCase()}`);
+
+                rooms.forEach(room => socket.join(room));
+
+                console.log(`[SocketIO] CLIENT ${socket.id} IDENTIFIED AS: ${userId} (Rooms: ${rooms.join(', ')})`);
+                socket.emit("identified", { userId, socketId: socket.id });
             });
 
-            socket.on("disconnect", () => {
-                console.log(`[SocketIO] Client disconnected: ${socket.id}`);
+            socket.on("disconnect", (reason: string) => {
+                console.log(`[SocketIO] DISCONNECTED: ${socket.id} (${reason})`);
             });
         });
 
         res.socket.server.io = io;
-        (global as any).ioInstance = io;
+    }
 
-        // Bridge setup (Only once per server initialization)
-        // if (notificationEmitter) {
-        //     notificationEmitter.removeAllListeners(NOTIFICATION_EVENT);
-        //     notificationEmitter.on(NOTIFICATION_EVENT, (rawNotification: any) => {
-        //         const notification = rawNotification.toObject ? rawNotification.toObject() : rawNotification;
-        //         const recipientId = notification.recipientId?.toString();
-        //         const recipientEmail = notification.metadata?.recipientEmail?.toLowerCase();
+    // 2. Refresh the global instance reference (Critical for dev hot-reloading)
+    const currentIo = res.socket.server.io;
+    (global as any).ioInstance = currentIo;
 
-        //         const targetRooms = new Set<string>();
-        //         if (recipientId) targetRooms.add(`user_${recipientId}`);
-        //         if (recipientEmail) targetRooms.add(`user_${recipientEmail}`);
+    // 3. Setup the Notification Bridge (Singleton Listener)
+    const BRIDGE_ATTACHED_KEY = Symbol.for('drivaq.bridgeAttached');
+    if (!(global as any)[BRIDGE_ATTACHED_KEY]) {
+        console.log("[SocketIO Bridge] ATTACHING GLOBAL BRIDGE...");
 
-        //         const ioInstance = (global as any).ioInstance;
-        //         if (ioInstance && targetRooms.size > 0) {
-        //             const activeRooms = Array.from(targetRooms).filter(room => {
-        //                 const clients = ioInstance.sockets.adapter.rooms.get(room);
-        //                 return clients && clients.size > 0;
-        //             });
+        notificationEmitter.on(NOTIFICATION_EVENT, (notification: any) => {
+            const ioInstance = (global as any).ioInstance;
+            if (!ioInstance) {
+                console.warn("[SocketIO Bridge] SKIP: No IO instance available.");
+                return;
+            }
 
-        //             if (activeRooms.length > 0) {
-        //                 console.log(`[SocketIO Bridge] Sending "${notification.title}" to ${activeRooms.join(', ')}`);
-        //                 ioInstance.to(activeRooms).emit("notification", notification);
-        //             }
-        //         }
-        //     });
-        //     console.log("[SocketIO Bridge] Listener registered.");
-        // }
+            const recipientId = notification.recipientId?.toString();
+            const recipientEmail = notification.metadata?.recipientEmail;
+
+            const targetRooms = new Set<string>();
+            if (recipientId) {
+                targetRooms.add(`user_${recipientId}`);
+                targetRooms.add(`user_${recipientId.toLowerCase()}`);
+            }
+            if (recipientEmail) {
+                targetRooms.add(`user_${recipientEmail.toLowerCase()}`);
+            }
+
+            const roomsArray = Array.from(targetRooms);
+            console.log(`[SocketIO Bridge] BROADCAST: "${notification.title}" -> Targeting ${roomsArray.join(', ')}`);
+
+            const activeRooms = roomsArray.filter(room => {
+                const clients = ioInstance.sockets.adapter.rooms.get(room);
+                return clients && clients.size > 0;
+            });
+
+            if (activeRooms.length > 0) {
+                // Socket.io automatically de-duplicates when emitting to an array of rooms
+                ioInstance.to(activeRooms).emit("notification", notification);
+                console.log(`[SocketIO Bridge] SENT to rooms: ${activeRooms.join(', ')}`);
+            } else {
+                console.log(`[SocketIO Bridge] NO ACTIVE CLIENTS found in target rooms: ${roomsArray.join(', ')}`);
+            }
+        });
+
+        (global as any)[BRIDGE_ATTACHED_KEY] = true;
     }
 
     res.end();
