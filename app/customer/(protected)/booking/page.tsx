@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Stepper from "@/components/book-ride/Stepper";
 import { FaMapMarkerAlt, FaRegCalendarAlt, FaRegClock, FaChevronDown, FaCheck, FaChevronUp } from "react-icons/fa";
+import { GoogleMap, Autocomplete, Marker, useLoadScript, Libraries, DirectionsRenderer } from "@react-google-maps/api";
 import SuccessModal from "@/components/book-ride/SuccessModal";
 import DriverOnTheWay from "@/components/book-ride/DriverOnTheWay";
 import RideCompleted from "@/components/book-ride/RideCompleted";
@@ -16,6 +17,19 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useUser } from "@/components/UserContext";
 import { Suspense } from "react";
 
+const libraries: Libraries = ["places"];
+
+const mapContainerStyle = {
+    width: '100%',
+    height: '100%',
+    borderRadius: '24px'
+};
+
+const defaultCenter = {
+    lat: 52.3555, // UK Center
+    lng: -1.1743
+};
+
 function BookingContent() {
     const { user } = useUser();
     const router = useRouter();
@@ -25,6 +39,8 @@ function BookingContent() {
     const [formData, setFormData] = useState({
         pickup: "",
         dropoff: "",
+        pickupCoords: null as { lat: number, lng: number } | null,
+        dropoffCoords: null as { lat: number, lng: number } | null,
         locationType: "",
         date: "",
         time: "",
@@ -69,6 +85,56 @@ function BookingContent() {
     const [viewingNewBooking, setViewingNewBooking] = useState(false);
     const [activeDetailSection, setActiveDetailSection] = useState<string | null>(null);
     const [cancelJobId, setCancelJobId] = useState<string | null>(null);
+    const [pickupAutocomplete, setPickupAutocomplete] = useState<any>(null);
+    const [dropoffAutocomplete, setDropoffAutocomplete] = useState<any>(null);
+    const [directionsResponse, setDirectionsResponse] = useState<google.maps.DirectionsResult | null>(null);
+
+    const { isLoaded, loadError } = useLoadScript({
+        googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY!,
+        libraries,
+    });
+
+    const calculatePrice = () => {
+        let basePrice = 75;
+        let addonsPrice = 0;
+        let distancePrice = 0;
+        let distanceStr = "0 miles";
+
+        if (directionsResponse && directionsResponse.routes[0].legs[0]) {
+            const leg = directionsResponse.routes[0].legs[0];
+            const meters = leg.distance?.value || 0;
+            const miles = meters / 1609.34;
+            distanceStr = `${miles.toFixed(1)} miles`;
+            if (miles > 5) {
+                distancePrice = (miles - 5) * 2.50;
+            }
+        }
+
+        if (formData.needsWinch === "yes") addonsPrice += 40;
+        if (formData.needsSpecLift === "yes") addonsPrice += 50;
+        if (formData.keysAvailable === "no") addonsPrice += 30;
+        if (formData.canRoll === "no") addonsPrice += 30;
+        if (formData.isMotorway === "yes") addonsPrice += 40;
+
+        // Out of hours (8pm-6am)
+        let isOutOfHoursFlag = formData.isOutOfHours === "yes";
+        if (!isOutOfHoursFlag && formData.time) {
+            const hour = parseInt(formData.time.split(':')[0]);
+            if (hour >= 20 || hour < 6) {
+                isOutOfHoursFlag = true;
+            }
+        }
+        if (isOutOfHoursFlag) addonsPrice += 40;
+
+        const total = basePrice + distancePrice + addonsPrice;
+        return {
+            total: total.toFixed(2),
+            distance: distanceStr,
+            base: basePrice,
+            distancePrice: distancePrice.toFixed(2),
+            addons: addonsPrice.toFixed(2)
+        };
+    };
 
     const vehicleTypes = [
         { value: "car", label: "Car" },
@@ -217,13 +283,40 @@ function BookingContent() {
         return () => clearInterval(interval);
     }, [polling, activeJob?._id, user?.email]);
 
+    useEffect(() => {
+        const calculateRoute = async () => {
+            if (!formData.pickupCoords || !formData.dropoffCoords || !window.google) return;
+
+            const directionsService = new google.maps.DirectionsService();
+            try {
+                const results = await directionsService.route({
+                    origin: formData.pickupCoords,
+                    destination: formData.dropoffCoords,
+                    travelMode: google.maps.TravelMode.DRIVING
+                });
+                setDirectionsResponse(results);
+            } catch (error) {
+                console.error("Error calculating route:", error);
+            }
+        };
+
+        if (formData.pickupCoords && formData.dropoffCoords) {
+            calculateRoute();
+        } else {
+            setDirectionsResponse(null);
+        }
+    }, [formData.pickupCoords, formData.dropoffCoords]);
+
 
 
     const handleBookNewRide = () => {
         setEditingJobId(null);
+        setDirectionsResponse(null);
         setFormData({
             pickup: "",
             dropoff: "",
+            pickupCoords: null,
+            dropoffCoords: null,
             locationType: "",
             date: "",
             time: "",
@@ -353,6 +446,8 @@ function BookingContent() {
         setFormData({
             pickup: "",
             dropoff: "",
+            pickupCoords: null,
+            dropoffCoords: null,
             locationType: "",
             date: "",
             time: "",
@@ -465,6 +560,8 @@ function BookingContent() {
                                     setFormData({
                                         pickup: job.pickup,
                                         dropoff: job.dropoff,
+                                        pickupCoords: null, // Reset coords on edit for now or if job has them
+                                        dropoffCoords: null,
                                         locationType: job.locationType || "",
                                         date: job.date ? (typeof job.date === 'string' && job.date.includes('T') ? job.date.split('T')[0] : job.date) : '',
                                         time: job.time || "",
@@ -572,7 +669,30 @@ function BookingContent() {
                         navigator.geolocation.getCurrentPosition(
                             (position) => {
                                 const { latitude, longitude } = position.coords;
-                                setFormData(prev => ({ ...prev, pickup: `Lat: ${latitude.toFixed(4)}, Long: ${longitude.toFixed(4)}` }));
+                                const geocoder = (window as any).google?.maps ? new (window as any).google.maps.Geocoder() : null;
+                                if (geocoder) {
+                                    geocoder.geocode({ location: { lat: latitude, lng: longitude } }, (results: any, status: any) => {
+                                        if (status === "OK" && results?.[0]) {
+                                            setFormData(prev => ({
+                                                ...prev,
+                                                pickup: results[0].formatted_address,
+                                                pickupCoords: { lat: latitude, lng: longitude }
+                                            }));
+                                        } else {
+                                            setFormData(prev => ({
+                                                ...prev,
+                                                pickup: `Lat: ${latitude.toFixed(4)}, Long: ${longitude.toFixed(4)}`,
+                                                pickupCoords: { lat: latitude, lng: longitude }
+                                            }));
+                                        }
+                                    });
+                                } else {
+                                    setFormData(prev => ({
+                                        ...prev,
+                                        pickup: `Lat: ${latitude.toFixed(4)}, Long: ${longitude.toFixed(4)}`,
+                                        pickupCoords: { lat: latitude, lng: longitude }
+                                    }));
+                                }
                             },
                             (error) => {
                                 console.error("Error getting location", error);
@@ -617,27 +737,53 @@ function BookingContent() {
                                     <div className="space-y-3">
                                         <label className="block text-base font-bold text-[#110028]">Pickup Location</label>
                                         <div className="relative">
-                                            <div className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-500 text-lg">
+                                            <div className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-500 text-lg z-10">
                                                 <FaMapMarkerAlt />
                                             </div>
-                                            <input
-                                                type="text"
-                                                value={formData.pickup}
-                                                onChange={(e) => setFormData({ ...formData, pickup: e.target.value })}
-                                                placeholder="Enter your pickup location"
-                                                className="w-full pl-14 pr-12 md:pr-40 py-4 rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700 placeholder-gray-500 text-sm md:text-base truncate"
-                                            />
+                                            {isLoaded ? (
+                                                <Autocomplete
+                                                    onLoad={(autocomplete) => setPickupAutocomplete(autocomplete)}
+                                                    onPlaceChanged={() => {
+                                                        if (pickupAutocomplete) {
+                                                            const place = pickupAutocomplete.getPlace();
+                                                            const location = place.geometry?.location;
+                                                            if (location) {
+                                                                setFormData(prev => ({
+                                                                    ...prev,
+                                                                    pickup: place.formatted_address || place.name || "",
+                                                                    pickupCoords: { lat: location.lat(), lng: location.lng() }
+                                                                }));
+                                                            }
+                                                        }
+                                                    }}
+                                                >
+                                                    <input
+                                                        type="text"
+                                                        value={formData.pickup}
+                                                        onChange={(e) => setFormData({ ...formData, pickup: e.target.value })}
+                                                        placeholder="Enter your pickup location"
+                                                        className="w-full pl-14 pr-12 md:pr-40 py-4 rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700 placeholder-gray-500 text-sm md:text-base truncate"
+                                                    />
+                                                </Autocomplete>
+                                            ) : (
+                                                <input
+                                                    type="text"
+                                                    value={formData.pickup}
+                                                    onChange={(e) => setFormData({ ...formData, pickup: e.target.value })}
+                                                    placeholder="Loading maps..."
+                                                    className="w-full pl-14 pr-12 md:pr-40 py-4 rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700 placeholder-gray-500 text-sm md:text-base truncate"
+                                                    disabled
+                                                />
+                                            )}
 
                                             <button
                                                 onClick={() => setShowLocationPermission(true)}
                                                 className="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 text-blue-600 hover:text-blue-800 z-10"
                                                 title="Use current location"
                                             >
-
                                                 <span className="hidden md:block text-xs font-bold border border-blue-600 px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 transition-colors">
                                                     Current Location
                                                 </span>
-
                                                 <div className="md:hidden p-2 bg-blue-50 border border-blue-600 rounded-full">
                                                     <FaMapMarkerAlt className="text-sm" />
                                                 </div>
@@ -648,16 +794,44 @@ function BookingContent() {
                                     <div className="space-y-3">
                                         <label className="block text-base font-bold text-[#110028]">Dropoff Location</label>
                                         <div className="relative">
-                                            <div className="absolute left-6 top-1/2 -translate-y-1/2 text-red-500 text-lg">
+                                            <div className="absolute left-6 top-1/2 -translate-y-1/2 text-red-500 text-lg z-10">
                                                 <FaMapMarkerAlt />
                                             </div>
-                                            <input
-                                                type="text"
-                                                value={formData.dropoff}
-                                                onChange={(e) => setFormData({ ...formData, dropoff: e.target.value })}
-                                                placeholder="Enter your dropoff location"
-                                                className="w-full pl-14 pr-6 py-4 rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700 placeholder-gray-500"
-                                            />
+                                            {isLoaded ? (
+                                                <Autocomplete
+                                                    onLoad={(autocomplete) => setDropoffAutocomplete(autocomplete)}
+                                                    onPlaceChanged={() => {
+                                                        if (dropoffAutocomplete) {
+                                                            const place = dropoffAutocomplete.getPlace();
+                                                            const location = place.geometry?.location;
+                                                            if (location) {
+                                                                setFormData(prev => ({
+                                                                    ...prev,
+                                                                    dropoff: place.formatted_address || place.name || "",
+                                                                    dropoffCoords: { lat: location.lat(), lng: location.lng() }
+                                                                }));
+                                                            }
+                                                        }
+                                                    }}
+                                                >
+                                                    <input
+                                                        type="text"
+                                                        value={formData.dropoff}
+                                                        onChange={(e) => setFormData({ ...formData, dropoff: e.target.value })}
+                                                        placeholder="Enter your dropoff location"
+                                                        className="w-full pl-14 pr-6 py-4 rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700 placeholder-gray-500"
+                                                    />
+                                                </Autocomplete>
+                                            ) : (
+                                                <input
+                                                    type="text"
+                                                    value={formData.dropoff}
+                                                    onChange={(e) => setFormData({ ...formData, dropoff: e.target.value })}
+                                                    placeholder="Loading maps..."
+                                                    className="w-full pl-14 pr-6 py-4 rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700 placeholder-gray-500"
+                                                    disabled
+                                                />
+                                            )}
                                         </div>
                                     </div>
                                     <div className="space-y-3">
@@ -673,35 +847,58 @@ function BookingContent() {
 
 
                                 <div className="min-h-[300px] md:min-h-[450px] relative overflow-hidden flex items-center justify-center border border-[#003A86] rounded-3xl bg-gray-50">
-                                    {(() => {
-
-                                        const match = formData.pickup.match(/Lat:\s*([0-9.-]+),\s*Long:\s*([0-9.-]+)/);
-                                        if (match) {
-                                            const lat = parseFloat(match[1]);
-                                            const lon = parseFloat(match[2]);
-
-                                            const bbox = `${lon - 0.01},${lat - 0.01},${lon + 0.01},${lat + 0.01}`;
-                                            return (
-                                                <iframe
-                                                    width="100%"
-                                                    height="100%"
-                                                    frameBorder="0"
-                                                    scrolling="no"
-                                                    marginHeight={0}
-                                                    marginWidth={0}
-                                                    src={`https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lon}`}
-                                                    className="w-full h-full absolute inset-0"
-                                                ></iframe>
-                                            );
-                                        }
-                                        return (
-                                            <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-400 gap-2 p-4 text-center">
-                                                <FaMapMarkerAlt className="text-6xl text-gray-300" />
-                                                <span className="font-medium text-lg">Map Preview</span>
-                                                <p className="text-sm">Select 'Current Location' or enter coordinates to see preview</p>
-                                            </div>
-                                        );
-                                    })()}
+                                    {isLoaded ? (
+                                        <GoogleMap
+                                            mapContainerStyle={mapContainerStyle}
+                                            center={formData.pickupCoords || defaultCenter}
+                                            zoom={formData.pickupCoords ? 13 : 6}
+                                            options={{
+                                                disableDefaultUI: true,
+                                                zoomControl: true,
+                                            }}
+                                        >
+                                            {directionsResponse && (
+                                                <DirectionsRenderer
+                                                    directions={directionsResponse}
+                                                    options={{
+                                                        polylineOptions: {
+                                                            strokeColor: "#5D7DF3",
+                                                            strokeWeight: 5,
+                                                        }
+                                                    }}
+                                                />
+                                            )}
+                                            {formData.pickupCoords && !directionsResponse && (
+                                                <Marker
+                                                    position={formData.pickupCoords}
+                                                    label="P"
+                                                    title="Pickup Selection"
+                                                />
+                                            )}
+                                            {formData.dropoffCoords && !directionsResponse && (
+                                                <Marker
+                                                    position={formData.dropoffCoords}
+                                                    label="D"
+                                                    title="Dropoff Selection"
+                                                />
+                                            )}
+                                        </GoogleMap>
+                                    ) : (
+                                        <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-400 gap-2 p-4 text-center">
+                                            {loadError ? (
+                                                <>
+                                                    <FaMapMarkerAlt className="text-6xl text-red-300" />
+                                                    <span className="font-medium text-lg text-red-400">Map Error</span>
+                                                    <p className="text-sm">Could not load Google Maps. Please check your API key.</p>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <div className="w-10 h-10 border-4 border-blue-400 border-t-transparent rounded-full animate-spin mb-2" />
+                                                    <span className="font-medium text-lg">Initializing Maps...</span>
+                                                </>
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         </div>
@@ -1014,15 +1211,26 @@ function BookingContent() {
                                 <div className="absolute top-0 right-0 w-64 h-64 bg-[#5D7DF3] rounded-full blur-[80px] opacity-20 -mr-16 -mt-16"></div>
 
                                 <div className="relative z-10 text-center space-y-2">
-                                    <p className="text-gray-300 font-medium uppercase tracking-wider text-xs md:text-sm">Estimated Price Range</p>
-                                    <h3 className="text-4xl md:text-5xl font-bold">£85 - £120</h3>
-                                    <div className="pt-4">
-                                        <div className="inline-flex items-center gap-2 bg-white/10 px-4 py-2 rounded-lg border border-white/10 backdrop-blur-sm">
-                                            <div className="w-2 h-2 rounded-full bg-[#5D7DF3] animate-pulse"></div>
-                                            <p className="text-xs md:text-sm text-gray-200">
-                                                Final price confirmed once a suitable recovery driver accepts the job.
-                                            </p>
+                                    <p className="text-gray-300 font-medium uppercase tracking-wider text-xs md:text-sm">Total Price Estimate</p>
+                                    <h3 className="text-4xl md:text-5xl font-bold">£{calculatePrice().total}</h3>
+                                    <div className="pt-4 flex flex-wrap justify-center gap-4">
+                                        <div className="bg-white/10 px-4 py-2 rounded-lg border border-white/10 backdrop-blur-sm text-xs p-2">
+                                            <span className="text-gray-400 block mb-1">Base Fee</span>
+                                            <p className="font-bold">£75.00</p>
                                         </div>
+                                        <div className="bg-white/10 px-4 py-2 rounded-lg border border-white/10 backdrop-blur-sm text-xs p-2">
+                                            <span className="text-gray-400 block mb-1">Distance ({calculatePrice().distance})</span>
+                                            <p className="font-bold">£{calculatePrice().distancePrice}</p>
+                                        </div>
+                                        <div className="bg-white/10 px-4 py-2 rounded-lg border border-white/10 backdrop-blur-sm text-xs p-2">
+                                            <span className="text-gray-400 block mb-1">Add-ons</span>
+                                            <p className="font-bold">£{calculatePrice().addons}</p>
+                                        </div>
+                                    </div>
+                                    <div className="pt-4">
+                                        <p className="text-[10px] md:text-xs text-gray-400 italic">
+                                            *Final price confirmed once a suitable recovery driver accepts the job.
+                                        </p>
                                     </div>
                                 </div>
                             </div>
@@ -1090,12 +1298,12 @@ function BookingContent() {
                                         return;
                                     }
 
-                                    // Mock calculation: Base £40 + random amount
-                                    const calculatedPrice = (40 + Math.floor(Math.random() * 60)).toFixed(2);
+                                    const priceInfo = calculatePrice();
 
                                     const payload = {
                                         ...formData,
-                                        price: calculatedPrice,
+                                        price: priceInfo.total,
+                                        distance: priceInfo.distance,
                                         email: user.email,
                                         customerEmail: user.email,
                                         customerName: user.name,

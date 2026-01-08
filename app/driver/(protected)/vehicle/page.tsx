@@ -7,13 +7,28 @@ import { useState, useMemo, useEffect, useRef } from "react";
 import { useUser } from "@/components/UserContext";
 import { toast } from "react-hot-toast";
 import ValidationModal from "@/components/book-ride/ValidationModal";
+import { GoogleMap, Autocomplete, Marker, useLoadScript, Libraries } from "@react-google-maps/api";
+import { FaMapMarkerAlt } from "react-icons/fa";
+
+const libraries: Libraries = ["places"];
+
+const mapContainerStyle = {
+    width: '100%',
+    height: '100%',
+    borderRadius: '16px'
+};
+
+const defaultCenter = {
+    lat: 52.3555, // UK Center
+    lng: -1.1743
+};
 
 const vehicleTypeOptions = [
-    "Truck",
-    "Sedan",
+    "Car",
     "SUV",
-    " Bike",
-    "Van"
+    "Van",
+    "EV",
+    "Commercial"
 ];
 
 const recoveryTruckOptions = [
@@ -88,6 +103,13 @@ export default function VehiclePage() {
     const [recoveryVehicleTypeSearch, setRecoveryVehicleTypeSearch] = useState("");
     const recoveryVehicleTypeRef = useRef<HTMLDivElement>(null);
 
+    const [autocomplete, setAutocomplete] = useState<any>(null);
+
+    const { isLoaded, loadError } = useLoadScript({
+        googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY!,
+        libraries,
+    });
+
     useEffect(() => {
         function handleClickOutside(event: MouseEvent) {
             if (isVehicleTypeOpen && vehicleTypeRef.current && !vehicleTypeRef.current.contains(event.target as Node)) {
@@ -119,7 +141,8 @@ export default function VehiclePage() {
         vehicleType: "",
         sizeLimits: "",
         vehicleTypesCarried: "",
-        coverageArea: ""
+        coverageArea: "",
+        coverageCoords: null as { lat: number, lng: number } | null
     });
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -154,6 +177,77 @@ export default function VehiclePage() {
             option.toLowerCase().includes(recoveryVehicleTypeSearch.toLowerCase())
         );
     }, [recoveryVehicleTypeSearch]);
+
+    const handleGetCurrentLocation = () => {
+        if (!navigator.geolocation) {
+            toast.error("Geolocation is not supported by your browser");
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                const { latitude, longitude } = position.coords;
+                const latlng = { lat: latitude, lng: longitude };
+
+                // Reverse geocode to get address
+                const geocoder = (window as any).google?.maps ? new (window as any).google.maps.Geocoder() : null;
+                if (geocoder) {
+                    geocoder.geocode({ location: latlng }, (results: any, status: any) => {
+                        if (status === "OK" && results?.[0]) {
+                            setFormData(prev => ({
+                                ...prev,
+                                coverageArea: results[0].formatted_address,
+                                coverageCoords: latlng
+                            }));
+                        } else {
+                            setFormData(prev => ({
+                                ...prev,
+                                coverageArea: `Lat: ${latitude.toFixed(4)}, Lng: ${longitude.toFixed(4)}`,
+                                coverageCoords: latlng
+                            }));
+                        }
+                    });
+                } else {
+                    setFormData(prev => ({
+                        ...prev,
+                        coverageArea: `Lat: ${latitude.toFixed(4)}, Lng: ${longitude.toFixed(4)}`,
+                        coverageCoords: latlng
+                    }));
+                }
+            },
+            (error) => {
+                console.log("Error getting location:", error);
+                toast.error("Could not get your current location");
+            }
+        );
+    };
+
+    const onMapClick = (e: google.maps.MapMouseEvent) => {
+        if (!e.latLng) return;
+        const lat = e.latLng.lat();
+        const lng = e.latLng.lng();
+        const latlng = { lat, lng };
+
+        // Reverse geocode
+        const geocoder = (window as any).google?.maps ? new (window as any).google.maps.Geocoder() : null;
+        if (geocoder) {
+            geocoder.geocode({ location: latlng }, (results: any, status: any) => {
+                if (status === "OK" && results?.[0]) {
+                    setFormData(prev => ({
+                        ...prev,
+                        coverageArea: results[0].formatted_address,
+                        coverageCoords: latlng
+                    }));
+                } else {
+                    setFormData(prev => ({
+                        ...prev,
+                        coverageArea: `Lat: ${lat.toFixed(4)}, Lng: ${lng.toFixed(4)}`,
+                        coverageCoords: latlng
+                    }));
+                }
+            });
+        }
+    };
 
     const handleSave = async () => {
         // Validation
@@ -541,16 +635,87 @@ export default function VehiclePage() {
                     </div>
 
                     {/* Coverage area */}
-                    <div className="flex flex-col gap-1">
-                        <label className="text-black text-sm font-medium ml-1">Coverage area</label>
-                        <input
-                            type="text"
-                            name="coverageArea"
-                            value={formData.coverageArea}
-                            onChange={handleChange}
-                            placeholder="write a coverage area......."
-                            className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
-                        />
+                    <div className="flex flex-col gap-4 md:col-span-2">
+                        <div className="flex items-center justify-between">
+                            <label className="text-black text-sm font-medium ml-1">Coverage Area Selection</label>
+                            <button
+                                onClick={handleGetCurrentLocation}
+                                className="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-full border border-blue-600 hover:bg-blue-100 transition-colors flex items-center gap-1"
+                            >
+                                <FaMapMarkerAlt className="text-[10px]" />
+                                Use Current Location
+                            </button>
+                        </div>
+
+                        <div className="relative">
+                            {isLoaded ? (
+                                <Autocomplete
+                                    onLoad={(a) => setAutocomplete(a)}
+                                    onPlaceChanged={() => {
+                                        if (autocomplete) {
+                                            const place = autocomplete.getPlace();
+                                            const loc = place.geometry?.location;
+                                            if (loc) {
+                                                setFormData(prev => ({
+                                                    ...prev,
+                                                    coverageArea: place.formatted_address || place.name || "",
+                                                    coverageCoords: { lat: loc.lat(), lng: loc.lng() }
+                                                }));
+                                            }
+                                        }
+                                    }}
+                                >
+                                    <input
+                                        type="text"
+                                        name="coverageArea"
+                                        value={formData.coverageArea}
+                                        onChange={handleChange}
+                                        placeholder="Search for a city or area..."
+                                        className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 mb-4"
+                                    />
+                                </Autocomplete>
+                            ) : (
+                                <input
+                                    type="text"
+                                    placeholder="Loading maps..."
+                                    disabled
+                                    className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-lg px-4 py-3 text-sm opacity-50 mb-4"
+                                />
+                            )}
+                        </div>
+
+                        <div className="h-[300px] w-full rounded-2xl border border-blue-200 overflow-hidden relative shadow-inner bg-gray-50">
+                            {isLoaded ? (
+                                <GoogleMap
+                                    mapContainerStyle={mapContainerStyle}
+                                    center={formData.coverageCoords || defaultCenter}
+                                    zoom={formData.coverageCoords ? 12 : 6}
+                                    onClick={onMapClick}
+                                    options={{
+                                        disableDefaultUI: false,
+                                        zoomControl: true,
+                                        streetViewControl: false,
+                                        mapTypeControl: false,
+                                        fullscreenControl: false,
+                                    }}
+                                >
+                                    {formData.coverageCoords && (
+                                        <Marker
+                                            position={formData.coverageCoords}
+                                            animation={google.maps.Animation.DROP}
+                                        />
+                                    )}
+                                </GoogleMap>
+                            ) : (
+                                <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-400 gap-2">
+                                    <div className="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+                                    <span className="text-xs font-medium">Initializing Map...</span>
+                                </div>
+                            )}
+                        </div>
+                        <p className="text-[10px] text-gray-500 italic mt-1 ml-1 px-1">
+                            *Click on the map to manually pin your center of operation. Jobs will be prioritized based on your coverage area.
+                        </p>
                     </div>
 
                 </div>

@@ -39,6 +39,10 @@ const UserSchema = new mongoose.Schema({
         sizeLimits: String,
         vehicleTypesCarried: String,
         coverageArea: String,
+        coverageCoords: {
+            lat: Number,
+            lng: Number
+        },
         status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' },
     },
     isOnline: { type: Boolean, default: false },

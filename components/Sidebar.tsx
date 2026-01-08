@@ -63,8 +63,8 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
         if (user?.email) {
             fetchNotifications();
-            const interval = setInterval(fetchNotifications, 10000);
-            return () => clearInterval(interval);
+            // const interval = setInterval(fetchNotifications, 10000);
+            // return () => clearInterval(interval);
         }
     }, [user?.email]);
 
