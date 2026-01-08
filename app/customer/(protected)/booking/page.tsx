@@ -1044,32 +1044,6 @@ function BookingContent() {
                             <h2 className="text-2xl md:text-3xl font-bold text-[#110028]">Vehicle details</h2>
                             <div className="border border-[#003A86] rounded-3xl p-6 md:p-12 space-y-6 bg-[#EBEFFF]/50">
 
-                                {/* Recovery Method */}
-                                <CustomSelect
-                                    label="Recovery Method"
-                                    value={formData.recoveryMethod}
-                                    onChange={(val) => setFormData({ ...formData, recoveryMethod: val as string })}
-                                    options={[
-                                        { label: "Winching", value: "Winching" },
-                                        { label: "Full Lift", value: "Full Lift" },
-                                        { label: "Unknown", value: "Unknown" }
-                                    ]}
-                                    placeholder="Select method"
-                                />
-
-                                {/* Recovery Type */}
-                                <CustomSelect
-                                    label="Recovery Type"
-                                    value={formData.recoveryType}
-                                    onChange={(val) => setFormData({ ...formData, recoveryType: val as string })}
-                                    options={[
-                                        { label: "Breakdown", value: "Breakdown" },
-                                        { label: "Accident", value: "Accident" },
-                                        { label: "Transport", value: "Transport" }
-                                    ]}
-                                    placeholder="Select type"
-                                />
-
                                 {/* Vehicle Type */}
                                 <CustomSelect
                                     label="Vehicle Type"
@@ -1254,14 +1228,12 @@ function BookingContent() {
                                 </div>
 
                                 <h4 className="text-lg font-bold text-[#110028] mt-8 mb-4 border-b border-gray-200 pb-2">Vehicle & Recovery</h4>
+
                                 <div className="flex justify-between items-center">
-                                    <span className="text-[#110028] text-lg md:text-xl">Recovery Method</span>
-                                    <span className="text-[#110028] text-lg md:text-xl font-medium">{formData.recoveryMethod || "Not specified"}</span>
+                                    <span className="text-[#110028] text-lg md:text-xl">Reason for Recovery</span>
+                                    <span className="text-[#110028] text-lg md:text-xl font-medium">{formData.recoveryReason || "Not specified"}</span>
                                 </div>
-                                <div className="flex justify-between items-center">
-                                    <span className="text-[#110028] text-lg md:text-xl">Recovery Type</span>
-                                    <span className="text-[#110028] text-lg md:text-xl font-medium">{formData.recoveryType || "Not specified"}</span>
-                                </div>
+
                                 <div className="flex justify-between items-center">
                                     <span className="text-[#110028] text-lg md:text-xl">Can Roll?</span>
                                     <span className="text-[#110028] text-lg md:text-xl font-medium">{formData.canRoll === "yes" ? "Yes" : "No"}</span>

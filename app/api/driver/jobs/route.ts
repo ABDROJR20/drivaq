@@ -23,6 +23,8 @@ export async function GET(req: Request) {
             if (driver) {
                 const vehicleDetails = (driver.vehicleDetails || {}) as any;
                 const driverCity = (vehicleDetails.coverageArea || driver.location || "").toLowerCase();
+                const coverageCoords = vehicleDetails.coverageCoords; // { lat, lng }
+
                 const driverRecoveryVehicleType = (vehicleDetails.recoveryVehicleType || "").toLowerCase();
                 const driverVehicleType = (vehicleDetails.vehicleType || "").toLowerCase();
 
@@ -89,32 +91,58 @@ export async function GET(req: Request) {
 
                     // --- 3. Strict Eligibility Rules (For new available jobs) ---
 
-                    // Default Location Filter (Only if NO user location/route filter is active)
-                    // Defaults to Driver's Coverage Area OR Planned Routes
-                    if (!isFilteringLocation && !isFilteringRoute) {
-                        const matchesCoverage = driverCity && jobPickup.includes(driverCity);
-                        // Check if job pickup matches any planned route 'from' location
-                        const matchesPlannedRoute = routeLocations.some((loc: string) => loc && jobPickup.includes(loc));
-
-                        // If NEITHER matches, hide job
-                        if (!matchesCoverage && !matchesPlannedRoute) return false;
-                    }
-
-                    // Rule 1: Recovery Vehicle Type Match
+                    // Vehicle Type Rules (Always Apply)
                     const jobType = (job.vehicleType || "").toLowerCase();
                     const recoveryType = (vehicleDetails.recoveryVehicleType || "").toLowerCase();
 
                     if (!recoveryType) return false;
 
                     const isVehicleMatch = recoveryType.includes(jobType) || jobType.includes(recoveryType);
+                    let isSupported = isVehicleMatch;
                     if (!isVehicleMatch) {
-                        const isSupported = supportedTypes.some((t: string) => jobType.includes(t) || t.includes(jobType));
-                        if (!isSupported) return false;
+                        isSupported = supportedTypes.some((t: string) => jobType.includes(t) || t.includes(jobType));
                     }
+                    if (!isSupported) return false;
 
-                    // Rule 2: Equipment Match
+                    // Equipment Match
                     const jobMethod = (job.recoveryMethod || "").toLowerCase();
                     if (jobMethod.includes("winch") && !hasWinch) return false;
+
+
+                    // Location Logic (Only if NO user location/route filter is active)
+                    if (!isFilteringLocation && !isFilteringRoute) {
+
+                        const nearbyDriversFound = job.nearbyDriversFound === true;
+
+                        // Condition A: Nearby Drivers Were Found (Priority Mode)
+                        // If job has nearby drivers, we ONLY show it to drivers within 10km
+                        if (nearbyDriversFound) {
+                            // Check if THIS driver is within 10km
+                            if (job.pickupCoords?.lat && job.pickupCoords?.lng && coverageCoords?.lat && coverageCoords?.lng) {
+                                const dist = getDistanceFromLatLonInKm(
+                                    job.pickupCoords.lat,
+                                    job.pickupCoords.lng,
+                                    coverageCoords.lat,
+                                    coverageCoords.lng
+                                );
+                                if (dist > 10) return false; // Too far, even if in same city
+                            } else {
+                                // If coordinates are missing but nearbyDriversFound is true, it means someone IS near.
+                                // If I don't have coords, I effectively don't qualify for the 'Nearby Circle'.
+                                return false;
+                            }
+                        } else {
+                            // Condition B: No Nearby Drivers (City Fallback Mode)
+                            // Match by City / Coverage Area (String Match) OR Planned Route
+
+                            const matchesCoverage = driverCity && jobPickup.includes(driverCity);
+                            // Check if job pickup matches any planned route 'from' location
+                            const matchesPlannedRoute = routeLocations.some((loc: string) => loc && jobPickup.includes(loc));
+
+                            // If NEITHER matches, hide job
+                            if (!matchesCoverage && !matchesPlannedRoute) return false;
+                        }
+                    }
 
                     return true;
                 });
@@ -145,4 +173,23 @@ export async function GET(req: Request) {
         console.error('Error fetching jobs:', error);
         return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 });
     }
+}
+
+// Helper to calculate distance
+function getDistanceFromLatLonInKm(lat1: number, lon1: number, lat2: number, lon2: number) {
+    var R = 6371; // Radius of the earth in km
+    var dLat = deg2rad(lat2 - lat1);
+    var dLon = deg2rad(lon2 - lon1);
+    var a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(deg2rad(lat1)) * Math.cos(deg2rad(lat1)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2)
+        ;
+    var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    var d = R * c; // Distance in km
+    return d;
+}
+
+function deg2rad(deg: number) {
+    return deg * (Math.PI / 180)
 }

@@ -5,6 +5,9 @@ import { FaMapMarkerAlt, FaLocationArrow } from "react-icons/fa";
 import CustomDatePicker from "@/components/book-ride/CustomDatePicker";
 import CustomSelect from "@/components/book-ride/CustomSelect";
 import { useRouter } from "next/navigation";
+import { useLoadScript, Autocomplete, Libraries } from "@react-google-maps/api";
+
+const libraries: Libraries = ["places"];
 
 export default function BookRideForm() {
     const router = useRouter();
@@ -13,6 +16,14 @@ export default function BookRideForm() {
     const [date, setDate] = useState("");
     const [time, setTime] = useState("");
     const [isLocating, setIsLocating] = useState(false);
+
+    const [pickupAutocomplete, setPickupAutocomplete] = useState<google.maps.places.Autocomplete | null>(null);
+    const [dropoffAutocomplete, setDropoffAutocomplete] = useState<google.maps.places.Autocomplete | null>(null);
+
+    const { isLoaded } = useLoadScript({
+        googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY!,
+        libraries,
+    });
 
     // Generate time slots (every 30 mins)
     const timeOptions = Array.from({ length: 48 }, (_, i) => {
@@ -28,8 +39,22 @@ export default function BookRideForm() {
             navigator.geolocation.getCurrentPosition(
                 (position) => {
                     const { latitude, longitude } = position.coords;
-                    setPickup(`Lat: ${latitude.toFixed(4)}, Long: ${longitude.toFixed(4)}`);
-                    setIsLocating(false);
+
+                    // Try to geocode if Google Maps is loaded
+                    if (isLoaded && window.google) {
+                        const geocoder = new window.google.maps.Geocoder();
+                        geocoder.geocode({ location: { lat: latitude, lng: longitude } }, (results, status) => {
+                            if (status === "OK" && results?.[0]) {
+                                setPickup(results[0].formatted_address);
+                            } else {
+                                setPickup(`Lat: ${latitude.toFixed(4)}, Long: ${longitude.toFixed(4)}`);
+                            }
+                            setIsLocating(false);
+                        });
+                    } else {
+                        setPickup(`Lat: ${latitude.toFixed(4)}, Long: ${longitude.toFixed(4)}`);
+                        setIsLocating(false);
+                    }
                 },
                 (error) => {
                     console.error("Error getting location", error);
@@ -69,20 +94,47 @@ export default function BookRideForm() {
                 <div className="space-y-2">
                     <label className="block text-sm font-medium text-[#110028]">Pickup Location</label>
                     <div className="relative">
-                        <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                        <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 z-10">
                             <FaMapMarkerAlt />
                         </div>
-                        <input
-                            type="text"
-                            value={pickup}
-                            onChange={(e) => setPickup(e.target.value)}
-                            placeholder={isLocating ? "Locating..." : "Enter your pickup location"}
-                            className="w-full pl-10 pr-12 py-3 rounded-xl border border-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm placeholder-gray-400 text-gray-700 truncate"
-                        />
+
+                        {isLoaded ? (
+                            <Autocomplete
+                                onLoad={(ref) => setPickupAutocomplete(ref)}
+                                onPlaceChanged={() => {
+                                    if (pickupAutocomplete) {
+                                        const place = pickupAutocomplete.getPlace();
+                                        if (place.formatted_address || place.name) {
+                                            setPickup(place.formatted_address || place.name || "");
+                                        }
+                                    }
+                                }}
+                                options={{
+                                    fields: ["formatted_address", "name", "geometry"]
+                                }}
+                            >
+                                <input
+                                    type="text"
+                                    value={pickup}
+                                    onChange={(e) => setPickup(e.target.value)}
+                                    placeholder={isLocating ? "Locating..." : "Enter your pickup location"}
+                                    className="w-full pl-10 pr-12 py-3 rounded-xl border border-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm placeholder-gray-400 text-gray-700 truncate"
+                                />
+                            </Autocomplete>
+                        ) : (
+                            <input
+                                type="text"
+                                value={pickup}
+                                onChange={(e) => setPickup(e.target.value)}
+                                placeholder="Loading maps..."
+                                className="w-full pl-10 pr-12 py-3 rounded-xl border border-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm placeholder-gray-400 text-gray-700 truncate"
+                            />
+                        )}
+
                         <button
                             type="button"
                             onClick={handleCurrentLocation}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-blue-600 hover:text-blue-800 p-1"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-blue-600 hover:text-blue-800 p-1 z-10"
                             title="Use Current Location"
                         >
                             <FaLocationArrow className={isLocating ? "animate-pulse" : ""} />
@@ -93,16 +145,41 @@ export default function BookRideForm() {
                 <div className="space-y-2">
                     <label className="block text-sm font-medium text-[#110028]">Dropoff Location</label>
                     <div className="relative">
-                        <div className="absolute left-4 top-1/2 -translate-y-1/2 text-red-400">
+                        <div className="absolute left-4 top-1/2 -translate-y-1/2 text-red-400 z-10">
                             <FaMapMarkerAlt />
                         </div>
-                        <input
-                            type="text"
-                            value={dropoff}
-                            onChange={(e) => setDropoff(e.target.value)}
-                            placeholder="Enter your dropoff location"
-                            className="w-full pl-10 pr-4 py-3 rounded-xl border border-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm placeholder-gray-400 text-gray-700"
-                        />
+                        {isLoaded ? (
+                            <Autocomplete
+                                onLoad={(ref) => setDropoffAutocomplete(ref)}
+                                onPlaceChanged={() => {
+                                    if (dropoffAutocomplete) {
+                                        const place = dropoffAutocomplete.getPlace();
+                                        if (place.formatted_address || place.name) {
+                                            setDropoff(place.formatted_address || place.name || "");
+                                        }
+                                    }
+                                }}
+                                options={{
+                                    fields: ["formatted_address", "name", "geometry"]
+                                }}
+                            >
+                                <input
+                                    type="text"
+                                    value={dropoff}
+                                    onChange={(e) => setDropoff(e.target.value)}
+                                    placeholder="Enter your dropoff location"
+                                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm placeholder-gray-400 text-gray-700"
+                                />
+                            </Autocomplete>
+                        ) : (
+                            <input
+                                type="text"
+                                value={dropoff}
+                                onChange={(e) => setDropoff(e.target.value)}
+                                placeholder="Loading maps..."
+                                className="w-full pl-10 pr-4 py-3 rounded-xl border border-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm placeholder-gray-400 text-gray-700"
+                            />
+                        )}
                     </div>
                 </div>
 

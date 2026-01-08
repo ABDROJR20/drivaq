@@ -28,6 +28,15 @@ export interface IJob extends Document {
     isMotorway?: string;
     isOutOfHours?: string;
     notes?: string;
+    pickupCoords?: {
+        lat: number;
+        lng: number;
+    };
+    dropoffCoords?: {
+        lat: number;
+        lng: number;
+    };
+    nearbyDriversFound?: boolean;
 }
 
 const JobSchema: Schema = new Schema({
@@ -63,6 +72,18 @@ const JobSchema: Schema = new Schema({
     isMotorway: { type: String }, // "yes" | "no"
     isOutOfHours: { type: String }, // "yes" | "no"
     notes: { type: String },
+
+    // Geolocation for radius matching
+    pickupCoords: {
+        lat: { type: Number },
+        lng: { type: Number }
+    },
+    dropoffCoords: {
+        lat: { type: Number },
+        lng: { type: Number }
+    },
+    // Flag to indicate if drivers were found in 10km radius at creation time
+    nearbyDriversFound: { type: Boolean, default: false },
 
 }, {
     timestamps: true,

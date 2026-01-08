@@ -7,6 +7,7 @@ import Notification from '@/models/Notification';
 import { emitNotification } from '@/lib/events';
 
 // POST: Create a new job from the customer booking
+// POST: Create a new job from the customer booking
 export async function POST(req: Request) {
     try {
         await dbConnect();
@@ -17,6 +18,8 @@ export async function POST(req: Request) {
         const {
             pickup,
             dropoff,
+            pickupCoords,
+            dropoffCoords,
             date,
             time,
             passengers,
@@ -43,6 +46,77 @@ export async function POST(req: Request) {
             recoveryType
         } = body;
 
+        // --- PRE-CALCULATE MATCHING DRIVERS ---
+        // We do this matching *before* saving to set the 'nearbyDriversFound' flag correctly on the job.
+
+        // 1. Fetch online, verified drivers
+        const potentialDrivers = await User.find({
+            role: 'driver',
+            status: 'active',
+            isVerified: true,
+            isOnline: true
+        }).select('email vehicleDetails location _id');
+
+        let nearbyDrivers: any[] = [];
+        let cityDrivers: any[] = [];
+
+        const jobLat = pickupCoords?.lat;
+        const jobLng = pickupCoords?.lng;
+        // Extract city from pickup string (simple heuristic: first part before comma)
+        const jobCity = (pickup || "").split(',')[0].trim().toLowerCase();
+        const requiredVehicleType = (vehicleType || "sedan").toLowerCase();
+
+        // 2. Filter drivers
+        for (const driver of potentialDrivers) {
+            const vDetails = driver.vehicleDetails || {};
+
+            // A. Check Vehicle Type Match
+            const dRecoveryType = (vDetails.recoveryVehicleType || "").toLowerCase();
+            const dTypesCarried = (vDetails.vehicleTypesCarried || "").toLowerCase();
+
+            // Check if driver can carry this vehicle type
+            // Match if: Recovery truck type contains job vehicle type OR Supported types list contains job vehicle type
+            // (Relaxed matching)
+            const isVehicleMatch = dRecoveryType.includes(requiredVehicleType) ||
+                requiredVehicleType.includes(dRecoveryType) ||
+                dTypesCarried.includes(requiredVehicleType);
+
+            if (!isVehicleMatch) continue;
+
+            // B. Check Distance (10km Radius)
+            let isInRadius = false;
+            // We compare Job Pickup to Driver's Defined Coverage Center (coverageCoords)
+            // If driver has no coverageCoords, use their base 'location' if geocodable? 
+            // For now, we rely on coverageCoords for precise radius check.
+            if (jobLat && jobLng && vDetails.coverageCoords?.lat && vDetails.coverageCoords?.lng) {
+                const dist = getDistanceFromLatLonInKm(
+                    jobLat,
+                    jobLng,
+                    vDetails.coverageCoords.lat,
+                    vDetails.coverageCoords.lng
+                );
+                if (dist <= 10) {
+                    isInRadius = true;
+                }
+            }
+
+            // C. Classify
+            if (isInRadius) {
+                nearbyDrivers.push(driver);
+            } else {
+                // Check if in same city (Fallback)
+                const dCity = (vDetails.coverageArea || driver.location || "").toLowerCase();
+                if (dCity.includes(jobCity) || jobCity.includes(dCity)) {
+                    cityDrivers.push(driver);
+                }
+            }
+        }
+
+        const nearbyDriversFound = nearbyDrivers.length > 0;
+        const targetDrivers = nearbyDriversFound ? nearbyDrivers : cityDrivers;
+
+        console.log(`[Matching] nearbyDriversFound: ${nearbyDriversFound}. Target Count: ${targetDrivers.length}`);
+
         // Use direct database access to bypass potentially stale Mongoose schema cache
         const db = mongoose.connection.db;
 
@@ -56,12 +130,13 @@ export async function POST(req: Request) {
             title: `Recovery: ${vehicleType || "Vehicle"} - ${recoveryReason || "General"}`,
             company: customerName || "Customer Booking",
             distance: body.distance || "0 miles",
-            // time: "20 mins",      // REMOVED hardcoded overwrite so scheduled time is used
-            time: time || "ASAP",    // Use scheduled time
-            rating: "N/A",        // Mock
+            time: time || "ASAP",
+            rating: "N/A",
             pickup: pickup || "Unknown Location",
             dropoff: dropoff || "Unknown Location",
-            date: date,           // Added date
+            pickupCoords: pickupCoords || null,
+            dropoffCoords: dropoffCoords || null,
+            date: date,
             price: price || "75.00",
             applicants: 0,
             vehicleType: vehicleType || "sedan",
@@ -74,14 +149,18 @@ export async function POST(req: Request) {
             needsSpecLift: needsSpecLift || "no",
             isMotorway: isMotorway || "no",
             isOutOfHours: isOutOfHours || "no",
-            canRoll: canRoll || "yes", // default to yes
-            keysAvailable: keysAvailable || "yes", // default to yes
+            canRoll: canRoll || "yes",
+            keysAvailable: keysAvailable || "yes",
             recoveryType: recoveryType || "Breakdown",
             groundClearance: groundClearance || "",
             notes: notes || "",
             status: 'AVAILABLE',
             customerName: customerName || "Unknown Customer",
             customerEmail: customerEmail || email || "unknown@example.com",
+
+            // Matching Status
+            nearbyDriversFound: nearbyDriversFound,
+
             createdAt: new Date(),
             updatedAt: new Date(),
             __v: 0
@@ -89,10 +168,10 @@ export async function POST(req: Request) {
 
         const result = await collection.insertOne(newJobDoc);
 
-        // Return the inserted doc (needs to construct job object or just return payload + id)
+        // Return the inserted doc
         const savedJob = { ...newJobDoc, _id: result.insertedId };
 
-        // Send notification for job request submitted (confirmation to customer)
+        // Send confirmation to customer
         const recipientEmail = customerEmail || email;
         if (recipientEmail) {
             const customer = await User.findOne({ email: recipientEmail });
@@ -113,53 +192,13 @@ export async function POST(req: Request) {
             }
         }
 
-        // --- NEW: Notify Matching Drivers ---
+        // --- Notify Matching Drivers ---
         try {
-            const searchType = (vehicleType || 'sedan').toLowerCase();
-            const pickupLocation = pickup || '';
-            const locationCity = pickupLocation.split(',')[0].trim();
-
-            console.log(`[Matching] Logic: Searching for "${searchType}" vehicles near "${locationCity}"`);
-
-            const matchingDrivers = await User.find({
-                role: 'driver',
-                status: 'active',
-                isVerified: true,
-                isOnline: true,
-                $and: [
-                    {
-                        $or: [
-                            { "vehicleDetails.coverageArea": { $exists: false } },
-                            { "vehicleDetails.coverageArea": "" },
-                            { "vehicleDetails.coverageArea": { $regex: new RegExp(locationCity, "i") } },
-                            { "location": { $regex: new RegExp(locationCity, "i") } } // Also check their base location
-                        ]
-                    },
-                    {
-                        $or: [
-                            { "vehicleDetails.vehicleTypesCarried": { $exists: false } },
-                            { "vehicleDetails.vehicleTypesCarried": "" },
-                            { "vehicleDetails.vehicleTypesCarried": { $regex: new RegExp(searchType, "i") } },
-                            { "vehicleDetails.recoveryVehicleType": { $regex: new RegExp(searchType, "i") } } // Check both fields
-                        ]
-                    }
-                ]
-            });
-
-            console.log(`[Matching] Found ${matchingDrivers.length} matching drivers.`);
-            if (matchingDrivers.length > 0) {
-                console.log(`[Matching] Drivers: ${matchingDrivers.map(d => d.email).join(', ')}`);
-            }
-
-            for (const driver of matchingDrivers) {
-                // Determine if driver matches (simple check for now)
-                // In a real app, this would use geospatial queries or specific capability flags
-                const driverMatches = true; // Placeholder for more complex logic
-
-                if (driverMatches) {
+            if (targetDrivers.length > 0) {
+                for (const driver of targetDrivers) {
                     const driverNotification = await Notification.create({
                         title: 'New Job Available!',
-                        message: `A new ${vehicleType} recovery job is available near ${pickup}.`,
+                        message: `A new ${vehicleType} recovery job is available ${nearbyDriversFound ? 'in your area' : 'near ' + jobCity}.`,
                         recipientRole: 'driver',
                         recipientId: driver._id,
                         type: 'new_job',
@@ -174,10 +213,12 @@ export async function POST(req: Request) {
                     emitNotification(driverNotification);
                     console.log(`[Matching] Notification sent to driver: ${driver.email}`);
                 }
+            } else {
+                console.log("[Matching] No drivers found (neither nearby nor city).");
             }
+
         } catch (matchError) {
             console.error('[Matching] Error notifying matching drivers:', matchError);
-            // Don't fail the whole request if driver notification fails
         }
 
         return NextResponse.json({ message: 'Job created successfully', job: savedJob }, { status: 201 });
@@ -298,4 +339,23 @@ export async function PUT(req: Request) {
         console.error('Error updating job:', error);
         return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 });
     }
+}
+
+// Helper to calculate distance
+function getDistanceFromLatLonInKm(lat1: number, lon1: number, lat2: number, lon2: number) {
+    var R = 6371; // Radius of the earth in km
+    var dLat = deg2rad(lat2 - lat1);
+    var dLon = deg2rad(lon2 - lon1);
+    var a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(deg2rad(lat1)) * Math.cos(deg2rad(lat1)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2)
+        ;
+    var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    var d = R * c; // Distance in km
+    return d;
+}
+
+function deg2rad(deg: number) {
+    return deg * (Math.PI / 180)
 }
