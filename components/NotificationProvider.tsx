@@ -28,6 +28,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     const { user } = useUser();
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [socket, setSocket] = useState<Socket | null>(null);
+    const processedIdsRef = React.useRef<Set<string>>(new Set());
 
     // 1. Fetch historical notifications on load/login
     useEffect(() => {
@@ -39,7 +40,10 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
                 const res = await fetch(url);
                 const data = await res.json();
                 if (res.ok) {
-                    setNotifications(data.notifications || []);
+                    const history = data.notifications || [];
+                    setNotifications(history);
+                    // Mark history as processed so we don't toast them if they come in again
+                    history.forEach((n: Notification) => processedIdsRef.current.add(n._id));
                 }
             } catch (error) {
                 console.error('[NotificationProvider] Failed to fetch history:', error);
@@ -50,6 +54,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
             fetchInitialNotifications();
         } else {
             setNotifications([]);
+            processedIdsRef.current.clear();
         }
     }, [user?.id]);
 
@@ -69,15 +74,13 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
         socketInstance.on('connect', () => {
             console.log('%c[SocketIO] Connected! ID: ' + socketInstance.id, 'color: #10b981; font-weight: bold');
-            
+
             // Identify with both ID and Email to ensure we catch all notifications
             if (user.id) {
-                console.log('[SocketIO] Identifying with ID:', user.id);
                 socketInstance.emit('identify', user.id);
             }
-            
+
             if (user.email) {
-                console.log('[SocketIO] Identifying with Email:', user.email);
                 socketInstance.emit('identify', user.email.toLowerCase());
             }
         });
@@ -88,41 +91,42 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
         socketInstance.on('notification', (newNotification: Notification) => {
             console.log('%c[SocketIO] RECEIVED:', 'color: #f59e0b; font-weight: bold', newNotification.title);
-            
-            setNotifications((prev) => {
-                // Prevent duplicate entries in state (matching by _id)
-                if (prev.some(n => n._id === newNotification._id)) {
-                    console.log('[SocketIO] Ignored duplicate notification:', newNotification._id);
-                    return prev;
-                }
-                
-                // Show floating toast
-                toast.custom((t) => (
-                    <div className={`${t.visible ? 'animate-enter' : 'animate-leave'} max-w-sm w-full bg-white shadow-2xl rounded-2xl pointer-events-auto flex ring-1 ring-black ring-opacity-5 border-l-4 border-[#5D7DF3] overflow-hidden`}>
-                        <div className="flex-1 w-0 p-4">
-                            <div className="flex items-start">
-                                <div className="ml-3 flex-1">
-                                    <p className="text-sm font-bold text-[#110028]">{newNotification.title}</p>
-                                    <p className="mt-1 text-sm text-gray-500">{newNotification.message}</p>
-                                    {newNotification.metadata?.eta && (
-                                        <p className="mt-2 text-xs font-bold text-[#5D7DF3]">ETA: {newNotification.metadata.eta}</p>
-                                    )}
-                                </div>
+
+            // Deduplication using Ref (immediate check)
+            if (processedIdsRef.current.has(newNotification._id)) {
+                console.log('[SocketIO] Ignored duplicate notification (Ref check):', newNotification._id);
+                return;
+            }
+
+            // Mark as processed immediately
+            processedIdsRef.current.add(newNotification._id);
+
+            // Show floating toast
+            toast.custom((t) => (
+                <div className={`${t.visible ? 'animate-enter' : 'animate-leave'} max-w-sm w-full bg-white shadow-2xl rounded-2xl pointer-events-auto flex ring-1 ring-black ring-opacity-5 border-l-4 border-[#5D7DF3] overflow-hidden`}>
+                    <div className="flex-1 w-0 p-4">
+                        <div className="flex items-start">
+                            <div className="ml-3 flex-1">
+                                <p className="text-sm font-bold text-[#110028]">{newNotification.title}</p>
+                                <p className="mt-1 text-sm text-gray-500">{newNotification.message}</p>
+                                {newNotification.metadata?.eta && (
+                                    <p className="mt-2 text-xs font-bold text-[#5D7DF3]">ETA: {newNotification.metadata.eta}</p>
+                                )}
                             </div>
                         </div>
-                        <div className="flex border-l border-gray-200">
-                            <button
-                                onClick={() => toast.dismiss(t.id)}
-                                className="w-full border border-transparent rounded-none rounded-r-lg p-4 flex items-center justify-center text-xs font-bold text-gray-400 hover:text-gray-600 focus:outline-none uppercase tracking-wider transition-colors"
-                            >
-                                Close
-                            </button>
-                        </div>
                     </div>
-                ), { duration: 6000 });
+                    <div className="flex border-l border-gray-200">
+                        <button
+                            onClick={() => toast.dismiss(t.id)}
+                            className="w-full border border-transparent rounded-none rounded-r-lg p-4 flex items-center justify-center text-xs font-bold text-gray-400 hover:text-gray-600 focus:outline-none uppercase tracking-wider transition-colors"
+                        >
+                            Close
+                        </button>
+                    </div>
+                </div>
+            ), { duration: 6000 });
 
-                return [newNotification, ...prev];
-            });
+            setNotifications((prev) => [newNotification, ...prev]);
         });
 
         socketInstance.on('connect_error', (err) => {

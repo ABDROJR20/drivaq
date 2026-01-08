@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { FaMapMarkerAlt, FaRegCalendarAlt, FaRegClock } from "react-icons/fa";
+import { useLoadScript, Autocomplete, Libraries } from "@react-google-maps/api";
 
 import CustomDatePicker from "@/components/book-ride/CustomDatePicker";
 import CustomSelect from "@/components/book-ride/CustomSelect";
@@ -10,10 +11,17 @@ import { useRouter } from "next/navigation";
 import { useUser } from "@/components/UserContext";
 import { toast } from "react-hot-toast";
 
+const libraries: Libraries = ["places"];
+
 export default function AddNewRoutePage() {
     const router = useRouter();
     const { user } = useUser();
     const [loading, setLoading] = useState(false);
+
+    // Autocomplete State
+    const [fromAutocomplete, setFromAutocomplete] = useState<google.maps.places.Autocomplete | null>(null);
+    const [toAutocomplete, setToAutocomplete] = useState<google.maps.places.Autocomplete | null>(null);
+
     const [formData, setFormData] = useState({
         fromLocation: "",
         toLocation: "",
@@ -21,6 +29,11 @@ export default function AddNewRoutePage() {
         endDate: "",
         time: "",
         tripType: ""
+    });
+
+    const { isLoaded } = useLoadScript({
+        googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY!,
+        libraries,
     });
 
     const timeOptions = Array.from({ length: 48 }).map((_, i) => {
@@ -37,6 +50,22 @@ export default function AddNewRoutePage() {
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
+    };
+
+    const onFromPlaceChanged = () => {
+        if (fromAutocomplete) {
+            const place = fromAutocomplete.getPlace();
+            const address = place.formatted_address || place.name || "";
+            setFormData(prev => ({ ...prev, fromLocation: address }));
+        }
+    };
+
+    const onToPlaceChanged = () => {
+        if (toAutocomplete) {
+            const place = toAutocomplete.getPlace();
+            const address = place.formatted_address || place.name || "";
+            setFormData(prev => ({ ...prev, toLocation: address }));
+        }
     };
 
     const handleSubmit = async () => {
@@ -91,17 +120,31 @@ export default function AddNewRoutePage() {
                     <div className="flex flex-col gap-2">
                         <label className="text-black font-bold text-lg">From</label>
                         <div className="relative">
-                            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 z-10">
                                 <FaMapMarkerAlt />
                             </div>
-                            <input
-                                type="text"
-                                name="fromLocation"
-                                value={formData.fromLocation}
-                                onChange={handleChange}
-                                placeholder="Enter your location"
-                                className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-xl pl-12 pr-4 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
-                            />
+                            {isLoaded ? (
+                                <Autocomplete
+                                    onLoad={ref => setFromAutocomplete(ref)}
+                                    onPlaceChanged={onFromPlaceChanged}
+                                >
+                                    <input
+                                        type="text"
+                                        name="fromLocation"
+                                        value={formData.fromLocation}
+                                        onChange={handleChange}
+                                        placeholder="Enter your location"
+                                        className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-xl pl-12 pr-4 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
+                                    />
+                                </Autocomplete>
+                            ) : (
+                                <input
+                                    type="text"
+                                    placeholder="Loading Maps..."
+                                    className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-xl pl-12 pr-4 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
+                                    disabled
+                                />
+                            )}
                         </div>
                     </div>
 
@@ -109,17 +152,31 @@ export default function AddNewRoutePage() {
                     <div className="flex flex-col gap-2">
                         <label className="text-black font-bold text-lg">To</label>
                         <div className="relative">
-                            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 z-10">
                                 <FaMapMarkerAlt />
                             </div>
-                            <input
-                                type="text"
-                                name="toLocation"
-                                value={formData.toLocation}
-                                onChange={handleChange}
-                                placeholder="Enter your location"
-                                className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-xl pl-12 pr-4 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
-                            />
+                            {isLoaded ? (
+                                <Autocomplete
+                                    onLoad={ref => setToAutocomplete(ref)}
+                                    onPlaceChanged={onToPlaceChanged}
+                                >
+                                    <input
+                                        type="text"
+                                        name="toLocation"
+                                        value={formData.toLocation}
+                                        onChange={handleChange}
+                                        placeholder="Enter your location"
+                                        className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-xl pl-12 pr-4 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
+                                    />
+                                </Autocomplete>
+                            ) : (
+                                <input
+                                    type="text"
+                                    placeholder="Loading Maps..."
+                                    className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-xl pl-12 pr-4 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
+                                    disabled
+                                />
+                            )}
                         </div>
                     </div>
                 </div>

@@ -36,7 +36,11 @@ export async function GET(req: Request) {
 
                 // Fetch Planned Routes for this driver
                 const plannedRoutes = await Route.find({ driverEmail: email }).lean();
-                const routeLocations = plannedRoutes.map((r: any) => (r.fromLocation || "").toLowerCase());
+                // Combine 'from' and 'to' locations for broader matching
+                const routeLocations = plannedRoutes.flatMap((r: any) => [
+                    (r.fromLocation || "").toLowerCase(),
+                    (r.toLocation || "").toLowerCase()
+                ]).filter(Boolean);
 
 
                 // Initial Query: Valid available jobs or assigned jobs, excluding completed/rejected

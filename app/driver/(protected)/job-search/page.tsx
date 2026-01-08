@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
     FaSearch,
     FaStar,
@@ -20,6 +20,9 @@ import Header from "@/components/Header";
 import { useUser } from "@/components/UserContext";
 import { useDriverSearch } from "@/components/DriverSearchContext";
 import JobTrackingView from "@/components/JobTrackingView";
+import { useLoadScript, Autocomplete, Libraries } from "@react-google-maps/api";
+
+const libraries: Libraries = ["places"];
 
 export default function JobSearch() {
     const [activeFilter, setActiveFilter] = useState<string | null>(null);
@@ -44,6 +47,38 @@ export default function JobSearch() {
     const [hasUploadedDocuments, setHasUploadedDocuments] = useState(false);
 
     const { searchTerm } = useDriverSearch();
+
+    const filterRef = useRef<HTMLDivElement>(null);
+
+    // Close filters when clicking outside, but ignore Google Maps suggestions
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (activeFilter && filterRef.current && !filterRef.current.contains(event.target as Node)) {
+                // Check if click was on a Google Maps suggestion (pac-item) or container
+                const target = event.target as HTMLElement;
+                if (target.closest('.pac-container') || target.closest('.pac-item')) {
+                    return;
+                }
+                setActiveFilter(null);
+            }
+        };
+
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+        };
+    }, [activeFilter]);
+
+    // Google Maps Autocomplete State
+    const [locationAutocomplete, setLocationAutocomplete] = useState<google.maps.places.Autocomplete | null>(null);
+    const [routeAutocomplete, setRouteAutocomplete] = useState<google.maps.places.Autocomplete | null>(null);
+
+    // Load Google Maps Script
+    // Load Google Maps Script
+    const { isLoaded } = useLoadScript({
+        googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY!,
+        libraries,
+    });
 
     // Filter jobs based on global search term
     const filteredJobs = jobs.filter(job => {
@@ -72,17 +107,6 @@ export default function JobSearch() {
 
         return searchTerms.every(term => searchableText.includes(term));
     });
-
-    // Expanded mock suggestions
-    const UK_LOCATIONS = [
-        "London", "Manchester", "Birmingham", "Leeds", "Liverpool",
-        "Glasgow", "Sheffield", "Bristol", "Edinburgh", "Leicester",
-        "Coventry", "Bradford", "Cardiff", "Belfast", "Nottingham",
-        "Southampton", "Derby", "Portsmouth", "Brighton", "Plymouth"
-    ];
-
-    const locationSuggestions = UK_LOCATIONS.filter(s => s.toLowerCase().includes(locationInput.toLowerCase())).slice(0, 5);
-    const routeSuggestions = UK_LOCATIONS.filter(s => s.toLowerCase().includes(routeInput.toLowerCase())).slice(0, 5);
 
     const { user } = useUser();
 
@@ -230,17 +254,7 @@ export default function JobSearch() {
 
                     <h1 className="text-3xl font-bold text-[#110028] mb-6">Available Jobs</h1>
 
-                    {/* <div className="relative w-full mb-6">
-                <input
-                    type="text"
-                    placeholder="Search by job title or company"
-                    className="w-full pl-12 pr-4 py-4 rounded-xl border-none shadow-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-600"
-                />
-                <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-xl" />
-            </div> */}
-
-
-                    <div className="flex flex-wrap items-center gap-4 mb-8 relative">
+                    <div className="flex flex-wrap items-center gap-4 mb-8 relative" ref={filterRef}>
                         {/* All Jobs */}
                         <button
                             onClick={clearAllFilters}
@@ -250,7 +264,6 @@ export default function JobSearch() {
                             All Jobs
                         </button>
 
-                        {/* Price Filter - Blue */}
                         {/* Price Filter */}
                         <div className="relative">
                             <button
@@ -334,34 +347,38 @@ export default function JobSearch() {
                                     <div className="fixed sm:absolute top-[30%] sm:top-full left-4 right-4 sm:left-0 sm:right-auto sm:mt-2 sm:w-[300px] bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden z-40">
                                         <div className="p-3 bg-[#E0E7FF] flex items-center gap-2 border-b border-gray-100">
                                             <FaSearch className="text-[#110028] text-lg" />
-                                            <input
-                                                type="text"
-                                                placeholder="Search pickup..."
-                                                className="bg-transparent border-none outline-none text-[#110028] text-sm w-full font-bold placeholder-[#110028]/50"
-                                                autoFocus
-                                                value={locationInput}
-                                                onChange={(e) => setLocationInput(e.target.value)}
-                                                onKeyDown={(e) => {
-                                                    if (e.key === 'Enter') {
-                                                        setLocationSearch(locationInput);
-                                                        setActiveFilter(null);
-                                                    }
-                                                }}
-                                            />
+                                            {isLoaded ? (
+                                                <Autocomplete
+                                                    onLoad={(ref) => setLocationAutocomplete(ref)}
+                                                    onPlaceChanged={() => {
+                                                        if (locationAutocomplete) {
+                                                            const place = locationAutocomplete.getPlace();
+                                                            const val = place.formatted_address || place.name || "";
+                                                            setLocationInput(val);
+                                                            setLocationSearch(val);
+                                                            setActiveFilter(null);
+                                                        }
+                                                    }}
+                                                >
+                                                    <input
+                                                        type="text"
+                                                        placeholder="Search pickup..."
+                                                        className="bg-transparent border-none outline-none text-[#110028] text-sm w-full font-bold placeholder-[#110028]/50"
+                                                        autoFocus
+                                                        value={locationInput}
+                                                        onChange={(e) => setLocationInput(e.target.value)}
+                                                    />
+                                                </Autocomplete>
+                                            ) : (
+                                                <input
+                                                    type="text"
+                                                    placeholder="Loading Maps..."
+                                                    className="bg-transparent border-none outline-none text-[#110028] text-sm w-full font-bold placeholder-[#110028]/50"
+                                                    disabled
+                                                />
+                                            )}
                                         </div>
                                         <div className="max-h-48 overflow-y-auto bg-white p-2">
-                                            {locationInput && (
-                                                <div className="px-3 py-2 hover:bg-gray-50 rounded-lg cursor-pointer text-[#5D7DF3] font-bold"
-                                                    onClick={() => { setLocationSearch(locationInput); setActiveFilter(null); }}>
-                                                    Apply "{locationInput}"
-                                                </div>
-                                            )}
-                                            {locationSuggestions.map((s, i) => (
-                                                <div key={i} className="px-3 py-2 hover:bg-gray-50 rounded-lg cursor-pointer text-gray-500 text-sm"
-                                                    onClick={() => { setLocationSearch(s); setLocationInput(s); setActiveFilter(null); }}>
-                                                    {s}
-                                                </div>
-                                            ))}
                                             <div className="px-3 py-2 hover:bg-gray-50 rounded-lg cursor-pointer text-red-500 text-sm font-bold border-t border-gray-100 mt-1"
                                                 onClick={() => { setLocationSearch(''); setLocationInput(''); setActiveFilter(null); }}>
                                                 Clear Filter
@@ -388,34 +405,38 @@ export default function JobSearch() {
                                     <div className="fixed sm:absolute top-[30%] sm:top-full left-4 right-4 sm:left-0 sm:right-auto sm:mt-2 sm:w-[300px] bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden z-40">
                                         <div className="p-3 bg-[#E0E7FF] flex items-center gap-2 border-b border-gray-100">
                                             <FaSearch className="text-[#110028] text-lg" />
-                                            <input
-                                                type="text"
-                                                placeholder="Search dropoff..."
-                                                className="bg-transparent border-none outline-none text-[#110028] text-sm w-full font-bold placeholder-[#110028]/50"
-                                                autoFocus
-                                                value={routeInput}
-                                                onChange={(e) => setRouteInput(e.target.value)}
-                                                onKeyDown={(e) => {
-                                                    if (e.key === 'Enter') {
-                                                        setRouteSearch(routeInput);
-                                                        setActiveFilter(null);
-                                                    }
-                                                }}
-                                            />
+                                            {isLoaded ? (
+                                                <Autocomplete
+                                                    onLoad={(ref) => setRouteAutocomplete(ref)}
+                                                    onPlaceChanged={() => {
+                                                        if (routeAutocomplete) {
+                                                            const place = routeAutocomplete.getPlace();
+                                                            const val = place.formatted_address || place.name || "";
+                                                            setRouteInput(val);
+                                                            setRouteSearch(val);
+                                                            setActiveFilter(null);
+                                                        }
+                                                    }}
+                                                >
+                                                    <input
+                                                        type="text"
+                                                        placeholder="Search dropoff..."
+                                                        className="bg-transparent border-none outline-none text-[#110028] text-sm w-full font-bold placeholder-[#110028]/50"
+                                                        autoFocus
+                                                        value={routeInput}
+                                                        onChange={(e) => setRouteInput(e.target.value)}
+                                                    />
+                                                </Autocomplete>
+                                            ) : (
+                                                <input
+                                                    type="text"
+                                                    placeholder="Loading Maps..."
+                                                    className="bg-transparent border-none outline-none text-[#110028] text-sm w-full font-bold placeholder-[#110028]/50"
+                                                    disabled
+                                                />
+                                            )}
                                         </div>
                                         <div className="max-h-48 overflow-y-auto bg-white p-2">
-                                            {routeInput && (
-                                                <div className="px-3 py-2 hover:bg-gray-50 rounded-lg cursor-pointer text-[#5D7DF3] font-bold"
-                                                    onClick={() => { setRouteSearch(routeInput); setActiveFilter(null); }}>
-                                                    Apply "{routeInput}"
-                                                </div>
-                                            )}
-                                            {routeSuggestions.map((s, i) => (
-                                                <div key={i} className="px-3 py-2 hover:bg-gray-50 rounded-lg cursor-pointer text-gray-500 text-sm"
-                                                    onClick={() => { setRouteSearch(s); setRouteInput(s); setActiveFilter(null); }}>
-                                                    {s}
-                                                </div>
-                                            ))}
                                             <div className="px-3 py-2 hover:bg-gray-50 rounded-lg cursor-pointer text-red-500 text-sm font-bold border-t border-gray-100 mt-1"
                                                 onClick={() => { setRouteSearch(''); setRouteInput(''); setActiveFilter(null); }}>
                                                 Clear Filter

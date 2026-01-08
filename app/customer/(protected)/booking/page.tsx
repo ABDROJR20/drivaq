@@ -110,7 +110,7 @@ function BookingContent() {
             }
         }
 
-        if (formData.needsWinch === "yes") addonsPrice += 40;
+        if (formData.needsWinch === "yes") addonsPrice += 50;
         if (formData.needsSpecLift === "yes") addonsPrice += 50;
         if (formData.keysAvailable === "no") addonsPrice += 30;
         if (formData.canRoll === "no") addonsPrice += 30;
@@ -1082,7 +1082,7 @@ function BookingContent() {
                                         {[
                                             {
                                                 label: "Winching required",
-                                                price: "£30–£50",
+                                                price: "£50",
                                                 selected: formData.needsWinch === "yes",
                                                 toggle: () => setFormData({ ...formData, needsWinch: formData.needsWinch === "yes" ? "no" : "yes" })
                                             },

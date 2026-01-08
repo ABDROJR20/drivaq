@@ -7,6 +7,8 @@ import { useUser } from "@/components/UserContext";
 import { useRouter } from "next/navigation";
 import { AdminSearchProvider } from "@/components/AdminSearchContext";
 
+import { NotificationProvider } from "@/components/NotificationProvider";
+
 export default function AdminLayout({
     children,
 }: {
@@ -35,15 +37,17 @@ export default function AdminLayout({
     if (!user) return null;
 
     return (
-        <AdminSearchProvider>
-            <div className="flex min-h-screen w-full bg-[#E0E7FF] font-sans">
-                <AdminSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+        <NotificationProvider>
+            <AdminSearchProvider>
+                <div className="flex min-h-screen w-full bg-[#E0E7FF] font-sans">
+                    <AdminSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-                <div className="flex-1 p-4 lg:p-8 overflow-y-auto w-full">
-                    <Header onMenuClick={() => setSidebarOpen(true)} />
-                    {children}
+                    <div className="flex-1 p-4 lg:p-8 overflow-y-auto w-full">
+                        <Header onMenuClick={() => setSidebarOpen(true)} />
+                        {children}
+                    </div>
                 </div>
-            </div>
-        </AdminSearchProvider>
+            </AdminSearchProvider>
+        </NotificationProvider>
     );
 }
