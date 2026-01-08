@@ -34,6 +34,16 @@ export default function CustomDatePicker({ value, onChange, label, iconSrc = "/A
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
 
+    const [showYearPicker, setShowYearPicker] = useState(false);
+    const scrollRef = useRef<HTMLButtonElement>(null);
+
+    // Scroll to current year when picker opens
+    useEffect(() => {
+        if (showYearPicker && scrollRef.current) {
+            scrollRef.current.scrollIntoView({ block: "center", behavior: "auto" });
+        }
+    }, [showYearPicker]);
+
     const daysInMonth = (date: Date) => {
         return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
     };
@@ -52,14 +62,20 @@ export default function CustomDatePicker({ value, onChange, label, iconSrc = "/A
 
     const handleDateClick = (day: number) => {
         const selectedDate = new Date(viewDate.getFullYear(), viewDate.getMonth(), day);
-        // Format to YYYY-MM-DD (safe for local time sticking)
-        // We use string manipulation to avoid timezone shifts
+        // Format to YYYY-MM-DD
         const year = selectedDate.getFullYear();
         const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
         const d = String(day).padStart(2, '0');
 
         onChange(`${year}-${month}-${d}`);
         setIsOpen(false);
+    };
+
+    const handleYearClick = (year: number) => {
+        const newDate = new Date(viewDate);
+        newDate.setFullYear(year);
+        setViewDate(newDate);
+        setShowYearPicker(false);
     };
 
     const isToday = (day: number) => {
@@ -77,18 +93,41 @@ export default function CustomDatePicker({ value, onChange, label, iconSrc = "/A
             viewDate.getFullYear() === selected.getFullYear();
     };
 
+    const renderYears = () => {
+        const currentYear = new Date().getFullYear();
+        const startYear = currentYear - 80;
+        const endYear = currentYear + 30;
+        const years = [];
+
+        for (let year = startYear; year <= endYear; year++) {
+            const isActiveYear = year === viewDate.getFullYear();
+            years.push(
+                <button
+                    key={year}
+                    ref={isActiveYear ? scrollRef : null}
+                    onClick={(e) => { e.stopPropagation(); handleYearClick(year); }}
+                    className={`
+                        px-4 py-2 text-sm font-semibold rounded-full transition-colors
+                        ${isActiveYear ? 'bg-[#5D7DF3] text-white shadow-md' : 'text-gray-700 hover:bg-gray-100'}
+                    `}
+                >
+                    {year}
+                </button>
+            );
+        }
+        return years;
+    };
+
     const renderDays = () => {
         const days = [];
         const totalDays = daysInMonth(viewDate);
         const startDay = firstDayOfMonth(viewDate);
 
-        // Branding colors
         const bgSelected = "bg-[#5D7DF3]";
         const textSelected = "text-white";
         const bgHover = "hover:bg-blue-50";
         const textToday = "text-[#5D7DF3] font-bold";
 
-        // Empty slots for previous month
         for (let i = 0; i < startDay; i++) {
             days.push(<div key={`empty-${i}`} className="w-8 h-8 md:w-10 md:h-10"></div>);
         }
@@ -120,51 +159,60 @@ export default function CustomDatePicker({ value, onChange, label, iconSrc = "/A
         <>
             {/* Header */}
             <div className="flex items-center justify-between mb-6">
-                <button
-                    onClick={(e) => { e.stopPropagation(); handlePrevMonth(); }}
-                    className="p-2 hover:bg-gray-100 rounded-full text-gray-600 transition-colors"
-                >
-                    <FaChevronLeft size={14} />
-                </button>
-                <div className="flex items-center gap-2">
-                    <span className="text-lg font-bold text-[#110028]">{monthNames[viewDate.getMonth()]}</span>
-                    <select
-                        value={viewDate.getFullYear()}
-                        onClick={(e) => e.stopPropagation()}
-                        onChange={(e) => {
-                            const newDate = new Date(viewDate);
-                            newDate.setFullYear(parseInt(e.target.value));
-                            setViewDate(newDate);
-                        }}
-                        className="text-lg font-bold text-[#110028] bg-transparent border-none cursor-pointer focus:ring-0 p-0 appearance-none hover:text-blue-600 transition-colors"
-                        style={{ textAlignLast: 'center' }}
+                {!showYearPicker && (
+                    <button
+                        onClick={(e) => { e.stopPropagation(); handlePrevMonth(); }}
+                        className="p-2 hover:bg-gray-100 rounded-full text-gray-600 transition-colors"
                     >
-                        {Array.from({ length: 110 }, (_, i) => new Date().getFullYear() - 80 + i).map(year => (
-                            <option key={year} value={year}>{year}</option>
-                        ))}
-                    </select>
+                        <FaChevronLeft size={14} />
+                    </button>
+                )}
+
+                <div className={`flex items-center gap-2 ${showYearPicker ? 'w-full justify-center' : ''}`}>
+                    <span className="text-lg font-bold text-[#110028]">
+                        {!showYearPicker ? monthNames[viewDate.getMonth()] : 'Select Year'}
+                    </span>
+                    <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); setShowYearPicker(!showYearPicker); }}
+                        className="text-lg font-bold text-[#110028] hover:text-[#5D7DF3] transition-colors flex items-center gap-1"
+                    >
+                        {viewDate.getFullYear()}
+                        <FaChevronRight className={`text-xs transition-transform ${showYearPicker ? 'rotate-90' : ''}`} />
+                    </button>
                 </div>
-                <button
-                    onClick={(e) => { e.stopPropagation(); handleNextMonth(); }}
-                    className="p-2 hover:bg-gray-100 rounded-full text-gray-600 transition-colors"
-                >
-                    <FaChevronRight size={14} />
-                </button>
+
+                {!showYearPicker && (
+                    <button
+                        onClick={(e) => { e.stopPropagation(); handleNextMonth(); }}
+                        className="p-2 hover:bg-gray-100 rounded-full text-gray-600 transition-colors"
+                    >
+                        <FaChevronRight size={14} />
+                    </button>
+                )}
             </div>
 
-            {/* Weekday Headers */}
-            <div className="grid grid-cols-7 mb-2 text-center">
-                {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(day => (
-                    <div key={day} className="text-xs font-bold text-gray-400 py-1">
-                        {day}
+            {showYearPicker ? (
+                <div className="h-[280px] overflow-y-auto grid grid-cols-3 gap-2 px-2 custom-scrollbar">
+                    {renderYears()}
+                </div>
+            ) : (
+                <>
+                    {/* Weekday Headers */}
+                    <div className="grid grid-cols-7 mb-2 text-center">
+                        {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(day => (
+                            <div key={day} className="text-xs font-bold text-gray-400 py-1">
+                                {day}
+                            </div>
+                        ))}
                     </div>
-                ))}
-            </div>
 
-            {/* Calendar Grid */}
-            <div className="grid grid-cols-7 gap-y-1 justify-items-center">
-                {renderDays()}
-            </div>
+                    {/* Calendar Grid */}
+                    <div className="grid grid-cols-7 gap-y-1 justify-items-center">
+                        {renderDays()}
+                    </div>
+                </>
+            )}
         </>
     );
 
