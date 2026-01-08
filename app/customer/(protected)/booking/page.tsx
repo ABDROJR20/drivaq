@@ -89,13 +89,40 @@ function BookingContent() {
     const [dropoffAutocomplete, setDropoffAutocomplete] = useState<any>(null);
     const [directionsResponse, setDirectionsResponse] = useState<google.maps.DirectionsResult | null>(null);
 
+    const [pricingSettings, setPricingSettings] = useState({
+        basePrice: 75,
+        includedMiles: 5,
+        pricePerMile: 2.50,
+        winch: 50,
+        specLift: 50,
+        noKeys: 30,
+        nonRolling: 30,
+        motorway: 40,
+        outOfHours: 40
+    });
+
+    useEffect(() => {
+        const fetchPricing = async () => {
+            try {
+                const res = await fetch("/api/admin/pricing");
+                if (res.ok) {
+                    const data = await res.json();
+                    setPricingSettings(prev => ({ ...prev, ...data }));
+                }
+            } catch (err) {
+                console.error("Failed to load pricing settings", err);
+            }
+        };
+        fetchPricing();
+    }, []);
+
     const { isLoaded, loadError } = useLoadScript({
         googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY!,
         libraries,
     });
 
     const calculatePrice = () => {
-        let basePrice = 75;
+        let basePrice = pricingSettings.basePrice;
         let addonsPrice = 0;
         let distancePrice = 0;
         let distanceStr = "0 miles";
@@ -105,16 +132,16 @@ function BookingContent() {
             const meters = leg.distance?.value || 0;
             const miles = meters / 1609.34;
             distanceStr = `${miles.toFixed(1)} miles`;
-            if (miles > 5) {
-                distancePrice = (miles - 5) * 2.50;
+            if (miles > pricingSettings.includedMiles) {
+                distancePrice = (miles - pricingSettings.includedMiles) * pricingSettings.pricePerMile;
             }
         }
 
-        if (formData.needsWinch === "yes") addonsPrice += 50;
-        if (formData.needsSpecLift === "yes") addonsPrice += 50;
-        if (formData.keysAvailable === "no") addonsPrice += 30;
-        if (formData.canRoll === "no") addonsPrice += 30;
-        if (formData.isMotorway === "yes") addonsPrice += 40;
+        if (formData.needsWinch === "yes") addonsPrice += pricingSettings.winch;
+        if (formData.needsSpecLift === "yes") addonsPrice += pricingSettings.specLift;
+        if (formData.keysAvailable === "no") addonsPrice += pricingSettings.noKeys;
+        if (formData.canRoll === "no") addonsPrice += pricingSettings.nonRolling;
+        if (formData.isMotorway === "yes") addonsPrice += pricingSettings.motorway;
 
         // Out of hours (8pm-6am)
         let isOutOfHoursFlag = formData.isOutOfHours === "yes";
@@ -124,7 +151,7 @@ function BookingContent() {
                 isOutOfHoursFlag = true;
             }
         }
-        if (isOutOfHoursFlag) addonsPrice += 40;
+        if (isOutOfHoursFlag) addonsPrice += pricingSettings.outOfHours;
 
         const total = basePrice + distancePrice + addonsPrice;
         return {
@@ -1082,39 +1109,39 @@ function BookingContent() {
                                         {[
                                             {
                                                 label: "Winching required",
-                                                price: "£50",
+                                                price: `£${pricingSettings.winch}`,
                                                 selected: formData.needsWinch === "yes",
                                                 toggle: () => setFormData({ ...formData, needsWinch: formData.needsWinch === "yes" ? "no" : "yes" })
                                             },
                                             {
                                                 label: "Spec lift / underlift",
-                                                price: "£50",
+                                                price: `£${pricingSettings.specLift}`,
                                                 selected: formData.needsSpecLift === "yes",
                                                 toggle: () => setFormData({ ...formData, needsSpecLift: formData.needsSpecLift === "yes" ? "no" : "yes" })
                                             },
                                             {
                                                 label: "No keys",
-                                                price: "£30",
+                                                price: `£${pricingSettings.noKeys}`,
                                                 // Logic: "No keys" selected means keysAvailable is "no"
                                                 selected: formData.keysAvailable === "no",
                                                 toggle: () => setFormData({ ...formData, keysAvailable: formData.keysAvailable === "no" ? "yes" : "no" })
                                             },
                                             {
                                                 label: "Non-rolling vehicle",
-                                                price: "£30",
+                                                price: `£${pricingSettings.nonRolling}`,
                                                 // Logic: "Non-rolling" selected means canRoll is "no"
                                                 selected: formData.canRoll === "no",
                                                 toggle: () => setFormData({ ...formData, canRoll: formData.canRoll === "no" ? "yes" : "no" })
                                             },
                                             {
                                                 label: "Motorway recovery",
-                                                price: "£40",
+                                                price: `£${pricingSettings.motorway}`,
                                                 selected: formData.isMotorway === "yes",
                                                 toggle: () => setFormData({ ...formData, isMotorway: formData.isMotorway === "yes" ? "no" : "yes" })
                                             },
                                             {
                                                 label: "Out of hours (8pm–6am)",
-                                                price: "£40",
+                                                price: `£${pricingSettings.outOfHours}`,
                                                 selected: formData.isOutOfHours === "yes",
                                                 toggle: () => setFormData({ ...formData, isOutOfHours: formData.isOutOfHours === "yes" ? "no" : "yes" })
                                             },
@@ -1190,7 +1217,7 @@ function BookingContent() {
                                     <div className="pt-4 flex flex-wrap justify-center gap-4">
                                         <div className="bg-white/10 px-4 py-2 rounded-lg border border-white/10 backdrop-blur-sm text-xs p-2">
                                             <span className="text-gray-400 block mb-1">Base Fee</span>
-                                            <p className="font-bold">£75.00</p>
+                                            <p className="font-bold">£{pricingSettings.basePrice.toFixed(2)}</p>
                                         </div>
                                         <div className="bg-white/10 px-4 py-2 rounded-lg border border-white/10 backdrop-blur-sm text-xs p-2">
                                             <span className="text-gray-400 block mb-1">Distance ({calculatePrice().distance})</span>
