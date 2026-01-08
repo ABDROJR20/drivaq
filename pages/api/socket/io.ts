@@ -35,17 +35,25 @@ const ioHandler = (req: NextApiRequest, res: NextApiResponseServerIO) => {
         io.on("connection", (socket: any) => {
             console.log(`[SocketIO] NEW CONNECTION: ${socket.id}`);
 
-            socket.on("identify", (userId: string) => {
+            socket.on("identify", (data: string | { userId: string; role?: string }) => {
+                const userId = typeof data === 'string' ? data : data.userId;
+                const role = typeof data === 'object' ? data.role : null;
+
                 if (!userId || userId === 'undefined') return;
 
-                // Join both ID and potentially lowercase version for safety
+                // Join individual rooms
                 const rooms = [`user_${userId}`];
                 if (userId.toLowerCase() !== userId) rooms.push(`user_${userId.toLowerCase()}`);
 
+                // Join role room if provided
+                if (role) {
+                    rooms.push(`role_${role}`);
+                }
+
                 rooms.forEach(room => socket.join(room));
 
-                console.log(`[SocketIO] CLIENT ${socket.id} IDENTIFIED AS: ${userId} (Rooms: ${rooms.join(', ')})`);
-                socket.emit("identified", { userId, socketId: socket.id });
+                console.log(`[SocketIO] CLIENT ${socket.id} IDENTIFIED AS: ${userId} | ROLE: ${role || 'N/A'} (Rooms: ${rooms.join(', ')})`);
+                socket.emit("identified", { userId, role, socketId: socket.id });
             });
 
             socket.on("disconnect", (reason: string) => {
@@ -74,6 +82,7 @@ const ioHandler = (req: NextApiRequest, res: NextApiResponseServerIO) => {
 
             const recipientId = notification.recipientId?.toString();
             const recipientEmail = notification.metadata?.recipientEmail;
+            const recipientRole = notification.recipientRole;
 
             const targetRooms = new Set<string>();
             if (recipientId) {
@@ -82,6 +91,9 @@ const ioHandler = (req: NextApiRequest, res: NextApiResponseServerIO) => {
             }
             if (recipientEmail) {
                 targetRooms.add(`user_${recipientEmail.toLowerCase()}`);
+            }
+            if (recipientRole) {
+                targetRooms.add(`role_${recipientRole}`);
             }
 
             const roomsArray = Array.from(targetRooms);

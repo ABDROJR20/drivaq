@@ -221,6 +221,26 @@ export async function POST(req: Request) {
             console.error('[Matching] Error notifying matching drivers:', matchError);
         }
 
+        // --- Notify Admins: New Job Created ---
+        try {
+            const adminNotification = await Notification.create({
+                title: 'New Job Created',
+                message: `A new recovery job (${vehicleType}) has been created by ${customerName || customerEmail}.`,
+                recipientRole: 'admin',
+                type: 'new_job_admin',
+                metadata: {
+                    jobId: savedJob._id,
+                    customerName,
+                    customerEmail,
+                    pickup
+                }
+            });
+            emitNotification(adminNotification);
+            console.log(`[Admin] Notification sent for new job: ${savedJob._id}`);
+        } catch (adminNotifError) {
+            console.error('[Admin] Error notifying admins of new job:', adminNotifError);
+        }
+
         return NextResponse.json({ message: 'Job created successfully', job: savedJob }, { status: 201 });
 
     } catch (error: any) {
@@ -286,6 +306,25 @@ export async function DELETE(req: Request) {
 
         if (!deletedJob) {
             return NextResponse.json({ message: 'Job not found' }, { status: 404 });
+        }
+
+        // Notify Admins: Job Cancelled
+        try {
+            const adminNotification = await Notification.create({
+                title: 'Job Cancelled',
+                message: `Recovery job ${jobId} (${deletedJob.vehicleType || "Vehicle"}) has been cancelled by the customer.`,
+                recipientRole: 'admin',
+                type: 'job_cancelled_admin',
+                metadata: {
+                    jobId: jobId,
+                    customerEmail: deletedJob.customerEmail,
+                    pickup: deletedJob.pickup
+                }
+            });
+            emitNotification(adminNotification);
+            console.log(`[Admin] Notification sent for cancelled job: ${jobId}`);
+        } catch (adminNotifError) {
+            console.error('[Admin] Error notifying admins of cancellation:', adminNotifError);
         }
 
         return NextResponse.json({ message: 'Job cancelled successfully' }, { status: 200 });

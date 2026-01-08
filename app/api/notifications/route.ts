@@ -9,6 +9,7 @@ export async function GET(req: Request) {
         await dbConnect();
         const { searchParams } = new URL(req.url);
         const userId = searchParams.get('userId');
+        const role = searchParams.get('role');
 
         if (!userId) {
             return NextResponse.json({ message: 'User ID is required' }, { status: 400 });
@@ -18,8 +19,19 @@ export async function GET(req: Request) {
             return NextResponse.json({ message: 'Invalid User ID' }, { status: 400 });
         }
 
-        console.log(`[API Notifications] Fetching for recipientId: ${userId}`);
-        const notifications = await Notification.find({ recipientId: userId })
+        console.log(`[API Notifications] Fetching for recipientId: ${userId} | role: ${role}`);
+
+        const query: any = {
+            $or: [
+                { recipientId: userId }
+            ]
+        };
+
+        if (role) {
+            query.$or.push({ recipientRole: role });
+        }
+
+        const notifications = await Notification.find(query)
             .sort({ createdAt: -1 })
             .limit(50);
 
@@ -39,10 +51,17 @@ export async function PATCH(req: Request) {
         const { notificationId, userId, markAllRead } = body;
 
         if (markAllRead && userId) {
-            await Notification.updateMany(
-                { recipientId: userId, read: false },
-                { $set: { read: true } }
-            );
+            const query: any = {
+                read: false,
+                $or: [
+                    { recipientId: userId }
+                ]
+            };
+            if (body.role) {
+                query.$or.push({ recipientRole: body.role });
+            }
+
+            await Notification.updateMany(query, { $set: { read: true } });
             return NextResponse.json({ message: 'All notifications marked as read' }, { status: 200 });
         }
 

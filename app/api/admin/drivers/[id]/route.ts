@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import User from '@/models/User';
+import Notification from '@/models/Notification';
+import { emitNotification } from '@/lib/events';
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
     try {
@@ -45,6 +47,47 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
         }
 
         await user.save();
+
+        // Notify Driver of Verification Status Change
+        if (status) {
+            try {
+                let notificationTitle = "";
+                let notificationMessage = "";
+                let notificationType = "";
+
+                if (status === 'active') {
+                    notificationTitle = "Account Approved!";
+                    notificationMessage = "Congratulations! Your driver account has been approved. You can now start accepting jobs.";
+                    notificationType = "account_approved";
+                } else if (status === 'rejected') {
+                    notificationTitle = "Account Verification Failed";
+                    notificationMessage = `Unfortunately, your account verification was not successful. Reason: ${declineReason || "Incomplete information"}`;
+                    notificationType = "account_rejected";
+                } else if (status === 'suspended') {
+                    notificationTitle = "Account Suspended";
+                    notificationMessage = "Your account has been suspended. Please contact support for more information.";
+                    notificationType = "account_suspended";
+                }
+
+                if (notificationTitle) {
+                    const newNotification = await (Notification as any).create({
+                        title: notificationTitle,
+                        message: notificationMessage,
+                        recipientRole: 'driver',
+                        recipientId: user._id,
+                        type: notificationType,
+                        metadata: {
+                            status: status,
+                            declineReason: declineReason
+                        }
+                    });
+                    emitNotification(newNotification);
+                    console.log(`[Admin] Verification notification sent to driver: ${user.email} (${status})`);
+                }
+            } catch (notifError) {
+                console.error("[Admin] Failed to send verification notification:", notifError);
+            }
+        }
 
         return NextResponse.json({ message: 'Driver updated successfully', user }, { status: 200 });
 
