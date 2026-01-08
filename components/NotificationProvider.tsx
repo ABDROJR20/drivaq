@@ -35,7 +35,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         const fetchInitialNotifications = async () => {
             if (!user?.id) return;
             try {
-                const url = `/api/notifications?userId=${user.id}`;
+                const url = `/api/notifications?userId=${user.id}&role=${user.role}`;
                 console.log('[NotificationProvider] Fetching history:', user.id);
                 const res = await fetch(url);
                 const data = await res.json();
@@ -75,13 +75,13 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         socketInstance.on('connect', () => {
             console.log('%c[SocketIO] Connected! ID: ' + socketInstance.id, 'color: #10b981; font-weight: bold');
 
-            // Identify with both ID and Email to ensure we catch all notifications
+            // Identify with ID, Role and Email to ensure we catch all directed and role-based notifications
             if (user.id) {
-                socketInstance.emit('identify', user.id);
+                socketInstance.emit('identify', { userId: user.id, role: user.role });
             }
 
             if (user.email) {
-                socketInstance.emit('identify', user.email.toLowerCase());
+                socketInstance.emit('identify', { userId: user.email.toLowerCase(), role: user.role });
             }
         });
 
@@ -172,7 +172,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
             await fetch('/api/notifications', {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ userId: user.id, markAllRead: true })
+                body: JSON.stringify({ userId: user.id, role: user.role, markAllRead: true })
             });
         } catch (error) {
             console.error('[NotificationProvider] Failed to mark all as read:', error);

@@ -121,6 +121,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 
         // Create and send notification if it's a status update
         if (notificationTitle) {
+            // Customer Notification
             if (job.customerEmail) {
                 console.log(`[Job Update] Finding customer with email: ${job.customerEmail}`);
                 const customer = await User.findOne({ email: job.customerEmail });
@@ -150,6 +151,27 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
                 }
             } else {
                 console.warn(`[Job Update] WARNING: Job ${job._id} has no customerEmail, notification skipped.`);
+            }
+
+            // --- Admin Notification for Cancellation ---
+            if (action === 'cancel') {
+                try {
+                    const adminNotification = await Notification.create({
+                        title: 'Job Cancelled by Driver',
+                        message: `Recovery job ${id} has been cancelled by the driver (${job.driverEmail}).`,
+                        recipientRole: 'admin',
+                        type: 'job_cancelled_admin',
+                        metadata: {
+                            jobId: id,
+                            driverEmail: job.driverEmail,
+                            customerEmail: job.customerEmail
+                        }
+                    });
+                    emitNotification(adminNotification);
+                    console.log(`[Admin] Notification sent for driver cancellation: ${id}`);
+                } catch (adminNotifError) {
+                    console.error('[Admin] Error notifying admins of driver cancellation:', adminNotifError);
+                }
             }
         }
 
