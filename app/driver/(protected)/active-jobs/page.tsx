@@ -72,7 +72,7 @@ export default function ActiveJobs() {
                     setActiveJobs([]);
                 } else {
                     setIsVerified(true);
-                    const accepted = data.jobs.filter((job: any) => job.status === 'ACCEPTED' || job.status === 'IN_PROGRESS');
+                    const accepted = data.jobs.filter((job: any) => ['ACCEPTED', 'IN_PROGRESS', 'EN_ROUTE', 'ARRIVED'].includes(job.status));
                     setActiveJobs(accepted);
                 }
             }
@@ -145,7 +145,10 @@ export default function ActiveJobs() {
         return (
             <div className="h-[85vh] animate-in fade-in slide-in-from-right-8 duration-300">
                 <JobTrackingView
-                    onClose={() => setSelectedTrackingJobId(null)}
+                    onClose={() => {
+                        setSelectedTrackingJobId(null);
+                        fetchJobs();
+                    }}
                     job={activeJobs.find(j => j._id === selectedTrackingJobId)}
                 />
             </div>

@@ -1299,6 +1299,16 @@ function BookingContent() {
 
                                     const priceInfo = calculatePrice();
 
+
+                                    // Determine recovery method based on selections
+                                    let finalRecoveryMethod = "Standard Recovery";
+                                    if (formData.needsSpecLift === 'yes') finalRecoveryMethod = "Spec Lift";
+                                    else if (formData.needsWinch === 'yes') finalRecoveryMethod = "Winching";
+                                    else if (formData.canRoll === 'no') finalRecoveryMethod = "Total Lift";
+                                    else if (formData.isMotorway === 'yes') finalRecoveryMethod = "Motorway Recovery";
+                                    // If detailed method is not inferred, use the Reason or Standard
+                                    else if (formData.recoveryReason) finalRecoveryMethod = `Standard (${formData.recoveryReason})`;
+
                                     const payload = {
                                         ...formData,
                                         price: priceInfo.total,
@@ -1306,6 +1316,7 @@ function BookingContent() {
                                         email: user.email,
                                         customerEmail: user.email,
                                         customerName: user.name,
+                                        recoveryMethod: finalRecoveryMethod,
                                         jobId: editingJobId // Include ID if editing
                                     };
 

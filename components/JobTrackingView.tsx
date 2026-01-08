@@ -9,6 +9,7 @@ import { useUser } from "./UserContext";
 interface JobTrackingViewProps {
     job: any;
     onClose: () => void;
+    onRefresh?: () => void;
 }
 
 const STEPS = [
@@ -19,7 +20,7 @@ const STEPS = [
     { id: 'COMPLETED', label: 'Job Completed', icon: FaFlagCheckered },
 ];
 
-export default function JobTrackingView({ job, onClose }: JobTrackingViewProps) {
+export default function JobTrackingView({ job, onClose, onRefresh }: JobTrackingViewProps) {
     // Mock local state for UI demonstration since backend is not to be touched
     const [currentStatus, setCurrentStatus] = useState(job.status || 'ACCEPTED');
     const [showPriceModal, setShowPriceModal] = useState(false);
@@ -74,6 +75,7 @@ export default function JobTrackingView({ job, onClose }: JobTrackingViewProps) 
 
                 if (response.ok) {
                     setCurrentStatus(nextStatus);
+                    if (onRefresh) onRefresh();
                 } else {
                     const error = await response.json();
                     alert(error.message || 'Failed to update status');
@@ -106,6 +108,7 @@ export default function JobTrackingView({ job, onClose }: JobTrackingViewProps) 
             });
 
             if (response.ok) {
+                if (onRefresh) onRefresh();
                 onClose();
             } else {
                 const error = await response.json();
@@ -128,6 +131,7 @@ export default function JobTrackingView({ job, onClose }: JobTrackingViewProps) 
                 setShowPriceModal(false);
                 // Optionally update local job object if possible, or just rely on the notification
                 job.price = newPrice;
+                if (onRefresh) onRefresh();
             } else {
                 const error = await response.json();
                 alert(error.message || 'Failed to update price');
