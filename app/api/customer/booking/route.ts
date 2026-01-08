@@ -3,10 +3,10 @@ import dbConnect from '@/lib/mongodb';
 import Job from '@/models/Job';
 import mongoose from 'mongoose'; // Added for direct collection access
 import User from '@/models/User';
+import Route from '@/models/Route';
 import Notification from '@/models/Notification';
 import { emitNotification } from '@/lib/events';
 
-// POST: Create a new job from the customer booking
 // POST: Create a new job from the customer booking
 export async function POST(req: Request) {
     try {
@@ -57,37 +57,53 @@ export async function POST(req: Request) {
             isOnline: true
         }).select('email vehicleDetails location _id');
 
+        // NEW: Fetch relevant planned routes for these drivers
+        const pDriverEmails = potentialDrivers.map((d: any) => d.email);
+        const allRoutes = await Route.find({
+            driverEmail: { $in: pDriverEmails }
+        });
+
+        // Build map for O(1) access inside loop
+        const driverRoutesMap: Record<string, any[]> = {};
+        allRoutes.forEach((r: any) => {
+            if (!driverRoutesMap[r.driverEmail]) driverRoutesMap[r.driverEmail] = [];
+            driverRoutesMap[r.driverEmail].push(r);
+        });
+
         let nearbyDrivers: any[] = [];
         let cityDrivers: any[] = [];
 
         const jobLat = pickupCoords?.lat;
         const jobLng = pickupCoords?.lng;
-        // Extract city from pickup string (simple heuristic: first part before comma)
-        const jobCity = (pickup || "").split(',')[0].trim().toLowerCase();
-        const requiredVehicleType = (vehicleType || "sedan").toLowerCase();
+
+        // Extract matching tokens
+        const pickupStr = (pickup || "").toLowerCase();
+        const requiredVehicleType = (vehicleType || "car").toLowerCase();
+
+        console.log(`[Matching] Job Pickup: "${pickupStr}", Vehicle: "${requiredVehicleType}"`);
 
         // 2. Filter drivers
         for (const driver of potentialDrivers) {
             const vDetails = driver.vehicleDetails || {};
 
-            // A. Check Vehicle Type Match
-            const dRecoveryType = (vDetails.recoveryVehicleType || "").toLowerCase();
+            // A. Vehicle Capability Match
+            // Driver specifies what they carry in `vehicleTypesCarried` (e.g. "Cars, Vans, 4x4")
             const dTypesCarried = (vDetails.vehicleTypesCarried || "").toLowerCase();
+            const dRecoveryType = (vDetails.recoveryVehicleType || "").toLowerCase();
 
-            // Check if driver can carry this vehicle type
-            // Match if: Recovery truck type contains job vehicle type OR Supported types list contains job vehicle type
-            // (Relaxed matching)
-            const isVehicleMatch = dRecoveryType.includes(requiredVehicleType) ||
-                requiredVehicleType.includes(dRecoveryType) ||
-                dTypesCarried.includes(requiredVehicleType);
+            // Match if matches carried types list OR is a generic match
+            // We do a loose check: if driver carries 'car', and job is 'car', it matches.
+            const isVehicleMatch = dTypesCarried.includes(requiredVehicleType) ||
+                dRecoveryType.includes(requiredVehicleType) ||
+                (requiredVehicleType === 'car' && dTypesCarried.includes('car'));
 
-            if (!isVehicleMatch) continue;
+            if (!isVehicleMatch) {
+                // console.log(`[Matching] Driver ${driver.email} skipped. Carried: ${dTypesCarried} vs Req: ${requiredVehicleType}`);
+                continue;
+            }
 
-            // B. Check Distance (10km Radius)
-            let isInRadius = false;
-            // We compare Job Pickup to Driver's Defined Coverage Center (coverageCoords)
-            // If driver has no coverageCoords, use their base 'location' if geocodable? 
-            // For now, we rely on coverageCoords for precise radius check.
+            // B. Geolocation Match (Primary: 15km Radius)
+            let isLocationMatch = false;
             if (jobLat && jobLng && vDetails.coverageCoords?.lat && vDetails.coverageCoords?.lng) {
                 const dist = getDistanceFromLatLonInKm(
                     jobLat,
@@ -95,25 +111,59 @@ export async function POST(req: Request) {
                     vDetails.coverageCoords.lat,
                     vDetails.coverageCoords.lng
                 );
-                if (dist <= 10) {
-                    isInRadius = true;
+                if (dist <= 15) { // Increased to 15km for better reach
+                    isLocationMatch = true;
                 }
             }
 
-            // C. Classify
-            if (isInRadius) {
-                nearbyDrivers.push(driver);
-            } else {
-                // Check if in same city (Fallback)
-                const dCity = (vDetails.coverageArea || driver.location || "").toLowerCase();
-                if (dCity.includes(jobCity) || jobCity.includes(dCity)) {
-                    cityDrivers.push(driver);
+            // C. Text-based Location Match (Fallback & City Wide)
+            // If lat/lng failing, we check text.
+            // We check BOTH specific Coverage Area AND general Driver Location (Home City)
+            // This ensures if a driver sets "Piccadilly" but lives in "Manchester", they still get "Manchester" jobs if the match allows.
+            if (!isLocationMatch) {
+                const dCoverage = (vDetails.coverageArea || "").toLowerCase();
+                const dHomeBase = (driver.location || "").toLowerCase(); // Typically "City, UK"
+
+                // Check Coverage Area Match
+                if (dCoverage && (pickupStr.includes(dCoverage) || dCoverage.includes(pickupStr))) {
+                    isLocationMatch = true;
                 }
+                // Check Home Base / City Match
+                else if (dHomeBase && (pickupStr.includes(dHomeBase) || dHomeBase.includes(pickupStr))) {
+                    isLocationMatch = true;
+                }
+                // D. Check Planned Routes Match
+                else {
+                    const dRoutes = driverRoutesMap[driver.email] || [];
+                    for (const route of dRoutes) {
+                        // 1. Check Date (Simple string comparison of YYYY-MM-DD)
+                        if (date && route.startDate) {
+                            const jobDateStr = date; // e.g. "2024-12-25"
+                            const routeDateStr = new Date(route.startDate).toISOString().split('T')[0];
+                            if (jobDateStr !== routeDateStr) continue;
+                        }
+
+                        // 2. Check Location (From or To)
+                        const rFrom = (route.fromLocation || "").toLowerCase();
+                        const rTo = (route.toLocation || "").toLowerCase();
+
+                        // Check if pickup is in From or To (or vice versa)
+                        if ((rFrom && pickupStr.includes(rFrom)) || (rTo && pickupStr.includes(rTo))) {
+                            isLocationMatch = true;
+                            console.log(`[Matching] Driver ${driver.email} matched via Planned Route: ${rFrom} -> ${rTo}`);
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (isLocationMatch) {
+                nearbyDrivers.push(driver);
             }
         }
 
         const nearbyDriversFound = nearbyDrivers.length > 0;
-        const targetDrivers = nearbyDriversFound ? nearbyDrivers : cityDrivers;
+        const targetDrivers = nearbyDrivers; // We now treat "nearby" as the main pool including text matches
 
         console.log(`[Matching] nearbyDriversFound: ${nearbyDriversFound}. Target Count: ${targetDrivers.length}`);
 
@@ -198,7 +248,7 @@ export async function POST(req: Request) {
                 for (const driver of targetDrivers) {
                     const driverNotification = await Notification.create({
                         title: 'New Job Available!',
-                        message: `A new ${vehicleType} recovery job is available ${nearbyDriversFound ? 'in your area' : 'near ' + jobCity}.`,
+                        message: `A new ${vehicleType} recovery job is available ${nearbyDriversFound ? 'in your area' : 'near ' + (pickup || "location")}.`,
                         recipientRole: 'driver',
                         recipientId: driver._id,
                         type: 'new_job',

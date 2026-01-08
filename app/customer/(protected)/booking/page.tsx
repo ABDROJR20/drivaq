@@ -543,13 +543,13 @@ function BookingContent() {
     if (activeJobs.length > 0 && !viewingNewBooking) {
         return (
             <div className="flex flex-col h-full min-h-[500px]">
-                <div className="flex justify-between items-center p-4 bg-blue-50/50 rounded-xl mb-4">
-                    <p className="text-sm font-medium text-[#110028]">
+                <div className="flex flex-col sm:flex-row justify-between items-center p-4 bg-blue-50/50 rounded-xl mb-4 gap-4">
+                    <p className="text-sm font-medium text-[#110028] text-center sm:text-left">
                         {activeJobs.length > 1 ? `You have ${activeJobs.length} active recoveries` : "Need another recovery?"}
                     </p>
                     <button
                         onClick={handleBookNewRide}
-                        className="text-sm font-bold text-white bg-[#5D7DF3] px-6 py-2 rounded-xl hover:bg-blue-600 transition-colors shadow-sm"
+                        className="text-sm font-bold text-white bg-[#5D7DF3] px-6 py-3 sm:py-2 w-full sm:w-auto rounded-xl hover:bg-blue-600 transition-colors shadow-sm"
                     >
                         Book New Recovery
                     </button>

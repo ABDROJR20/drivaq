@@ -58,9 +58,9 @@ export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatu
                     <p className="text-gray-500 text-sm capitalize">
                         {isAccepted ? "Recovery Truck" : `${vehicleColor || ""} ${vehicleType || "Vehicle"}`}
                     </p>
-                    <div className="flex items-center gap-2 text-gray-400 text-sm">
-                        <FaMapMarkerAlt />
-                        <span className="truncate max-w-[200px]" title={pickup}>{pickup || "Unknown Location"}</span>
+                    <div className="flex items-start md:items-center gap-2 text-gray-400 text-sm">
+                        <FaMapMarkerAlt className="shrink-0 mt-1 md:mt-0" />
+                        <span className="line-clamp-2 md:truncate md:max-w-[200px]" title={pickup}>{pickup || "Unknown Location"}</span>
                     </div>
                 </div>
 
@@ -98,10 +98,10 @@ export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatu
                 </div>
 
                 {/* Right: Cost & Status */}
-                <div className="flex flex-col items-end gap-2 col-span-1 ml-auto">
+                <div className="flex flex-col items-end gap-2 col-span-1 ml-auto w-full md:w-auto">
                     <span className="text-gray-500 text-sm">Cost</span>
                     <span className="text-2xl font-bold text-[#110028]">£{fare || "85.00"}</span>
-                    <span className={`px-6 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider ${getStatusColor()}`}>
+                    <span className={`px-4 py-1.5 rounded-full text-xs font-semibold uppercase ${getStatusColor()}`}>
                         {getStatusText()}
                     </span>
                     {isAccepted && onChat && (
@@ -110,7 +110,7 @@ export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatu
                                 e.stopPropagation();
                                 onChat();
                             }}
-                            className="mt-2 px-4 py-1.5 rounded-lg bg-[#5D7DF3] text-white text-xs font-bold hover:bg-blue-600 transition-colors w-full"
+                            className="mt-2 px-4 py-2 rounded-lg bg-[#5D7DF3] text-white text-xs font-bold hover:bg-blue-600 transition-colors w-full md:w-auto"
                         >
                             Chat with Driver
                         </button>
@@ -122,7 +122,7 @@ export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatu
                                 e.stopPropagation();
                                 onEdit();
                             }}
-                            className="mt-2 px-4 py-1.5 rounded-lg bg-orange-100 text-orange-600 text-xs font-bold hover:bg-orange-200 transition-colors w-full"
+                            className="mt-2 px-4 py-2 rounded-lg bg-orange-100 text-orange-600 text-xs font-bold hover:bg-orange-200 transition-colors w-full md:w-auto"
                         >
                             Edit Booking
                         </button>
@@ -134,7 +134,7 @@ export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatu
                                 e.stopPropagation();
                                 onCancel();
                             }}
-                            className="mt-2 px-4 py-1.5 rounded-lg bg-red-100 text-red-600 text-xs font-bold hover:bg-red-200 transition-colors w-full"
+                            className="mt-2 px-4 py-2 rounded-lg bg-red-100 text-red-600 text-xs font-bold hover:bg-red-200 transition-colors w-full md:w-auto"
                         >
                             Cancel Booking
                         </button>

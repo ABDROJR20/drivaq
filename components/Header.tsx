@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { FaSearch, FaBars, FaBell } from "react-icons/fa";
 
@@ -26,16 +26,6 @@ export default function Header({
     const pathname = usePathname();
 
     // Contexts (conditionally used based on path, but hooks must be called unconditionally)
-    // We'll handle the logic in the render or effect, but technically hooks run always.
-    // However, since we wrapped layouts with providers, these might error if used outside provider.
-    // BUT, Header is used in BOTH layouts. If I use useAdminSearch inside CustomerLayout, it will fail if not wrapped.
-    // Solution: Header should probably take props or we make a safe hook. 
-    // OR we just wrap every layout with both contexts? No.
-    // Better: Make the hooks safe (return null if no context) or separate headers?
-    // Actually, simple solution for now: Use a try-catch style or optional context? React context throws if no provider? 
-    // No, default value is provided in createContext. So it won't crash!
-    // My createContext calls provided default values. So we are safe.
-
     const adminSearch = useAdminSearch() || { searchTerm: '', setSearchTerm: () => { } };
     const customerSearch = useCustomerSearch() || { searchTerm: '', setSearchTerm: () => { } };
     const driverSearch = useDriverSearch() || { searchTerm: '', setSearchTerm: () => { } };
@@ -50,6 +40,25 @@ export default function Header({
     const isStatusToggleVisible = showStatusToggle && !pathname?.startsWith('/admin') && !pathname?.startsWith('/customer');
 
     const [showNotifications, setShowNotifications] = useState(false);
+
+    // START: Click Outside Logic
+    const notificationRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        function handleClickOutside(event: MouseEvent) {
+            if (notificationRef.current && !notificationRef.current.contains(event.target as Node)) {
+                setShowNotifications(false);
+            }
+        }
+
+        if (showNotifications) {
+            document.addEventListener("mousedown", handleClickOutside);
+        }
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+        };
+    }, [showNotifications]);
+    // END: Click Outside Logic
 
     const { notifications: realNotifications, unreadCount, markAsRead, markAllRead } = useNotifications();
 
@@ -141,7 +150,7 @@ export default function Header({
 
                 {/* Notification Bell (Moved to Right) */}
                 {shouldShowNotifications && (
-                    <div className="relative">
+                    <div className="relative" ref={notificationRef}>
                         <button
                             onClick={() => setShowNotifications(!showNotifications)}
                             className="w-10 h-10 flex items-center justify-center bg-white rounded-full border border-gray-100 shadow-sm hover:bg-gray-50 transition-colors relative"
@@ -158,8 +167,8 @@ export default function Header({
                         {/* Dropdown */}
                         {showNotifications && (
                             <>
-                                <div className="fixed inset-0 z-40 bg-transparent" onClick={() => setShowNotifications(false)}></div>
-                                <div className="absolute top-12 right-0 w-80 bg-white rounded-2xl shadow-xl border border-gray-100 z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                                {/* Overlay removed - using Click Outside logic */}
+                                <div className="absolute top-12 -right-4 sm:right-0 w-[90vw] sm:w-80 max-w-[350px] bg-white rounded-2xl shadow-xl border border-gray-100 z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
                                     <div className="p-4 border-b border-gray-100 flex justify-between items-center">
                                         <h3 className="font-bold text-[#110028]">Notifications</h3>
                                         <span onClick={markAllRead} className="text-xs text-[#5D7DF3] font-bold cursor-pointer hover:underline">Mark all read</span>
@@ -192,5 +201,4 @@ export default function Header({
             </div>
         </div>
     );
-
 }

@@ -52,16 +52,41 @@ export default function DocumentUploadPage() {
         );
     }
 
+    const validateFile = (file: File) => {
+        const MAX_SIZE = 5 * 1024 * 1024; // 5MB
+        const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp', 'application/pdf'];
+
+        if (file.size > MAX_SIZE) {
+            toast.error("File is too large. Max size is 5MB.");
+            return false;
+        }
+
+        if (!allowedTypes.includes(file.type)) {
+            toast.error("Invalid file format. Please upload JPG, PNG, or PDF.");
+            return false;
+        }
+        return true;
+    };
+
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
-            setFile(e.target.files[0]);
+            const selectedFile = e.target.files[0];
+            if (validateFile(selectedFile)) {
+                setFile(selectedFile);
+            } else {
+                // Reset input so user can try again with same file if they want (though invalid)
+                e.target.value = "";
+            }
         }
     };
 
     const handleDrop = (e: React.DragEvent) => {
         e.preventDefault();
         if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-            setFile(e.dataTransfer.files[0]);
+            const droppedFile = e.dataTransfer.files[0];
+            if (validateFile(droppedFile)) {
+                setFile(droppedFile);
+            }
         }
     };
 
