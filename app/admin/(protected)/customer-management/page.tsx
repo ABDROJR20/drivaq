@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { BsThreeDotsVertical } from "react-icons/bs";
-import { FiSearch, FiX } from "react-icons/fi";
+import { FiSearch, FiX, FiFilter } from "react-icons/fi";
 import { useAdminSearch } from "@/components/AdminSearchContext";
 import Pagination from "@/components/Pagination";
 
@@ -22,6 +22,17 @@ export default function CustomerManagement() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
     const [declineReason, setDeclineReason] = useState("");
+    const [filterStatus, setFilterStatus] = useState('All');
+    const [isFilterOpen, setIsFilterOpen] = useState(false);
+
+    // Modal States
+    const [customerToDelete, setCustomerToDelete] = useState<string | null>(null);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
+
+    const [customerToSuspend, setCustomerToSuspend] = useState<{ id: string, name: string, action: 'suspend' | 'activate' } | null>(null);
+    const [isSuspendModalOpen, setIsSuspendModalOpen] = useState(false);
+    const [isSuspending, setIsSuspending] = useState(false);
 
     // Search and Sort States
     const { searchTerm, setSearchTerm } = useAdminSearch();
@@ -88,24 +99,42 @@ export default function CustomerManagement() {
         setActiveDropdown(null);
     };
 
-    const handleCustomerAction = async (id: string, action: 'activate' | 'suspend' | 'delete') => {
+    const handleDeleteClick = (id: string) => {
+        setCustomerToDelete(id);
+        setIsDeleteModalOpen(true);
         setActiveDropdown(null);
+    };
 
-        if (action === 'delete') {
-            if (confirm('Are you sure you want to delete this customer? This action cannot be undone.')) {
-                try {
-                    const res = await fetch(`/api/admin/customers/${id}`, {
-                        method: 'DELETE',
-                    });
-                    if (res.ok) {
-                        fetchCustomers();
-                    }
-                } catch (err) {
-                    console.error(err);
-                }
+    const confirmDelete = async () => {
+        if (!customerToDelete) return;
+        setIsDeleting(true);
+        try {
+            const res = await fetch(`/api/admin/customers/${customerToDelete}`, {
+                method: 'DELETE',
+            });
+            if (res.ok) {
+                fetchCustomers();
+                setIsDeleteModalOpen(false);
+                setCustomerToDelete(null);
             }
-            return;
+        } catch (err) {
+            console.error(err);
+        } finally {
+            setIsDeleting(false);
         }
+    };
+
+    const handleSuspendClick = (customer: any) => {
+        const action = customer.status?.toLowerCase() === 'suspended' ? 'activate' : 'suspend';
+        setCustomerToSuspend({ id: customer._id, name: customer.name, action });
+        setIsSuspendModalOpen(true);
+        setActiveDropdown(null);
+    };
+
+    const confirmSuspend = async () => {
+        if (!customerToSuspend) return;
+        setIsSuspending(true);
+        const { id, action } = customerToSuspend;
 
         let body: any = {};
         if (action === 'activate') body = { status: 'active' };
@@ -119,9 +148,13 @@ export default function CustomerManagement() {
             });
             if (res.ok) {
                 fetchCustomers();
+                setIsSuspendModalOpen(false);
+                setCustomerToSuspend(null);
             }
         } catch (err) {
             console.error(err);
+        } finally {
+            setIsSuspending(false);
         }
     };
 
@@ -158,7 +191,10 @@ export default function CustomerManagement() {
 
     // Click outside to close dropdown
     useEffect(() => {
-        const handleClickOutside = () => setActiveDropdown(null);
+        const handleClickOutside = () => {
+            setActiveDropdown(null);
+            setIsFilterOpen(false);
+        };
         window.addEventListener('click', handleClickOutside);
         return () => window.removeEventListener('click', handleClickOutside);
     }, []);
@@ -186,6 +222,10 @@ export default function CustomerManagement() {
             }
 
             return matchesSearch;
+        })
+        .filter(c => {
+            if (filterStatus === 'All') return true;
+            return c.status?.toLowerCase() === filterStatus.toLowerCase();
         })
         .sort((a, b) => {
             let valA = a[sortConfig.key];
@@ -291,14 +331,48 @@ export default function CustomerManagement() {
                         <FiSearch className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-500 text-xl" />
                     </div>
                     <div className="flex gap-3 relative flex-1 md:flex-none">
-                        {/* Sorting indicator could go here but we'll use table headers */}
+                        <div className="relative">
+                            <button
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    setIsFilterOpen(!isFilterOpen);
+                                    setActiveDropdown(null);
+                                }}
+                                className="flex items-center gap-2 px-6 py-3 bg-[#5D7DF3] text-white rounded-xl hover:bg-blue-600 transition-colors whitespace-nowrap"
+                            >
+                                <FiFilter />
+                                {filterStatus === 'All' ? 'Filter' : filterStatus}
+                            </button>
+
+                            {isFilterOpen && (
+                                <div
+                                    className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden"
+                                    onClick={(e) => e.stopPropagation()}
+                                >
+                                    {['All', 'Active', 'Pending', 'Suspended', 'Rejected'].map((status) => (
+                                        <button
+                                            key={status}
+                                            onClick={() => {
+                                                setFilterStatus(status);
+                                                setIsFilterOpen(false);
+                                            }}
+                                            className={`w-full text-left px-4 py-3 text-sm hover:bg-gray-50 flex items-center justify-between ${filterStatus === status ? 'text-[#5D7DF3] font-bold bg-blue-50' : 'text-gray-600'
+                                                }`}
+                                        >
+                                            {status}
+                                            {filterStatus === status && <span className="w-2 h-2 rounded-full bg-[#5D7DF3]"></span>}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </div>
 
 
                 {/* Table */}
                 <div className="bg-white rounded-[20px] overflow-hidden border border-gray-100 shadow-sm">
-                    <div className="overflow-x-scroll overflow-y-auto max-h-[600px] custom-scrollbar">
+                    <div className="overflow-x-auto overflow-y-auto max-h-[600px] custom-scrollbar">
                         <table className="w-full relative">
                             <thead className="sticky top-0 z-10">
                                 <tr className="bg-[#110028] text-white text-left">
@@ -317,12 +391,15 @@ export default function CustomerManagement() {
                                     <th className="py-5 px-6 font-bold text-sm whitespace-nowrap cursor-pointer hover:bg-opacity-80" onClick={() => handleSort('date')}>
                                         Joining Date {sortConfig.key === 'date' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
                                     </th>
+                                    <th className="py-5 px-6 font-bold text-sm whitespace-nowrap cursor-pointer hover:bg-opacity-80" onClick={() => handleSort('status')}>
+                                        Status {sortConfig.key === 'status' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
+                                    </th>
                                     <th className="py-5 px-6 font-bold text-sm text-center whitespace-nowrap">Action</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100">
                                 {loading ? (
-                                    <tr><td colSpan={6} className="text-center py-6">Loading customers...</td></tr>
+                                    <tr><td colSpan={7} className="text-center py-6">Loading customers...</td></tr>
                                 ) : (
                                     paginatedCustomers.map((customer) => (
                                         <tr key={customer._id} className="hover:bg-gray-50 transition-colors">
@@ -331,12 +408,22 @@ export default function CustomerManagement() {
                                             <td className="py-4 px-6 text-sm text-gray-600">{customer.phone}</td>
                                             <td className="py-4 px-6 text-sm text-gray-600 text-center">{customer.jobsCreated}</td>
                                             <td className="py-4 px-6 text-sm text-gray-600">{customer.date}</td>
+                                            <td className="py-4 px-6 text-sm">
+                                                <span className={`px-3 py-1 rounded-full text-xs font-medium ${customer.status === 'Active' ? 'bg-green-100 text-green-700' :
+                                                    customer.status === 'Suspended' ? 'bg-orange-100 text-orange-700' :
+                                                        customer.status === 'Rejected' ? 'bg-red-100 text-red-700' :
+                                                            'bg-blue-100 text-blue-700'
+                                                    }`}>
+                                                    {customer.status}
+                                                </span>
+                                            </td>
                                             <td className="py-4 px-6 text-center relative" onClick={(e) => e.stopPropagation()}>
                                                 <div className="relative inline-block">
                                                     <button
                                                         onClick={(e) => {
                                                             e.stopPropagation();
                                                             setActiveDropdown(activeDropdown === customer._id ? null : customer._id);
+                                                            setIsFilterOpen(false);
                                                         }}
                                                         className="text-gray-400 hover:text-[#110028] transition-colors p-2 rounded-full hover:bg-gray-100"
                                                     >
@@ -345,17 +432,14 @@ export default function CustomerManagement() {
 
                                                     {activeDropdown === customer._id && (
                                                         <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden text-left bg-white">
-
                                                             <button
-                                                                onClick={() => handleCustomerAction(customer._id, 'suspend')}
-                                                                className="w-full text-left px-4 py-3 text-sm font-medium hover:bg-gray-50 flex items-center gap-2 text-orange-500"
+                                                                onClick={() => handleSuspendClick(customer)}
+                                                                className={`w-full text-left px-4 py-3 text-sm font-medium hover:bg-gray-50 flex items-center gap-2 ${customer.status?.toLowerCase() === 'suspended' ? 'text-green-600' : 'text-orange-500'}`}
                                                             >
-                                                                Suspend Account
+                                                                {customer.status?.toLowerCase() === 'suspended' ? 'Activate Account' : 'Suspend Account'}
                                                             </button>
-
-
                                                             <button
-                                                                onClick={() => handleCustomerAction(customer._id, 'delete')}
+                                                                onClick={() => handleDeleteClick(customer._id)}
                                                                 className="w-full text-left px-4 py-3 text-sm font-medium hover:bg-red-50 text-red-500 border-t border-gray-100"
                                                             >
                                                                 Delete Account
@@ -407,6 +491,77 @@ export default function CustomerManagement() {
                                 >
                                     Submit
                                 </button>
+                            </div>
+                        </div>
+                    </div>
+                )
+            }
+
+            {/* Suspend/Activate Modal */}
+            {
+                isSuspendModalOpen && customerToSuspend && (
+                    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+                        <div className="bg-white rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl transform animate-in zoom-in-95 duration-200">
+                            <div className="p-8 text-center">
+                                <h3 className="text-2xl font-bold text-[#110028] mb-2">
+                                    {customerToSuspend!.action === 'suspend' ? 'Suspend Account?' : 'Activate Account?'}
+                                </h3>
+                                <p className="text-gray-500 mb-8 px-4">
+                                    {customerToSuspend!.action === 'suspend'
+                                        ? `Are you sure you want to suspend ${customerToSuspend!.name}? They will no longer be able to log in.`
+                                        : `Are you sure you want to activate ${customerToSuspend!.name}? They will regain access to the platform.`}
+                                </p>
+                                <div className="flex gap-4">
+                                    <button
+                                        onClick={() => { setIsSuspendModalOpen(false); setCustomerToSuspend(null); }}
+                                        className="flex-1 py-4 bg-gray-100 hover:bg-gray-200 text-[#110028] font-bold rounded-2xl transition-all active:scale-95"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        onClick={confirmSuspend}
+                                        disabled={isSuspending}
+                                        className={`flex-1 py-4 text-white font-bold rounded-2xl shadow-lg transition-all active:scale-95 disabled:opacity-50 ${customerToSuspend!.action === 'suspend' ? 'bg-orange-500 hover:bg-orange-600 shadow-orange-200' : 'bg-green-500 hover:bg-green-600 shadow-green-200'}`}
+                                    >
+                                        {isSuspending ? 'Processing...' : (customerToSuspend!.action === 'suspend' ? 'Suspend Now' : 'Activate Now')}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )
+            }
+
+            {/* Delete Confirmation Modal */}
+            {
+                isDeleteModalOpen && (
+                    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+                        <div className="bg-white rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl transform animate-in zoom-in-95 duration-200">
+                            <div className="p-8 text-center">
+                                <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-6">
+                                    <svg className="w-10 h-10 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </div>
+                                <h3 className="text-2xl font-bold text-[#110028] mb-2 font-['Segoe UI']">Delete Account?</h3>
+                                <p className="text-gray-500 mb-8 px-4">
+                                    Are you sure you want to delete this customer? This action cannot be undone.
+                                </p>
+                                <div className="flex gap-4">
+                                    <button
+                                        onClick={() => { setIsDeleteModalOpen(false); setCustomerToDelete(null); }}
+                                        className="flex-1 py-4 bg-gray-100 hover:bg-gray-200 text-[#110028] font-bold rounded-2xl transition-all active:scale-95"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        onClick={confirmDelete}
+                                        disabled={isDeleting}
+                                        className="flex-1 py-4 bg-red-500 hover:bg-red-600 text-white font-bold rounded-2xl shadow-lg shadow-red-200 transition-all active:scale-95 disabled:opacity-50"
+                                    >
+                                        {isDeleting ? 'Deleting...' : 'Delete Now'}
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
