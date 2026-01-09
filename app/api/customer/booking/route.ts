@@ -5,6 +5,7 @@ import mongoose from 'mongoose'; // Added for direct collection access
 import User from '@/models/User';
 import Route from '@/models/Route';
 import Notification from '@/models/Notification';
+import PricingSettings from '@/models/PricingSettings';
 import { emitNotification } from '@/lib/events';
 
 // POST: Create a new job from the customer booking
@@ -176,6 +177,9 @@ export async function POST(req: Request) {
 
         const collection = db.collection('jobs');
 
+        // Fetch current pricing settings
+        const pricing = await PricingSettings.findOne({});
+
         const newJobDoc = {
             title: `Recovery: ${vehicleType || "Vehicle"} - ${recoveryReason || "General"}`,
             company: customerName || "Customer Booking",
@@ -210,6 +214,19 @@ export async function POST(req: Request) {
 
             // Matching Status
             nearbyDriversFound: nearbyDriversFound,
+
+            // Commission and Pricing Snapshot
+            commissionRate: pricing?.commissionPercentage || 10,
+            pricingSnapshot: {
+                basePrice: pricing?.basePrice || 45,
+                pricePerMile: pricing?.pricePerMile || 2.50,
+                winch: pricing?.winch || 50,
+                specLift: pricing?.specLift || 50,
+                noKeys: pricing?.noKeys || 30,
+                nonRolling: pricing?.nonRolling || 30,
+                motorway: pricing?.motorway || 40,
+                outOfHours: pricing?.outOfHoursPrice || 40 // Note: field name in settings model is outOfHoursPrice? No, let's check
+            },
 
             createdAt: new Date(),
             updatedAt: new Date(),

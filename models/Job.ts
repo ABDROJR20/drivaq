@@ -17,6 +17,17 @@ export interface IJob extends Document {
     customerName?: string;
     createdAt: Date;
     updatedAt: Date;
+    commissionRate?: number;
+    pricingSnapshot?: {
+        basePrice: number;
+        pricePerMile: number;
+        winch: number;
+        specLift: number;
+        noKeys: number;
+        nonRolling: number;
+        motorway: number;
+        outOfHours: number;
+    };
     vehicleColor?: string;
     vehicleRegistration?: string;
     recoveryType?: string;
@@ -59,6 +70,17 @@ const JobSchema: Schema = new Schema({
     driverEmail: { type: String },   // To link job to driver
     feedback: { type: String },
     customerRating: { type: Number }, // Rating given by customer after completion
+    commissionRate: { type: Number, default: 10 }, // Platform commission percentage at time of booking
+    pricingSnapshot: {
+        basePrice: { type: Number },
+        pricePerMile: { type: Number },
+        winch: { type: Number },
+        specLift: { type: Number },
+        noKeys: { type: Number },
+        nonRolling: { type: Number },
+        motorway: { type: Number },
+        outOfHours: { type: Number }
+    },
 
     // Detailed fields
     vehicleColor: { type: String },

@@ -56,6 +56,18 @@ const ioHandler = (req: NextApiRequest, res: NextApiResponseServerIO) => {
                 socket.emit("identified", { userId, role, socketId: socket.id });
             });
 
+            // Chat Events
+            socket.on("join_room", (room: string) => {
+                socket.join(room);
+                console.log(`[SocketIO] Socket ${socket.id} joined room: ${room}`);
+            });
+
+            socket.on("send_message", (message: any, room: string) => {
+                console.log(`[SocketIO] Message sent to room ${room}:`, message.text);
+                // Broadcast to everyone in the room EXCEPT sender
+                socket.to(room).emit("receive_message", message);
+            });
+
             socket.on("disconnect", (reason: string) => {
                 console.log(`[SocketIO] DISCONNECTED: ${socket.id} (${reason})`);
             });
