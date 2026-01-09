@@ -12,28 +12,48 @@ export async function POST(req: Request) {
             return NextResponse.json({ message: 'Email is required' }, { status: 400 });
         }
 
-        const user = await User.findOne({ email, role: 'driver' });
-        if (!user) {
-            return NextResponse.json({ message: 'Driver not found' }, { status: 404 });
+        const userDoc = await User.findOne({ email: { $regex: new RegExp(`^${email}$`, 'i') }, role: 'driver' });
+        if (!userDoc) {
+            return NextResponse.json({ message: `Driver with email ${email} not found` }, { status: 404 });
         }
 
+        const user = userDoc.toObject(); // Convert to plain object to see all DB fields
         let accountId = user.stripeConnectedAccountId;
 
-        if (!accountId) {
-            // Create a new connected account
-            const account = await stripe.accounts.create({
-                type: 'express',
-                email: email,
-                capabilities: {
-                    card_payments: { requested: true },
-                    transfers: { requested: true },
-                },
-                business_type: 'individual',
-            });
-            accountId = account.id;
+        console.log(`[Stripe Connect] ID from DB: ${accountId}`);
 
-            // Save to user
-            await User.findOneAndUpdate({ email }, { stripeConnectedAccountId: accountId });
+        if (!accountId) {
+            console.log(`[Stripe Connect] No ID found in DB for ${email}. Searching Stripe...`);
+
+            // 1. Search for existing account with this email in Stripe to prevent duplicates
+            const existingAccounts = await stripe.accounts.list({ limit: 100 });
+            const matchedAccount = existingAccounts.data.find(acc => acc.email?.toLowerCase() === email.toLowerCase());
+
+            if (matchedAccount) {
+                accountId = matchedAccount.id;
+                console.log(`[Stripe Connect] Found existing orphan account: ${accountId}. Syncing to DB...`);
+                userDoc.stripeConnectedAccountId = accountId;
+                await userDoc.save();
+                console.log(`[Stripe Connect] SUCCESS: Account ID saved to user ${email}`);
+            } else {
+                // 2. Create a new connected account only if none found
+                console.log(`[Stripe Connect] No existing account found. Creating new express account.`);
+                const account = await stripe.accounts.create({
+                    type: 'express',
+                    email: email,
+                    capabilities: {
+                        card_payments: { requested: true },
+                        transfers: { requested: true },
+                    },
+                    business_type: 'individual',
+                });
+                accountId = account.id;
+
+                // Save to user
+                userDoc.stripeConnectedAccountId = accountId;
+                await userDoc.save();
+                console.log(`[Stripe Connect] SUCCESS: New account ${accountId} created and saved to ${email}`);
+            }
         }
 
         // Create an account link for onboarding

@@ -162,7 +162,7 @@ export default function SubscriptionManagement() {
 
                 {/* Table */}
                 <div className="bg-white rounded-[20px] shadow-sm overflow-hidden border border-gray-100">
-                    <div className="overflow-x-hidden overflow-y-auto max-h-[600px] custom-scrollbar">
+                    <div className="overflow-x-auto overflow-y-auto max-h-[600px] custom-scrollbar">
                         <table className="w-full relative">
                             <thead className="sticky top-0 z-10 bg-[#110028]">
                                 <tr className="text-white">

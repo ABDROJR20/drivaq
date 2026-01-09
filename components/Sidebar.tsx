@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
-import { FaChevronDown, FaChevronUp, FaRoute } from "react-icons/fa";
+import { FaChevronDown, FaChevronUp, FaRoute, FaCrown, FaClipboardList } from "react-icons/fa";
 import { BsInfoCircle, BsChatDots } from "react-icons/bs";
 import { useUser } from "@/components/UserContext";
 
@@ -97,6 +97,11 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             icon: "/Assets/iconoir_dollar.svg", // Using an existing wallet-like icon path if found, or simple dollar icon
         },
         {
+            name: "Subscription",
+            path: "/driver/subscription",
+            iconComponent: <FaCrown className="text-xl" />,
+        },
+        {
             name: "Help",
             iconComponent: <BsInfoCircle className="text-xl" />,
             children: [
@@ -128,6 +133,11 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             name: "FAQ",
             path: "/driver/faq",
             icon: "/Assets/faq.png",
+        },
+        {
+            name: "Waiting List",
+            path: "/driver/waiting-list",
+            iconComponent: <FaClipboardList className="text-xl" />,
         },
     ];
 

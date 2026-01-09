@@ -4,24 +4,38 @@ import dbConnect from '@/lib/mongodb';
 import Job from '@/models/Job';
 import User from '@/models/User';
 import Notification from '@/models/Notification';
+import PricingSettings from '@/models/PricingSettings';
 import { emitNotification } from '@/lib/events';
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
 
 export async function POST(req: Request) {
+    console.log(">>> STRIPE WEBHOOK EVENT RECEIVED <<<");
     const body = await req.text();
-    const signature = req.headers.get('stripe-signature') as string;
+    const signature = req.headers.get('stripe-signature');
+
+    if (!signature) {
+        console.error(">>> ERROR: No stripe-signature header found!");
+        return NextResponse.json({ message: 'No signature' }, { status: 400 });
+    }
+
+    if (!webhookSecret) {
+        console.error(">>> ERROR: STRIPE_WEBHOOK_SECRET is missing from .env!");
+    }
 
     let event;
 
     try {
         event = stripe.webhooks.constructEvent(body, signature, webhookSecret!);
+        console.log(`>>> SUCCESS: Verified event type: ${event.type} <<<`);
     } catch (err: any) {
-        console.error(`Webhook signature verification failed: ${err.message}`);
+        console.error(`>>> ERROR: Webhook signature verification failed: ${err.message}`);
         return NextResponse.json({ message: 'Webhook error' }, { status: 400 });
     }
 
+    console.log(">>> Connecting to DB...");
     await dbConnect();
+    console.log(">>> DB Connected. Processing event...");
 
     try {
         switch (event.type) {
@@ -42,18 +56,36 @@ export async function POST(req: Request) {
                     // If job was ALREADY completed by driver, trigger payout now
                     if (job.status === 'COMPLETED' && job.payoutStatus !== 'paid') {
                         try {
-                            const driver = await User.findOne({ email: job.driverEmail, role: 'driver' });
-                            if (driver?.stripeConnectedAccountId && job.driverPayoutAmount > 0) {
-                                await stripe.transfers.create({
-                                    amount: Math.round(job.driverPayoutAmount * 100),
-                                    currency: 'gbp',
-                                    destination: driver.stripeConnectedAccountId,
-                                    description: `Payout for Job ${job._id} (Delayed Payment)`,
-                                    metadata: { jobId: job._id.toString() }
-                                });
-                                job.payoutStatus = 'paid';
+                            // Refresh payout amount if missing
+                            if (!job.driverPayoutAmount || job.driverPayoutAmount <= 0) {
+                                const settings = await PricingSettings.findOne();
+                                const commissionPerc = settings?.commissionPercentage || 15;
+                                const jobPrice = parseFloat(job.price) || 0;
+                                job.commissionAmount = (jobPrice * commissionPerc) / 100;
+                                job.driverPayoutAmount = jobPrice - job.commissionAmount;
                                 await job.save();
-                                console.log(`[Stripe] Delayed transfer successful for job ${job._id}`);
+                                console.log(`[Webhook] Re-calculated driver payout: £${job.driverPayoutAmount} for job ${job._id}`);
+                            }
+
+                            if (job.driverPayoutAmount > 0) {
+                                const driver = await User.findOne({
+                                    email: { $regex: new RegExp(`^${job.driverEmail}$`, 'i') },
+                                    role: 'driver'
+                                });
+                                if (driver?.stripeConnectedAccountId) {
+                                    await stripe.transfers.create({
+                                        amount: Math.round(job.driverPayoutAmount * 100),
+                                        currency: 'gbp',
+                                        destination: driver.stripeConnectedAccountId,
+                                        description: `Payout for Job ${job._id} (Delayed Payment)`,
+                                        metadata: { jobId: job._id.toString() }
+                                    });
+                                    job.payoutStatus = 'paid';
+                                    await job.save();
+                                    console.log(`[Stripe] Delayed transfer successful for job ${job._id}`);
+                                } else {
+                                    console.warn(`[Stripe] Driver ${job.driverEmail} has no connected account. Payout pending.`);
+                                }
                             }
                         } catch (payoutErr) {
                             console.error('[Stripe] Delayed payout failed during webhook:', payoutErr);
@@ -102,6 +134,23 @@ export async function POST(req: Request) {
                     { stripeSubscriptionId: subscription.id },
                     { subscriptionStatus: 'canceled' }
                 );
+                break;
+
+            case 'account.updated':
+                const account = event.data.object as any;
+                console.log(`[Webhook] Account updated: ${account.id}, Email: ${account.email}`);
+
+                // If we have an email, ensure the user record is linked to this account ID
+                if (account.email) {
+                    const updatedUser = await User.findOneAndUpdate(
+                        { email: account.email.toLowerCase(), role: 'driver' },
+                        { stripeConnectedAccountId: account.id },
+                        { new: true }
+                    );
+                    if (updatedUser) {
+                        console.log(`[Webhook] Linked account ${account.id} to user ${account.email}`);
+                    }
+                }
                 break;
 
             case 'invoice.payment_failed':
