@@ -63,6 +63,11 @@ const UserSchema = new mongoose.Schema({
         averageRating: { type: Number, default: 0 },
         totalReviews: { type: Number, default: 0 }
     },
+    // Stripe Fields
+    stripeCustomerId: { type: String },
+    stripeSubscriptionId: { type: String },
+    subscriptionStatus: { type: String, enum: ['active', 'inactive', 'past_due', 'canceled', 'incomplete'], default: 'inactive' },
+    stripeConnectedAccountId: { type: String },
     createdAt: { type: Date, default: Date.now },
 });
 

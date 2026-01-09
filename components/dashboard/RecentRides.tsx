@@ -60,10 +60,21 @@ export default function RecentRides({ jobs = [] }: RecentRidesProps) {
                                 </div>
                             </div>
 
-                            {/* Bottom Row: Details */}
-                            <p className="text-xs text-gray-400 pl-4">
-                                {job.distance || "0 miles"} • {job.vehicleType || "Vehicle"}
-                            </p>
+                            {/* Bottom Row: Details and Action */}
+                            <div className="flex justify-between items-center pl-4 mt-2">
+                                <p className="text-xs text-gray-400">
+                                    {job.distance || "0 miles"} • {job.vehicleType || "Vehicle"}
+                                </p>
+                                {(job.status === 'ACCEPTED' || job.status === 'EN_ROUTE' || job.status === 'ARRIVED' || job.status === 'IN_PROGRESS') && (
+                                    <a
+                                        href={`/customer/track/${job._id}`}
+                                        className="bg-[#5D7DF3] text-white text-[10px] font-bold px-3 py-1.5 rounded-lg hover:bg-blue-600 transition-colors flex items-center gap-1.5 shadow-md shadow-blue-500/10"
+                                    >
+                                        <div className="w-1.5 h-1.5 bg-white rounded-full animate-pulse"></div>
+                                        Track Live
+                                    </a>
+                                )}
+                            </div>
                         </div>
                     ))
                 )}

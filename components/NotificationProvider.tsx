@@ -20,6 +20,7 @@ interface NotificationContextType {
     unreadCount: number;
     markAsRead: (id: string) => void;
     markAllRead: () => void;
+    socket: Socket | null;
 }
 
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
@@ -180,7 +181,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     };
 
     return (
-        <NotificationContext.Provider value={{ notifications, unreadCount, markAsRead, markAllRead }}>
+        <NotificationContext.Provider value={{ notifications, unreadCount, markAsRead, markAllRead, socket }}>
             {children}
         </NotificationContext.Provider>
     );

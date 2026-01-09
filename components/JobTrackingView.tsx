@@ -3,8 +3,10 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { FaChevronLeft, FaCommentDots, FaMapMarkerAlt, FaCheckCircle, FaRoute, FaTruckLoading, FaFlagCheckered, FaPoundSign } from "react-icons/fa";
+import { GoogleMap, LoadScript, Marker } from "@react-google-maps/api";
 import DriverChatInterface from "./DriverChatInterface";
 import { useUser } from "./UserContext";
+import { useNotifications } from "./NotificationProvider";
 
 interface JobTrackingViewProps {
     job: any;
@@ -25,6 +27,46 @@ export default function JobTrackingView({ job, onClose, onRefresh }: JobTracking
     const [currentStatus, setCurrentStatus] = useState(job.status || 'ACCEPTED');
     const [showPriceModal, setShowPriceModal] = useState(false);
     const [newPrice, setNewPrice] = useState(job.price?.toString() || "");
+    const [driverLocation, setDriverLocation] = useState<{ lat: number, lng: number } | null>(null);
+    const { socket } = useNotifications();
+    const { user } = useUser();
+
+    // Live Tracking Logic
+    useEffect(() => {
+        if (!socket || !job?._id) return;
+
+        // Only track when en-route or in-progress
+        const isTracking = currentStatus === 'EN_ROUTE' || currentStatus === 'IN_PROGRESS';
+
+        if (!isTracking) return;
+
+        console.log('[LiveTracking] Starting location updates for job:', job._id);
+
+        let watchId: number;
+
+        if ("geolocation" in navigator) {
+            watchId = navigator.geolocation.watchPosition(
+                (position) => {
+                    const { latitude, longitude, heading } = position.coords;
+                    console.log(`[LiveTracking] Update: ${latitude}, ${longitude}`);
+                    setDriverLocation({ lat: latitude, lng: longitude });
+                    socket.emit('update_location', {
+                        jobId: job._id,
+                        lat: latitude,
+                        lng: longitude,
+                        heading: heading || 0
+                    });
+                },
+                (error) => console.error('[LiveTracking] Error:', error),
+                { enableHighAccuracy: true, maximumAge: 10000 }
+            );
+        }
+
+        return () => {
+            if (watchId) navigator.geolocation.clearWatch(watchId);
+            console.log('[LiveTracking] Stopped tracking for job:', job._id);
+        };
+    }, [currentStatus, socket, job?._id]);
 
     useEffect(() => {
         console.log('[JobTrackingView] Initialized with job:', job);
@@ -35,7 +77,7 @@ export default function JobTrackingView({ job, onClose, onRefresh }: JobTracking
     console.log(job);
 
     const [isChatOpen, setIsChatOpen] = useState(false);
-    const { user } = useUser();
+    // Already declared at the top: const { user } = useUser();
 
     // Determine current step index
     const getCurrentStepIndex = () => {
@@ -178,19 +220,36 @@ export default function JobTrackingView({ job, onClose, onRefresh }: JobTracking
 
             {/* Scrollable Content */}
             <div className="flex-1 overflow-y-auto overflow-x-hidden w-full">
-                {/* Map Placeholder */}
-                <div className="w-full h-48 bg-gray-100 relative mb-6 group cursor-pointer overflow-hidden">
-                    <Image
-                        src="/Assets/map-placeholder.png" // Ensuring we have a fallback or using a generic color if not found, but standardizing on a div is safer if image missing.
-                        alt="Map"
-                        fill
-                        className="object-cover opacity-60"
-                        unoptimized
-                    />
-                    <div className="absolute inset-0 flex items-center justify-center">
-                        <div className="bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full text-xs font-bold text-gray-600 flex items-center gap-2 shadow-sm">
-                            <FaMapMarkerAlt className="text-[#5D7DF3]" />
-                            Live Tracking Active
+                {/* Live Map Area */}
+                <div className="w-full h-64 bg-gray-100 relative mb-6 overflow-hidden">
+                    <LoadScript googleMapsApiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY!}>
+                        <GoogleMap
+                            mapContainerStyle={{ width: '100%', height: '100%' }}
+                            center={driverLocation || job.pickupCoords || { lat: 53.4808, lng: -2.2426 }}
+                            zoom={15}
+                            options={{
+                                disableDefaultUI: true,
+                                zoomControl: true,
+                            }}
+                        >
+                            {driverLocation && (
+                                <Marker
+                                    position={driverLocation}
+                                    icon={{
+                                        url: "/Assets/truck-icon.png",
+                                        scaledSize: new window.google.maps.Size(32, 32)
+                                    }}
+                                />
+                            )}
+                            {job.pickupCoords && (
+                                <Marker position={job.pickupCoords} label="P" />
+                            )}
+                        </GoogleMap>
+                    </LoadScript>
+                    <div className="absolute top-4 right-4 z-10">
+                        <div className="bg-white/90 backdrop-blur-sm px-4 py-2 rounded-2xl text-[10px] font-bold text-[#110028] flex items-center gap-2 shadow-xl border border-blue-100">
+                            <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                            Sharing Live Location
                         </div>
                     </div>
                 </div>

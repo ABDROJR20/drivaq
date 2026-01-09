@@ -6,6 +6,7 @@ import Notification from '@/models/Notification';
 import mongoose from 'mongoose';
 import { notificationEmitter, NOTIFICATION_EVENT } from '@/lib/events';
 import { emitNotification } from "@/lib/events";
+import { stripe } from "@/lib/stripe";
 
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -88,6 +89,28 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
                 nextStatus = 'COMPLETED';
                 notificationTitle = 'Job Completed';
                 notificationMessage = `Your vehicle recovery has been successfully completed. Thank you!`;
+
+                // Automated Payout Logic
+                if (job.paymentStatus === 'paid' && job.payoutStatus !== 'paid' && job.driverPayoutAmount > 0) {
+                    try {
+                        const driver = await User.findOne({ email: job.driverEmail, role: 'driver' });
+                        if (driver?.stripeConnectedAccountId) {
+                            const transfer = await stripe.transfers.create({
+                                amount: Math.round(job.driverPayoutAmount * 100),
+                                currency: 'gbp',
+                                destination: driver.stripeConnectedAccountId,
+                                description: `Payout for Job ${job._id}`,
+                                metadata: { jobId: job._id.toString() }
+                            });
+                            job.payoutStatus = 'paid';
+                            console.log(`[Stripe] Transfer successful: ${transfer.id} for job ${job._id}`);
+                        } else {
+                            console.warn(`[Stripe] Driver ${job.driverEmail} has no connected account. Payout pending manual intervention.`);
+                        }
+                    } catch (payoutErr) {
+                        console.error('[Stripe] Automated payout failed:', payoutErr);
+                    }
+                }
                 break;
 
             case 'cancel':

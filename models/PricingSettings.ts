@@ -27,7 +27,9 @@ const PricingSettingsSchema = new Schema({
     noKeys: { type: Number, default: 30 },
     nonRolling: { type: Number, default: 30 },
     motorway: { type: Number, default: 40 },
-    // outOfHours is now handled above specifically
+    // Driver Settings
+    driverSubscriptionPrice: { type: Number, default: 29.99 },
+    driverSubscriptionPriceId: { type: String }, // Stripe Price ID
 }, { timestamps: true });
 
 const PricingSettings = models.PricingSettings || model('PricingSettings', PricingSettingsSchema);

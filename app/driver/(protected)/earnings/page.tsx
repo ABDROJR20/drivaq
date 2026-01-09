@@ -1,0 +1,220 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useUser } from "@/components/UserContext";
+import {
+    FaWallet,
+    FaHistory,
+    FaArrowUp,
+    FaCheckCircle,
+    FaClock,
+    FaExternalLinkAlt,
+    FaMoneyBillWave
+} from "react-icons/fa";
+import { toast } from "react-hot-toast";
+
+export default function DriverEarningsPage() {
+    const { user } = useUser();
+    const [loading, setLoading] = useState(true);
+    const [data, setData] = useState<any>(null);
+    const [actionLoading, setActionLoading] = useState(false);
+
+    const fetchEarnings = async () => {
+        if (!user?.email) return;
+        try {
+            const res = await fetch(`/api/driver/earnings?email=${user.email}`);
+            const result = await res.json();
+            if (res.ok) {
+                setData(result);
+            }
+        } catch (error) {
+            console.error("Failed to fetch earnings:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchEarnings();
+    }, [user?.email]);
+
+    const handleStripeDashboard = async () => {
+        if (!user?.email) return;
+        setActionLoading(true);
+        try {
+            const res = await fetch('/api/stripe/connect/login-link', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: user.email })
+            });
+            const result = await res.json();
+            if (res.ok && result.url) {
+                window.open(result.url, '_blank');
+            } else {
+                toast.error(result.message || "Could not open dashboard");
+            }
+        } catch (error) {
+            toast.error("Something went wrong");
+        } finally {
+            setActionLoading(false);
+        }
+    };
+
+    const handleConnectStripe = async () => {
+        if (!user?.email) return;
+        setActionLoading(true);
+        try {
+            const res = await fetch('/api/stripe/connect/onboarding', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: user.email })
+            });
+            const result = await res.json();
+            if (res.ok && result.url) {
+                window.location.href = result.url;
+            } else {
+                toast.error(result.message || "Could not start onboarding");
+            }
+        } catch (error) {
+            toast.error("Something went wrong");
+        } finally {
+            setActionLoading(false);
+        }
+    };
+
+    if (loading) {
+        return (
+            <div className="flex items-center justify-center min-h-[60vh]">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#5D7DF3]"></div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="max-w-6xl mx-auto px-4 py-8">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+                <div>
+                    <h1 className="text-3xl font-bold text-[#110028]">My Earnings</h1>
+                    <p className="text-gray-500">Track and manage your payouts</p>
+                </div>
+                {data?.summary.stripeConnected ? (
+                    <button
+                        onClick={handleStripeDashboard}
+                        disabled={actionLoading}
+                        className="flex items-center gap-2 px-6 py-3 bg-[#110028] text-white rounded-xl font-bold hover:bg-black transition-all shadow-lg"
+                    >
+                        <FaExternalLinkAlt size={14} />
+                        {actionLoading ? "Loading..." : "Stripe Dashboard"}
+                    </button>
+                ) : (
+                    <button
+                        onClick={handleConnectStripe}
+                        disabled={actionLoading}
+                        className="flex items-center gap-2 px-6 py-3 bg-[#5D7DF3] text-white rounded-xl font-bold hover:bg-blue-600 transition-all shadow-lg"
+                    >
+                        <FaMoneyBillWave />
+                        {actionLoading ? "Starting..." : "Setup Payouts"}
+                    </button>
+                )}
+            </div>
+
+            {/* Stats Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+                    <div className="w-12 h-12 bg-blue-50 text-[#5D7DF3] rounded-2xl flex items-center justify-center mb-4">
+                        <FaWallet size={24} />
+                    </div>
+                    <p className="text-sm font-medium text-gray-500">Total Earned</p>
+                    <p className="text-3xl font-bold text-[#110028]">£{data?.summary.totalEarned}</p>
+                    <div className="mt-2 flex items-center gap-1 text-green-500 text-xs font-bold">
+                        <FaArrowUp />
+                        <span>Lifetime</span>
+                    </div>
+                </div>
+
+                <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+                    <div className="w-12 h-12 bg-green-50 text-green-600 rounded-2xl flex items-center justify-center mb-4">
+                        <FaCheckCircle size={24} />
+                    </div>
+                    <p className="text-sm font-medium text-gray-500">Total Paid Out</p>
+                    <p className="text-3xl font-bold text-[#110028]">£{data?.summary.totalPaid}</p>
+                    <p className="mt-2 text-xs text-gray-400 font-medium tracking-tight">Sent to your bank</p>
+                </div>
+
+                <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+                    <div className="w-12 h-12 bg-yellow-50 text-yellow-600 rounded-2xl flex items-center justify-center mb-4">
+                        <FaClock size={24} />
+                    </div>
+                    <p className="text-sm font-medium text-gray-500">Pending Payout</p>
+                    <p className="text-3xl font-bold text-[#110028]">£{data?.summary.totalPending}</p>
+                    <p className="mt-2 text-xs text-gray-400 font-medium tracking-tight">Available after job completion</p>
+                </div>
+            </div>
+
+            {/* History Table */}
+            <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+                <div className="p-6 border-b border-gray-50 flex items-center gap-3">
+                    <FaHistory className="text-[#5D7DF3]" />
+                    <h2 className="text-xl font-bold text-[#110028]">Transaction History</h2>
+                </div>
+                <div className="overflow-x-auto">
+                    <table className="w-full text-left">
+                        <thead>
+                            <tr className="bg-gray-50 text-gray-500 text-xs font-bold uppercase tracking-wider">
+                                <th className="px-6 py-4">Job Info</th>
+                                <th className="px-6 py-4">Date</th>
+                                <th className="px-6 py-4">Amount</th>
+                                <th className="px-6 py-4">Job Status</th>
+                                <th className="px-6 py-4">Payout Status</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-50">
+                            {data?.history.length > 0 ? (
+                                data.history.map((job: any) => (
+                                    <tr key={job.id} className="hover:bg-gray-50 transition-colors">
+                                        <td className="px-6 py-4">
+                                            <div className="text-sm font-bold text-[#110028]">{job.pickup.split(',')[0]}</div>
+                                            <div className="text-xs text-gray-400 tracking-tight">to {job.dropoff.split(',')[0]}</div>
+                                        </td>
+                                        <td className="px-6 py-4 text-sm text-gray-500">
+                                            {new Date(job.date).toLocaleDateString('en-GB', {
+                                                day: 'numeric',
+                                                month: 'short',
+                                                year: 'numeric'
+                                            })}
+                                        </td>
+                                        <td className="px-6 py-4">
+                                            <span className="text-sm font-bold text-[#110028]">£{job.amount}</span>
+                                        </td>
+                                        <td className="px-6 py-4">
+                                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${job.paymentStatus === 'paid'
+                                                    ? 'bg-green-100 text-green-800'
+                                                    : 'bg-yellow-100 text-yellow-800'
+                                                }`}>
+                                                {job.paymentStatus === 'paid' ? 'Paid by Customer' : 'Payment Pending'}
+                                            </span>
+                                        </td>
+                                        <td className="px-6 py-4">
+                                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${job.status === 'paid'
+                                                    ? 'bg-blue-100 text-blue-800'
+                                                    : 'bg-gray-100 text-gray-800'
+                                                }`}>
+                                                {job.status === 'paid' ? 'Transferred' : 'Processing'}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                ))
+                            ) : (
+                                <tr>
+                                    <td colSpan={5} className="px-6 py-12 text-center text-gray-500 font-medium">
+                                        No transactions found yet.
+                                    </td>
+                                </tr>
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    );
+}
