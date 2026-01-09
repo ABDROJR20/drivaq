@@ -99,7 +99,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
                         // Refresh payout amount if missing
                         if (!job.driverPayoutAmount || job.driverPayoutAmount <= 0) {
                             const settings = await PricingSettings.findOne();
-                            const commissionPerc = settings?.commissionPercentage || 15;
+                            const commissionPerc = settings?.commissionPercentage || 10;
                             const jobPrice = parseFloat(job.price) || 0;
                             job.commissionAmount = (jobPrice * commissionPerc) / 100;
                             job.driverPayoutAmount = jobPrice - job.commissionAmount;
@@ -252,6 +252,35 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
             }
         }
 
+        // --- EMAIL NOTIFICATIONS: Driver Actions ---
+        if (job.customerEmail) {
+            try {
+                const { sendEmail, EMAIL_TEMPLATES } = await import('@/lib/email');
+
+                if (action === 'accept') {
+                    await sendEmail({
+                        to: job.customerEmail,
+                        subject: 'Drivaq - Driver On The Way',
+                        html: EMAIL_TEMPLATES.driverAssigned(job, job.driverName || 'A driver')
+                    });
+                } else if (action === 'complete') {
+                    await sendEmail({
+                        to: job.customerEmail,
+                        subject: 'Drivaq - Ride Completed',
+                        html: EMAIL_TEMPLATES.jobCompleted(job)
+                    });
+                } else if (action === 'cancel') {
+                    // Send cancellation email to customer
+                    await sendEmail({
+                        to: job.customerEmail,
+                        subject: 'Drivaq - Booking Cancelled',
+                        html: EMAIL_TEMPLATES.jobCancelled(job)
+                    });
+                }
+            } catch (emailErr) {
+                console.error(`[Email] Failed to send email for action ${action}:`, emailErr);
+            }
+        }
         return NextResponse.json({ message: `Job updated to ${job.status}`, job }, { status: 200 });
 
     } catch (error: any) {

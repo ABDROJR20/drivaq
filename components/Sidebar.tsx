@@ -134,11 +134,11 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             path: "/driver/faq",
             icon: "/Assets/faq.png",
         },
-        {
-            name: "Waiting List",
-            path: "/driver/waiting-list",
-            iconComponent: <FaClipboardList className="text-xl" />,
-        },
+        // {
+        //     name: "Waiting List",
+        //     path: "/driver/waiting-list",
+        //     iconComponent: <FaClipboardList className="text-xl" />,
+        // },
     ];
 
     return (

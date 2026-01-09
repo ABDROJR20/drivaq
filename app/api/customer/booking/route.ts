@@ -278,6 +278,26 @@ export async function POST(req: Request) {
                         }
                     });
                     emitNotification(driverNotification);
+
+                    // --- EMAIL NOTIFICATION: New Job (Backup for Offline) ---
+                    // We send to all matched drivers to ensure coverage
+                    if (driver.email) {
+                        try {
+                            const { sendEmail, EMAIL_TEMPLATES } = await import('@/lib/email');
+                            await sendEmail({
+                                to: driver.email,
+                                subject: 'Drivaq - New Job Opportunity',
+                                html: EMAIL_TEMPLATES.newJobAvailable({
+                                    pickup: pickup || "Unknown Location",
+                                    vehicleType: vehicleType || "Vehicle",
+                                    price: price || "TBD"
+                                })
+                            });
+                        } catch (emailErr) {
+                            console.error(`[Matching] Failed to email driver ${driver.email}:`, emailErr);
+                        }
+                    }
+
                     console.log(`[Matching] Notification sent to driver: ${driver.email}`);
                 }
             } else {
@@ -390,6 +410,40 @@ export async function DELETE(req: Request) {
             });
             emitNotification(adminNotification);
             console.log(`[Admin] Notification sent for cancelled job: ${jobId}`);
+
+            // --- EMAIL NOTIFICATION: Notify Driver of Cancellation ---
+            if (deletedJob.driverEmail) {
+                try {
+                    const { sendEmail, EMAIL_TEMPLATES } = await import('@/lib/email');
+                    await sendEmail({
+                        to: deletedJob.driverEmail,
+                        subject: 'Drivaq - Job Cancelled',
+                        html: EMAIL_TEMPLATES.jobCancelledDriver(deletedJob)
+                    });
+                    // Also send in-app notification to driver
+                    const driverNotif = await Notification.create({
+                        title: 'Job Cancelled',
+                        message: `Job ${jobId} has been cancelled by the customer.`,
+                        recipientRole: 'driver',
+                        type: 'job_cancelled',
+                        metadata: { jobId: jobId, status: 'CANCELLED' }
+                    });
+                    // We need to look up the driver ID ideally, but if we don't have it handy we might skip recipientId 
+                    // or do a quick lookup. For now, let's just emit and rely on email backup.
+                    // Actually, if we want the driver to see it in dashboard, we need recipientId.
+                    // But deletedJob only has email. Let's do a quick lookup.
+                    const driverUser = await User.findOne({ email: deletedJob.driverEmail });
+                    if (driverUser) {
+                        driverNotif.recipientId = driverUser._id;
+                        await driverNotif.save();
+                        emitNotification(driverNotif);
+                    }
+
+                } catch (emailErr) {
+                    console.error('[Cancellation] Failed to email driver:', emailErr);
+                }
+            }
+
         } catch (adminNotifError) {
             console.error('[Admin] Error notifying admins of cancellation:', adminNotifError);
         }

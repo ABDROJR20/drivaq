@@ -15,6 +15,7 @@ interface UserType {
     role?: string;
     status?: string;
     declineReason?: string;
+    subscriptionStatus?: string;
 }
 
 interface UserContextType {

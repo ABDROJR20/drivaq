@@ -7,51 +7,80 @@ import { BsThreeDotsVertical } from "react-icons/bs";
 import { useAdminSearch } from "@/components/AdminSearchContext";
 import Pagination from "@/components/Pagination";
 
+interface Subscription {
+    id: string;
+    customer: string;
+    plan: string;
+    status: string;
+    amount: string;
+    nextBilling: string;
+    cycle: string;
+}
+
 export default function SubscriptionManagement() {
     // Search and Filter States
     const { searchTerm, setSearchTerm } = useAdminSearch();
-    const [cycleFilter, setCycleFilter] = useState("All");
+    const [statusFilter, setStatusFilter] = useState("All"); // Changed from cycleFilter to statusFilter
     const [isFilterOpen, setIsFilterOpen] = useState(false);
+    const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [stats, setStats] = useState({
+        activeCount: 0,
+        mrr: 0,
+        totalDrivers: 0,
+        renewalRate: 'N/A'
+    });
 
     // Pagination State
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 10;
 
-    const stats = [
-        { title: "Active Subscriptions", value: "25", icon: "/Assets/subscription.png" },
-        { title: "MRR", value: "£12,450", icon: "/Assets/dollar.png", iconSize: 10 },
-        { title: "Renewal Rate", value: "94.5%", icon: "/Assets/pending.png" },
-        { title: "Upcoming Renewals", value: "8", icon: "/Assets/file report.png" },
-    ];
+    const fetchSubscriptions = async () => {
+        setLoading(true);
+        try {
+            const params = new URLSearchParams();
+            if (searchTerm) params.append('search', searchTerm);
+            if (statusFilter !== 'All') params.append('status', statusFilter);
 
-    const subscriptions = [
-        { id: 1, customer: "Acme Corp", plan: "Professional", status: "Active", amount: "£2150", nextBilling: "2025-12-01", cycle: "Monthly" },
-        { id: 2, customer: "Tech Logistics", plan: "Enterprise", status: "Pending", amount: "£2150", nextBilling: "2025-12-01", cycle: "Monthly" },
-        { id: 3, customer: "Quick Delivery", plan: "Starter", status: "Inactive", amount: "£2150", nextBilling: "2025-12-01", cycle: "Monthly" },
-        { id: 4, customer: "Acme Corp", plan: "Professional", status: "Completed", amount: "£2150", nextBilling: "2025-11-30", cycle: "Monthly" },
-        { id: 5, customer: "Tech Logistics", plan: "Enterprise", status: "Active", amount: "£2150", nextBilling: "2025-12-01", cycle: "Monthly" },
-        { id: 6, customer: "Airport Pickup", plan: "Professional", status: "Completed", amount: "£2150", nextBilling: "2025-12-01", cycle: "Yearly" },
-    ];
+            const res = await fetch(`/api/admin/subscriptions?${params.toString()}`);
+            const data = await res.json();
 
-    const filteredSubscriptions = subscriptions.filter(sub => {
-        const matchesSearch =
-            sub.customer.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            sub.plan.toLowerCase().includes(searchTerm.toLowerCase());
-
-        let matchesCycle = true;
-        if (cycleFilter !== "All") {
-            matchesCycle = sub.cycle === cycleFilter;
+            if (data.subscriptions) {
+                setSubscriptions(data.subscriptions);
+                setStats(data.stats);
+            }
+        } catch (error) {
+            console.error("Failed to fetch subscriptions:", error);
+        } finally {
+            setLoading(false);
         }
+    };
 
-        return matchesSearch && matchesCycle;
-    });
+    useEffect(() => {
+        const timeoutId = setTimeout(() => {
+            fetchSubscriptions();
+        }, 300); // Debounce search
+        return () => clearTimeout(timeoutId);
+    }, [searchTerm, statusFilter]);
+
+
+    const statsCards = [
+        { title: "Active Subscriptions", value: stats.activeCount, icon: "/Assets/subscription.png" },
+        { title: "MRR", value: `£${stats.mrr.toFixed(2)}`, icon: "/Assets/dollar.png", iconSize: 10 },
+        { title: "Total Drivers", value: stats.totalDrivers, icon: "/Assets/file report.png" },
+        { title: "Renewal Rate", value: "N/A", icon: "/Assets/pending.png" },
+    ];
 
     // Reset pagination when filter/search changes
     useEffect(() => {
         setCurrentPage(1);
-    }, [searchTerm, cycleFilter]);
+    }, [searchTerm, statusFilter]);
 
-    const paginatedSubscriptions = filteredSubscriptions.slice(
+    // Correction here: use 'subscriptions' directly as the API already filters
+    // Remove client-side slicing since fetching is dynamic, OR fetch all and slice client side.
+    // The previous implementation fetched filtered data.
+    // Let's assume the API returns ALL results matching the filter, and we slice locally for pagination.
+    const paginatedSubscriptions = subscriptions.slice(
         (currentPage - 1) * itemsPerPage,
         currentPage * itemsPerPage
     );
@@ -78,7 +107,7 @@ export default function SubscriptionManagement() {
 
             {/* Stats Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                {stats.map((stat, index) => (
+                {statsCards.map((stat, index) => (
                     <div key={index} className="bg-white rounded-[20px] p-5 flex items-center gap-2 shadow-sm border border-gray-100">
                         <div
                             className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0"
@@ -118,9 +147,9 @@ export default function SubscriptionManagement() {
                     </h2>
 
                     {/* Add Subscription Button - Top Right */}
-                    <button className="w-full sm:w-48 py-3 bg-[#110028] text-white font-medium rounded-xl hover:bg-[#2a1b4e] transition-colors shadow-lg shadow-indigo-500/20">
+                    {/* <button className="w-full sm:w-48 py-3 bg-[#110028] text-white font-medium rounded-xl hover:bg-[#2a1b4e] transition-colors shadow-lg shadow-indigo-500/20">
                         + Add Subscription
-                    </button>
+                    </button> */}
                 </div>
 
                 {/* Filter & Search */}
@@ -141,16 +170,16 @@ export default function SubscriptionManagement() {
                             onBlur={() => setTimeout(() => setIsFilterOpen(false), 200)}
                             className="w-full sm:w-48 py-3 bg-white border border-[#5D7DF3] text-[#110028] font-bold rounded-xl hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
                         >
-                            <span>Filter {cycleFilter !== 'All' ? `(${cycleFilter})` : ''}</span>
+                            <span>Status: {statusFilter}</span>
                         </button>
 
                         {isFilterOpen && (
                             <div className="absolute top-full right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 z-20 overflow-hidden py-1">
-                                {["All", "Monthly", "Yearly"].map((option) => (
+                                {["All", "Active", "Inactive", "Canceled"].map((option) => (
                                     <button
                                         key={option}
-                                        onClick={() => setCycleFilter(option)}
-                                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${cycleFilter === option ? 'text-[#5D7DF3] font-bold' : 'text-gray-700'}`}
+                                        onClick={() => setStatusFilter(option)}
+                                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${statusFilter === option ? 'text-[#5D7DF3] font-bold' : 'text-gray-700'}`}
                                     >
                                         {option}
                                     </button>
@@ -176,17 +205,19 @@ export default function SubscriptionManagement() {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100">
-                                {paginatedSubscriptions.map((sub) => (
+                                {loading ? (
+                                    <tr><td colSpan={7} className="text-center py-10">Loading...</td></tr>
+                                ) : paginatedSubscriptions.map((sub) => (
                                     <tr key={sub.id} className="hover:bg-gray-50/50 transition-colors">
                                         <td className="px-8 py-5 text-sm text-[#110028]">{sub.customer}</td>
                                         <td className="px-6 py-5 text-sm text-[#110028]">{sub.plan}</td>
                                         <td className="px-6 py-5">
-                                            <span className={`text-sm whitespace-nowrap ${sub.status === 'Active' ? 'text-green-600' :
-                                                sub.status === 'Pending' ? 'text-orange-500' :
-                                                    sub.status === 'Inactive' ? 'text-red-500' :
+                                            <span className={`text-sm whitespace-nowrap ${sub.status === 'active' ? 'text-green-600' :
+                                                sub.status === 'pending' ? 'text-orange-500' :
+                                                    sub.status === 'inactive' || sub.status === 'canceled' ? 'text-red-500' :
                                                         'text-gray-600'
                                                 }`}>
-                                                {sub.status}
+                                                {sub.status.charAt(0).toUpperCase() + sub.status.slice(1)}
                                             </span>
                                         </td>
                                         <td className="px-6 py-5 text-sm text-[#110028]">{sub.amount}</td>
@@ -199,7 +230,7 @@ export default function SubscriptionManagement() {
                                         </td>
                                     </tr>
                                 ))}
-                                {filteredSubscriptions.length === 0 && (
+                                {!loading && subscriptions.length === 0 && (
                                     <tr>
                                         <td colSpan={7} className="px-8 py-10 text-center text-gray-500 font-medium">
                                             No subscriptions found
@@ -212,7 +243,7 @@ export default function SubscriptionManagement() {
                 </div>
                 <Pagination
                     currentPage={currentPage}
-                    totalPages={Math.ceil(filteredSubscriptions.length / itemsPerPage)}
+                    totalPages={Math.ceil(subscriptions.length / itemsPerPage)}
                     onPageChange={setCurrentPage}
                 />
             </div>

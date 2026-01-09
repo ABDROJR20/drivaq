@@ -1,29 +1,80 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { FaCheckCircle, FaInfoCircle, FaCrown, FaCreditCard, FaCalendarAlt, FaExclamationTriangle } from "react-icons/fa";
+import { useUser } from "@/components/UserContext";
+import { toast } from "react-hot-toast";
+
+import { useSearchParams } from "next/navigation";
 
 export default function SubscriptionPage() {
+    const { user, updateUser } = useUser();
+    const searchParams = useSearchParams();
     const [isSubscribed, setIsSubscribed] = useState(false);
     const [loading, setLoading] = useState(false);
     const [showCancelModal, setShowCancelModal] = useState(false);
 
-    const handleSubscribe = () => {
-        setLoading(true);
-        // Simulate API call
-        setTimeout(() => {
+    useEffect(() => {
+        if (searchParams?.get("success") === "true") {
+            toast.success("Subscription Activated Successfully!");
             setIsSubscribed(true);
+            // Optionally force a user reload or update context
+        } else if (searchParams?.get("canceled") === "true") {
+            toast('Subscription cancelled', { icon: 'ℹ️' });
+        }
+
+        if (user?.subscriptionStatus === 'active') {
+            setIsSubscribed(true);
+        }
+    }, [user?.subscriptionStatus, searchParams]);
+
+    const handleSubscribe = async () => {
+        if (!user?.email) return;
+        setLoading(true);
+        try {
+            const res = await fetch('/api/stripe/checkout/subscription', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: user.email })
+            });
+            const result = await res.json();
+            if (res.ok && result.url) {
+                window.location.href = result.url;
+            } else {
+                toast.error(result.message || "Could not start subscription");
+            }
+        } catch (error) {
+            console.error("Subscription error:", error);
+            toast.error("An error occurred");
+        } finally {
             setLoading(false);
-        }, 2000);
+        }
     };
 
-    const confirmCancel = () => {
+    const confirmCancel = async () => {
+        if (!user?.email) return;
         setLoading(true);
-        setTimeout(() => {
-            setIsSubscribed(false);
+        try {
+            const res = await fetch('/api/stripe/subscription/cancel', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: user.email })
+            });
+            const result = await res.json();
+            if (res.ok) {
+                toast.success("Subscription has been set to cancel at end of period");
+                setShowCancelModal(false);
+                // Ideally refresh user context here
+                window.location.reload();
+            } else {
+                toast.error(result.message || "Could not cancel subscription");
+            }
+        } catch (error) {
+            console.error("Cancel error:", error);
+            toast.error("Failed to cancel subscription");
+        } finally {
             setLoading(false);
-            setShowCancelModal(false);
-        }, 1000);
+        }
     };
 
     // Calculate dates for demo purposes

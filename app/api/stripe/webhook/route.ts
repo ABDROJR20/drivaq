@@ -100,6 +100,20 @@ export async function POST(req: Request) {
                         type: 'payment_success'
                     });
                     emitNotification(adminNotification);
+
+                    // --- EMAIL NOTIFICATION: Job Confirmation ---
+                    if (job.customerEmail) {
+                        try {
+                            const { sendEmail, EMAIL_TEMPLATES } = await import('@/lib/email');
+                            await sendEmail({
+                                to: job.customerEmail,
+                                subject: 'Drivaq - Booking Confirmed',
+                                html: EMAIL_TEMPLATES.jobConfirmation(job)
+                            });
+                        } catch (emailErr) {
+                            console.error('[Webhook] Failed to send confirmation email:', emailErr);
+                        }
+                    }
                 }
 
                 if (metadata.type === 'driver_subscription') {

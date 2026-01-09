@@ -19,7 +19,7 @@ export async function POST(req: Request) {
         }
 
         const settings = await PricingSettings.findOne();
-        let priceId = settings?.driverSubscriptionPriceId;
+        let priceId = settings?.driverSubscriptionPriceId || 'price_1SnicaEwZrDC8UewwhIhcrpG';
 
         // If no priceId set by admin, create one for the default amount
         if (!priceId) {
@@ -39,8 +39,28 @@ export async function POST(req: Request) {
             await PricingSettings.findOneAndUpdate({}, { driverSubscriptionPriceId: priceId });
         }
 
-        // Create Checkout Session
+        // Accounts V2 requires an explicit Customer for Test Mode checkout
+        let customerId = user.stripeCustomerId;
+
+        if (!customerId) {
+            console.log(`[Stripe] Creating new Customer for ${email}...`);
+            const customer = await stripe.customers.create({
+                email: email,
+                name: user.name || 'Driver',
+                metadata: {
+                    userId: user._id.toString(),
+                    role: 'driver'
+                }
+            });
+            customerId = customer.id;
+
+            // Save immediately to avoid duplicates later
+            await User.findByIdAndUpdate(user._id, { stripeCustomerId: customerId });
+        }
+
+        // Create Checkout Session using the Customer ID
         const session = await stripe.checkout.sessions.create({
+            customer: customerId, // Use the explicit ID, not just email
             payment_method_types: ['card'],
             line_items: [
                 {
@@ -49,13 +69,19 @@ export async function POST(req: Request) {
                 },
             ],
             mode: 'subscription',
-            success_url: `${process.env.NEXT_PUBLIC_APP_URL}/driver/settings?session_id={CHECKOUT_SESSION_ID}`,
-            cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/driver/settings`,
+            success_url: `${process.env.NEXT_PUBLIC_APP_URL}/driver/subscription?session_id={CHECKOUT_SESSION_ID}&success=true`,
+            cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/driver/subscription?canceled=true`,
             metadata: {
                 userEmail: email,
+                userId: user._id.toString(),
                 type: 'driver_subscription',
             },
-            customer_email: email,
+            subscription_data: {
+                trial_period_days: 30, // As per UI "First Month Free"
+                metadata: {
+                    driverId: user._id.toString()
+                }
+            }
         });
 
         return NextResponse.json({ url: session.url }, { status: 200 });
