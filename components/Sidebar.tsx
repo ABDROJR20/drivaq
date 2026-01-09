@@ -92,6 +92,11 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             badge: unreadCount
         },
         {
+            name: "Earnings",
+            path: "/driver/earnings",
+            icon: "/Assets/iconoir_dollar.svg", // Using an existing wallet-like icon path if found, or simple dollar icon
+        },
+        {
             name: "Help",
             iconComponent: <BsInfoCircle className="text-xl" />,
             children: [

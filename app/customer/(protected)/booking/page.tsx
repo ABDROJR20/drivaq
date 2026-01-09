@@ -143,8 +143,11 @@ function BookingContent() {
         if (formData.canRoll === "no") addonsPrice += pricingSettings.nonRolling;
         if (formData.isMotorway === "yes") addonsPrice += pricingSettings.motorway;
 
+        console.log(formData, "formData");
+
         // Out of hours (8pm-6am)
         let isOutOfHoursFlag = formData.isOutOfHours === "yes";
+        console.log(isOutOfHoursFlag, "isOutOfHoursFlag");
         if (!isOutOfHoursFlag && formData.time) {
             const hour = parseInt(formData.time.split(':')[0]);
             if (hour >= 20 || hour < 6) {
@@ -1332,6 +1335,25 @@ function BookingContent() {
                                         const data = await res.json();
                                         console.log(`Job ${editingJobId ? 'updated' : 'created'}:`, data);
 
+                                        // Initiate Stripe Payment
+                                        try {
+                                            const payRes = await fetch('/api/stripe/checkout/job', {
+                                                method: 'POST',
+                                                headers: { 'Content-Type': 'application/json' },
+                                                body: JSON.stringify({ jobId: data.job._id })
+                                            });
+                                            if (payRes.ok) {
+                                                const { url } = await payRes.json();
+                                                window.location.href = url; // Redirect to Stripe
+                                                return; // Stop here, redirecting...
+                                            } else {
+                                                console.error("Failed to initiate payment");
+                                                alert("Booking saved, but failed to start payment. Please check your active bookings.");
+                                            }
+                                        } catch (payErr) {
+                                            console.error("Payment initiation error:", payErr);
+                                        }
+
                                         if (editingJobId) {
                                             // Update existing job in list
                                             setActiveJobs(prev => prev.map(j => j._id === editingJobId ? data.job : j));
@@ -1359,7 +1381,7 @@ function BookingContent() {
 
                             className="w-1/2 py-3.5 rounded-xl bg-[#5D7DF3] text-white font-bold hover:bg-blue-600 transition-colors shadow-lg shadow-blue-500/20"
                         >
-                            {currentStep === 5 ? "Request Recovery" : "Next"}
+                            {currentStep === 5 ? "Pay & Request" : "Next"}
                         </button>
 
                     </div>

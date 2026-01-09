@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { FaCheckCircle, FaRegCircle } from "react-icons/fa";
+import { useUser } from "@/components/UserContext";
 
 export default function SubscriptionPage() {
     const router = useRouter();
@@ -11,13 +12,41 @@ export default function SubscriptionPage() {
     const [autoRecurring, setAutoRecurring] = useState(true);
     const [isSubscribed, setIsSubscribed] = useState(false);
 
-    const handleSubscribe = () => {
-        setIsSubscribed(true);
+    const { user } = useUser();
+    const [loading, setLoading] = useState(false);
+
+    const handleSubscribe = async () => {
+        if (!user?.email) {
+            alert("Please log in to subscribe");
+            return;
+        }
+
+        setLoading(true);
+        try {
+            const res = await fetch('/api/stripe/checkout/subscription', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: user.email })
+            });
+
+            if (res.ok) {
+                const { url } = await res.json();
+                window.location.href = url;
+            } else {
+                const error = await res.json();
+                alert(error.message || "Failed to initiate subscription");
+            }
+        } catch (error) {
+            console.error("Subscription Error:", error);
+            alert("An error occurred. Please try again.");
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
         <div className="h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#110028]">
-          
+
             <div className="absolute inset-0 z-0">
                 <Image
                     src="/Assets/Background.png"
@@ -29,10 +58,10 @@ export default function SubscriptionPage() {
                 <div className="absolute inset-0 bg-[#110028] opacity-20 mix-blend-multiply" />
             </div>
 
-          
+
             <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between h-full gap-16">
 
-             
+
                 <div className="w-full md:w-5/12 flex flex-col justify-center p-4">
                     {!isSubscribed ? (
                         <>
@@ -44,12 +73,12 @@ export default function SubscriptionPage() {
                             </div>
 
                             <div className="space-y-6 w-full max-w-md">
-                               
+
                                 <div
                                     onClick={() => setSelectedPlan("monthly")}
                                     className={`relative w-full bg-white rounded-2xl p-4 flex items-center gap-4 cursor-pointer transition-all ${selectedPlan === "monthly" ? "ring-4 ring-blue-500/30" : ""}`}
                                 >
-                                
+
                                     <div className="absolute -top-3 -right-2 bg-[#5D7DF3] text-white text-[10px] font-bold px-2 py-1 rounded-full shadow-md">
                                         £15
                                     </div>
@@ -78,7 +107,7 @@ export default function SubscriptionPage() {
                                     </div>
                                 </div>
 
-                               
+
                                 <div className="flex items-center justify-between pt-2">
                                     <span className="text-gray-300 text-sm">Auto recurring</span>
                                     <div
@@ -89,7 +118,7 @@ export default function SubscriptionPage() {
                                     </div>
                                 </div>
 
-                             
+
                                 <div className="text-center pt-4">
                                     <p className="text-gray-400 text-sm">
                                         <span className="line-through mr-2">£79.99/year</span>
@@ -98,20 +127,21 @@ export default function SubscriptionPage() {
                                     </p>
                                 </div>
 
-                               
+
                                 <button
                                     type="button"
                                     onClick={handleSubscribe}
-                                    className="w-full bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-4 px-4 rounded-xl transition-all shadow-lg shadow-blue-600/20"
+                                    disabled={loading}
+                                    className={`w-full bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-4 px-4 rounded-xl transition-all shadow-lg shadow-blue-600/20 ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
                                 >
-                                    Subscribe Now
+                                    {loading ? "Processing..." : "Subscribe Now"}
                                 </button>
                             </div>
                         </>
                     ) : (
-                      
+
                         <div className="w-full max-w-md flex flex-col items-center">
-                           
+
                             <button
                                 onClick={() => setIsSubscribed(false)}
                                 className="self-start mb-6 text-gray-400 hover:text-white flex items-center gap-2 text-sm transition-colors"
@@ -119,7 +149,7 @@ export default function SubscriptionPage() {
                                 <span className="text-lg">←</span> Change Plan
                             </button>
 
-                         
+
                             <div className="w-full bg-white rounded-2xl p-6 shadow-xl mb-8">
                                 <div className="flex justify-between items-center mb-4">
                                     <span className="text-black font-bold text-lg">Total</span>
@@ -149,7 +179,7 @@ export default function SubscriptionPage() {
                                 </div>
                             </div>
 
-                            
+
                             <div className="text-center space-y-1 mb-8">
                                 <h2 className="text-4xl font-bold text-white">Thank you</h2>
                                 <h3 className="text-xl font-bold text-white">Subscription renewed</h3>
@@ -161,7 +191,7 @@ export default function SubscriptionPage() {
                                 </p>
                             </div>
 
-                           
+
                             <button
                                 type="button"
                                 onClick={() => router.push('/driver/auth/login')}
@@ -173,9 +203,9 @@ export default function SubscriptionPage() {
                     )}
                 </div>
 
-               
+
                 <div className="w-full md:w-7/12 relative h-[60vh] md:h-[80vh] flex items-center justify-center">
-                   
+
                     <div className="absolute inset-0 flex items-center justify-center z-0">
                         <div className="relative w-full h-full max-w-2xl max-h-[700px]">
                             <Image
@@ -187,7 +217,7 @@ export default function SubscriptionPage() {
                         </div>
                     </div>
 
-                   
+
                     <div className="relative z-20 w-64 h-20">
                         <Image
                             src="/Assets/Drivaq_Logo-White 1.png"

@@ -188,10 +188,35 @@ export default function ProfilePage() {
         }
     };
 
+    const handleConnectStripe = async () => {
+        setLoading(true);
+        try {
+            const res = await fetch('/api/stripe/connect/onboarding', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: user?.email })
+            });
+
+            if (res.ok) {
+                const { url } = await res.json();
+                window.location.href = url;
+            } else {
+                import('react-hot-toast').then(({ toast }) => toast.error("Failed to start bank setup"));
+            }
+        } catch (error) {
+            console.error("Stripe Connect error:", error);
+            import('react-hot-toast').then(({ toast }) => toast.error("Something went wrong"));
+        } finally {
+            setLoading(false);
+        }
+    };
+
     const menuItems = [
         { label: "Email", href: null, value: user?.email || "" },
         { label: "Documents", onClick: () => handleNavigation("/driver/documents", docStatus, true), value: docStatus },
-        { label: "Vehicle Details", href: "/driver/vehicle", value: vehicleStatus }, // Direct link, no approval check
+        { label: "Vehicle Details", href: "/driver/vehicle", value: vehicleStatus },
+        { label: "Subscription", href: "/driver/subscription" },
+        { label: "Payout Settings (Bank)", onClick: handleConnectStripe },
         { label: "Change Password", onClick: () => setIsPasswordModalOpen(true) },
         { label: "Support", href: "/driver/how-it-works" }
     ];

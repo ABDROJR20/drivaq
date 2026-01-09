@@ -56,16 +56,17 @@ const ioHandler = (req: NextApiRequest, res: NextApiResponseServerIO) => {
                 socket.emit("identified", { userId, role, socketId: socket.id });
             });
 
-            // Chat Events
-            socket.on("join_room", (room: string) => {
-                socket.join(room);
-                console.log(`[SocketIO] Socket ${socket.id} joined room: ${room}`);
+            // --- Real-time Job Tracking ---
+            socket.on("join_job", (jobId: string) => {
+                socket.join(`job_${jobId}`);
+                console.log(`[SocketIO] Client ${socket.id} joined tracking room for job: ${jobId}`);
             });
 
-            socket.on("send_message", (message: any, room: string) => {
-                console.log(`[SocketIO] Message sent to room ${room}:`, message.text);
-                // Broadcast to everyone in the room EXCEPT sender
-                socket.to(room).emit("receive_message", message);
+            socket.on("update_location", (data: { jobId: string, lat: number, lng: number, heading?: number }) => {
+                const { jobId, lat, lng, heading } = data;
+                // Broadcast to everyone in the job room EXCEPT the sender
+                socket.to(`job_${jobId}`).emit("location_update", { lat, lng, heading, timestamp: new Date() });
+                console.log(`[SocketIO] Location update for job ${jobId}: ${lat}, ${lng}`);
             });
 
             socket.on("disconnect", (reason: string) => {

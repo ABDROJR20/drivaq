@@ -48,6 +48,11 @@ export interface IJob extends Document {
         lng: number;
     };
     nearbyDriversFound?: boolean;
+    stripeSessionId?: string;
+    paymentStatus?: 'pending' | 'paid' | 'failed';
+    payoutStatus?: 'pending' | 'paid';
+    commissionAmount?: number;
+    driverPayoutAmount?: number;
 }
 
 const JobSchema: Schema = new Schema({
@@ -106,6 +111,13 @@ const JobSchema: Schema = new Schema({
     },
     // Flag to indicate if drivers were found in 10km radius at creation time
     nearbyDriversFound: { type: Boolean, default: false },
+
+    // Stripe Fields
+    stripeSessionId: { type: String },
+    paymentStatus: { type: String, enum: ['pending', 'paid', 'failed'], default: 'pending' },
+    payoutStatus: { type: String, enum: ['pending', 'paid'], default: 'pending' },
+    commissionAmount: { type: Number },
+    driverPayoutAmount: { type: Number },
 
 }, {
     timestamps: true,
