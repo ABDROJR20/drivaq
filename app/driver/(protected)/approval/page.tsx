@@ -32,7 +32,10 @@ export default function ApprovalPage() {
                     complete.
                 </p>
 
-                <button className="w-56 bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-600/20 transition-all text-sm uppercase tracking-wide">
+                <button
+                    onClick={() => router.push('/driver/how-it-works')}
+                    className="w-56 bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-600/20 transition-all text-sm uppercase tracking-wide"
+                >
                     Need Help ?
                 </button>
             </div>
