@@ -1,0 +1,444 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import Image from "next/image";
+import { BsThreeDotsVertical } from "react-icons/bs";
+import { FiSearch, FiX } from "react-icons/fi";
+import { useAdminSearch } from "@/components/AdminSearchContext";
+import Pagination from "@/components/Pagination";
+
+export default function CustomerManagement() {
+    const [view, setView] = useState<'all' | 'pending'>('all');
+    const [customers, setCustomers] = useState<any[]>([]);
+    const [stats, setStats] = useState({
+        totalCustomers: "0",
+        activeToday: "0",
+        newThisMonth: "0",
+        pending: "0",
+        active: "0",
+        suspended: "0"
+    });
+    const [loading, setLoading] = useState(true);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
+    const [declineReason, setDeclineReason] = useState("");
+
+    // Search and Sort States
+    const { searchTerm, setSearchTerm } = useAdminSearch();
+    const [sortConfig, setSortConfig] = useState<{ key: string, direction: 'asc' | 'desc' }>({ key: 'date', direction: 'desc' });
+
+    // Pagination State
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 10;
+
+    // Fetch Customers
+    const fetchCustomers = async () => {
+        try {
+            const res = await fetch('/api/admin/customers');
+            const data = await res.json();
+
+            if (res.ok) {
+                // Update stats
+                if (data.stats) {
+                    setStats({
+                        totalCustomers: data.stats.totalCustomers?.toString() || "0",
+                        activeToday: data.stats.activeToday?.toString() || "0",
+                        newThisMonth: data.stats.newThisMonth?.toString() || "0",
+                        pending: data.stats.pending?.toString() || "0",
+                        active: data.stats.active?.toString() || "0",
+                        suspended: data.stats.suspended?.toString() || "0",
+                    });
+                }
+
+                // Transform data to match UI
+                const formattedCustomers = data.customers.map((c: any) => {
+                    return {
+                        _id: c._id,
+                        name: c.name || (c.contactDetails ? `${c.contactDetails.firstName} ${c.contactDetails.lastName}` : 'No Name'),
+                        email: c.email,
+                        phone: c.phone || c.contactDetails?.phoneNumber || 'N/A',
+                        jobsCreated: c.jobsCreated || 0,
+                        date: c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-GB') : 'N/A',
+                        rawDate: c.createdAt || '',
+                        verified: c.isVerified,
+                        status: c.status === 'active' ? 'Active' :
+                            c.status === 'suspended' ? 'Suspended' :
+                                c.status === 'rejected' ? 'Rejected' : 'Pending',
+                        fullData: c
+                    };
+                });
+                setCustomers(formattedCustomers);
+            }
+        } catch (error) {
+            console.error("Failed to fetch customers", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchCustomers();
+    }, []);
+
+    const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+
+    const handleDecline = (id: string) => {
+        setSelectedCustomerId(id);
+        setIsModalOpen(true);
+        setActiveDropdown(null);
+    };
+
+    const handleCustomerAction = async (id: string, action: 'activate' | 'suspend' | 'delete') => {
+        setActiveDropdown(null);
+
+        if (action === 'delete') {
+            if (confirm('Are you sure you want to delete this customer? This action cannot be undone.')) {
+                try {
+                    const res = await fetch(`/api/admin/customers/${id}`, {
+                        method: 'DELETE',
+                    });
+                    if (res.ok) {
+                        fetchCustomers();
+                    }
+                } catch (err) {
+                    console.error(err);
+                }
+            }
+            return;
+        }
+
+        let body: any = {};
+        if (action === 'activate') body = { status: 'active' };
+        if (action === 'suspend') body = { status: 'suspended' };
+
+        try {
+            const res = await fetch(`/api/admin/customers/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body),
+            });
+            if (res.ok) {
+                fetchCustomers();
+            }
+        } catch (err) {
+            console.error(err);
+        }
+    };
+
+    const handleCloseModal = () => {
+        setIsModalOpen(false);
+        setSelectedCustomerId(null);
+        setDeclineReason("");
+    };
+
+    const handleSubmitDecline = async () => {
+        if (selectedCustomerId) {
+            try {
+                const res = await fetch(`/api/admin/customers/${selectedCustomerId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: 'rejected', declineReason }),
+                });
+                if (res.ok) {
+                    fetchCustomers(); // Refresh
+                    handleCloseModal();
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+    };
+
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            handleSubmitDecline();
+        }
+    };
+
+    // Click outside to close dropdown
+    useEffect(() => {
+        const handleClickOutside = () => setActiveDropdown(null);
+        window.addEventListener('click', handleClickOutside);
+        return () => window.removeEventListener('click', handleClickOutside);
+    }, []);
+
+
+    // Sort logic
+    const handleSort = (key: string) => {
+        let direction: 'asc' | 'desc' = 'asc';
+        if (sortConfig.key === key && sortConfig.direction === 'asc') {
+            direction = 'desc';
+        }
+        setSortConfig({ key, direction });
+    };
+
+    // Filter and Sort logic
+    const displayedCustomers = [...customers]
+        .filter(c => {
+            let matchesSearch = true;
+            if (searchTerm) {
+                const searchLower = searchTerm.toLowerCase();
+                matchesSearch =
+                    (c.name && c.name.toLowerCase().includes(searchLower)) ||
+                    (c.email && c.email.toLowerCase().includes(searchLower)) ||
+                    (c.phone && c.phone.toLowerCase().includes(searchLower));
+            }
+
+            return matchesSearch;
+        })
+        .sort((a, b) => {
+            let valA = a[sortConfig.key];
+            let valB = b[sortConfig.key];
+
+            // Handle date sorting specially if needed
+            if (sortConfig.key === 'date') {
+                valA = new Date(a.rawDate).getTime();
+                valB = new Date(b.rawDate).getTime();
+            }
+
+            if (valA < valB) return sortConfig.direction === 'asc' ? -1 : 1;
+            if (valA > valB) return sortConfig.direction === 'asc' ? 1 : -1;
+            return 0;
+        });
+
+    // Reset pagination when search changes
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [searchTerm, sortConfig]);
+
+    const paginatedCustomers = displayedCustomers.slice(
+        (currentPage - 1) * itemsPerPage,
+        currentPage * itemsPerPage
+    );
+
+    return (
+        <div className="space-y-8 font-sans relative">
+            {view === 'all' && (
+                <>
+                    {/* Header Section */}
+                    <div>
+                        <h1
+                            className="text-[#110028] mb-1"
+                            style={{
+                                fontFamily: 'Segoe UI',
+                                fontWeight: 700,
+                                fontSize: '35px',
+                                lineHeight: '100%',
+                                letterSpacing: '0%'
+                            }}
+                        >
+                            Customer Management
+                        </h1>
+                        <p className="text-gray-500 text-sm">Monitor and manage customer accounts</p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <StatCard
+                            title="Total Customers"
+                            value={stats.totalCustomers}
+                            icon="/Assets/admin user.png"
+                        />
+                        <StatCard
+                            title="Active Today"
+                            value={stats.activeToday}
+                            icon="/Assets/admin user.png"
+                        />
+                        <StatCard
+                            title="New This Month"
+                            value={stats.newThisMonth}
+                            icon="/Assets/subscription.png"
+                        />
+                        <StatCard
+                            title="Pending"
+                            value={stats.pending}
+                            icon="/Assets/pending.png"
+                        />
+                        <StatCard
+                            title="Active"
+                            value={stats.active}
+                            icon="/Assets/mdi_approve.png"
+                        />
+                        <StatCard
+                            title="Suspended"
+                            value={stats.suspended}
+                            icon="/Assets/marketeq_rejected-file-2.png"
+                        />
+                    </div>
+                </>
+            )
+            }
+
+            {/* Customers List Section */}
+            <div className="space-y-4">
+                {/* ... Headers ... */}
+                {view === 'pending' ? (
+                    <h1 className="text-[#110028] mb-6 text-[35px] font-bold font-[Segoe UI] leading-[100%]">Pending list</h1>
+                ) : (
+                    <h2 className="text-[#110028] text-[35px] font-bold font-[Segoe UI] leading-[100%]">All Customers</h2>
+                )}
+
+                {/* Controls */}
+                <div className="flex flex-col md:flex-row items-stretch md:items-center gap-4 justify-between">
+                    <div className="relative flex-1 max-w-2xl">
+                        <input
+                            type="text"
+                            placeholder="Search Customers"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="w-full pl-5 pr-12 py-3 rounded-xl border border-[#5D7DF3] focus:outline-none focus:ring-1 focus:ring-[#5D7DF3] text-sm placeholder-gray-400 bg-white"
+                        />
+                        <FiSearch className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-500 text-xl" />
+                    </div>
+                    <div className="flex gap-3 relative flex-1 md:flex-none">
+                        {/* Sorting indicator could go here but we'll use table headers */}
+                    </div>
+                </div>
+
+
+                {/* Table */}
+                <div className="bg-white rounded-[20px] overflow-hidden border border-gray-100 shadow-sm">
+                    <div className="overflow-x-scroll overflow-y-auto max-h-[600px] custom-scrollbar">
+                        <table className="w-full relative">
+                            <thead className="sticky top-0 z-10">
+                                <tr className="bg-[#110028] text-white text-left">
+                                    <th className="py-5 px-6 font-bold text-sm whitespace-nowrap cursor-pointer hover:bg-opacity-80" onClick={() => handleSort('name')}>
+                                        Name {sortConfig.key === 'name' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
+                                    </th>
+                                    <th className="py-5 px-6 font-bold text-sm whitespace-nowrap cursor-pointer hover:bg-opacity-80" onClick={() => handleSort('email')}>
+                                        Email {sortConfig.key === 'email' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
+                                    </th>
+                                    <th className="py-5 px-6 font-bold text-sm whitespace-nowrap cursor-pointer hover:bg-opacity-80" onClick={() => handleSort('phone')}>
+                                        Phone {sortConfig.key === 'phone' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
+                                    </th>
+                                    <th className="py-5 px-6 font-bold text-sm whitespace-nowrap cursor-pointer hover:bg-opacity-80 text-center" onClick={() => handleSort('jobsCreated')}>
+                                        Jobs Created {sortConfig.key === 'jobsCreated' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
+                                    </th>
+                                    <th className="py-5 px-6 font-bold text-sm whitespace-nowrap cursor-pointer hover:bg-opacity-80" onClick={() => handleSort('date')}>
+                                        Joining Date {sortConfig.key === 'date' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
+                                    </th>
+                                    <th className="py-5 px-6 font-bold text-sm text-center whitespace-nowrap">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-100">
+                                {loading ? (
+                                    <tr><td colSpan={6} className="text-center py-6">Loading customers...</td></tr>
+                                ) : (
+                                    paginatedCustomers.map((customer) => (
+                                        <tr key={customer._id} className="hover:bg-gray-50 transition-colors">
+                                            <td className="py-4 px-6 text-sm font-medium text-gray-700">{customer.name}</td>
+                                            <td className="py-4 px-6 text-sm text-gray-600">{customer.email}</td>
+                                            <td className="py-4 px-6 text-sm text-gray-600">{customer.phone}</td>
+                                            <td className="py-4 px-6 text-sm text-gray-600 text-center">{customer.jobsCreated}</td>
+                                            <td className="py-4 px-6 text-sm text-gray-600">{customer.date}</td>
+                                            <td className="py-4 px-6 text-center relative" onClick={(e) => e.stopPropagation()}>
+                                                <div className="relative inline-block">
+                                                    <button
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            setActiveDropdown(activeDropdown === customer._id ? null : customer._id);
+                                                        }}
+                                                        className="text-gray-400 hover:text-[#110028] transition-colors p-2 rounded-full hover:bg-gray-100"
+                                                    >
+                                                        <BsThreeDotsVertical size={20} />
+                                                    </button>
+
+                                                    {activeDropdown === customer._id && (
+                                                        <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden text-left bg-white">
+
+                                                            <button
+                                                                onClick={() => handleCustomerAction(customer._id, 'suspend')}
+                                                                className="w-full text-left px-4 py-3 text-sm font-medium hover:bg-gray-50 flex items-center gap-2 text-orange-500"
+                                                            >
+                                                                Suspend Account
+                                                            </button>
+
+
+                                                            <button
+                                                                onClick={() => handleCustomerAction(customer._id, 'delete')}
+                                                                className="w-full text-left px-4 py-3 text-sm font-medium hover:bg-red-50 text-red-500 border-t border-gray-100"
+                                                            >
+                                                                Delete Account
+                                                            </button>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    )))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <Pagination
+                    currentPage={currentPage}
+                    totalPages={Math.ceil(displayedCustomers.length / itemsPerPage)}
+                    onPageChange={setCurrentPage}
+                />
+            </div>
+
+            {/* Decline Modal */}
+            {
+                isModalOpen && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+                        <div className="bg-[#EBEFFF] rounded-[20px] p-8 w-full max-w-lg relative shadow-2xl">
+                            <button
+                                onClick={handleCloseModal}
+                                className="absolute right-4 top-4 w-6 h-6 bg-black rounded-full flex items-center justify-center text-white hover:bg-gray-800 transition-colors"
+                            >
+                                <FiX size={14} />
+                            </button>
+
+                            <h3 className="text-[28px] font-bold text-[#110028] mb-6">Reason for declined</h3>
+
+                            <textarea
+                                value={declineReason}
+                                onChange={(e) => setDeclineReason(e.target.value)}
+                                onKeyDown={handleKeyDown}
+                                placeholder="Write a reason for the decline.........."
+                                className="w-full h-40 p-4 rounded-xl border border-[#5D7DF3] bg-[#EBEFFF] focus:outline-none focus:ring-1 focus:ring-[#5D7DF3] resize-none text-[#110028] placeholder-gray-400"
+                            />
+
+                            <div className="mt-6 flex justify-end">
+                                <button
+                                    onClick={handleSubmitDecline}
+                                    className="bg-[#5D7DF3] text-white font-bold py-3 px-8 rounded-xl hover:bg-blue-600 transition-colors shadow-lg shadow-blue-600/20"
+                                >
+                                    Submit
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )
+            }
+        </div >
+    );
+}
+
+// Stats Card Component
+function StatCard({ title, value, icon }: { title: string, value: string, icon: string }) {
+    return (
+        <div className="bg-white rounded-[20px] p-6 flex items-center gap-4 shadow-sm border border-gray-100">
+            <div
+                className="w-14 h-14 rounded-full flex items-center justify-center flex-shrink-0"
+                style={{ background: "linear-gradient(147.84deg, #6359E8 7.16%, #110028 92.84%)" }}
+            >
+                <Image
+                    src={icon}
+                    alt={title}
+                    width={24}
+                    height={24}
+                    className="object-contain grayscale brightness-0 invert opacity-100"
+                    unoptimized
+                />
+            </div>
+            <div>
+                <p className="text-sm font-bold text-[#110028] mb-1">{title}</p>
+                <div className="flex items-center gap-2">
+                    <p className="text-2xl font-bold text-[#110028]">{value}</p>
+                </div>
+            </div>
+        </div>
+    );
+}

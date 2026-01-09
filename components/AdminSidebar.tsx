@@ -33,6 +33,11 @@ export default function AdminSidebar({ isOpen, onClose }: SidebarProps) {
             icon: "/Assets/tabler_car.png"
         },
         {
+            name: "Customer Management",
+            path: "/admin/customer-management",
+            icon: "/Assets/admin user.png"
+        },
+        {
             name: "Jobs Management",
             path: "/admin/jobs-management",
             icon: "/Assets/file report.png"
