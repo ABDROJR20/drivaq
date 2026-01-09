@@ -7,7 +7,8 @@ import { emitNotification } from '@/lib/events';
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
     try {
         const { id } = await params;
-        const { status, declineReason, documentId, documentStatus } = await req.json();
+        const reqBody = await req.json();
+        const { status, declineReason, documentId, documentStatus } = reqBody;
 
         await dbConnect();
 
@@ -33,14 +34,29 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
         }
 
         // Scenario 2: Approve/Decline entire driver (e.g. verification status)
+        // Scenario 2: Approve/Decline entire driver (e.g. verification status)
+        // Handle explicit isVerified update
+        if (typeof reqBody.isVerified === 'boolean') {
+            user.isVerified = reqBody.isVerified;
+        }
+
         if (status) {
             user.status = status;
-            if (status === 'active') {
-                user.isVerified = true;
-                user.declineReason = undefined; // Clear global decline reason
-            } else if (status === 'rejected' || status === 'suspended') {
-                user.isVerified = false;
-                if (declineReason) {
+
+            // Only auto-update verification if NOT explicitly provided in this request
+            if (typeof reqBody.isVerified === 'undefined') {
+                if (status === 'active') {
+                    user.isVerified = true;
+                    user.declineReason = undefined;
+                } else if (status === 'rejected') {
+                    // Start of fresh rejection logic
+                    user.isVerified = false;
+                    if (declineReason) user.declineReason = declineReason;
+                }
+                // Note: We NO LONGER automatically set isVerified=false for 'suspended'.
+                // This allows blocking earnings (suspension) while keeping verification intact.
+            } else {
+                if (status === 'rejected' && declineReason) {
                     user.declineReason = declineReason;
                 }
             }

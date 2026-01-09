@@ -110,39 +110,14 @@ export async function GET(req: Request) {
 
 
                     // Location Logic (Only if NO user location/route filter is active)
+                    // REMOVED STRICT LOCATION FILTERING as per user request.
+                    // Now, if the vehicle matches, the job shows up. Drivers can apply their own location filters.
+                    /*
                     if (!isFilteringLocation && !isFilteringRoute) {
-
-                        const nearbyDriversFound = job.nearbyDriversFound === true;
-
-                        // Condition A: Nearby Drivers Were Found (Priority Mode)
-                        // If job has nearby drivers, we ONLY show it to drivers within 10km
-                        if (nearbyDriversFound) {
-                            // Check if THIS driver is within 10km
-                            if (job.pickupCoords?.lat && job.pickupCoords?.lng && coverageCoords?.lat && coverageCoords?.lng) {
-                                const dist = getDistanceFromLatLonInKm(
-                                    job.pickupCoords.lat,
-                                    job.pickupCoords.lng,
-                                    coverageCoords.lat,
-                                    coverageCoords.lng
-                                );
-                                if (dist > 10) return false; // Too far, even if in same city
-                            } else {
-                                // If coordinates are missing but nearbyDriversFound is true, it means someone IS near.
-                                // If I don't have coords, I effectively don't qualify for the 'Nearby Circle'.
-                                return false;
-                            }
-                        } else {
-                            // Condition B: No Nearby Drivers (City Fallback Mode)
-                            // Match by City / Coverage Area (String Match) OR Planned Route
-
-                            const matchesCoverage = driverCity && jobPickup.includes(driverCity);
-                            // Check if job pickup matches any planned route 'from' location
-                            const matchesPlannedRoute = routeLocations.some((loc: string) => loc && jobPickup.includes(loc));
-
-                            // If NEITHER matches, hide job
-                            if (!matchesCoverage && !matchesPlannedRoute) return false;
-                        }
+                         const nearbyDriversFound = job.nearbyDriversFound === true;
+                         // ... (Old Logic Removed) ...
                     }
+                    */
 
                     return true;
                 });

@@ -220,6 +220,38 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
             }
         }
 
+        // --- Broadcast Job Taken/Status Change to All Drivers ---
+        // This ensures the job board updates in real-time for other drivers
+        if (action === 'accept') {
+            try {
+                // We create a "silent" notification mainly for data syncing
+                // or we could show a toast "A job was just taken"
+                // For now, type 'job_taken' will be handled by frontend to remove from list
+                const jobTakenNotif = {
+                    title: 'Job Taken',
+                    message: `Job ${id} has been accepted by another driver.`,
+                    recipientRole: 'driver',
+                    type: 'job_taken',
+                    metadata: {
+                        jobId: id,
+                        status: 'ACCEPTED'
+                    }
+                };
+                // Note: We don't save this to DB necessarily if it's ephemeral, 
+                // but emitNotification expects a document or object. 
+                // If we want it to persist, we use Notification.create.
+                // For high-volume updates, persistence might be spammy. 
+                // However, the current signature usually takes a Mongoose doc.
+                // Let's create it to be safe and consistent with architecture.
+
+                await Notification.create(jobTakenNotif).then((n) => emitNotification(n));
+                console.log(`[Broadcast] Job ${id} taken - broadcast sent to drivers.`);
+
+            } catch (broadcastError) {
+                console.error('[Broadcast] Error broadcasting job taken:', broadcastError);
+            }
+        }
+
         return NextResponse.json({ message: `Job updated to ${job.status}`, job }, { status: 200 });
 
     } catch (error: any) {

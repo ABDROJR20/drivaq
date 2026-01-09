@@ -44,6 +44,8 @@ export default function DriverLicensePage() {
 
         setLoading(true);
         try {
+            let isUpdateAction = false;
+
             const upload = async (file: File, type: string) => {
                 const formData = new FormData();
                 if (user?.email) formData.append('email', user.email);
@@ -56,6 +58,8 @@ export default function DriverLicensePage() {
                     body: formData,
                 });
                 if (!res.ok) throw new Error('Upload failed');
+                const data = await res.json();
+                if (data.isUpdate) isUpdateAction = true;
             };
 
             const promises = [];
@@ -63,34 +67,22 @@ export default function DriverLicensePage() {
             if (frontFile) promises.push(upload(frontFile, 'driverLicenseFront'));
             if (backFile) promises.push(upload(backFile, 'driverLicenseBack'));
 
-            // If no new files but date changed, we might need a separate call or just rely on re-upload for now. 
-            // Ideally backend handles metadata update separate from file. 
-            // For now, let's assume user is uploading files or just ensuring metadata is sent if at least one file is there.
-            // If NO files are new, we should probably still update the date.
+            // If no new files but date changed
             if (!frontFile && !backFile) {
-                // Fallback to update just date if no file changed (requires backend support, assuming generic endpoint handles it)
-                // Or we force re-upload. Let's try sending a metadata-only request if possible or simplified.
-                // Actually the prompt implies simple addition. Let's verify backend constraints later.
-                // For now, we'll just send a request with one of the types to update metadata if needed, 
-                // but typically 'upload' implies multipart.
-                // Let's stick to uploading if files present.
-
-                // If ONLY date changed, we need a way to save it. 
-                // Let's create a specific metadata update call if no files wrapped.
                 const formData = new FormData();
                 if (user?.email) formData.append('email', user.email);
-                formData.append('documentType', 'driverLicenseUpdate'); // Custom type for metadata only? or just misuse one
+                formData.append('documentType', 'driverLicenseUpdate');
                 formData.append('expiryDate', expiryDate);
 
                 const res = await fetch('/api/driver/documents', { method: 'POST', body: formData });
                 if (!res.ok) throw new Error('Update failed');
+                const data = await res.json();
+                if (data.isUpdate) isUpdateAction = true;
             } else {
                 await Promise.all(promises);
             }
 
-            // Update local storage for immediate UI feedback in previous page if needed, 
-            // but ideally previous page should read from user context or db.
-            // For compatibility with current DocumentsPage reading 'driverDocuments' from local storage:
+            // Update local storage
             const currentDocs = JSON.parse(localStorage.getItem('driverDocuments') || '{}');
             currentDocs['driver-license'] = {
                 status: 'completed',
@@ -100,7 +92,12 @@ export default function DriverLicensePage() {
             };
             localStorage.setItem('driverDocuments', JSON.stringify(currentDocs));
 
-            toast.success("License saved successfully!");
+            if (isUpdateAction) {
+                toast.success("License details updated and submitted for review.");
+            } else {
+                toast.success("License saved successfully!");
+            }
+
             router.back();
         } catch (error) {
             console.error(error);

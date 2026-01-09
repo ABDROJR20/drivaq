@@ -25,7 +25,29 @@ export default function DocumentsPage() {
         if (storedDocs) {
             setLocalDocs(JSON.parse(storedDocs));
         }
-    }, []);
+
+        // Trigger expiry check
+        const checkExpiry = async () => {
+            if (!user?.email) return;
+            try {
+                const formData = new FormData();
+                formData.append('email', user.email);
+                formData.append('action', 'check_expiry');
+                const res = await fetch('/api/driver/documents', { method: 'POST', body: formData });
+                const data = await res.json();
+
+                if (data.updates && data.updates.length > 0) {
+                    toast.error("Attention: One or more documents have expired. Please update them immediately.", { duration: 5000 });
+                }
+            } catch (e) {
+                console.error("Expiry check failed", e);
+            }
+        };
+
+        if (user?.email) {
+            checkExpiry();
+        }
+    }, [user?.email]);
 
     const getDocStatus = (dbKey: string, localKey: string) => {
         if (!user) return 'missing';

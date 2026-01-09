@@ -63,7 +63,7 @@ export default function CustomerSidebar({ isOpen, onClose }: SidebarProps) {
         if (user?.email) {
             fetchNotifications();
             // const interval = setInterval(fetchNotifications, 10000);
-            
+
         }
     }, [user?.email]);
 
@@ -77,6 +77,11 @@ export default function CustomerSidebar({ isOpen, onClose }: SidebarProps) {
             name: "Booking",
             path: "/customer/booking",
             icon: "/Assets/location black.png",
+        },
+        {
+            name: "Active Bookings",
+            path: "/customer/active-bookings",
+            icon: "/Assets/tabler_car.png",
         },
         {
             name: "History",

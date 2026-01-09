@@ -2,10 +2,70 @@ import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import User from '@/models/User';
 import DriverDocument from '@/models/DriverDocument';
+import Notification from '@/models/Notification';
 
 export async function POST(req: Request) {
     try {
         const formData = await req.formData();
+        const action = formData.get('action'); // 'upload' or 'check_expiry'
+
+        await dbConnect();
+
+        // --- NEW: Check Expiry Action ---
+        if (action === 'check_expiry') {
+            const email = formData.get('email') as string;
+            if (!email) return NextResponse.json({ message: 'Email required' }, { status: 400 });
+
+            const user = await User.findOne({ email, role: 'driver' });
+            if (!user) return NextResponse.json({ message: 'User not found' }, { status: 404 });
+
+            const now = new Date();
+            const updates = [];
+
+            // Check Driver License
+            if (user.documents?.driverLicense?.expiryDate) {
+                const expiry = new Date(user.documents.driverLicense.expiryDate);
+                if (expiry < now && user.documents.driverLicense.status !== 'rejected') { // Don't spam if already rejected/handled? Or maybe status should be 'expired'
+                    // We don't have 'expired' status in enum, but we can verify logic. 
+                    // User asked for notification.
+
+                    // Check if we already notified recently? (Skip for simplicity, just notify)
+                    // Verify if we haven't already sent an expiry notification?
+                    const exists = await Notification.findOne({
+                        recipientId: user._id,
+                        type: 'document_expiry',
+                        'metadata.document': 'driverLicense',
+                        createdAt: { $gt: new Date(Date.now() - 24 * 60 * 60 * 1000) } // 1 day cooldown
+                    });
+
+                    if (!exists) {
+                        await Notification.create({
+                            title: 'Document Expired',
+                            message: 'Your Driver License has expired. Please upload a new one to continue using the platform.',
+                            recipientRole: 'driver',
+                            recipientId: user._id,
+                            type: 'document_expiry',
+                            metadata: { document: 'driverLicense' }
+                        });
+
+                        // Notify Admin too
+                        await Notification.create({
+                            title: 'Driver Document Expired',
+                            message: `Driver ${user.name}'s license has expired.`,
+                            recipientRole: 'admin',
+                            type: 'document_expiry',
+                            metadata: { driverId: user._id, driverName: user.name }
+                        });
+                        updates.push('driverLicense expired');
+                    }
+                }
+            }
+
+            return NextResponse.json({ message: 'Expiry check complete', updates }, { status: 200 });
+        }
+
+
+        // --- Standard Upload Logic ---
         const file = formData.get('file') as File | null;
         const email = formData.get('email') as string | null;
         const documentType = formData.get('documentType') as string | null;
@@ -15,19 +75,42 @@ export async function POST(req: Request) {
             return NextResponse.json({ message: 'Email and document type are required' }, { status: 400 });
         }
 
-        // Connect to DB
-        await dbConnect();
         const user = await User.findOne({ email });
 
         if (!user) {
             return NextResponse.json({ message: 'User not found' }, { status: 404 });
         }
 
-        // Handle Metadata Updates (e.g. Expiry Date)
+        let isUpdate = false;
+        let previousStatus = 'pending';
+
+        // Helper to get formatted document name
+        const getDocName = (type: string) => {
+            if (type.includes('driverLicense')) return 'Driving License';
+            if (type === 'insurance') return 'Insurance';
+            if (type === 'mot') return 'MOT';
+            if (type === 'v5c') return 'V5C Logbook';
+            if (type === 'proofOfAddress') return 'Proof of Address';
+            if (type === 'rightToWork') return 'Right to Work';
+            return 'Document';
+        };
+
+        // Handle Metadata Updates (Expiry Date) - Generic for all types
         if (expiryDate) {
-            // For now, only driver license has expiry date in this context
-            if (documentType.includes('driverLicense')) {
-                user.set('documents.driverLicense.expiryDate', expiryDate);
+            let target = documentType;
+            if (documentType.includes('driverLicense')) target = 'driverLicense';
+
+            // Check if current status is approved/rejected to determine if this is an "Update"
+            // Access nested property safely
+            const currentDoc = user.documents?.[target];
+            if (currentDoc) {
+                previousStatus = currentDoc.status;
+                if (currentDoc.status === 'approved' || currentDoc.status === 'rejected') {
+                    isUpdate = true;
+                }
+
+                // Update expiry
+                user.set(`documents.${target}.expiryDate`, expiryDate);
             }
         }
 
@@ -37,11 +120,12 @@ export async function POST(req: Request) {
             const base64Data = buffer.toString('base64');
             const mimeType = file.type || 'application/octet-stream';
 
-            // Save to DriverDocument collection
-            // Check if document already exists to update it instead of creating duplicate
+            // Check if document already exists logic (for DriverDocument collection)
             let driverDoc = await DriverDocument.findOne({ driverEmail: email, type: documentType });
 
             if (driverDoc) {
+                // Technically this is a file update
+                isUpdate = true;
                 driverDoc.data = base64Data;
                 driverDoc.mimeType = mimeType;
                 driverDoc.filename = file.name;
@@ -57,13 +141,11 @@ export async function POST(req: Request) {
                 });
             }
 
-            // Construct API URL for viewing
-            // We use a new API route: /api/driver/documents/view?id={docId}
             const fileUrl = `/api/driver/documents/view?id=${driverDoc._id.toString()}`;
 
-            // Map abstract document types to DB paths
+            // Map keys
             let dbFieldPath = `documents.${documentType}.url`;
-            let statusFieldPath = `documents.${documentType}.status`;
+            let statusFieldPath = `documents.${documentType}.status`; // default
 
             if (documentType === 'driverLicenseFront') {
                 dbFieldPath = 'documents.driverLicense.frontUrl';
@@ -73,27 +155,53 @@ export async function POST(req: Request) {
                 statusFieldPath = 'documents.driverLicense.status';
             }
 
-            // Update user document record
+            // Check previous status from user record (if not checked above)
+            const docKey = documentType.includes('driverLicense') ? 'driverLicense' : documentType;
+            if (user.documents?.[docKey]?.status !== 'pending') {
+                isUpdate = true;
+            }
+
             user.set(dbFieldPath, fileUrl);
-            user.set(statusFieldPath, 'pending'); // Reset status on new upload
+            user.set(statusFieldPath, 'pending');
         }
 
-        // Handle metadata-only update (no file) - specifically specifically for our manual frontend case
+        // Handle License Update Metadata Only (Explicit case)
         if (documentType === 'driverLicenseUpdate' && !file) {
-            // Just ensure status is pending if significant change? 
-            // Or maybe keep as is. Usually updating expiry doesn't invalidate verification unless expired.
-            // But let's set to pending to be safe if they changed details.
             user.set('documents.driverLicense.status', 'pending');
+            isUpdate = true;
         }
-
-        // If there are other fields in `documents` that might be passed (e.g. from JSON body mixed in FormData?)
-        // For now, we assume the primary goal is file upload. 
-        // If the user sends a status update alongside, we could handle it, but usually file upload implies new status 'pending'.
 
         await user.save();
 
+        // --- Notifications ---
+
+        // 1. To Admin
+        const docName = getDocName(documentType);
+        const adminMsg = isUpdate
+            ? `Driver ${user.name} has updated their ${docName}.`
+            : `Driver ${user.name} has uploaded a new ${docName}.`;
+
+        await Notification.create({
+            title: isUpdate ? 'Document Updated' : 'New Document Uploaded',
+            message: adminMsg,
+            recipientRole: 'admin',
+            type: 'document_update', // can be used for icon
+            metadata: {
+                driverId: user._id,
+                driverName: user.name,
+                documentType: documentType
+            }
+        });
+
+        // 2. To Driver (Optional, as they see UI, but requested "pop up show hoo")
+        // We can rely on frontend toast for the "pop up", but here we return a flag
+        // or we can create a notification they see in their "Inbox" later.
+        // User said: "driver documents update karta ... pop up show hoo ... alag message".
+        // This is best handled by returning the 'isUpdate' flag to frontend.
+
         return NextResponse.json({
             message: 'Document uploaded successfully',
+            isUpdate: isUpdate,
             documents: user.documents
         }, { status: 200 });
 
@@ -106,3 +214,4 @@ export async function POST(req: Request) {
         }, { status: 500 });
     }
 }
+

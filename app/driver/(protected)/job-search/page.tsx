@@ -19,6 +19,7 @@ import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
 import { useUser } from "@/components/UserContext";
 import { useDriverSearch } from "@/components/DriverSearchContext";
+import { useNotifications } from "@/components/NotificationProvider";
 import JobTrackingView from "@/components/JobTrackingView";
 import { useLoadScript, Autocomplete, Libraries } from "@react-google-maps/api";
 
@@ -47,6 +48,28 @@ export default function JobSearch() {
     const [hasUploadedDocuments, setHasUploadedDocuments] = useState(false);
 
     const { searchTerm } = useDriverSearch();
+    const { socket } = useNotifications();
+
+    // Listen for Real-time Job Updates (Taken/Cancelled)
+    useEffect(() => {
+        if (!socket) return;
+
+        const handleNotification = (notif: any) => {
+            if (notif.type === 'job_taken' || notif.type === 'job_cancelled_admin') {
+                const jobId = notif.metadata?.jobId;
+                if (jobId) {
+                    console.log(`[JobSearch] Real-time removal of job: ${jobId}`);
+                    setJobs(prev => prev.filter(j => j._id !== jobId));
+                }
+            }
+        };
+
+        socket.on('notification', handleNotification);
+
+        return () => {
+            socket.off('notification', handleNotification);
+        };
+    }, [socket]);
 
     const filterRef = useRef<HTMLDivElement>(null);
 
@@ -110,11 +133,11 @@ export default function JobSearch() {
 
     const { user } = useUser();
 
-    const fetchJobs = async () => {
+    const fetchJobs = async (silent = false) => {
         if (!user || !user.email) return;
 
         try {
-            setLoading(true);
+            if (!silent) setLoading(true);
             let url = `/api/driver/jobs?email=${encodeURIComponent(user.email)}`;
 
             if (minPrice) url += `&minPrice=${encodeURIComponent(minPrice)}`;
@@ -131,19 +154,32 @@ export default function JobSearch() {
                     setJobs([]);
                 } else {
                     setIsVerified(true);
+                    // Only update if jobs have changed to avoid unnecessary re-renders/jitters if possible,
+                    // but React state update is usually fine.
+                    // For a smoother experience, we might want to deep compare, but replacing array is standard.
                     setJobs(data.jobs || []);
                 }
             }
         } catch (error) {
             console.error("Failed to fetch jobs", error);
         } finally {
-            setLoading(false);
+            if (!silent) setLoading(false);
         }
     };
 
+    // Initial load and filter changes
     useEffect(() => {
         fetchJobs();
     }, [minPrice, maxPrice, locationSearch, routeSearch, user]);
+
+    // Polling for new jobs every 5 seconds
+    useEffect(() => {
+        if (!user) return;
+        const interval = setInterval(() => {
+            fetchJobs(true);
+        }, 5000);
+        return () => clearInterval(interval);
+    }, [user, minPrice, maxPrice, locationSearch, routeSearch]);
 
     const handleAction = async (action: 'accept' | 'decline', job: any) => {
         if (!job) return;
@@ -314,7 +350,7 @@ export default function JobSearch() {
                                                 <span className="text-sm font-bold text-[#110028]">Dollar</span>
                                             </div>
                                         </div>
-                                        <div className="p-4 bg-white">
+                                        <div className="p-4 bg-white flex flex-col gap-2">
                                             <div
                                                 className="px-3 py-2 bg-[#5D7DF3] hover:bg-blue-600 rounded-lg cursor-pointer text-white font-bold text-center transition-colors"
                                                 onClick={() => {
@@ -325,6 +361,20 @@ export default function JobSearch() {
                                             >
                                                 Apply Filter
                                             </div>
+                                            {(tempMin || tempMax || minPrice || maxPrice) && (
+                                                <div
+                                                    className="px-3 py-2 text-red-500 hover:bg-red-50 rounded-lg cursor-pointer font-bold text-center text-xs transition-colors"
+                                                    onClick={() => {
+                                                        setTempMin("");
+                                                        setTempMax("");
+                                                        setMinPrice("");
+                                                        setMaxPrice("");
+                                                        setActiveFilter(null);
+                                                    }}
+                                                >
+                                                    Clear Price Filter
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
                                 </>
@@ -493,28 +543,63 @@ export default function JobSearch() {
                                         <div className="flex items-center gap-1.5">
                                             <FaRegClock />
                                             <strong>Estimated time:</strong>
-                                            <span>4 hrs</span>
+                                            <span>{job.time || "N/A"}</span>
                                         </div>
                                         <div className="flex items-center gap-1.5">
                                             <HiCurrencyPound />
                                             <strong>Drivaq commission:</strong>
-                                            <span>4%</span>
+                                            <span>{job.commissionRate || 10}%</span>
                                         </div>
                                         <div className="flex items-center gap-1.5">
                                             <FaPoundSign />
                                             <strong>Net driver earnings:</strong>
-                                            <span>26$</span>
+                                            <span>
+                                                {(() => {
+                                                    const priceVal = parseFloat((job.price || "0").toString().replace(/[^\d.]/g, ''));
+                                                    const commRate = job.commissionRate !== undefined ? job.commissionRate : 10;
+                                                    if (!isNaN(priceVal) && priceVal > 0) {
+                                                        const multiplier = (100 - commRate) / 100;
+                                                        const net = priceVal * multiplier;
+                                                        return `£${net.toFixed(2)}`;
+                                                    }
+                                                    return "£0.00";
+                                                })()}
+                                            </span>
                                         </div>
                                     </div>
 
                                     {/* Add-ons Row */}
                                     <div className="flex flex-wrap gap-2 mb-6">
-                                        {(job.needsWinch === 'yes' || job.needsWinch === true) && <span className="text-[10px] font-bold px-2 py-1 bg-purple-50 text-purple-600 rounded border border-purple-100">Winching</span>}
-                                        {(job.needsSpecLift === 'yes' || job.needsSpecLift === true) && <span className="text-[10px] font-bold px-2 py-1 bg-purple-50 text-purple-600 rounded border border-purple-100">Spec Lift</span>}
-                                        {(job.keysAvailable === 'no' || job.keysAvailable === false) && <span className="text-[10px] font-bold px-2 py-1 bg-red-50 text-red-600 rounded border border-red-100">No Keys</span>}
-                                        {(job.canRoll === 'no' || job.canRoll === false) && <span className="text-[10px] font-bold px-2 py-1 bg-red-50 text-red-600 rounded border border-red-100">Non-Rolling</span>}
-                                        {(job.isMotorway === 'yes' || job.isMotorway === true) && <span className="text-[10px] font-bold px-2 py-1 bg-orange-50 text-orange-600 rounded border border-orange-100">Motorway</span>}
-                                        {(job.isOutOfHours === 'yes' || job.isOutOfHours === true) && <span className="text-[10px] font-bold px-2 py-1 bg-blue-50 text-blue-600 rounded border border-blue-100">Out of Hours</span>}
+                                        {(job.needsWinch === 'yes' || job.needsWinch === true) &&
+                                            <span className="text-[10px] font-bold px-2 py-1 bg-purple-50 text-purple-600 rounded border border-purple-100">
+                                                Winching (+£{job.pricingSnapshot?.winch || 50})
+                                            </span>
+                                        }
+                                        {(job.needsSpecLift === 'yes' || job.needsSpecLift === true) &&
+                                            <span className="text-[10px] font-bold px-2 py-1 bg-purple-50 text-purple-600 rounded border border-purple-100">
+                                                Spec Lift (+£{job.pricingSnapshot?.specLift || 50})
+                                            </span>
+                                        }
+                                        {(job.keysAvailable === 'no' || job.keysAvailable === false) &&
+                                            <span className="text-[10px] font-bold px-2 py-1 bg-red-50 text-red-600 rounded border border-red-100">
+                                                No Keys (+£{job.pricingSnapshot?.noKeys || 30})
+                                            </span>
+                                        }
+                                        {(job.canRoll === 'no' || job.canRoll === false) &&
+                                            <span className="text-[10px] font-bold px-2 py-1 bg-red-50 text-red-600 rounded border border-red-100">
+                                                Non-Rolling (+£{job.pricingSnapshot?.nonRolling || 30})
+                                            </span>
+                                        }
+                                        {(job.isMotorway === 'yes' || job.isMotorway === true) &&
+                                            <span className="text-[10px] font-bold px-2 py-1 bg-orange-50 text-orange-600 rounded border border-orange-100">
+                                                Motorway (+£{job.pricingSnapshot?.motorway || 40})
+                                            </span>
+                                        }
+                                        {(job.isOutOfHours === 'yes' || job.isOutOfHours === true) &&
+                                            <span className="text-[10px] font-bold px-2 py-1 bg-blue-50 text-blue-600 rounded border border-blue-100">
+                                                Out of Hours (+£{job.pricingSnapshot?.outOfHours || 40})
+                                            </span>
+                                        }
                                     </div>
 
                                     {/* Bottom Section */}
