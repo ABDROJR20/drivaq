@@ -1,74 +1,223 @@
 "use client";
 
-import { FaCheckCircle, FaInfoCircle } from "react-icons/fa";
-import { FaCrown } from "react-icons/fa";
+import { useState } from "react";
+import { FaCheckCircle, FaInfoCircle, FaCrown, FaCreditCard, FaCalendarAlt, FaExclamationTriangle } from "react-icons/fa";
 
 export default function SubscriptionPage() {
+    const [isSubscribed, setIsSubscribed] = useState(false);
+    const [loading, setLoading] = useState(false);
+    const [showCancelModal, setShowCancelModal] = useState(false);
+
+    const handleSubscribe = () => {
+        setLoading(true);
+        // Simulate API call
+        setTimeout(() => {
+            setIsSubscribed(true);
+            setLoading(false);
+        }, 2000);
+    };
+
+    const confirmCancel = () => {
+        setLoading(true);
+        setTimeout(() => {
+            setIsSubscribed(false);
+            setLoading(false);
+            setShowCancelModal(false);
+        }, 1000);
+    };
+
+    // Calculate dates for demo purposes
+    const nextBillingDate = new Date();
+    nextBillingDate.setDate(nextBillingDate.getDate() + 30);
+    const dateString = nextBillingDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
     return (
-        <div className="w-full min-h-[80vh] flex flex-col items-center justify-center p-4">
-            <div className="text-center mb-8">
-                <h1 className="text-3xl font-bold text-[#110028] mb-4">Driver Subscription</h1>
-                <p className="text-gray-500 max-w-lg mx-auto">
-                    To start accepting jobs on the Drivaq platform, an active subscription is required.
-                </p>
-            </div>
+        <div className="w-full min-h-[80vh] flex flex-col items-center justify-center p-4 relative">
 
-            <div className="relative w-full max-w-md bg-white rounded-3xl p-8 shadow-2xl border-4 border-[#5D7DF3]/10 overflow-hidden">
-                {/* Header Banner */}
-                <div className="absolute top-0 left-0 w-full h-2 bg-[#5D7DF3]" />
-
-                <div className="flex justify-center mb-6">
-                    <div className="w-16 h-16 bg-[#F0F3FF] rounded-full flex items-center justify-center text-[#5D7DF3]">
-                        <FaCrown className="text-3xl" />
+            {/* Custom Cancellation Modal */}
+            {showCancelModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+                    <div className="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl animate-in zoom-in-95 duration-200">
+                        <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center text-red-500 mx-auto mb-6">
+                            <FaExclamationTriangle className="text-3xl" />
+                        </div>
+                        <h3 className="text-xl font-bold text-[#110028] text-center mb-2">Cancel Subscription?</h3>
+                        <p className="text-gray-500 text-center text-sm mb-8">
+                            Are you sure you want to cancel? You will lose access to job alerts and platform features at the end of your billing period.
+                        </p>
+                        <div className="flex flex-col gap-3">
+                            <button
+                                onClick={confirmCancel}
+                                disabled={loading}
+                                className="w-full py-3 rounded-xl bg-red-500 text-white font-bold hover:bg-red-600 transition-colors flex items-center justify-center"
+                            >
+                                {loading ? "Cancelling..." : "Yes, Cancel Subscription"}
+                            </button>
+                            <button
+                                onClick={() => setShowCancelModal(false)}
+                                disabled={loading}
+                                className="w-full py-3 rounded-xl bg-gray-100 text-gray-700 font-bold hover:bg-gray-200 transition-colors"
+                            >
+                                Keep Subscription
+                            </button>
+                        </div>
                     </div>
                 </div>
+            )}
 
-                <div className="text-center mb-8">
-                    <h2 className="text-2xl font-bold text-[#110028] mb-2">Standard Driver Plan</h2>
-                    <div className="flex items-baseline justify-center gap-1">
-                        <span className="text-4xl font-extrabold text-[#110028]">£15</span>
-                        <span className="text-gray-400 font-medium">/month</span>
+            {isSubscribed ? (
+                <div className="w-full max-w-2xl bg-white rounded-3xl p-8 shadow-xl border border-gray-100">
+                    {/* Status Badge */}
+                    <div className="flex items-center justify-between mb-8 pb-8 border-b border-gray-100">
+                        <div className="flex items-center gap-4">
+                            <div className="w-12 h-12 bg-[#E1F5E5] rounded-full flex items-center justify-center text-green-600">
+                                <FaCheckCircle className="text-xl" />
+                            </div>
+                            <div>
+                                <h2 className="text-xl font-bold text-[#110028]">Standard Driver Plan</h2>
+                                <p className="text-sm text-gray-500">Subscription Active</p>
+                            </div>
+                        </div>
+                        <span className="bg-green-100 text-green-700 font-bold px-4 py-1.5 rounded-full text-sm">
+                            Active Trial
+                        </span>
                     </div>
-                    <p className="text-[#5D7DF3] font-bold text-sm mt-2 uppercase tracking-wide">First Month Free</p>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                        {/* Next Billing */}
+                        <div className="bg-gray-50 rounded-2xl p-5">
+                            <div className="flex items-center gap-2 mb-2 text-gray-500 font-medium text-sm">
+                                <FaCalendarAlt />
+                                <span>Next Billing Date</span>
+                            </div>
+                            <p className="text-[#110028] font-bold text-lg">{dateString}</p>
+                            <p className="text-gray-500 text-sm mt-1">Amount: £15.00</p>
+                        </div>
+
+                        {/* Payment Method */}
+                        <div className="bg-gray-50 rounded-2xl p-5">
+                            <div className="flex items-center gap-2 mb-2 text-gray-500 font-medium text-sm">
+                                <FaCreditCard />
+                                <span>Payment Method</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <div className="bg-white px-2 py-1 rounded border border-gray-200 text-xs font-bold text-blue-800 italic">VISA</div>
+                                <p className="text-[#110028] font-bold text-lg">**** 4242</p>
+                            </div>
+                            <button className="text-[#5D7DF3] text-sm font-bold mt-1 hover:underline">Update</button>
+                        </div>
+                    </div>
+
+                    {/* Features List (Compact) */}
+                    <div className="mb-8">
+                        <h3 className="font-bold text-[#110028] mb-4">Current Plan Benefits</h3>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div className="flex items-center gap-2 text-sm text-gray-600">
+                                <FaCheckCircle className="text-green-500" /> 10% Platform Commission
+                            </div>
+                            <div className="flex items-center gap-2 text-sm text-gray-600">
+                                <FaCheckCircle className="text-green-500" /> Unlimited Job Access
+                            </div>
+                            <div className="flex items-center gap-2 text-sm text-gray-600">
+                                <FaCheckCircle className="text-green-500" /> Priority Support
+                            </div>
+                            <div className="flex items-center gap-2 text-sm text-gray-600">
+                                <FaCheckCircle className="text-green-500" /> Exclusive job alerts
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Actions */}
+                    <div className="flex flex-col sm:flex-row gap-4 justify-end pt-4 border-t border-gray-100">
+                        <button
+                            onClick={() => setShowCancelModal(true)}
+                            disabled={loading}
+                            className="px-6 py-3 rounded-xl border border-red-100 text-red-600 font-bold hover:bg-red-50 transition-colors"
+                        >
+                            Cancel Subscription
+                        </button>
+                        <button className="px-6 py-3 rounded-xl bg-[#110028] text-white font-bold hover:bg-[#2a1b4e] transition-colors shadow-lg">
+                            Download Invoice
+                        </button>
+                    </div>
+
                 </div>
+            ) : (
+                <>
+                    <div className="text-center mb-8">
+                        <h1 className="text-3xl font-bold text-[#110028] mb-4">Driver Subscription</h1>
+                        <p className="text-gray-500 max-w-lg mx-auto">
+                            To start accepting jobs on the Drivaq platform, an active subscription is required.
+                        </p>
+                    </div>
 
-                <div className="space-y-4 mb-8">
-                    <div className="flex items-center gap-3">
-                        <FaCheckCircle className="text-green-500 text-lg flex-shrink-0" />
-                        <span className="text-gray-700">Unlimited Job Access</span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                        <FaCheckCircle className="text-green-500 text-lg flex-shrink-0" />
-                        <span className="text-gray-700">Low 10% Platform Services Fee per job</span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                        <FaCheckCircle className="text-green-500 text-lg flex-shrink-0" />
-                        <span className="text-gray-700">Monthly Recurring</span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                        <FaCheckCircle className="text-green-500 text-lg flex-shrink-0" />
-                        <span className="text-gray-700">Cancel Anytime</span>
-                    </div>
-                </div>
+                    <div className="relative w-full max-w-md bg-white rounded-3xl p-8 shadow-2xl border-4 border-[#5D7DF3]/10 overflow-hidden">
+                        {/* Header Banner */}
+                        <div className="absolute top-0 left-0 w-full h-2 bg-[#5D7DF3]" />
 
-                <div className="bg-blue-50 p-4 rounded-xl flex items-start gap-3 mb-8">
-                    <FaInfoCircle className="text-[#5D7DF3] text-lg flex-shrink-0 mt-0.5" />
-                    <p className="text-sm text-blue-900">
-                        <strong>Note:</strong> You won't be charged until your 1-month trial ends. You can cancel at any time from your settings.
+                        <div className="flex justify-center mb-6">
+                            <div className="w-16 h-16 bg-[#F0F3FF] rounded-full flex items-center justify-center text-[#5D7DF3]">
+                                <FaCrown className="text-3xl" />
+                            </div>
+                        </div>
+
+                        <div className="text-center mb-8">
+                            <h2 className="text-2xl font-bold text-[#110028] mb-2">Standard Driver Plan</h2>
+                            <div className="flex items-baseline justify-center gap-1">
+                                <span className="text-4xl font-extrabold text-[#110028]">£15</span>
+                                <span className="text-gray-400 font-medium">/month</span>
+                            </div>
+                            <p className="text-[#5D7DF3] font-bold text-sm mt-2 uppercase tracking-wide">First Month Free</p>
+                        </div>
+
+                        <div className="space-y-4 mb-8">
+                            <div className="flex items-center gap-3">
+                                <FaCheckCircle className="text-green-500 text-lg flex-shrink-0" />
+                                <span className="text-gray-700">Unlimited Job Access</span>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <FaCheckCircle className="text-green-500 text-lg flex-shrink-0" />
+                                <span className="text-gray-700">Low 10% Platform Services Fee per job</span>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <FaCheckCircle className="text-green-500 text-lg flex-shrink-0" />
+                                <span className="text-gray-700">Monthly Recurring</span>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <FaCheckCircle className="text-green-500 text-lg flex-shrink-0" />
+                                <span className="text-gray-700">Cancel Anytime</span>
+                            </div>
+                        </div>
+
+                        <div className="bg-blue-50 p-4 rounded-xl flex items-start gap-3 mb-8">
+                            <FaInfoCircle className="text-[#5D7DF3] text-lg flex-shrink-0 mt-0.5" />
+                            <p className="text-sm text-blue-900">
+                                <strong>Note:</strong> You won't be charged until your 1-month trial ends. You can cancel at any time from your settings.
+                            </p>
+                        </div>
+
+                        <button
+                            onClick={handleSubscribe}
+                            disabled={loading}
+                            className="w-full bg-[#110028] hover:bg-[#2a1b4e] text-white font-bold py-4 px-6 rounded-xl transition-all shadow-lg shadow-indigo-900/20 text-lg flex items-center justify-center gap-2"
+                        >
+                            {loading ? (
+                                <>
+                                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                    Processing...
+                                </>
+                            ) : (
+                                "Start Free Trial"
+                            )}
+                        </button>
+                    </div>
+
+                    <p className="mt-8 text-gray-400 text-xs text-center">
+                        Secure payment processing by Stripe. <br />
+                        By subscribing, you agree to our Terms of Service.
                     </p>
-                </div>
-
-                <button
-                    className="w-full bg-[#110028] hover:bg-[#2a1b4e] text-white font-bold py-4 px-6 rounded-xl transition-all shadow-lg shadow-indigo-900/20 text-lg"
-                >
-                    Start Free Trial
-                </button>
-            </div>
-
-            <p className="mt-8 text-gray-400 text-xs text-center">
-                Secure payment processing by Stripe. <br />
-                By subscribing, you agree to our Terms of Service.
-            </p>
+                </>
+            )}
         </div>
     );
 }
