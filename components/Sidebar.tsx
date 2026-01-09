@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
-import { FaChevronDown, FaChevronUp, FaRoute } from "react-icons/fa";
+import { FaChevronDown, FaChevronUp, FaRoute, FaCrown } from "react-icons/fa";
 import { BsInfoCircle, BsChatDots } from "react-icons/bs";
 import { useUser } from "@/components/UserContext";
 
@@ -95,6 +95,11 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             name: "Earnings",
             path: "/driver/earnings",
             icon: "/Assets/iconoir_dollar.svg", // Using an existing wallet-like icon path if found, or simple dollar icon
+        },
+        {
+            name: "Subscription",
+            path: "/driver/subscription",
+            iconComponent: <FaCrown className="text-xl" />,
         },
         {
             name: "Help",
