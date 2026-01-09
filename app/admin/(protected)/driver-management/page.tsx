@@ -353,7 +353,7 @@ export default function DriverManagement() {
 
                 {/* Table */}
                 <div className="bg-white rounded-[20px] overflow-hidden border border-gray-100 shadow-sm">
-                    <div className="overflow-x-hidden overflow-y-auto max-h-[600px] custom-scrollbar">
+                    <div className="overflow-x-auto overflow-y-auto max-h-[600px] custom-scrollbar">
                         <table className="w-full relative">
                             <thead className="sticky top-0 z-10">
                                 <tr className="bg-[#110028] text-white text-left">

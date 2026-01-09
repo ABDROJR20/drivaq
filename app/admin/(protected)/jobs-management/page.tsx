@@ -290,8 +290,8 @@ export default function JobsManagement() {
                 </div>
 
                 {/* Table */}
-                <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-                    <div className="overflow-x-hidden overflow-y-auto max-h-[600px] custom-scrollbar">
+                <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden overflow-x-auto">
+                    <div className="overflow-x-auto overflow-y-auto max-h-[600px] custom-scrollbar">
                         <table className="w-full border-collapse">
                             <thead className="sticky top-0 z-10 bg-[#110028]">
                                 <tr className="text-white">
