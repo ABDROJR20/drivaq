@@ -5,9 +5,10 @@ import User from '@/models/User';
 import Notification from '@/models/Notification';
 import PricingSettings from '@/models/PricingSettings';
 import mongoose from 'mongoose';
-import { notificationEmitter, NOTIFICATION_EVENT } from '@/lib/events';
 import { emitNotification } from "@/lib/events";
 import { stripe } from "@/lib/stripe";
+
+export const dynamic = 'force-dynamic';
 
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
