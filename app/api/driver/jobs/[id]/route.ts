@@ -3,6 +3,7 @@ import dbConnect from '@/lib/mongodb';
 import Job from '@/models/Job';
 import User from '@/models/User';
 import Notification from '@/models/Notification';
+import PricingSettings from '@/models/PricingSettings';
 import mongoose from 'mongoose';
 import { notificationEmitter, NOTIFICATION_EVENT } from '@/lib/events';
 import { emitNotification } from "@/lib/events";
@@ -91,25 +92,46 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
                 notificationMessage = `Your vehicle recovery has been successfully completed. Thank you!`;
 
                 // Automated Payout Logic
-                if (job.paymentStatus === 'paid' && job.payoutStatus !== 'paid' && job.driverPayoutAmount > 0) {
+                console.log(`[Payout] Processing for job ${job._id}. Status: ${job.status}, Payment: ${job.paymentStatus}, Payout: ${job.payoutStatus}`);
+
+                if (job.paymentStatus === 'paid' && job.payoutStatus !== 'paid') {
                     try {
-                        const driver = await User.findOne({ email: job.driverEmail, role: 'driver' });
-                        if (driver?.stripeConnectedAccountId) {
-                            const transfer = await stripe.transfers.create({
-                                amount: Math.round(job.driverPayoutAmount * 100),
-                                currency: 'gbp',
-                                destination: driver.stripeConnectedAccountId,
-                                description: `Payout for Job ${job._id}`,
-                                metadata: { jobId: job._id.toString() }
+                        // Refresh payout amount if missing
+                        if (!job.driverPayoutAmount || job.driverPayoutAmount <= 0) {
+                            const settings = await PricingSettings.findOne();
+                            const commissionPerc = settings?.commissionPercentage || 15;
+                            const jobPrice = parseFloat(job.price) || 0;
+                            job.commissionAmount = (jobPrice * commissionPerc) / 100;
+                            job.driverPayoutAmount = jobPrice - job.commissionAmount;
+                            console.log(`[Payout] Re-calculated driver payout: £${job.driverPayoutAmount} for job ${job._id}`);
+                        }
+
+                        if (job.driverPayoutAmount > 0) {
+                            const driver = await User.findOne({
+                                email: { $regex: new RegExp(`^${job.driverEmail}$`, 'i') },
+                                role: 'driver'
                             });
-                            job.payoutStatus = 'paid';
-                            console.log(`[Stripe] Transfer successful: ${transfer.id} for job ${job._id}`);
+                            if (driver?.stripeConnectedAccountId) {
+                                const transfer = await stripe.transfers.create({
+                                    amount: Math.round(job.driverPayoutAmount * 100),
+                                    currency: 'gbp',
+                                    destination: driver.stripeConnectedAccountId,
+                                    description: `Payout for Job ${job._id}`,
+                                    metadata: { jobId: job._id.toString() }
+                                });
+                                job.payoutStatus = 'paid';
+                                console.log(`[Stripe] Transfer successful: ${transfer.id} for job ${job._id}`);
+                            } else {
+                                console.warn(`[Stripe] Driver ${job.driverEmail} has no connected account. Payout pending manual intervention.`);
+                            }
                         } else {
-                            console.warn(`[Stripe] Driver ${job.driverEmail} has no connected account. Payout pending manual intervention.`);
+                            console.warn(`[Payout] Driver payout amount is 0 or less for job ${job._id}`);
                         }
                     } catch (payoutErr) {
                         console.error('[Stripe] Automated payout failed:', payoutErr);
                     }
+                } else {
+                    console.log(`[Payout] Conditions not met: paymentStatus=${job.paymentStatus}, payoutStatus=${job.payoutStatus}`);
                 }
                 break;
 
