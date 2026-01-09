@@ -4,6 +4,8 @@ import User from '@/models/User';
 import PricingSettings from '@/models/PricingSettings';
 import { stripe } from '@/lib/stripe';
 
+export const dynamic = 'force-dynamic';
+
 export async function POST(req: Request) {
     try {
         await dbConnect();
