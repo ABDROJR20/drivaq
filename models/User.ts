@@ -18,13 +18,14 @@ const UserSchema = new mongoose.Schema({
             status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' },
             declineReason: String,
             frontUrl: String,
-            backUrl: String
+            backUrl: String,
+            expiryDate: Date
         },
-        insurance: { status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' }, url: String, declineReason: String },
-        mot: { status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' }, url: String, declineReason: String },
-        v5c: { status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' }, url: String, declineReason: String },
-        proofOfAddress: { status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' }, url: String, declineReason: String },
-        rightToWork: { status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' }, url: String, declineReason: String },
+        insurance: { status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' }, url: String, declineReason: String, expiryDate: Date },
+        mot: { status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' }, url: String, declineReason: String, expiryDate: Date },
+        v5c: { status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' }, url: String, declineReason: String, expiryDate: Date },
+        proofOfAddress: { status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' }, url: String, declineReason: String, expiryDate: Date },
+        rightToWork: { status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' }, url: String, declineReason: String, expiryDate: Date },
     },
     vehicleDetails: {
         carModel: String,

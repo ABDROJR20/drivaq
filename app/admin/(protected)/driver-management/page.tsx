@@ -94,9 +94,12 @@ export default function DriverManagement() {
         fetchDrivers();
     }, []);
 
+    const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+
     const handleDecline = (id: string) => {
         setSelectedDriverId(id);
         setIsModalOpen(true);
+        setActiveDropdown(null);
     };
 
     const handleApproveDriver = async (id: string) => {
@@ -107,8 +110,35 @@ export default function DriverManagement() {
                 body: JSON.stringify({ status: 'active' }),
             });
             if (res.ok) {
-                fetchDrivers(); // Refresh
-                // Optionally show toast
+                fetchDrivers();
+            }
+        } catch (err) {
+            console.error(err);
+        }
+    };
+
+    const handleDriverAction = async (id: string, action: 'activate' | 'suspend' | 'verify' | 'unverify' | 'reject') => {
+        setActiveDropdown(null);
+        let body: any = {};
+
+        if (action === 'activate') body = { status: 'active' };
+        if (action === 'suspend') body = { status: 'suspended' };
+        if (action === 'verify') body = { isVerified: true };
+        if (action === 'unverify') body = { isVerified: false };
+
+        if (action === 'reject') {
+            handleDecline(id);
+            return;
+        }
+
+        try {
+            const res = await fetch(`/api/admin/drivers/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body),
+            });
+            if (res.ok) {
+                fetchDrivers();
             }
         } catch (err) {
             console.error(err);
@@ -145,6 +175,14 @@ export default function DriverManagement() {
             handleSubmitDecline();
         }
     };
+
+    // Click outside to close dropdown
+    useEffect(() => {
+        const handleClickOutside = () => setActiveDropdown(null);
+        window.addEventListener('click', handleClickOutside);
+        return () => window.removeEventListener('click', handleClickOutside);
+    }, []);
+
 
     // Filter logic
     const displayedDrivers = drivers.filter(d => {
@@ -385,7 +423,7 @@ export default function DriverManagement() {
                                                     {driver.status}
                                                 </span>
                                             </td>
-                                            <td className="py-4 px-6 text-center">
+                                            <td className="py-4 px-6 text-center relative" onClick={(e) => e.stopPropagation()}>
                                                 {view === 'pending' ? (
                                                     <div className="flex items-center gap-2 justify-center">
                                                         <button
@@ -396,15 +434,48 @@ export default function DriverManagement() {
                                                         </button>
                                                         <button
                                                             onClick={() => handleDecline(driver._id)}
-                                                            className="bg-white border border-gray-300 text-[#110028] text-[10px] font-bold px-4 py-1.5 rounded-lg hover:bg-gray-50 transition-colors"
+                                                            className="bg-white border text-red-500 border-red-200 text-[10px] font-bold px-4 py-1.5 rounded-lg hover:bg-red-50 transition-colors"
                                                         >
                                                             Decline
                                                         </button>
                                                     </div>
                                                 ) : (
-                                                    <button className="text-gray-400 hover:text-[#110028] transition-colors">
-                                                        <BsThreeDotsVertical size={20} />
-                                                    </button>
+                                                    <div className="relative inline-block">
+                                                        <button
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                setActiveDropdown(activeDropdown === driver._id ? null : driver._id);
+                                                            }}
+                                                            className="text-gray-400 hover:text-[#110028] transition-colors p-2 rounded-full hover:bg-gray-100"
+                                                        >
+                                                            <BsThreeDotsVertical size={20} />
+                                                        </button>
+
+                                                        {activeDropdown === driver._id && (
+                                                            <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden text-left bg-white">
+                                                                <button
+                                                                    onClick={() => handleDriverAction(driver._id, driver.status === 'Active' ? 'suspend' : 'activate')}
+                                                                    className={`w-full text-left px-4 py-3 text-sm font-medium hover:bg-gray-50 flex items-center gap-2 ${driver.status === 'Active' ? 'text-orange-500' : 'text-green-600'}`}
+                                                                >
+                                                                    {driver.status === 'Active' ? 'Suspend Account' : 'Activate Account'}
+                                                                </button>
+
+                                                                <button
+                                                                    onClick={() => handleDriverAction(driver._id, driver.verified ? 'unverify' : 'verify')}
+                                                                    className="w-full text-left px-4 py-3 text-sm font-medium hover:bg-gray-50 text-gray-700 border-t border-gray-100"
+                                                                >
+                                                                    {driver.verified ? 'Revoke Verification' : 'Mark as Verified'}
+                                                                </button>
+
+                                                                <button
+                                                                    onClick={() => handleDriverAction(driver._id, 'reject')}
+                                                                    className="w-full text-left px-4 py-3 text-sm font-medium hover:bg-red-50 text-red-500 border-t border-gray-100"
+                                                                >
+                                                                    Reject / Decline
+                                                                </button>
+                                                            </div>
+                                                        )}
+                                                    </div>
                                                 )}
                                             </td>
                                         </tr>
