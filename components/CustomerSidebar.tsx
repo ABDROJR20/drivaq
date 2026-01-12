@@ -132,7 +132,7 @@ export default function CustomerSidebar({ isOpen, onClose }: SidebarProps) {
 
             {/* Sidebar */}
             <div className={`
-                fixed inset-y-0 left-0 z-50 w-72 bg-[#110028] text-white flex flex-col transition-transform duration-300
+                fixed inset-y-0 left-0 z-50 w-72 bg-[#110028] dark:bg-[#050505] text-white flex flex-col transition-all duration-300
                 lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:shrink-0
                 ${isOpen ? 'translate-x-0' : '-translate-x-full'}
             `}>
@@ -170,7 +170,7 @@ export default function CustomerSidebar({ isOpen, onClose }: SidebarProps) {
                                                     handleNavigation(item.path);
                                                 }}
                                                 className={`flex items-center justify-between px-4 py-3 rounded-xl cursor-pointer transition-colors ${item.path && isActive(item.path)
-                                                    ? "bg-[#EBEFFF] text-[#110028]"
+                                                    ? "bg-[#EBEFFF] dark:bg-white/20 text-[#110028] dark:text-white"
                                                     : "text-white/70 hover:text-white hover:bg-white/10"
                                                     }`}
                                             >
@@ -181,10 +181,10 @@ export default function CustomerSidebar({ isOpen, onClose }: SidebarProps) {
                                                                 src={item.icon}
                                                                 alt={item.name}
                                                                 fill
-                                                                className={`object-contain ${item.path && isActive(item.path) ? "brightness-0" : "brightness-0 invert"}`}
+                                                                className={`object-contain ${item.path && isActive(item.path) ? "brightness-0 dark:brightness-0 dark:invert" : "brightness-0 invert"}`}
                                                             />
                                                         ) : item.iconComponent ? (
-                                                            <span className={item.path && isActive(item.path) ? "text-[#110028]" : "text-white"}>
+                                                            <span className={item.path && isActive(item.path) ? "text-[#110028] dark:text-white" : "text-white"}>
                                                                 {item.iconComponent}
                                                             </span>
                                                         ) : null}
@@ -231,7 +231,7 @@ export default function CustomerSidebar({ isOpen, onClose }: SidebarProps) {
                                         <div onClick={() => handleNavigation(item.path)}>
                                             <div
                                                 className={`flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer transition-colors ${isActive(item.path)
-                                                    ? "bg-white text-[#110028] shadow-lg text-black"
+                                                    ? "bg-white dark:bg-white/20 text-[#110028] dark:text-white shadow-lg text-black"
                                                     : "text-white/70 hover:text-white hover:bg-white/10"
                                                     }`}
                                             >
@@ -242,10 +242,10 @@ export default function CustomerSidebar({ isOpen, onClose }: SidebarProps) {
                                                             alt={item.name}
                                                             width={20}
                                                             height={20}
-                                                            className={`object-contain ${isActive(item.path) ? "brightness-0" : "brightness-0 invert"}`}
+                                                            className={`object-contain ${isActive(item.path) ? "brightness-0 dark:brightness-0 dark:invert" : "brightness-0 invert"}`}
                                                         />
                                                     ) : item.iconComponent ? (
-                                                        <span className={isActive(item.path) ? "text-[#110028]" : "text-white"}>
+                                                        <span className={isActive(item.path) ? "text-[#110028] dark:text-white" : "text-white"}>
                                                             {item.iconComponent}
                                                         </span>
                                                     ) : null}

@@ -26,24 +26,24 @@ const getStatusColor = (status: string) => {
 export default function RecentRides({ jobs = [] }: RecentRidesProps) {
 
     return (
-        <div className="bg-white p-6 rounded-[32px] shadow-sm border border-[#003A86] h-full flex flex-col">
-            <h2 className="text-3xl font-bold text-black mb-6">Recent Jobs</h2>
+        <div className="bg-white dark:bg-[#1e1e1e] p-6 rounded-[32px] shadow-sm border border-[#003A86] dark:border-gray-700 h-full flex flex-col transition-colors">
+            <h2 className="text-3xl font-bold text-black dark:text-white mb-6">Recent Jobs</h2>
 
             <div className="flex-1 overflow-y-auto space-y-4 pr-1 custom-scrollbar">
                 {jobs.length === 0 ? (
-                    <p className="text-gray-500 text-center py-4">No recent rides found.</p>
+                    <p className="text-gray-500 dark:text-gray-400 text-center py-4">No recent rides found.</p>
                 ) : (
                     jobs.map((job) => (
-                        <div key={job._id} className="bg-white border border-[#003A86] rounded-2xl p-4 sm:p-5 hover:bg-blue-50/50 transition-colors overflow-hidden">
+                        <div key={job._id} className="bg-white dark:bg-[#2a2a2a] border border-[#003A86] dark:border-gray-600 rounded-2xl p-4 sm:p-5 hover:bg-blue-50/50 dark:hover:bg-gray-700 transition-colors overflow-hidden">
                             {/* Top Row: Title + Status and Price */}
                             <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-2 gap-2">
                                 <div className="flex flex-col gap-1 min-w-0">
-                                    <h3 className="font-bold text-lg text-[#110028] truncate" title={job.title}>{job.title || "Recovery Job"}</h3>
+                                    <h3 className="font-bold text-lg text-[#110028] dark:text-white truncate" title={job.title}>{job.title || "Recovery Job"}</h3>
                                     <span className={`${getStatusColor(job.status)} text-white text-[10px] font-medium px-2 py-0.5 rounded-full w-fit`}>
                                         {job.status}
                                     </span>
                                 </div>
-                                <span className="font-bold text-[#110028] text-lg sm:text-right">£{job.price}</span>
+                                <span className="font-bold text-[#110028] dark:text-white text-lg sm:text-right">£{job.price}</span>
                             </div>
 
                             {/* Middle Row: Address and Rating */}

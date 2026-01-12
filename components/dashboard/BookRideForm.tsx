@@ -86,13 +86,13 @@ export default function BookRideForm() {
     };
 
     return (
-        <div className="bg-white p-8 rounded-3xl shadow-sm border border-[#003A86] h-full">
-            <h2 className="text-2xl font-bold text-[#110028] mb-6">Booking</h2>
+        <div className="bg-white dark:bg-[#1e1e1e] p-8 rounded-3xl shadow-sm border border-[#003A86] dark:border-gray-700 h-full transition-colors">
+            <h2 className="text-2xl font-bold text-[#110028] dark:text-white mb-6">Booking</h2>
 
             <form className="space-y-6">
 
                 <div className="space-y-2">
-                    <label className="block text-sm font-medium text-[#110028]">Pickup Location</label>
+                    <label className="block text-sm font-medium text-[#110028] dark:text-gray-300">Pickup Location</label>
                     <div className="relative">
                         <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 z-10">
                             <FaMapMarkerAlt />
@@ -118,7 +118,7 @@ export default function BookRideForm() {
                                     value={pickup}
                                     onChange={(e) => setPickup(e.target.value)}
                                     placeholder={isLocating ? "Locating..." : "Enter your pickup location"}
-                                    className="w-full pl-10 pr-12 py-3 rounded-xl border border-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm placeholder-gray-400 text-gray-700 truncate"
+                                    className="w-full pl-10 pr-12 py-3 rounded-xl border border-blue-200 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm placeholder-gray-400 text-gray-700 dark:text-gray-200 dark:bg-[#2a2a2a] truncate"
                                 />
                             </Autocomplete>
                         ) : (
@@ -127,7 +127,7 @@ export default function BookRideForm() {
                                 value={pickup}
                                 onChange={(e) => setPickup(e.target.value)}
                                 placeholder="Loading maps..."
-                                className="w-full pl-10 pr-12 py-3 rounded-xl border border-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm placeholder-gray-400 text-gray-700 truncate"
+                                className="w-full pl-10 pr-12 py-3 rounded-xl border border-blue-200 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm placeholder-gray-400 text-gray-700 dark:text-gray-200 dark:bg-[#2a2a2a] truncate"
                             />
                         )}
 
@@ -143,7 +143,7 @@ export default function BookRideForm() {
                 </div>
 
                 <div className="space-y-2">
-                    <label className="block text-sm font-medium text-[#110028]">Dropoff Location</label>
+                    <label className="block text-sm font-medium text-[#110028] dark:text-gray-300">Dropoff Location</label>
                     <div className="relative">
                         <div className="absolute left-4 top-1/2 -translate-y-1/2 text-red-400 z-10">
                             <FaMapMarkerAlt />
@@ -168,7 +168,7 @@ export default function BookRideForm() {
                                     value={dropoff}
                                     onChange={(e) => setDropoff(e.target.value)}
                                     placeholder="Enter your dropoff location"
-                                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm placeholder-gray-400 text-gray-700"
+                                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-blue-200 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm placeholder-gray-400 text-gray-700 dark:text-gray-200 dark:bg-[#2a2a2a]"
                                 />
                             </Autocomplete>
                         ) : (
@@ -177,7 +177,7 @@ export default function BookRideForm() {
                                 value={dropoff}
                                 onChange={(e) => setDropoff(e.target.value)}
                                 placeholder="Loading maps..."
-                                className="w-full pl-10 pr-4 py-3 rounded-xl border border-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm placeholder-gray-400 text-gray-700"
+                                className="w-full pl-10 pr-4 py-3 rounded-xl border border-blue-200 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm placeholder-gray-400 text-gray-700 dark:text-gray-200 dark:bg-[#2a2a2a]"
                             />
                         )}
                     </div>

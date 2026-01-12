@@ -250,35 +250,35 @@ export default function JobSearch() {
             {!isVerified ? (
                 // CHECK IF PROFILE IS COMPLETE (DOCS + VEHICLE)
                 ((hasUploadedDocuments) && (user?.vehicleDetails?.regNumber || user?.vehicleDetails?.carModel)) ? (
-                    <div className="flex flex-col items-center justify-center p-8 bg-white rounded-3xl border border-yellow-200 shadow-sm text-center">
-                        <div className="w-16 h-16 bg-yellow-100 text-yellow-600 rounded-full flex items-center justify-center text-3xl mb-4">
+                    <div className="flex flex-col items-center justify-center p-8 bg-white dark:bg-[#1e1e1e] rounded-3xl border border-yellow-200 dark:border-yellow-900/50 shadow-sm text-center transition-colors">
+                        <div className="w-16 h-16 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400 rounded-full flex items-center justify-center text-3xl mb-4">
                             !
                         </div>
-                        <h2 className="text-2xl font-bold text-[#110028] mb-2">Account Under Review</h2>
-                        <p className="text-gray-600 max-w-md">
+                        <h2 className="text-2xl font-bold text-[#110028] dark:text-white mb-2">Account Under Review</h2>
+                        <p className="text-gray-600 dark:text-gray-300 max-w-md">
                             Your profile is currently being reviewed. You will not be able to see or accept jobs until your account is verified.
                         </p>
-                        <p className="text-sm text-gray-500 mt-4">Typical review time: 24-48 hours.</p>
+                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-4">Typical review time: 24-48 hours.</p>
                     </div>
                 ) : (
-                    <div className="flex flex-col items-center justify-center p-8 bg-white rounded-3xl border border-blue-200 shadow-sm text-center">
-                        <div className="w-16 h-16 bg-blue-100 text-[#5D7DF3] rounded-full flex items-center justify-center text-3xl mb-4">
+                    <div className="flex flex-col items-center justify-center p-8 bg-white dark:bg-[#1e1e1e] rounded-3xl border border-blue-200 dark:border-blue-900/50 shadow-sm text-center transition-colors">
+                        <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 text-[#5D7DF3] dark:text-blue-400 rounded-full flex items-center justify-center text-3xl mb-4">
                             <FaIdCard />
                         </div>
-                        <h2 className="text-2xl font-bold text-[#110028] mb-2">Action Required</h2>
-                        <p className="text-gray-600 max-w-md mb-6">
+                        <h2 className="text-2xl font-bold text-[#110028] dark:text-white mb-2">Action Required</h2>
+                        <p className="text-gray-600 dark:text-gray-300 max-w-md mb-6">
                             Please upload your documents and vehicle details to verify your account and start accepting jobs.
                         </p>
                         <div className="flex flex-col items-center gap-2">
                             <Link
                                 href="/driver/documents"
-                                className="inline-flex items-center gap-2 bg-[#5D7DF3] text-white font-bold py-3 px-6 rounded-xl hover:bg-blue-600 transition-colors w-full justify-center"
+                                className="inline-flex items-center gap-2 bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-xl transition-colors w-full justify-center"
                             >
                                 Upload Documents <FaArrowRight />
                             </Link>
                             <Link
                                 href="/driver/vehicle"
-                                className="inline-flex items-center gap-2 bg-white text-[#5D7DF3] border border-[#5D7DF3] font-bold py-3 px-6 rounded-xl hover:bg-blue-50 transition-colors w-full justify-center"
+                                className="inline-flex items-center gap-2 bg-white dark:bg-transparent text-[#5D7DF3] dark:text-white border border-[#5D7DF3] dark:border-white font-bold py-3 px-6 rounded-xl hover:bg-blue-50 dark:hover:bg-white/10 transition-colors w-full justify-center"
                             >
                                 Add Vehicle Details <FaArrowRight />
                             </Link>
@@ -288,13 +288,13 @@ export default function JobSearch() {
             ) : (
                 <>
 
-                    <h1 className="text-3xl font-bold text-[#110028] mb-6">Available Jobs</h1>
+                    <h1 className="text-3xl font-bold text-[#110028] dark:text-white mb-6">Available Jobs</h1>
 
                     <div className="flex flex-wrap items-center gap-4 mb-8 relative" ref={filterRef}>
                         {/* All Jobs */}
                         <button
                             onClick={clearAllFilters}
-                            className={`px-6 py-3 ${isAllJobsActive ? 'bg-[#5D7DF3]' : 'bg-[#88869b]'} text-white rounded-xl text-sm font-bold flex items-center gap-2 shadow-sm transition-colors`}
+                            className={`px-6 py-3 ${isAllJobsActive ? 'bg-[#5D7DF3] text-white' : 'bg-[#88869b] dark:bg-gray-700 text-white'} rounded-xl text-sm font-bold flex items-center gap-2 shadow-sm transition-colors`}
                         >
                             <FaFilter className="text-base" />
                             All Jobs
@@ -312,7 +312,7 @@ export default function JobSearch() {
                                         setActiveFilter(null);
                                     }
                                 }}
-                                className={`px-6 py-3 ${minPrice || maxPrice ? 'bg-[#5D7DF3]' : 'bg-[#877F93]'} text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-colors shadow-sm`}
+                                className={`px-6 py-3 ${minPrice || maxPrice ? 'bg-[#5D7DF3] text-white' : 'bg-[#877F93] dark:bg-gray-700 text-white'} rounded-xl text-sm font-bold flex items-center gap-2 transition-colors shadow-sm`}
                             >
                                 {minPrice || maxPrice ? (minPrice && maxPrice ? `${minPrice}-${maxPrice}` : (minPrice ? `> ${minPrice}` : `< ${maxPrice}`)) : "Price"}
                                 <FaChevronDown className={`text-xs transition-transform ${activeFilter === "Price" ? "rotate-180" : ""}`} />
@@ -321,36 +321,36 @@ export default function JobSearch() {
                             {activeFilter === "Price" && (
                                 <>
                                     <div className="fixed inset-0 bg-black/20 z-30 sm:hidden" onClick={() => setActiveFilter(null)} />
-                                    <div className="fixed sm:absolute top-[30%] sm:top-full left-4 right-4 sm:left-0 sm:right-auto sm:mt-2 sm:w-[340px] bg-white rounded-[30px] shadow-xl border-2 border-[#110028] overflow-hidden z-40">
-                                        <div className="bg-[#EBEFFF] p-5 flex items-center justify-between">
+                                    <div className="fixed sm:absolute top-[30%] sm:top-full left-4 right-4 sm:left-0 sm:right-auto sm:mt-2 sm:w-[340px] bg-white dark:bg-[#1e1e1e] rounded-[30px] shadow-xl border-2 border-[#110028] dark:border-gray-600 overflow-hidden z-40 transition-colors">
+                                        <div className="bg-[#EBEFFF] dark:bg-[#2a2a2a] p-5 flex items-center justify-between transition-colors">
                                             <div className="flex items-center gap-2">
-                                                <div className="w-[80px] h-[35px] border border-gray-400 rounded-xl flex items-center justify-center bg-white px-2">
+                                                <div className="w-[80px] h-[35px] border border-gray-400 dark:border-gray-600 rounded-xl flex items-center justify-center bg-white dark:bg-[#1e1e1e] px-2 transition-colors">
                                                     <input
                                                         type="number"
                                                         placeholder="Min"
-                                                        className="w-full h-full bg-transparent outline-none text-sm text-center font-bold text-[#110028]"
+                                                        className="w-full h-full bg-transparent outline-none text-sm text-center font-bold text-[#110028] dark:text-white"
                                                         value={tempMin}
                                                         min={0}
                                                         onChange={(e) => { const val = e.target.value; if (val === '' || parseFloat(val) >= 0) setTempMin(val); }}
                                                     />
                                                 </div>
-                                                <span className="text-sm font-bold text-[#110028]">Dollar</span>
+                                                <span className="text-sm font-bold text-[#110028] dark:text-white">Dollar</span>
                                             </div>
                                             <div className="flex items-center gap-2">
-                                                <div className="w-[80px] h-[35px] border border-gray-400 rounded-xl flex items-center justify-center bg-white px-2">
+                                                <div className="w-[80px] h-[35px] border border-gray-400 dark:border-gray-600 rounded-xl flex items-center justify-center bg-white dark:bg-[#1e1e1e] px-2 transition-colors">
                                                     <input
                                                         type="number"
                                                         placeholder="Max"
-                                                        className="w-full h-full bg-transparent outline-none text-sm text-center font-bold text-[#110028]"
+                                                        className="w-full h-full bg-transparent outline-none text-sm text-center font-bold text-[#110028] dark:text-white"
                                                         value={tempMax}
                                                         min={0}
                                                         onChange={(e) => { const val = e.target.value; if (val === '' || parseFloat(val) >= 0) setTempMax(val); }}
                                                     />
                                                 </div>
-                                                <span className="text-sm font-bold text-[#110028]">Dollar</span>
+                                                <span className="text-sm font-bold text-[#110028] dark:text-white">Dollar</span>
                                             </div>
                                         </div>
-                                        <div className="p-4 bg-white flex flex-col gap-2">
+                                        <div className="p-4 bg-white dark:bg-[#1e1e1e] flex flex-col gap-2 transition-colors">
                                             <div
                                                 className="px-3 py-2 bg-[#5D7DF3] hover:bg-blue-600 rounded-lg cursor-pointer text-white font-bold text-center transition-colors"
                                                 onClick={() => {
@@ -363,7 +363,7 @@ export default function JobSearch() {
                                             </div>
                                             {(tempMin || tempMax || minPrice || maxPrice) && (
                                                 <div
-                                                    className="px-3 py-2 text-red-500 hover:bg-red-50 rounded-lg cursor-pointer font-bold text-center text-xs transition-colors"
+                                                    className="px-3 py-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg cursor-pointer font-bold text-center text-xs transition-colors"
                                                     onClick={() => {
                                                         setTempMin("");
                                                         setTempMax("");
@@ -385,7 +385,7 @@ export default function JobSearch() {
                         <div className="relative">
                             <button
                                 onClick={() => setActiveFilter(activeFilter === "Location" ? null : "Location")}
-                                className={`px-6 py-3 ${locationSearch ? 'bg-[#5D7DF3]' : 'bg-[#88869b]'} text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-colors shadow-sm`}
+                                className={`px-6 py-3 ${locationSearch ? 'bg-[#5D7DF3] text-white' : 'bg-[#88869b] dark:bg-gray-700 text-white'} rounded-xl text-sm font-bold flex items-center gap-2 transition-colors shadow-sm`}
                             >
                                 {locationSearch ? (locationSearch.length > 10 ? locationSearch.substring(0, 10) + "..." : locationSearch) : "Location"}
                                 <FaChevronDown className={`text-xs transition-transform ${activeFilter === "Location" ? "rotate-180" : ""}`} />
@@ -394,9 +394,9 @@ export default function JobSearch() {
                             {activeFilter === "Location" && (
                                 <>
                                     <div className="fixed inset-0 bg-black/20 z-30 sm:hidden" onClick={() => setActiveFilter(null)} />
-                                    <div className="fixed sm:absolute top-[30%] sm:top-full left-4 right-4 sm:left-0 sm:right-auto sm:mt-2 sm:w-[300px] bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden z-40">
-                                        <div className="p-3 bg-[#E0E7FF] flex items-center gap-2 border-b border-gray-100">
-                                            <FaSearch className="text-[#110028] text-lg" />
+                                    <div className="fixed sm:absolute top-[30%] sm:top-full left-4 right-4 sm:left-0 sm:right-auto sm:mt-2 sm:w-[300px] bg-white dark:bg-[#1e1e1e] rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 overflow-hidden z-40 transition-colors">
+                                        <div className="p-3 bg-[#E0E7FF] dark:bg-[#2a2a2a] flex items-center gap-2 border-b border-gray-100 dark:border-gray-700 transition-colors">
+                                            <FaSearch className="text-[#110028] dark:text-white text-lg" />
                                             {isLoaded ? (
                                                 <Autocomplete
                                                     onLoad={(ref) => setLocationAutocomplete(ref)}
@@ -413,7 +413,7 @@ export default function JobSearch() {
                                                     <input
                                                         type="text"
                                                         placeholder="Search pickup..."
-                                                        className="bg-transparent border-none outline-none text-[#110028] text-sm w-full font-bold placeholder-[#110028]/50"
+                                                        className="bg-transparent border-none outline-none text-[#110028] dark:text-white text-sm w-full font-bold placeholder-[#110028]/50 dark:placeholder-white/50"
                                                         autoFocus
                                                         value={locationInput}
                                                         onChange={(e) => setLocationInput(e.target.value)}
@@ -423,13 +423,13 @@ export default function JobSearch() {
                                                 <input
                                                     type="text"
                                                     placeholder="Loading Maps..."
-                                                    className="bg-transparent border-none outline-none text-[#110028] text-sm w-full font-bold placeholder-[#110028]/50"
+                                                    className="bg-transparent border-none outline-none text-[#110028] dark:text-white text-sm w-full font-bold placeholder-[#110028]/50 dark:placeholder-white/50"
                                                     disabled
                                                 />
                                             )}
                                         </div>
-                                        <div className="max-h-48 overflow-y-auto bg-white p-2">
-                                            <div className="px-3 py-2 hover:bg-gray-50 rounded-lg cursor-pointer text-red-500 text-sm font-bold border-t border-gray-100 mt-1"
+                                        <div className="max-h-48 overflow-y-auto bg-white dark:bg-[#1e1e1e] p-2 transition-colors">
+                                            <div className="px-3 py-2 hover:bg-gray-50 dark:hover:bg-white/5 rounded-lg cursor-pointer text-red-500 text-sm font-bold border-t border-gray-100 dark:border-gray-700 mt-1"
                                                 onClick={() => { setLocationSearch(''); setLocationInput(''); setActiveFilter(null); }}>
                                                 Clear Filter
                                             </div>
@@ -443,7 +443,7 @@ export default function JobSearch() {
                         <div className="relative">
                             <button
                                 onClick={() => setActiveFilter(activeFilter === "Route" ? null : "Route")}
-                                className={`px-6 py-3 ${routeSearch ? 'bg-[#5D7DF3]' : 'bg-[#88869b]'} text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-colors shadow-sm`}
+                                className={`px-6 py-3 ${routeSearch ? 'bg-[#5D7DF3] text-white' : 'bg-[#88869b] dark:bg-gray-700 text-white'} rounded-xl text-sm font-bold flex items-center gap-2 transition-colors shadow-sm`}
                             >
                                 {routeSearch ? (routeSearch.length > 10 ? routeSearch.substring(0, 10) + "..." : routeSearch) : "Route"}
                                 <FaChevronDown className={`text-xs transition-transform ${activeFilter === "Route" ? "rotate-180" : ""}`} />
@@ -452,9 +452,9 @@ export default function JobSearch() {
                             {activeFilter === "Route" && (
                                 <>
                                     <div className="fixed inset-0 bg-black/20 z-30 sm:hidden" onClick={() => setActiveFilter(null)} />
-                                    <div className="fixed sm:absolute top-[30%] sm:top-full left-4 right-4 sm:left-0 sm:right-auto sm:mt-2 sm:w-[300px] bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden z-40">
-                                        <div className="p-3 bg-[#E0E7FF] flex items-center gap-2 border-b border-gray-100">
-                                            <FaSearch className="text-[#110028] text-lg" />
+                                    <div className="fixed sm:absolute top-[30%] sm:top-full left-4 right-4 sm:left-0 sm:right-auto sm:mt-2 sm:w-[300px] bg-white dark:bg-[#1e1e1e] rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 overflow-hidden z-40 transition-colors">
+                                        <div className="p-3 bg-[#E0E7FF] dark:bg-[#2a2a2a] flex items-center gap-2 border-b border-gray-100 dark:border-gray-700 transition-colors">
+                                            <FaSearch className="text-[#110028] dark:text-white text-lg" />
                                             {isLoaded ? (
                                                 <Autocomplete
                                                     onLoad={(ref) => setRouteAutocomplete(ref)}
@@ -471,7 +471,7 @@ export default function JobSearch() {
                                                     <input
                                                         type="text"
                                                         placeholder="Search dropoff..."
-                                                        className="bg-transparent border-none outline-none text-[#110028] text-sm w-full font-bold placeholder-[#110028]/50"
+                                                        className="bg-transparent border-none outline-none text-[#110028] dark:text-white text-sm w-full font-bold placeholder-[#110028]/50 dark:placeholder-white/50"
                                                         autoFocus
                                                         value={routeInput}
                                                         onChange={(e) => setRouteInput(e.target.value)}
@@ -481,13 +481,13 @@ export default function JobSearch() {
                                                 <input
                                                     type="text"
                                                     placeholder="Loading Maps..."
-                                                    className="bg-transparent border-none outline-none text-[#110028] text-sm w-full font-bold placeholder-[#110028]/50"
+                                                    className="bg-transparent border-none outline-none text-[#110028] dark:text-white text-sm w-full font-bold placeholder-[#110028]/50 dark:placeholder-white/50"
                                                     disabled
                                                 />
                                             )}
                                         </div>
-                                        <div className="max-h-48 overflow-y-auto bg-white p-2">
-                                            <div className="px-3 py-2 hover:bg-gray-50 rounded-lg cursor-pointer text-red-500 text-sm font-bold border-t border-gray-100 mt-1"
+                                        <div className="max-h-48 overflow-y-auto bg-white dark:bg-[#1e1e1e] p-2 transition-colors">
+                                            <div className="px-3 py-2 hover:bg-gray-50 dark:hover:bg-white/5 rounded-lg cursor-pointer text-red-500 text-sm font-bold border-t border-gray-100 dark:border-gray-700 mt-1"
                                                 onClick={() => { setRouteSearch(''); setRouteInput(''); setActiveFilter(null); }}>
                                                 Clear Filter
                                             </div>
@@ -499,27 +499,27 @@ export default function JobSearch() {
                     </div>
 
 
-                    <p className="text-gray-500 font-bold mb-4">{loading ? 'Loading jobs...' : `${jobs.length} Jobs available`}</p>
+                    <p className="text-gray-500 dark:text-gray-400 font-bold mb-4">{loading ? 'Loading jobs...' : `${jobs.length} Jobs available`}</p>
 
 
                     <div className="space-y-6">
                         {
                             filteredJobs.map((job, index) => (
-                                <div key={job._id || index} className="bg-white p-6 rounded-3xl border border-[#110028] shadow-sm relative overflow-hidden">
+                                <div key={job._id || index} className="bg-white dark:bg-[#1e1e1e] p-6 rounded-3xl border border-[#110028] dark:border-gray-700 shadow-sm relative overflow-hidden transition-colors">
                                     {/* Header */}
                                     <div className="flex justify-between items-start mb-6">
                                         <div>
                                             <div className="flex items-center gap-3 mb-1">
-                                                <h3 className="text-2xl font-bold text-black">{job.customerName || "Customer"}</h3>
-                                                <span className={`text-white text-[10px] px-3 py-1 rounded-full font-bold whitespace-nowrap ${job.status === 'AVAILABLE' ? 'bg-green-500' : 'bg-[#110028]'}`}>
+                                                <h3 className="text-2xl font-bold text-black dark:text-white">{job.customerName || "Customer"}</h3>
+                                                <span className={`text-white text-[10px] px-3 py-1 rounded-full font-bold whitespace-nowrap ${job.status === 'AVAILABLE' ? 'bg-green-500' : 'bg-[#110028] dark:bg-gray-800'}`}>
                                                     {job.status?.toLowerCase().replace('_', ' ') || "available"}
                                                 </span>
                                             </div>
                                             <p className="text-gray-400 text-xs">{job.title || "Recovery Job"}</p>
                                         </div>
                                         <div className="text-center">
-                                            <p className="font-bold text-[#110028] text-xs">Total Price</p>
-                                            <p className="text-2xl font-bold text-[#110028]">{job.price}</p>
+                                            <p className="font-bold text-[#110028] dark:text-gray-300 text-xs">Total Price</p>
+                                            <p className="text-2xl font-bold text-[#110028] dark:text-white">{job.price}</p>
                                             <p className="text-xs text-gray-400 mb-1">{job.applicants || 0} applicants</p>
                                             <div className="flex items-center justify-center gap-1 text-yellow-400 text-sm font-bold">
                                                 <FaStar />
@@ -529,7 +529,7 @@ export default function JobSearch() {
                                     </div>
 
                                     {/* Info Row */}
-                                    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-gray-400 text-[10px] md:text-xs mb-8">
+                                    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-gray-400 dark:text-gray-500 text-[10px] md:text-xs mb-8">
                                         <div className="flex items-center gap-1.5">
                                             <FaMapMarkerAlt className="text-lg" />
                                             <span>{job.distance}</span>
@@ -571,32 +571,32 @@ export default function JobSearch() {
                                     {/* Add-ons Row */}
                                     <div className="flex flex-wrap gap-2 mb-6">
                                         {(job.needsWinch === 'yes' || job.needsWinch === true) &&
-                                            <span className="text-[10px] font-bold px-2 py-1 bg-purple-50 text-purple-600 rounded border border-purple-100">
+                                            <span className="text-[10px] font-bold px-2 py-1 bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-300 rounded border border-purple-100 dark:border-purple-800">
                                                 Winching (+£{job.pricingSnapshot?.winch || 50})
                                             </span>
                                         }
                                         {(job.needsSpecLift === 'yes' || job.needsSpecLift === true) &&
-                                            <span className="text-[10px] font-bold px-2 py-1 bg-purple-50 text-purple-600 rounded border border-purple-100">
+                                            <span className="text-[10px] font-bold px-2 py-1 bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-300 rounded border border-purple-100 dark:border-purple-800">
                                                 Spec Lift (+£{job.pricingSnapshot?.specLift || 50})
                                             </span>
                                         }
                                         {(job.keysAvailable === 'no' || job.keysAvailable === false) &&
-                                            <span className="text-[10px] font-bold px-2 py-1 bg-red-50 text-red-600 rounded border border-red-100">
+                                            <span className="text-[10px] font-bold px-2 py-1 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-300 rounded border border-red-100 dark:border-red-800">
                                                 No Keys (+£{job.pricingSnapshot?.noKeys || 30})
                                             </span>
                                         }
                                         {(job.canRoll === 'no' || job.canRoll === false) &&
-                                            <span className="text-[10px] font-bold px-2 py-1 bg-red-50 text-red-600 rounded border border-red-100">
+                                            <span className="text-[10px] font-bold px-2 py-1 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-300 rounded border border-red-100 dark:border-red-800">
                                                 Non-Rolling (+£{job.pricingSnapshot?.nonRolling || 30})
                                             </span>
                                         }
                                         {(job.isMotorway === 'yes' || job.isMotorway === true) &&
-                                            <span className="text-[10px] font-bold px-2 py-1 bg-orange-50 text-orange-600 rounded border border-orange-100">
+                                            <span className="text-[10px] font-bold px-2 py-1 bg-orange-50 dark:bg-orange-900/20 text-orange-600 dark:text-orange-300 rounded border border-orange-100 dark:border-orange-800">
                                                 Motorway (+£{job.pricingSnapshot?.motorway || 40})
                                             </span>
                                         }
                                         {(job.isOutOfHours === 'yes' || job.isOutOfHours === true) &&
-                                            <span className="text-[10px] font-bold px-2 py-1 bg-blue-50 text-blue-600 rounded border border-blue-100">
+                                            <span className="text-[10px] font-bold px-2 py-1 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-300 rounded border border-blue-100 dark:border-blue-800">
                                                 Out of Hours (+£{job.pricingSnapshot?.outOfHours || 40})
                                             </span>
                                         }
@@ -607,7 +607,7 @@ export default function JobSearch() {
                                         {/* Route Visual */}
                                         <div className="relative pl-2 w-full md:w-auto">
                                             {/* Connecting Line */}
-                                            <div className="absolute left-[17px] top-4 bottom-7 w-[1px] bg-gray-300" />
+                                            <div className="absolute left-[17px] top-4 bottom-7 w-[1px] bg-gray-300 dark:bg-gray-600" />
 
                                             {/* Pickup */}
                                             <div className="flex items-center gap-3 mb-4 relative z-10">
@@ -638,7 +638,7 @@ export default function JobSearch() {
                                                     </button>
                                                     <button
                                                         onClick={() => handleAction('decline', job)}
-                                                        className="flex-1 md:flex-none w-full md:w-[120px] bg-white border border-[#5D7DF3] hover:bg-gray-50 text-[#110028] font-bold py-2.5 px-4 rounded-xl transition-all shadow-sm text-sm"
+                                                        className="flex-1 md:flex-none w-full md:w-[120px] bg-white dark:bg-transparent border border-[#5D7DF3] text-[#110028] dark:text-white font-bold py-2.5 px-4 rounded-xl hover:bg-gray-50 dark:hover:bg-white/10 transition-all shadow-sm text-sm"
                                                     >
                                                         Decline
                                                     </button>
@@ -647,12 +647,12 @@ export default function JobSearch() {
                                                 ['ACCEPTED', 'IN_PROGRESS', 'EN_ROUTE', 'ARRIVED', 'COMPLETED'].includes(job.status) ? (
                                                     <button
                                                         onClick={() => setSelectedTrackingJobId(job._id)}
-                                                        className="flex-1 md:flex-none w-full md:w-[150px] bg-[#110028] text-white font-bold py-2.5 px-4 rounded-xl hover:bg-gray-900 transition-colors shadow-lg shadow-black/20 text-sm flex items-center justify-center gap-2"
+                                                        className="flex-1 md:flex-none w-full md:w-[150px] bg-[#110028] dark:bg-white text-white dark:text-[#110028] font-bold py-2.5 px-4 rounded-xl hover:bg-gray-900 dark:hover:bg-gray-200 transition-colors shadow-lg shadow-black/20 text-sm flex items-center justify-center gap-2"
                                                     >
                                                         Update Status <FaArrowRight className="text-xs" />
                                                     </button>
                                                 ) : (
-                                                    <div className="bg-gray-100 text-gray-500 px-6 py-2.5 rounded-xl font-bold text-sm border border-gray-200">
+                                                    <div className="bg-gray-100 dark:bg-[#2a2a2a] text-gray-500 dark:text-gray-400 px-6 py-2.5 rounded-xl font-bold text-sm border border-gray-200 dark:border-gray-700">
                                                         Job {job.status?.toLowerCase().replace('_', ' ')}
                                                     </div>
                                                 )
@@ -668,9 +668,9 @@ export default function JobSearch() {
 
                     {modalOpen && (
                         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-                            <div className="bg-white rounded-3xl p-8 w-full max-w-sm text-center shadow-2xl relative animate-in fade-in zoom-in duration-200">
-                                <h3 className="text-xl font-bold text-[#110028] mb-4">Notification</h3>
-                                <p className="text-gray-600 mb-8">{modalMessage}</p>
+                            <div className="bg-white dark:bg-[#1e1e1e] rounded-3xl p-8 w-full max-w-sm text-center shadow-2xl relative animate-in fade-in zoom-in duration-200 transition-colors">
+                                <h3 className="text-xl font-bold text-[#110028] dark:text-white mb-4">Notification</h3>
+                                <p className="text-gray-600 dark:text-gray-300 mb-8">{modalMessage}</p>
                                 <button
                                     onClick={() => setModalOpen(false)}
                                     className="w-full bg-[#5D7DF3] text-white font-bold py-3 px-6 rounded-xl hover:bg-blue-600 transition-colors"
@@ -681,7 +681,6 @@ export default function JobSearch() {
                         </div>
 
                     )}
-
                 </>
             )}
         </>

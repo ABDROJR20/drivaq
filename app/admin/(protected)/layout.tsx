@@ -39,7 +39,7 @@ export default function AdminLayout({
     return (
         <NotificationProvider>
             <AdminSearchProvider>
-                <div className="flex min-h-screen w-full bg-[#E0E7FF] font-sans">
+                <div className="flex min-h-screen w-full bg-[#E0E7FF] dark:bg-[#0a0a0a] font-sans text-[#110028] dark:text-gray-100">
                     <AdminSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
                     <div className="flex-1 p-4 lg:p-8 overflow-y-auto w-full">

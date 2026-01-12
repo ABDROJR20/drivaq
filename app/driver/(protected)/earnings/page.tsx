@@ -94,14 +94,14 @@ export default function DriverEarningsPage() {
         <div className="max-w-6xl mx-auto px-4 py-8">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-[#110028]">My Earnings</h1>
-                    <p className="text-gray-500">Track and manage your payouts</p>
+                    <h1 className="text-3xl font-bold text-[#110028] dark:text-white">My Earnings</h1>
+                    <p className="text-gray-500 dark:text-gray-400">Track and manage your payouts</p>
                 </div>
                 {data?.summary.stripeConnected ? (
                     <button
                         onClick={handleStripeDashboard}
                         disabled={actionLoading}
-                        className="flex items-center gap-2 px-6 py-3 bg-[#110028] text-white rounded-xl font-bold hover:bg-black transition-all shadow-lg"
+                        className="flex items-center gap-2 px-6 py-3 bg-[#110028] dark:bg-white text-white dark:text-[#110028] rounded-xl font-bold hover:bg-black dark:hover:bg-gray-200 transition-all shadow-lg"
                     >
                         <FaExternalLinkAlt size={14} />
                         {actionLoading ? "Loading..." : "Stripe Dashboard"}
@@ -120,47 +120,47 @@ export default function DriverEarningsPage() {
 
             {/* Stats Grid */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-                <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
-                    <div className="w-12 h-12 bg-blue-50 text-[#5D7DF3] rounded-2xl flex items-center justify-center mb-4">
+                <div className="bg-white dark:bg-[#1e1e1e] p-6 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700 transition-colors">
+                    <div className="w-12 h-12 bg-blue-50 dark:bg-blue-900/30 text-[#5D7DF3] dark:text-blue-400 rounded-2xl flex items-center justify-center mb-4">
                         <FaWallet size={24} />
                     </div>
-                    <p className="text-sm font-medium text-gray-500">Total Earned</p>
-                    <p className="text-3xl font-bold text-[#110028]">£{data?.summary.totalEarned}</p>
+                    <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Total Earned</p>
+                    <p className="text-3xl font-bold text-[#110028] dark:text-white">£{data?.summary.totalEarned}</p>
                     <div className="mt-2 flex items-center gap-1 text-green-500 text-xs font-bold">
                         <FaArrowUp />
                         <span>Lifetime</span>
                     </div>
                 </div>
 
-                <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
-                    <div className="w-12 h-12 bg-green-50 text-green-600 rounded-2xl flex items-center justify-center mb-4">
+                <div className="bg-white dark:bg-[#1e1e1e] p-6 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700 transition-colors">
+                    <div className="w-12 h-12 bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-2xl flex items-center justify-center mb-4">
                         <FaCheckCircle size={24} />
                     </div>
-                    <p className="text-sm font-medium text-gray-500">Total Paid Out</p>
-                    <p className="text-3xl font-bold text-[#110028]">£{data?.summary.totalPaid}</p>
+                    <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Total Paid Out</p>
+                    <p className="text-3xl font-bold text-[#110028] dark:text-white">£{data?.summary.totalPaid}</p>
                     <p className="mt-2 text-xs text-gray-400 font-medium tracking-tight">Sent to your bank</p>
                 </div>
 
-                <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
-                    <div className="w-12 h-12 bg-yellow-50 text-yellow-600 rounded-2xl flex items-center justify-center mb-4">
+                <div className="bg-white dark:bg-[#1e1e1e] p-6 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700 transition-colors">
+                    <div className="w-12 h-12 bg-yellow-50 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400 rounded-2xl flex items-center justify-center mb-4">
                         <FaClock size={24} />
                     </div>
-                    <p className="text-sm font-medium text-gray-500">Pending Payout</p>
-                    <p className="text-3xl font-bold text-[#110028]">£{data?.summary.totalPending}</p>
+                    <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Pending Payout</p>
+                    <p className="text-3xl font-bold text-[#110028] dark:text-white">£{data?.summary.totalPending}</p>
                     <p className="mt-2 text-xs text-gray-400 font-medium tracking-tight">Available after job completion</p>
                 </div>
             </div>
 
             {/* History Table */}
-            <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
-                <div className="p-6 border-b border-gray-50 flex items-center gap-3">
+            <div className="bg-white dark:bg-[#1e1e1e] rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden transition-colors">
+                <div className="p-6 border-b border-gray-50 dark:border-gray-800 flex items-center gap-3">
                     <FaHistory className="text-[#5D7DF3]" />
-                    <h2 className="text-xl font-bold text-[#110028]">Transaction History</h2>
+                    <h2 className="text-xl font-bold text-[#110028] dark:text-white">Transaction History</h2>
                 </div>
                 <div className="overflow-x-auto">
                     <table className="w-full text-left">
                         <thead>
-                            <tr className="bg-gray-50 text-gray-500 text-xs font-bold uppercase tracking-wider">
+                            <tr className="bg-gray-50 dark:bg-[#2a2a2a] text-gray-500 dark:text-gray-400 text-xs font-bold uppercase tracking-wider transition-colors">
                                 <th className="px-6 py-4">Job Info</th>
                                 <th className="px-6 py-4">Date</th>
                                 <th className="px-6 py-4">Amount</th>
@@ -168,15 +168,15 @@ export default function DriverEarningsPage() {
                                 <th className="px-6 py-4">Payout Status</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-50">
+                        <tbody className="divide-y divide-gray-50 dark:divide-gray-800">
                             {data?.history.length > 0 ? (
                                 data.history.map((job: any) => (
-                                    <tr key={job.id} className="hover:bg-gray-50 transition-colors">
+                                    <tr key={job.id} className="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
                                         <td className="px-6 py-4">
-                                            <div className="text-sm font-bold text-[#110028]">{job.pickup.split(',')[0]}</div>
+                                            <div className="text-sm font-bold text-[#110028] dark:text-white">{job.pickup.split(',')[0]}</div>
                                             <div className="text-xs text-gray-400 tracking-tight">to {job.dropoff.split(',')[0]}</div>
                                         </td>
-                                        <td className="px-6 py-4 text-sm text-gray-500">
+                                        <td className="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
                                             {new Date(job.date).toLocaleDateString('en-GB', {
                                                 day: 'numeric',
                                                 month: 'short',
@@ -184,20 +184,20 @@ export default function DriverEarningsPage() {
                                             })}
                                         </td>
                                         <td className="px-6 py-4">
-                                            <span className="text-sm font-bold text-[#110028]">£{job.amount}</span>
+                                            <span className="text-sm font-bold text-[#110028] dark:text-white">£{job.amount}</span>
                                         </td>
                                         <td className="px-6 py-4">
                                             <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${job.paymentStatus === 'paid'
-                                                    ? 'bg-green-100 text-green-800'
-                                                    : 'bg-yellow-100 text-yellow-800'
+                                                ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400'
+                                                : 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-400'
                                                 }`}>
                                                 {job.paymentStatus === 'paid' ? 'Paid by Customer' : 'Payment Pending'}
                                             </span>
                                         </td>
                                         <td className="px-6 py-4">
                                             <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${job.status === 'paid'
-                                                    ? 'bg-blue-100 text-blue-800'
-                                                    : 'bg-gray-100 text-gray-800'
+                                                ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-400'
+                                                : 'bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-300'
                                                 }`}>
                                                 {job.status === 'paid' ? 'Transferred' : 'Processing'}
                                             </span>
@@ -206,7 +206,7 @@ export default function DriverEarningsPage() {
                                 ))
                             ) : (
                                 <tr>
-                                    <td colSpan={5} className="px-6 py-12 text-center text-gray-500 font-medium">
+                                    <td colSpan={5} className="px-6 py-12 text-center text-gray-500 dark:text-gray-400 font-medium">
                                         No transactions found yet.
                                     </td>
                                 </tr>

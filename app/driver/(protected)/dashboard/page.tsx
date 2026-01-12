@@ -106,11 +106,11 @@ export default function DriverDashboard() {
 
     return (
         <>
-            <h1 className="text-3xl font-bold text-[#110028] mb-8">Dashboard</h1>
+            <h1 className="text-3xl font-bold text-[#110028] dark:text-white mb-8">Dashboard</h1>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
                 {stats.map((stat, index) => (
-                    <div key={index} className="bg-white p-4 rounded-2xl shadow-sm flex items-center gap-4">
+                    <div key={index} className="bg-white dark:bg-[#1e1e1e] p-4 rounded-2xl shadow-sm flex items-center gap-4 transition-colors">
                         <div className="w-12 h-12 rounded-full bg-[linear-gradient(135deg,#6359E8_0%,#110028_100%)] flex items-center justify-center">
                             <Image
                                 src={stat.icon}
@@ -121,28 +121,28 @@ export default function DriverDashboard() {
                             />
                         </div>
                         <div>
-                            <p className="text-xs font-bold text-gray-500">{stat.label}</p>
-                            <p className="text-xl font-bold text-[#110028]">{stat.value}</p>
+                            <p className="text-xs font-bold text-gray-500 dark:text-gray-400">{stat.label}</p>
+                            <p className="text-xl font-bold text-[#110028] dark:text-white">{stat.value}</p>
                         </div>
                     </div>
                 ))}
             </div>
 
             <div className="mb-20">
-                <h2 className="text-2xl font-bold text-[#110028] mb-6">Active Jobs ({filteredActiveJobs.length})</h2>
+                <h2 className="text-2xl font-bold text-[#110028] dark:text-white mb-6">Active Jobs ({filteredActiveJobs.length})</h2>
 
                 {filteredActiveJobs.length === 0 ? (
-                    <div className="text-gray-500 bg-white p-6 rounded-3xl border border-gray-100 text-center">
+                    <div className="text-gray-500 dark:text-gray-400 bg-white dark:bg-[#1e1e1e] p-6 rounded-3xl border border-gray-100 dark:border-gray-800 text-center">
                         <p>No active jobs matched your search.</p>
                     </div>
                 ) : (
                     <div className="space-y-6">
                         {filteredActiveJobs.map((job, index) => (
-                            <div key={job._id || index} className="bg-white p-6 rounded-3xl border border-[#110028] shadow-sm relative overflow-hidden flex items-center justify-between">
+                            <div key={job._id || index} className="bg-white dark:bg-[#1e1e1e] p-6 rounded-3xl border border-[#110028] dark:border-gray-700 shadow-sm relative overflow-hidden flex items-center justify-between transition-colors">
                                 {/* Left Content */}
                                 <div className="flex-1">
                                     <div className="mb-6">
-                                        <h3 className="text-2xl font-bold text-black mb-1">{job.customerName || "Customer"}</h3>
+                                        <h3 className="text-2xl font-bold text-black dark:text-white mb-1">{job.customerName || "Customer"}</h3>
                                         <p className="text-gray-400 text-xs">{job.pickup.split(',')[0]} to {job.dropoff.split(',')[0]}</p>
                                     </div>
 
@@ -178,7 +178,7 @@ export default function DriverDashboard() {
                                     {/* Route Visual */}
                                     <div className="relative pl-2">
                                         {/* Connecting Line */}
-                                        <div className="absolute left-[17px] top-4 bottom-7 w-[1px] bg-gray-300" />
+                                        <div className="absolute left-[17px] top-4 bottom-7 w-[1px] bg-gray-300 dark:bg-gray-600" />
 
                                         {/* Pickup */}
                                         <div className="flex items-center gap-3 mb-4 relative z-10">
@@ -200,8 +200,8 @@ export default function DriverDashboard() {
 
                                 {/* Right Content - Price & Rating */}
                                 <div className="text-center pl-6">
-                                    <p className="font-bold text-[#110028] text-xs">Total Price</p>
-                                    <p className="text-2xl font-bold text-[#110028]">{job.price}</p>
+                                    <p className="font-bold text-[#110028] dark:text-gray-300 text-xs">Total Price</p>
+                                    <p className="text-2xl font-bold text-[#110028] dark:text-white">{job.price}</p>
                                     <div className="flex items-center justify-center gap-1 text-yellow-400 text-sm font-bold mt-1">
                                         <FaStar />
                                         <span>{job.rating}</span>

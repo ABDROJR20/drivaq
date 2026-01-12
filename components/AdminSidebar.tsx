@@ -64,7 +64,7 @@ export default function AdminSidebar({ isOpen, onClose }: SidebarProps) {
 
             {/* Sidebar */}
             <div className={`
-                fixed inset-y-0 left-0 z-50 w-80 bg-[#110028] text-white flex flex-col font-sans transition-transform duration-300
+                fixed inset-y-0 left-0 z-50 w-80 bg-[#110028] dark:bg-[#050505] text-white flex flex-col font-sans transition-all duration-300
                 lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:shrink-0
                 ${isOpen ? 'translate-x-0' : '-translate-x-full'}
             `}>
@@ -96,7 +96,7 @@ export default function AdminSidebar({ isOpen, onClose }: SidebarProps) {
                                 <div key={item.path} onClick={() => handleNavigation(item.path)}>
                                     <div
                                         className={`flex items-center gap-4 px-4 py-4 rounded-xl cursor-pointer transition-all group ${isActive(item.path)
-                                            ? "bg-white text-[#110028] shadow-lg"
+                                            ? "bg-white dark:bg-white/20 text-[#110028] dark:text-white shadow-lg"
                                             : "text-white/80 hover:text-white hover:bg-white/10"
                                             }`}
                                     >
@@ -105,7 +105,7 @@ export default function AdminSidebar({ isOpen, onClose }: SidebarProps) {
                                                 src={item.icon}
                                                 alt={item.name}
                                                 fill
-                                                className={`object-contain transition-all opacity-100 ${isActive(item.path) ? "brightness-0" : "brightness-0 invert"}`}
+                                                className={`object-contain transition-all opacity-100 ${isActive(item.path) ? "brightness-0 dark:brightness-0 dark:invert" : "brightness-0 invert"}`}
                                                 unoptimized
                                             />
                                         </div>

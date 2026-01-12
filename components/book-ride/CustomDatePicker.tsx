@@ -95,8 +95,8 @@ export default function CustomDatePicker({ value, onChange, label, iconSrc = "/A
 
     const renderYears = () => {
         const currentYear = new Date().getFullYear();
-        const startYear = currentYear - 80;
-        const endYear = currentYear + 30;
+        const startYear = currentYear; // Only current year and future
+        const endYear = currentYear + 10; // Limit to 10 years ahead
         const years = [];
 
         for (let year = startYear; year <= endYear; year++) {
@@ -108,7 +108,7 @@ export default function CustomDatePicker({ value, onChange, label, iconSrc = "/A
                     onClick={(e) => { e.stopPropagation(); handleYearClick(year); }}
                     className={`
                         px-4 py-2 text-sm font-semibold rounded-full transition-colors
-                        ${isActiveYear ? 'bg-[#5D7DF3] text-white shadow-md' : 'text-gray-700 hover:bg-gray-100'}
+                        ${isActiveYear ? 'bg-[#5D7DF3] text-white shadow-md' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10'}
                     `}
                 >
                     {year}
@@ -122,28 +122,34 @@ export default function CustomDatePicker({ value, onChange, label, iconSrc = "/A
         const days = [];
         const totalDays = daysInMonth(viewDate);
         const startDay = firstDayOfMonth(viewDate);
+        const todayDate = new Date();
+        todayDate.setHours(0, 0, 0, 0);
 
         const bgSelected = "bg-[#5D7DF3]";
         const textSelected = "text-white";
         const bgHover = "hover:bg-blue-50";
         const textToday = "text-[#5D7DF3] font-bold";
+        const disabledClass = "opacity-30 cursor-not-allowed text-gray-400";
 
         for (let i = 0; i < startDay; i++) {
             days.push(<div key={`empty-${i}`} className="w-8 h-8 md:w-10 md:h-10"></div>);
         }
 
         for (let day = 1; day <= totalDays; day++) {
+            const currentDayDate = new Date(viewDate.getFullYear(), viewDate.getMonth(), day);
+            const isPast = currentDayDate < todayDate;
             const selected = isSelected(day);
             const today = isToday(day);
 
             days.push(
                 <button
                     key={day}
-                    onClick={() => handleDateClick(day)}
+                    onClick={() => !isPast && handleDateClick(day)}
+                    disabled={isPast}
                     className={`
                         w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center text-sm transition-all
-                        ${selected ? `${bgSelected} ${textSelected} shadow-lg shadow-blue-500/30` : `${bgHover} text-gray-700`}
-                        ${!selected && today ? textToday : ""}
+                        ${isPast ? disabledClass : (selected ? `${bgSelected} ${textSelected} shadow-lg shadow-blue-500/30` : `${bgHover} dark:hover:bg-white/10 text-gray-700 dark:text-gray-300`)}
+                        ${!selected && today && !isPast ? textToday : ""}
                     `}
                 >
                     {day}
@@ -169,13 +175,13 @@ export default function CustomDatePicker({ value, onChange, label, iconSrc = "/A
                 )}
 
                 <div className={`flex items-center gap-2 ${showYearPicker ? 'w-full justify-center' : ''}`}>
-                    <span className="text-lg font-bold text-[#110028]">
+                    <span className="text-lg font-bold text-[#110028] dark:text-white">
                         {!showYearPicker ? monthNames[viewDate.getMonth()] : 'Select Year'}
                     </span>
                     <button
                         type="button"
                         onClick={(e) => { e.stopPropagation(); setShowYearPicker(!showYearPicker); }}
-                        className="text-lg font-bold text-[#110028] hover:text-[#5D7DF3] transition-colors flex items-center gap-1"
+                        className="text-lg font-bold text-[#110028] dark:text-white hover:text-[#5D7DF3] transition-colors flex items-center gap-1"
                     >
                         {viewDate.getFullYear()}
                         <FaChevronRight className={`text-xs transition-transform ${showYearPicker ? 'rotate-90' : ''}`} />
@@ -218,13 +224,13 @@ export default function CustomDatePicker({ value, onChange, label, iconSrc = "/A
 
     return (
         <div className="space-y-3 w-full" ref={containerRef}>
-            <label className="flex items-center gap-2 text-base font-bold text-[#110028]">
+            <label className="flex items-center gap-2 text-base font-bold text-[#110028] dark:text-white">
                 <div className="relative w-5 h-5">
                     <Image
                         src={iconSrc}
                         alt="Date"
                         fill
-                        className="object-contain"
+                        className="object-contain dark:invert"
                     />
                 </div>
                 {label}
@@ -235,7 +241,7 @@ export default function CustomDatePicker({ value, onChange, label, iconSrc = "/A
                         src={iconSrc}
                         alt="Date"
                         fill
-                        className="object-contain opacity-40"
+                        className="object-contain opacity-40 dark:invert"
                     />
                 </div>
 
@@ -243,9 +249,9 @@ export default function CustomDatePicker({ value, onChange, label, iconSrc = "/A
                 <button
                     type="button"
                     onClick={() => setIsOpen(!isOpen)}
-                    className="w-full pl-14 pr-6 h-[56px] flex items-center rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] text-left text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 relative transition-all whitespace-nowrap overflow-hidden"
+                    className="w-full pl-14 pr-6 h-[56px] flex items-center rounded-xl border border-[#5D7DF3] dark:border-gray-600 bg-[#E0E7FF] dark:bg-[#2a2a2a] text-left text-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 relative transition-all whitespace-nowrap overflow-hidden"
                 >
-                    {value ? value : <span className="text-gray-500">Select Date</span>}
+                    {value ? value : <span className="text-gray-500 dark:text-gray-400">Select Date</span>}
                 </button>
 
                 {isOpen && (
@@ -253,13 +259,13 @@ export default function CustomDatePicker({ value, onChange, label, iconSrc = "/A
                         {/* Mobile Modal */}
                         <div className="lg:hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4 animate-in fade-in duration-200">
                             <div className="absolute inset-0" onClick={() => setIsOpen(false)} />
-                            <div className="relative z-10 w-full max-w-[360px] bg-white rounded-2xl shadow-xl p-6">
+                            <div className="relative z-10 w-full max-w-[360px] bg-white dark:bg-[#1e1e1e] rounded-2xl shadow-xl p-6">
                                 <CalendarContent />
                             </div>
                         </div>
 
                         {/* Desktop Dropdown */}
-                        <div className="hidden lg:block absolute bottom-full left-0 mb-2 z-[99] w-[320px] bg-white rounded-2xl shadow-2xl border border-gray-100 p-5 animate-in fade-in zoom-in-95 duration-200">
+                        <div className="hidden lg:block absolute bottom-full left-0 mb-2 z-[99] w-[320px] bg-white dark:bg-[#1e1e1e] rounded-2xl shadow-2xl border border-gray-100 dark:border-gray-700 p-5 animate-in fade-in zoom-in-95 duration-200">
                             <CalendarContent />
                         </div>
                     </>

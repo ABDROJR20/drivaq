@@ -44,18 +44,18 @@ export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatu
 
     return (
         <div className="w-full">
-            <h2 className="text-xl md:text-2xl font-bold text-[#110028] mb-4">
+            <h2 className="text-xl md:text-2xl font-bold text-[#110028] dark:text-white mb-4">
                 {isAccepted ? "Active Job" : "Job Status"}
             </h2>
 
-            <div className="bg-white border border-[#5D7DF3] rounded-2xl p-4 md:p-6 grid grid-cols-1 md:flex md:flex-row justify-between items-start md:items-center gap-6 shadow-sm">
+            <div className="bg-white dark:bg-[#1e1e1e] border border-[#5D7DF3] dark:border-gray-700 rounded-2xl p-4 md:p-6 grid grid-cols-1 md:flex md:flex-row justify-between items-start md:items-center gap-6 shadow-sm transition-colors">
 
                 {/* Left: Driver & Vehicle Info */}
                 <div className="space-y-2 col-span-1 min-w-[200px]">
-                    <h3 className="text-xl font-bold text-[#110028]">
+                    <h3 className="text-xl font-bold text-[#110028] dark:text-white">
                         {isAccepted ? (driver.name || "Driver Assigned") : "Searching for Driver..."}
                     </h3>
-                    <p className="text-gray-500 text-sm capitalize">
+                    <p className="text-gray-500 dark:text-gray-400 text-sm capitalize">
                         {isAccepted ? "Recovery Truck" : `${vehicleColor || ""} ${vehicleType || "Vehicle"}`}
                     </p>
                     <div className="flex items-start md:items-center gap-2 text-gray-400 text-sm">
@@ -66,17 +66,17 @@ export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatu
 
                 {/* Center: Trip Details */}
                 <div className="space-y-2 min-w-[200px] w-full md:w-auto flex flex-col items-start gap-1">
-                    <div className="flex items-center gap-2 text-gray-500 text-sm">
+                    <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400 text-sm">
                         <FaClock className="text-gray-400" />
                         <span>{distance || "Pending..."}</span>
                     </div>
                     {recoveryMethod && (
-                        <div className="flex items-center gap-2 text-gray-500 text-sm">
+                        <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400 text-sm">
                             <span className="font-bold text-[#5D7DF3]">Method:</span>
                             <span>{recoveryMethod}</span>
                         </div>
                     )}
-                    <div className="flex items-center gap-2 text-gray-500 text-sm">
+                    <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400 text-sm">
                         <FaCalendarAlt className="text-gray-400" />
                         <span>{formattedDate} {displayTime}</span>
                     </div>
@@ -99,8 +99,8 @@ export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatu
 
                 {/* Right: Cost & Status */}
                 <div className="flex flex-col items-end gap-2 col-span-1 ml-auto w-full md:w-auto">
-                    <span className="text-gray-500 text-sm">Cost</span>
-                    <span className="text-2xl font-bold text-[#110028]">£{fare || "85.00"}</span>
+                    <span className="text-gray-500 dark:text-gray-400 text-sm">Cost</span>
+                    <span className="text-2xl font-bold text-[#110028] dark:text-white">£{fare || "85.00"}</span>
                     <span className={`px-4 py-1.5 rounded-full text-xs font-semibold uppercase ${getStatusColor()}`}>
                         {getStatusText()}
                     </span>
@@ -122,7 +122,7 @@ export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatu
                                 e.stopPropagation();
                                 onEdit();
                             }}
-                            className="mt-2 px-4 py-2 rounded-lg bg-orange-100 text-orange-600 text-xs font-bold hover:bg-orange-200 transition-colors w-full md:w-auto"
+                            className="mt-2 px-4 py-2 rounded-lg bg-orange-100 dark:bg-orange-900/40 text-orange-600 dark:text-orange-400 text-xs font-bold hover:bg-orange-200 dark:hover:bg-orange-900/60 transition-colors w-full md:w-auto"
                         >
                             Edit Booking
                         </button>
@@ -134,7 +134,7 @@ export default function DriverOnTheWay({ driver, pickup, dropoff, fare, jobStatu
                                 e.stopPropagation();
                                 onCancel();
                             }}
-                            className="mt-2 px-4 py-2 rounded-lg bg-red-100 text-red-600 text-xs font-bold hover:bg-red-200 transition-colors w-full md:w-auto"
+                            className="mt-2 px-4 py-2 rounded-lg bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400 text-xs font-bold hover:bg-red-200 dark:hover:bg-red-900/60 transition-colors w-full md:w-auto"
                         >
                             Cancel Booking
                         </button>

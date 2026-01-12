@@ -127,7 +127,7 @@ export default function HistoryPage() {
         return (
             <div className="flex flex-col items-center justify-center h-full min-h-[50vh]">
                 <div className="w-12 h-12 border-4 border-[#5D7DF3] border-t-transparent rounded-full animate-spin mb-4"></div>
-                <p className="text-[#110028] font-medium">Loading your history...</p>
+                <p className="text-[#110028] dark:text-gray-300 font-medium transition-colors">Loading your history...</p>
             </div>
         );
     }
@@ -135,8 +135,8 @@ export default function HistoryPage() {
     return (
         <div className="flex flex-col h-full flex-1 relative">
             <div className="mb-6">
-                <h1 className="text-4xl font-bold text-[#110028] mb-2">History</h1>
-                <p className="text-[#110028] font-medium text-sm mb-4">View your complete recovery history</p>
+                <h1 className="text-4xl font-bold text-[#110028] dark:text-white mb-2">History</h1>
+                <p className="text-[#110028] dark:text-gray-400 font-medium text-sm mb-4">View your complete recovery history</p>
 
                 {/* Date Filter Pills */}
                 <div className="flex flex-wrap gap-2">
@@ -145,8 +145,8 @@ export default function HistoryPage() {
                             key={filter}
                             onClick={() => setDateFilter(filter)}
                             className={`px-4 py-1.5 rounded-full text-sm font-bold transition-all ${dateFilter === filter
-                                ? "bg-[#110028] text-white shadow-md"
-                                : "bg-white text-gray-500 hover:bg-gray-50"
+                                ? "bg-[#110028] dark:bg-white text-white dark:text-[#110028] shadow-md"
+                                : "bg-white dark:bg-[#1e1e1e] text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-white/10"
                                 }`}
                         >
                             {filter}
@@ -164,11 +164,11 @@ export default function HistoryPage() {
                     {filteredRides.map((ride) => (
                         <div
                             key={ride._id}
-                            className="bg-white border border-[#5D7DF3] rounded-2xl p-3 md:p-6 grid grid-cols-2 md:flex md:flex-row justify-between items-start md:items-center gap-4 shadow-sm hover:shadow-md transition-shadow text-left"
+                            className="bg-white dark:bg-[#1e1e1e] border border-[#5D7DF3] dark:border-gray-700 rounded-2xl p-3 md:p-6 grid grid-cols-2 md:flex md:flex-row justify-between items-start md:items-center gap-4 shadow-sm hover:shadow-md transition-all text-left"
                         >
                             <div className="space-y-1 col-span-1 order-1 md:order-none">
-                                <h3 className="text-xl font-bold text-[#110028]">{ride.driverName || ride.driverEmail || "Driver"}</h3>
-                                <p className="text-gray-500 text-sm">{ride.vehicleType || "Vehicle"}</p>
+                                <h3 className="text-xl font-bold text-[#110028] dark:text-white">{ride.driverName || ride.driverEmail || "Driver"}</h3>
+                                <p className="text-gray-500 dark:text-gray-400 text-sm">{ride.vehicleType || "Vehicle"}</p>
                                 <div className="flex items-center gap-2 text-gray-400 text-sm">
                                     <FaMapMarkerAlt />
                                     <span className="truncate max-w-[150px]" title={ride.pickup}>{ride.pickup || "Unknown Location"}</span>
@@ -194,10 +194,10 @@ export default function HistoryPage() {
 
                             {/* Rating Section - moved to separate check for better layout control/consistency if needed but kept logic */}
                             <div className="flex flex-col items-end gap-2 col-span-1 order-2 md:order-none">
-                                <span className="text-gray-500 text-sm">Cost</span>
-                                <span className="text-2xl font-bold text-[#110028]">£{ride.price || "0.00"}</span>
+                                <span className="text-gray-500 dark:text-gray-400 text-sm">Cost</span>
+                                <span className="text-2xl font-bold text-[#110028] dark:text-white">£{ride.price || "0.00"}</span>
                                 <div className="flex flex-col items-end gap-1">
-                                    <span className="px-4 py-1 rounded-full bg-[#110028] text-white text-xs font-bold whitespace-nowrap">
+                                    <span className="px-4 py-1 rounded-full bg-[#110028] dark:bg-[#5D7DF3] text-white text-xs font-bold whitespace-nowrap">
                                         {ride.status}
                                     </span>
                                     <div className="mt-1">
@@ -228,10 +228,10 @@ export default function HistoryPage() {
 
             {/* Rating Modal */}
             {selectedRide && (
-                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-                    <div className="bg-white rounded-[20px] p-6 w-full max-w-md shadow-2xl animate-in fade-in zoom-in duration-200">
-                        <h2 className="text-2xl font-bold text-[#110028] mb-1">Rate Driver</h2>
-                        <p className="text-gray-500 text-sm mb-6">How was your experience with {selectedRide.driverName}?</p>
+                <div className="fixed inset-0 bg-black/50 dark:bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+                    <div className="bg-white dark:bg-[#1e1e1e] rounded-[20px] p-6 w-full max-w-md shadow-2xl animate-in fade-in zoom-in duration-200">
+                        <h2 className="text-2xl font-bold text-[#110028] dark:text-white mb-1">Rate Driver</h2>
+                        <p className="text-gray-500 dark:text-gray-400 text-sm mb-6">How was your experience with {selectedRide.driverName}?</p>
 
                         <div className="flex justify-center gap-2 mb-6">
                             {[1, 2, 3, 4, 5].map((star) => (
@@ -250,7 +250,7 @@ export default function HistoryPage() {
                         </div>
 
                         <textarea
-                            className="w-full p-3 border border-gray-200 rounded-xl mb-6 text-sm text-black focus:ring-2 focus:ring-[#5D7DF3] focus:border-transparent outline-none resize-none bg-gray-50"
+                            className="w-full p-3 border border-gray-200 dark:border-gray-700 rounded-xl mb-6 text-sm text-black dark:text-white focus:ring-2 focus:ring-[#5D7DF3] focus:border-transparent outline-none resize-none bg-gray-50 dark:bg-[#2a2a2a]"
                             placeholder="Write a review (optional)..."
                             rows={3}
                             value={feedback}
@@ -260,7 +260,7 @@ export default function HistoryPage() {
                         <div className="flex gap-3">
                             <button
                                 onClick={() => { setSelectedRide(null); setRating(0); setFeedback(""); }}
-                                className="flex-1 py-3 rounded-xl border border-gray-200 text-gray-600 font-bold hover:bg-gray-50 transition-colors"
+                                className="flex-1 py-3 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 font-bold hover:bg-gray-50 dark:hover:bg-white/5 transition-colors"
                             >
                                 Cancel
                             </button>

@@ -121,32 +121,32 @@ export default function CustomerTrackingPage() {
 
     if (loading) {
         return (
-            <div className="h-screen w-full flex items-center justify-center bg-white">
+            <div className="h-screen w-full flex items-center justify-center bg-white dark:bg-[#0a0a0a] transition-colors">
                 <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#5D7DF3]"></div>
             </div>
         );
     }
 
     if (!job) {
-        return <div className="p-8 text-center text-red-500">Job not found.</div>;
+        return <div className="p-8 text-center text-red-500 dark:bg-[#0a0a0a] h-screen flex items-center justify-center">Job not found.</div>;
     }
 
     const center = driverLocation || job.pickupCoords || { lat: 53.4808, lng: -2.2426 };
 
     return (
-        <div className="h-screen w-full flex flex-col bg-gray-50 overflow-hidden font-sans">
+        <div className="h-screen w-full flex flex-col bg-gray-50 dark:bg-[#0a0a0a] overflow-hidden font-sans transition-colors">
             {/* Header */}
             <div className="absolute top-0 left-0 right-0 z-10 p-4 pointer-events-none">
                 <div className="flex justify-between items-center max-w-lg mx-auto w-full">
                     <button
                         onClick={() => router.back()}
-                        className="w-12 h-12 bg-white rounded-2xl shadow-xl flex items-center justify-center text-[#110028] pointer-events-auto hover:bg-gray-50 transition-all active:scale-95"
+                        className="w-12 h-12 bg-white dark:bg-[#1e1e1e] rounded-2xl shadow-xl flex items-center justify-center text-[#110028] dark:text-white pointer-events-auto hover:bg-gray-50 dark:hover:bg-white/10 transition-all active:scale-95"
                     >
                         <FaChevronLeft />
                     </button>
-                    <div className="bg-white px-6 py-3 rounded-2xl shadow-xl pointer-events-auto border border-gray-100 flex items-center gap-3">
+                    <div className="bg-white dark:bg-[#1e1e1e] px-6 py-3 rounded-2xl shadow-xl pointer-events-auto border border-gray-100 dark:border-gray-800 flex items-center gap-3">
                         <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
-                        <span className="font-bold text-[#110028] text-sm tracking-tight">Live Tracking</span>
+                        <span className="font-bold text-[#110028] dark:text-white text-sm tracking-tight">Live Tracking</span>
                     </div>
                 </div>
             </div>
@@ -208,13 +208,13 @@ export default function CustomerTrackingPage() {
             </div>
 
             {/* Bottom Status Card */}
-            <div className="bg-white rounded-t-[40px] shadow-[0_-10px_40px_rgba(0,0,0,0.1)] p-8 max-w-lg mx-auto w-full relative z-20 border-t border-gray-50">
-                <div className="w-12 h-1.5 bg-gray-100 rounded-full mx-auto mb-8"></div>
+            <div className="bg-white dark:bg-[#1e1e1e] rounded-t-[40px] shadow-[0_-10px_40px_rgba(0,0,0,0.1)] p-8 max-w-lg mx-auto w-full relative z-20 border-t border-gray-50 dark:border-gray-800 transition-colors">
+                <div className="w-12 h-1.5 bg-gray-100 dark:bg-gray-700 rounded-full mx-auto mb-8"></div>
 
                 {/* Driver Info */}
                 <div className="flex items-center justify-between mb-8">
                     <div className="flex items-center gap-4">
-                        <div className="w-14 h-14 bg-blue-50 rounded-2xl relative overflow-hidden border border-blue-100">
+                        <div className="w-14 h-14 bg-blue-50 dark:bg-[#2a2a2a] rounded-2xl relative overflow-hidden border border-blue-100 dark:border-gray-700">
                             {driver?.profileImage ? (
                                 <Image src={driver.profileImage} alt="Driver" fill className="object-cover" />
                             ) : (
@@ -224,8 +224,8 @@ export default function CustomerTrackingPage() {
                             )}
                         </div>
                         <div>
-                            <h3 className="font-bold text-[#110028] text-lg leading-tight">{driver?.name || "Driver Assigned"}</h3>
-                            <p className="text-sm text-gray-400 font-medium tracking-tight">
+                            <h3 className="font-bold text-[#110028] dark:text-white text-lg leading-tight">{driver?.name || "Driver Assigned"}</h3>
+                            <p className="text-sm text-gray-400 dark:text-gray-500 font-medium tracking-tight">
                                 {driver?.vehicleDetails?.carModel || "Recovery Truck"} • {driver?.vehicleDetails?.regNumber || "UK-DRIVE"}
                             </p>
                         </div>
@@ -248,17 +248,17 @@ export default function CustomerTrackingPage() {
 
                 {/* Progress Timeline */}
                 <div className="relative flex justify-between mb-8 pt-2">
-                    <div className="absolute top-[18px] left-4 right-4 h-[2px] bg-gray-100 -z-0" />
+                    <div className="absolute top-[18px] left-4 right-4 h-[2px] bg-gray-100 dark:bg-gray-800 -z-0" />
                     {STEPS.map((step, index) => {
                         const isCompleted = index <= activeStepIndex;
                         const isActive = index === activeStepIndex;
                         return (
                             <div key={step.id} className="relative z-10 flex flex-col items-center gap-2">
                                 <div className={`w-9 h-9 rounded-full flex items-center justify-center border-2 transition-all duration-500
-                                    ${isCompleted ? 'bg-[#5D7DF3] border-[#5D7DF3] text-white shadow-lg' : 'bg-white border-gray-100 text-gray-300'}`}>
+                                    ${isCompleted ? 'bg-[#5D7DF3] border-[#5D7DF3] text-white shadow-lg' : 'bg-white dark:bg-[#2a2a2a] border-gray-100 dark:border-gray-700 text-gray-300 dark:text-gray-600'}`}>
                                     <step.icon className="text-xs" />
                                 </div>
-                                <p className={`text-[10px] font-bold ${isCompleted ? 'text-[#110028]' : 'text-gray-300'}`}>{step.label}</p>
+                                <p className={`text-[10px] font-bold ${isCompleted ? 'text-[#110028] dark:text-white' : 'text-gray-300 dark:text-gray-600'}`}>{step.label}</p>
                                 {isActive && (
                                     <span className="absolute -top-1 w-2 h-2 bg-red-400 rounded-full animate-ping"></span>
                                 )}
@@ -268,19 +268,19 @@ export default function CustomerTrackingPage() {
                 </div>
 
                 {/* Status Detail */}
-                <div className="bg-gray-50 rounded-3xl p-5 flex items-center justify-between border border-gray-100">
+                <div className="bg-gray-50 dark:bg-[#2a2a2a] rounded-3xl p-5 flex items-center justify-between border border-gray-100 dark:border-gray-700 transition-colors">
                     <div className="flex items-center gap-4">
-                        <div className="w-10 h-10 bg-white rounded-xl shadow-sm flex items-center justify-center text-[#5D7DF3]">
+                        <div className="w-10 h-10 bg-white dark:bg-[#1e1e1e] rounded-xl shadow-sm flex items-center justify-center text-[#5D7DF3]">
                             <FaClock />
                         </div>
                         <div>
-                            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Estimated Arrival</p>
-                            <p className="text-base font-bold text-[#110028]">{job.status === 'EN_ROUTE' ? "5-10 mins" : "Calculating..."}</p>
+                            <p className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest">Estimated Arrival</p>
+                            <p className="text-base font-bold text-[#110028] dark:text-white">{job.status === 'EN_ROUTE' ? "5-10 mins" : "Calculating..."}</p>
                         </div>
                     </div>
                     <div className="text-right">
-                        <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Total Price</p>
-                        <p className="text-base font-bold text-[#110028]">£{job.price}</p>
+                        <p className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest">Total Price</p>
+                        <p className="text-base font-bold text-[#110028] dark:text-white">£{job.price}</p>
                     </div>
                 </div>
             </div>

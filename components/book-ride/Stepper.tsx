@@ -33,13 +33,13 @@ export default function Stepper({ currentStep }: StepperProps) {
                             >
                                 {isCompleted ? <Image src="/Assets/checkmark.png" alt="✓" width={14} height={14} /> : step.id}
                             </div>
-                            <span className="text-sm font-bold text-[#110028] whitespace-nowrap">
+                            <span className="text-sm font-bold text-[#110028] dark:text-gray-300 whitespace-nowrap">
                                 {step.label}
                             </span>
                         </div>
 
                         {index < steps.length - 1 && (
-                            <div className="h-[2px] flex-1 min-w-[20px] mx-2 bg-[#8E8E93]" />
+                            <div className="h-[2px] flex-1 min-w-[20px] mx-2 bg-[#8E8E93] dark:bg-gray-600" />
                         )}
                     </React.Fragment>
                 );

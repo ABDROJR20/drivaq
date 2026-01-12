@@ -62,8 +62,10 @@ function BookingContent() {
         needsSpecLift: "",
         isMotorway: "",
         isOutOfHours: "",
-        notes: ""
+        notes: "",
+        photo: "" // Base64 string
     });
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const [showModal, setShowModal] = useState(false);
     const [showOnTheWay, setShowOnTheWay] = useState(false);
@@ -188,12 +190,36 @@ function BookingContent() {
         { value: "residential", label: "Residential / roadside" },
     ];
 
-    const timeOptions = Array.from({ length: 48 }).map((_, i) => {
-        const h = Math.floor(i / 2);
-        const m = i % 2 === 0 ? "00" : "30";
-        const time = `${h.toString().padStart(2, "0")}:${m}`;
-        return { value: time, label: time };
-    });
+    const [filteredTimeOptions, setFilteredTimeOptions] = useState<{ value: string, label: string }[]>([]);
+
+    useEffect(() => {
+        const allTimes = Array.from({ length: 48 }).map((_, i) => {
+            const h = Math.floor(i / 2);
+            const m = i % 2 === 0 ? "00" : "30";
+            const time = `${h.toString().padStart(2, "0")}:${m}`;
+            return { value: time, label: time };
+        });
+
+        if (formData.date) {
+            const today = new Date();
+            const selectedDate = new Date(formData.date);
+
+            // Check if selected date is today (ignoring time)
+            if (selectedDate.setHours(0, 0, 0, 0) === today.setHours(0, 0, 0, 0)) {
+                const currentHour = new Date().getHours();
+                const currentMinute = new Date().getMinutes();
+                const filtered = allTimes.filter(t => {
+                    const [h, m] = t.value.split(':').map(Number);
+                    return h > currentHour || (h === currentHour && m > currentMinute);
+                });
+                setFilteredTimeOptions([{ value: "ASAP", label: "ASAP" }, ...filtered]);
+            } else {
+                setFilteredTimeOptions([{ value: "ASAP", label: "ASAP" }, ...allTimes]);
+            }
+        } else {
+            setFilteredTimeOptions([{ value: "ASAP", label: "ASAP" }, ...allTimes]);
+        }
+    }, [formData.date]);
 
 
     useEffect(() => {
@@ -368,7 +394,8 @@ function BookingContent() {
             needsSpecLift: "",
             isMotorway: "",
             isOutOfHours: "",
-            notes: ""
+            notes: "",
+            photo: ""
         });
         setViewingNewBooking(true);
         setCurrentStep(1);
@@ -499,7 +526,8 @@ function BookingContent() {
             needsSpecLift: "",
             isMotorway: "",
             isOutOfHours: "",
-            notes: ""
+            notes: "",
+            photo: ""
         });
 
         setShowRideReview(false);
@@ -514,7 +542,7 @@ function BookingContent() {
         return (
             <div className="flex flex-col items-center justify-center h-full min-h-[50vh]">
                 <div className="w-12 h-12 border-4 border-[#5D7DF3] border-t-transparent rounded-full animate-spin mb-4"></div>
-                <p className="text-[#110028] font-medium">Loading your booking status...</p>
+                <p className="text-[#110028] dark:text-gray-300 font-medium transition-colors">Loading your booking status...</p>
             </div>
         );
     }
@@ -600,6 +628,7 @@ function BookingContent() {
                                         passengers: 1,
                                         rideType: "standard",
                                         recoveryReason: job.title && job.title.includes(' - ') ? job.title.split(' - ')[1] : "",
+                                        photo: "",
                                         hasKeys: "yes",
                                         recoveryMethod: job.recoveryMethod || "",
                                         recoveryType: job.recoveryType || "",
@@ -745,8 +774,8 @@ function BookingContent() {
                         &larr; Back to Current Ride Status
                     </button>
                 )}
-                <h1 className="text-2xl md:text-4xl font-bold text-[#110028] mb-2">Book a Recovery Vehicle</h1>
-                <p className="text-[#110028] font-medium text-xs md:text-sm">Book a ride and get where you need to go</p>
+                <h1 className="text-2xl md:text-4xl font-bold text-[#110028] dark:text-white mb-2">Book a Recovery Vehicle</h1>
+                <p className="text-[#110028] dark:text-gray-300 font-medium text-xs md:text-sm">Book a ride and get where you need to go</p>
             </div>
 
             <div className="flex-1 relative mt-8">
@@ -757,15 +786,15 @@ function BookingContent() {
 
                     {currentStep === 1 && (
                         <div className="flex flex-col gap-8">
-                            <h2 className="text-2xl md:text-3xl font-bold text-[#110028] text-center pt-8">
+                            <h2 className="text-2xl md:text-3xl font-bold text-[#110028] dark:text-white text-center pt-8">
                                 Allow Maps to Access this device&apos;s precise location?
                             </h2>
 
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-                                <div className="space-y-6 min-h-[450px] flex flex-col justify-center border border-[#003A86] rounded-3xl p-6">
+                                <div className="space-y-6 min-h-[450px] flex flex-col justify-center border border-[#003A86] dark:border-gray-700 rounded-3xl p-6 bg-white dark:bg-[#1e1e1e] transition-colors">
                                     <div className="space-y-3">
-                                        <label className="block text-base font-bold text-[#110028]">Pickup Location</label>
+                                        <label className="block text-base font-bold text-[#110028] dark:text-white">Pickup Location</label>
                                         <div className="relative">
                                             <div className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-500 text-lg z-10">
                                                 <FaMapMarkerAlt />
@@ -792,7 +821,7 @@ function BookingContent() {
                                                         value={formData.pickup}
                                                         onChange={(e) => setFormData({ ...formData, pickup: e.target.value })}
                                                         placeholder="Enter your pickup location"
-                                                        className="w-full pl-14 pr-12 md:pr-40 py-4 rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700 placeholder-gray-500 text-sm md:text-base truncate"
+                                                        className="w-full pl-14 pr-12 md:pr-40 py-4 rounded-xl border border-[#5D7DF3] dark:border-gray-600 bg-[#E0E7FF] dark:bg-[#2a2a2a] focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700 dark:text-white placeholder-gray-500 text-sm md:text-base truncate"
                                                     />
                                                 </Autocomplete>
                                             ) : (
@@ -801,7 +830,7 @@ function BookingContent() {
                                                     value={formData.pickup}
                                                     onChange={(e) => setFormData({ ...formData, pickup: e.target.value })}
                                                     placeholder="Loading maps..."
-                                                    className="w-full pl-14 pr-12 md:pr-40 py-4 rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700 placeholder-gray-500 text-sm md:text-base truncate"
+                                                    className="w-full pl-14 pr-12 md:pr-40 py-4 rounded-xl border border-[#5D7DF3] dark:border-gray-600 bg-[#E0E7FF] dark:bg-[#2a2a2a] focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700 dark:text-white placeholder-gray-500 text-sm md:text-base truncate"
                                                     disabled
                                                 />
                                             )}
@@ -822,7 +851,7 @@ function BookingContent() {
                                     </div>
 
                                     <div className="space-y-3">
-                                        <label className="block text-base font-bold text-[#110028]">Dropoff Location</label>
+                                        <label className="block text-base font-bold text-[#110028] dark:text-white">Dropoff Location</label>
                                         <div className="relative">
                                             <div className="absolute left-6 top-1/2 -translate-y-1/2 text-red-500 text-lg z-10">
                                                 <FaMapMarkerAlt />
@@ -849,7 +878,7 @@ function BookingContent() {
                                                         value={formData.dropoff}
                                                         onChange={(e) => setFormData({ ...formData, dropoff: e.target.value })}
                                                         placeholder="Enter your dropoff location"
-                                                        className="w-full pl-14 pr-6 py-4 rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700 placeholder-gray-500"
+                                                        className="w-full pl-14 pr-6 py-4 rounded-xl border border-[#5D7DF3] dark:border-gray-600 bg-[#E0E7FF] dark:bg-[#2a2a2a] focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700 dark:text-white placeholder-gray-500"
                                                     />
                                                 </Autocomplete>
                                             ) : (
@@ -858,7 +887,7 @@ function BookingContent() {
                                                     value={formData.dropoff}
                                                     onChange={(e) => setFormData({ ...formData, dropoff: e.target.value })}
                                                     placeholder="Loading maps..."
-                                                    className="w-full pl-14 pr-6 py-4 rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700 placeholder-gray-500"
+                                                    className="w-full pl-14 pr-6 py-4 rounded-xl border border-[#5D7DF3] dark:border-gray-600 bg-[#E0E7FF] dark:bg-[#2a2a2a] focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700 dark:text-white placeholder-gray-500"
                                                     disabled
                                                 />
                                             )}
@@ -876,7 +905,7 @@ function BookingContent() {
                                 </div>
 
 
-                                <div className="min-h-[300px] md:min-h-[450px] relative overflow-hidden flex items-center justify-center border border-[#003A86] rounded-3xl bg-gray-50">
+                                <div className="min-h-[300px] md:min-h-[450px] relative overflow-hidden flex items-center justify-center border border-[#003A86] dark:border-gray-700 rounded-3xl bg-gray-50 dark:bg-[#2a2a2a] transition-colors">
                                     {isLoaded ? (
                                         <GoogleMap
                                             mapContainerStyle={mapContainerStyle}
@@ -903,6 +932,19 @@ function BookingContent() {
                                                     position={formData.pickupCoords}
                                                     label="P"
                                                     title="Pickup Selection"
+                                                    draggable={true}
+                                                    onDragEnd={(e) => {
+                                                        if (e.latLng) {
+                                                            const lat = e.latLng.lat();
+                                                            const lng = e.latLng.lng();
+                                                            setFormData(prev => ({
+                                                                ...prev,
+                                                                pickupCoords: { lat, lng },
+                                                                pickup: `Pinned Location (${lat.toFixed(4)}, ${lng.toFixed(4)})`
+                                                            }));
+                                                            // Optional: Reverse geocode here to update address text if needed
+                                                        }
+                                                    }}
                                                 />
                                             )}
                                             {formData.dropoffCoords && !directionsResponse && (
@@ -937,9 +979,9 @@ function BookingContent() {
 
                     {currentStep === 2 && (
                         <div className="flex flex-col gap-6">
-                            <h2 className="text-2xl md:text-3xl font-bold text-[#110028]">When do you want to ride?</h2>
+                            <h2 className="text-2xl md:text-3xl font-bold text-[#110028] dark:text-white">When do you want to ride?</h2>
 
-                            <div className="border border-[#003A86] rounded-3xl p-4 md:p-12 space-y-8 min-h-[400px] bg-[#EBEFFF]/50 relative">
+                            <div className="border border-[#003A86] dark:border-gray-700 rounded-3xl p-4 md:p-12 space-y-8 min-h-[400px] bg-[#EBEFFF]/50 dark:bg-[#1e1e1e] relative transition-colors">
                                 <CustomDatePicker
                                     label="Date"
                                     value={formData.date}
@@ -950,30 +992,30 @@ function BookingContent() {
                                     label="Time"
                                     value={formData.time}
                                     onChange={(time) => setFormData({ ...formData, time: time as string })}
-                                    options={timeOptions}
+                                    options={filteredTimeOptions}
                                     iconSrc="/Assets/time-line.png"
                                     placeholder="Select time"
                                 />
 
                                 <div className="space-y-3">
-                                    <label className="block text-base font-bold text-[#110028]">Normal hours</label>
+                                    <label className="block text-base font-bold text-[#110028] dark:text-white">Normal hours</label>
                                     <input
                                         type="text"
                                         value={formData.normalHours}
                                         onChange={(e) => setFormData({ ...formData, normalHours: e.target.value })}
                                         placeholder="Enter normal hours"
-                                        className="w-full px-6 py-4 rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] text-[#110028] focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400"
+                                        className="w-full px-6 py-4 rounded-xl border border-[#5D7DF3] dark:border-gray-600 bg-[#E0E7FF] dark:bg-[#1e1e1e] text-[#110028] dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400"
                                     />
                                 </div>
 
                                 <div className="space-y-3">
-                                    <label className="block text-base font-bold text-[#110028]">Out of hours</label>
+                                    <label className="block text-base font-bold text-[#110028] dark:text-white">Out of hours</label>
                                     <input
                                         type="text"
                                         value={formData.outOfHours}
                                         onChange={(e) => setFormData({ ...formData, outOfHours: e.target.value })}
                                         placeholder="Enter out of hours"
-                                        className="w-full px-6 py-4 rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] text-[#110028] focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400"
+                                        className="w-full px-6 py-4 rounded-xl border border-[#5D7DF3] dark:border-gray-600 bg-[#E0E7FF] dark:bg-[#1e1e1e] text-[#110028] dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400"
                                     />
                                 </div>
                             </div>
@@ -983,8 +1025,8 @@ function BookingContent() {
 
                     {currentStep === 3 && (
                         <div className="flex flex-col gap-6">
-                            <h2 className="text-2xl md:text-3xl font-bold text-[#110028]">Recovery Details</h2>
-                            <div className="border border-[#003A86] rounded-3xl p-6 md:p-12 bg-[#EBEFFF]/50">
+                            <h2 className="text-2xl md:text-3xl font-bold text-[#110028] dark:text-white">Recovery Details</h2>
+                            <div className="border border-[#003A86] dark:border-gray-700 rounded-3xl p-6 md:p-12 bg-[#EBEFFF]/50 dark:bg-[#1e1e1e] transition-colors">
 
 
                                 <div className="border-b border-[#003A86]/20 py-4">
@@ -1000,15 +1042,15 @@ function BookingContent() {
                                             ) : (
                                                 <div className="w-8 h-8 rounded-full border-2 border-gray-300 bg-transparent shrink-0"></div>
                                             )}
-                                            <span className="text-lg font-medium text-[#110028]">{formData.recoveryReason || "Reason For Recovery"}</span>
+                                            <span className="text-lg font-medium text-[#110028] dark:text-white">{formData.recoveryReason || "Reason For Recovery"}</span>
                                         </div>
                                         {activeDetailSection === 'reason' ? <FaChevronUp /> : <FaChevronDown />}
                                     </div>
 
                                     {activeDetailSection === 'reason' && (
                                         <div className="mt-4 pl-12">
-                                            <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
-                                                <div className="bg-[#EBEFFF] p-4 border-b border-gray-100 font-medium text-[#110028]">
+                                            <div className="bg-white dark:bg-[#2a2a2a] rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 overflow-hidden">
+                                                <div className="bg-[#EBEFFF] dark:bg-[#1a1a1a] p-4 border-b border-gray-100 dark:border-gray-700 font-medium text-[#110028] dark:text-white">
                                                     Reason for recovery
                                                 </div>
                                                 <div className="p-2 space-y-1">
@@ -1019,7 +1061,7 @@ function BookingContent() {
                                                                 setFormData({ ...formData, recoveryReason: item });
                                                                 setActiveDetailSection(null);
                                                             }}
-                                                            className="px-4 py-2 hover:bg-gray-50 cursor-pointer rounded-lg text-gray-700 transition-colors"
+                                                            className="px-4 py-2 hover:bg-gray-50 dark:hover:bg-white/5 cursor-pointer rounded-lg text-gray-700 dark:text-gray-300 transition-colors"
                                                         >
                                                             {item}
                                                         </div>
@@ -1028,6 +1070,73 @@ function BookingContent() {
                                             </div>
                                         </div>
                                     )}
+                                </div>
+
+                                {/* Keys Question */}
+                                <div className="border-b border-[#003A86]/20 py-6">
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-4">
+                                            {formData.hasKeys ? (
+                                                <div className="w-8 h-8 rounded-full bg-black flex items-center justify-center shrink-0">
+                                                    <FaCheck className="text-white text-sm" />
+                                                </div>
+                                            ) : (
+                                                <div className="w-8 h-8 rounded-full border-2 border-gray-300 bg-transparent shrink-0"></div>
+                                            )}
+                                            <span className="text-lg font-medium text-[#110028] dark:text-white">Do you have the keys?</span>
+                                        </div>
+
+                                        <div className="flex gap-3">
+                                            <button
+                                                onClick={() => setFormData({ ...formData, hasKeys: "yes", keysAvailable: "yes" })}
+                                                className={`px-6 py-1.5 rounded-lg text-sm font-bold transition-colors ${formData.hasKeys === "yes" ? "bg-[#5D7DF3] text-white" : "bg-white dark:bg-[#2a2a2a] border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300"}`}
+                                            >
+                                                Yes
+                                            </button>
+                                            <button
+                                                onClick={() => setFormData({ ...formData, hasKeys: "no", keysAvailable: "no" })}
+                                                className={`px-6 py-1.5 rounded-lg text-sm font-bold transition-colors ${formData.hasKeys === "no" ? "bg-[#5D7DF3] text-white" : "bg-white dark:bg-[#2a2a2a] border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300"}`}
+                                            >
+                                                No
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Photo Upload */}
+                                <div className="py-6">
+                                    <label className="block text-lg font-medium text-[#110028] dark:text-white mb-4">Upload Vehicle/Location Photo (Optional)</label>
+                                    <div className="flex items-center gap-4">
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            onChange={(e) => {
+                                                const file = e.target.files?.[0];
+                                                if (file) {
+                                                    const reader = new FileReader();
+                                                    reader.onloadend = () => {
+                                                        setFormData(prev => ({ ...prev, photo: reader.result as string }));
+                                                    };
+                                                    reader.readAsDataURL(file);
+                                                }
+                                            }}
+                                            className="block w-full text-sm text-slate-500
+                                                file:mr-4 file:py-2 file:px-4
+                                                file:rounded-full file:border-0
+                                                file:text-sm file:font-semibold
+                                                file:bg-blue-50 file:text-blue-700
+                                                hover:file:bg-blue-100"
+                                        />
+                                        {formData.photo && (
+                                            <div className="w-16 h-16 relative rounded-lg overflow-hidden border border-gray-200">
+                                                <img src={formData.photo} alt="Preview" className="object-cover w-full h-full" />
+                                                <button
+                                                    onClick={() => setFormData(prev => ({ ...prev, photo: "" }))}
+                                                    className="absolute top-0 right-0 bg-red-500 text-white p-1 text-xs"
+                                                >X</button>
+                                            </div>
+                                        )}
+                                    </div>
                                 </div>
 
 
@@ -1071,8 +1180,8 @@ function BookingContent() {
 
                     {currentStep === 4 && (
                         <div className="flex flex-col gap-6">
-                            <h2 className="text-2xl md:text-3xl font-bold text-[#110028]">Vehicle details</h2>
-                            <div className="border border-[#003A86] rounded-3xl p-6 md:p-12 space-y-6 bg-[#EBEFFF]/50">
+                            <h2 className="text-2xl md:text-3xl font-bold text-[#110028] dark:text-white">Vehicle details</h2>
+                            <div className="border border-[#003A86] dark:border-gray-700 rounded-3xl p-6 md:p-12 space-y-6 bg-[#EBEFFF]/50 dark:bg-[#1e1e1e] transition-colors">
 
                                 {/* Vehicle Type */}
                                 <CustomSelect
@@ -1094,18 +1203,18 @@ function BookingContent() {
 
                                 {/* UK Registration No */}
                                 <div className="space-y-2">
-                                    <label className="block text-base font-bold text-[#110028]">UK Registration No</label>
+                                    <label className="block text-base font-bold text-[#110028] dark:text-white">UK Registration No</label>
                                     <input
                                         type="text"
                                         value={formData.vehicleRegistration}
                                         onChange={(e) => setFormData({ ...formData, vehicleRegistration: e.target.value })}
                                         placeholder="Enter reg no"
-                                        className="w-full px-6 py-4 rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] text-[#110028] focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400"
+                                        className="w-full px-6 py-4 rounded-xl border border-[#5D7DF3] dark:border-gray-600 bg-[#E0E7FF] dark:bg-[#2a2a2a] text-[#110028] dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400"
                                     />
                                 </div>
 
-                                <h2 className="text-2xl md:text-3xl font-bold text-[#110028]">Add-on Services</h2>
-                                <div className="border border-[#003A86] rounded-3xl p-6 md:p-12 bg-[#EBEFFF]/50 space-y-6">
+                                <h2 className="text-2xl md:text-3xl font-bold text-[#110028] dark:text-white">Add-on Services</h2>
+                                <div className="border border-[#003A86] dark:border-gray-700 rounded-3xl p-6 md:p-12 bg-[#EBEFFF]/50 dark:bg-[#1e1e1e] space-y-6 transition-colors">
 
                                     {/* Add-ons List */}
                                     <div className="space-y-4">
@@ -1153,11 +1262,11 @@ function BookingContent() {
                                                 <div className="flex items-center gap-3">
                                                     <div
                                                         onClick={addon.toggle}
-                                                        className={`w-6 h-6 rounded border flex items-center justify-center cursor-pointer transition-colors ${addon.selected ? 'bg-[#5D7DF3] border-[#5D7DF3]' : 'border-gray-400 bg-white'}`}
+                                                        className={`w-6 h-6 rounded border flex items-center justify-center cursor-pointer transition-colors ${addon.selected ? 'bg-[#5D7DF3] border-[#5D7DF3]' : 'border-gray-400 dark:border-gray-600 bg-white dark:bg-[#2a2a2a]'}`}
                                                     >
                                                         {addon.selected && <FaCheck className="text-white text-xs" />}
                                                     </div>
-                                                    <span className="text-[#110028] font-medium">{addon.label}</span>
+                                                    <span className="text-[#110028] dark:text-white font-medium">{addon.label}</span>
                                                 </div>
 
                                                 <div className="flex items-center gap-3">
@@ -1178,25 +1287,25 @@ function BookingContent() {
 
                                 {/* Whether car has low ground clearance */}
                                 <div className="space-y-2">
-                                    <label className="block text-base font-bold text-[#110028]">Whether car has low ground clearance</label>
+                                    <label className="block text-base font-bold text-[#110028] dark:text-white">Whether car has low ground clearance</label>
                                     <input
                                         type="text"
                                         value={formData.groundClearance}
                                         onChange={(e) => setFormData({ ...formData, groundClearance: e.target.value })}
                                         placeholder="Clearance"
-                                        className="w-full px-6 py-4 rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] text-[#110028] focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400"
+                                        className="w-full px-6 py-4 rounded-xl border border-[#5D7DF3] dark:border-gray-600 bg-[#E0E7FF] dark:bg-[#2a2a2a] text-[#110028] dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400"
                                     />
                                 </div>
 
                                 {/* Notes */}
                                 <div className="space-y-2">
-                                    <label className="block text-base font-bold text-[#110028]">Notes</label>
+                                    <label className="block text-base font-bold text-[#110028] dark:text-white">Notes</label>
                                     <input
                                         type="text"
                                         value={formData.notes}
                                         onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                                         placeholder="Write a notes..."
-                                        className="w-full px-6 py-4 rounded-xl border border-[#5D7DF3] bg-[#E0E7FF] text-[#110028] focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400"
+                                        className="w-full px-6 py-4 rounded-xl border border-[#5D7DF3] dark:border-gray-600 bg-[#E0E7FF] dark:bg-[#2a2a2a] text-[#110028] dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400"
                                     />
                                 </div>
 
@@ -1208,7 +1317,7 @@ function BookingContent() {
 
                     {currentStep === 5 && (
                         <div className="flex flex-col gap-6">
-                            <h2 className="text-2xl md:text-3xl font-bold text-[#110028]">Confirm Your Booking</h2>
+                            <h2 className="text-2xl md:text-3xl font-bold text-[#110028] dark:text-white">Confirm Your Booking</h2>
 
                             {/* Price Estimate Card */}
                             <div className="bg-[#110028] text-white rounded-3xl p-8 md:p-10 shadow-xl relative overflow-hidden">
@@ -1240,41 +1349,41 @@ function BookingContent() {
                             </div>
 
                             {/* Booking Summary */}
-                            <div className="border border-[#5D7DF3] rounded-3xl p-8 md:p-12 space-y-6 bg-[#EBEFFF]/50">
-                                <h4 className="text-lg font-bold text-[#110028] mb-4 border-b border-gray-200 pb-2">Trip Summary</h4>
+                            <div className="border border-[#5D7DF3] dark:border-gray-700 rounded-3xl p-8 md:p-12 space-y-6 bg-[#EBEFFF]/50 dark:bg-[#1e1e1e] transition-colors">
+                                <h4 className="text-lg font-bold text-[#110028] dark:text-white mb-4 border-b border-gray-200 dark:border-gray-700 pb-2">Trip Summary</h4>
                                 <div className="flex justify-between items-center">
-                                    <span className="text-[#110028] text-lg md:text-xl">Pickup</span>
-                                    <span className="text-[#110028] text-lg md:text-xl font-medium text-right ml-4 truncate max-w-[200px]">{formData.pickup || "abc"}</span>
+                                    <span className="text-[#110028] dark:text-gray-300 text-lg md:text-xl">Pickup</span>
+                                    <span className="text-[#110028] dark:text-white text-lg md:text-xl font-medium text-right ml-4 truncate max-w-[200px]">{formData.pickup || "abc"}</span>
                                 </div>
                                 <div className="flex justify-between items-center">
-                                    <span className="text-[#110028] text-lg md:text-xl">Dropoff</span>
-                                    <span className="text-[#110028] text-lg md:text-xl font-medium text-right ml-4 truncate max-w-[200px]">{formData.dropoff || "abc"}</span>
+                                    <span className="text-[#110028] dark:text-gray-300 text-lg md:text-xl">Dropoff</span>
+                                    <span className="text-[#110028] dark:text-white text-lg md:text-xl font-medium text-right ml-4 truncate max-w-[200px]">{formData.dropoff || "abc"}</span>
                                 </div>
                                 <div className="flex justify-between items-center">
-                                    <span className="text-[#110028] text-lg md:text-xl">Date & Time</span>
-                                    <span className="text-[#110028] text-lg md:text-xl font-medium">
+                                    <span className="text-[#110028] dark:text-gray-300 text-lg md:text-xl">Date & Time</span>
+                                    <span className="text-[#110028] dark:text-white text-lg md:text-xl font-medium">
                                         {formData.date ? formData.date.split('-').reverse().join('-') : ''} at {formData.time || "02:05"}
                                     </span>
                                 </div>
 
-                                <h4 className="text-lg font-bold text-[#110028] mt-8 mb-4 border-b border-gray-200 pb-2">Vehicle & Recovery</h4>
+                                <h4 className="text-lg font-bold text-[#110028] dark:text-white mt-8 mb-4 border-b border-gray-200 dark:border-gray-700 pb-2">Vehicle & Recovery</h4>
 
                                 <div className="flex justify-between items-center">
-                                    <span className="text-[#110028] text-lg md:text-xl">Reason for Recovery</span>
-                                    <span className="text-[#110028] text-lg md:text-xl font-medium">{formData.recoveryReason || "Not specified"}</span>
+                                    <span className="text-[#110028] dark:text-gray-300 text-lg md:text-xl">Reason for Recovery</span>
+                                    <span className="text-[#110028] dark:text-white text-lg md:text-xl font-medium">{formData.recoveryReason || "Not specified"}</span>
                                 </div>
 
                                 <div className="flex justify-between items-center">
-                                    <span className="text-[#110028] text-lg md:text-xl">Can Roll?</span>
-                                    <span className="text-[#110028] text-lg md:text-xl font-medium">{formData.canRoll === "yes" ? "Yes" : "No"}</span>
+                                    <span className="text-[#110028] dark:text-gray-300 text-lg md:text-xl">Can Roll?</span>
+                                    <span className="text-[#110028] dark:text-white text-lg md:text-xl font-medium">{formData.canRoll === "yes" ? "Yes" : "No"}</span>
                                 </div>
                                 <div className="flex justify-between items-center">
-                                    <span className="text-[#110028] text-lg md:text-xl">Needs Winch?</span>
-                                    <span className="text-[#110028] text-lg md:text-xl font-medium">{formData.needsWinch === "yes" ? "Yes" : "No"}</span>
+                                    <span className="text-[#110028] dark:text-gray-300 text-lg md:text-xl">Needs Winch?</span>
+                                    <span className="text-[#110028] dark:text-white text-lg md:text-xl font-medium">{formData.needsWinch === "yes" ? "Yes" : "No"}</span>
                                 </div>
                                 <div className="flex justify-between items-center">
-                                    <span className="text-[#110028] text-lg md:text-xl">Keys Available?</span>
-                                    <span className="text-[#110028] text-lg md:text-xl font-medium">{formData.keysAvailable === "yes" ? "Yes" : "No"}</span>
+                                    <span className="text-[#110028] dark:text-gray-300 text-lg md:text-xl">Keys Available?</span>
+                                    <span className="text-[#110028] dark:text-white text-lg md:text-xl font-medium">{formData.keysAvailable === "yes" ? "Yes" : "No"}</span>
                                 </div>
                             </div>
                         </div>
@@ -1286,7 +1395,7 @@ function BookingContent() {
                             type="button"
                             onClick={handleBack}
                             disabled={currentStep === 1}
-                            className={`w-1/2 py-3.5 rounded-xl border border-[#5D7DF3] text-[#110028] font-bold transition-colors ${currentStep === 1 ? "opacity-50 cursor-not-allowed" : "hover:bg-blue-50"}`}
+                            className={`w-1/2 py-3.5 rounded-xl border border-[#5D7DF3] dark:border-gray-600 text-[#110028] dark:text-white font-bold transition-colors ${currentStep === 1 ? "opacity-50 cursor-not-allowed" : "hover:bg-blue-50 dark:hover:bg-white/10"}`}
                         >
                             Back
                         </button>
@@ -1297,8 +1406,12 @@ function BookingContent() {
                                 try {
                                     if (!user || !user.email) {
                                         alert("System Error: No user email found. Please logout and login again.");
+                                        alert("System Error: No user email found. Please logout and login again.");
                                         return;
                                     }
+
+                                    if (isSubmitting) return;
+                                    setIsSubmitting(true);
 
                                     const priceInfo = calculatePrice();
 

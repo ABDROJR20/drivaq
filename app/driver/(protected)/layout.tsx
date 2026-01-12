@@ -87,7 +87,7 @@ export default function DriverLayout({
     return (
         <DriverSearchProvider>
             <NotificationProvider>
-                <div className="flex h-screen w-full bg-[#E0E7FF] font-sans overflow-hidden">
+                <div className="flex h-screen w-full bg-[#E0E7FF] dark:bg-[#0a0a0a] font-sans overflow-hidden text-[#110028] dark:text-gray-100">
                     <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
                     {/* Main Content */}
                     <div className="flex-1 p-4 lg:p-8 overflow-y-auto w-full h-full">

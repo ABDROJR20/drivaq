@@ -102,8 +102,8 @@ export default function AdminDashboard() {
         <div className="space-y-8">
 
             <div>
-                <h1 className="text-[32px] font-bold text-[#110028] mb-1">Admin Dashboard</h1>
-                <p className="text-black text-sm">Welcome back! Here's your business overview.</p>
+                <h1 className="text-[32px] font-bold text-[#110028] dark:text-white mb-1">Admin Dashboard</h1>
+                <p className="text-black dark:text-gray-300 text-sm">Welcome back! Here's your business overview.</p>
             </div>
 
 
@@ -140,7 +140,7 @@ export default function AdminDashboard() {
                     {/* Total Drivers Chart */}
                     <div>
                         <h2
-                            className="text-[#110028] mb-4"
+                            className="text-[#110028] dark:text-white mb-4"
                             style={{
                                 fontFamily: '"Segoe UI", sans-serif',
                                 fontWeight: 700,
@@ -151,7 +151,7 @@ export default function AdminDashboard() {
                         >
                             Total Drivers
                         </h2>
-                        <div className="bg-white rounded-[20px] p-6 shadow-sm border border-gray-100">
+                        <div className="bg-white dark:bg-[#1e1e1e] rounded-[20px] p-6 shadow-sm border border-gray-100 dark:border-gray-800 transition-colors">
                             <div className="h-[300px] w-full relative">
                                 {/* Mock Chart using SVG for pixel-perfect design match */}
                                 <svg viewBox="0 0 1200 300" className="w-full h-full overflow-visible">
@@ -170,9 +170,9 @@ export default function AdminDashboard() {
                                         return (
                                             <g key={i}>
                                                 {/* Grid Line */}
-                                                <line x1="40" y1={y} x2="1160" y2={y} stroke="#CBD5E1" strokeWidth="1.2" />
+                                                <line x1="40" y1={y} x2="1160" y2={y} stroke="#CBD5E1" strokeWidth="1.2" className="dark:stroke-gray-700" />
                                                 {/* Y-Axis Label */}
-                                                <text x="30" y={y + 5} textAnchor="end" style={labelStyle} className="fill-[#110028]">
+                                                <text x="30" y={y + 5} textAnchor="end" style={labelStyle} className="fill-[#110028] dark:fill-gray-400">
                                                     {value}
                                                 </text>
                                             </g>
@@ -185,17 +185,17 @@ export default function AdminDashboard() {
                                             <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
                                                 <feDropShadow dx="0" dy="2" stdDeviation="2" floodOpacity="0.3" />
                                             </filter>
-                                            <rect x="-35" y="-30" width="70" height="35" rx="8" fill="#110028" filter="url(#shadow)" />
-                                            <text x="0" y="-8" textAnchor="middle" fill="white" fontSize="14" fontWeight="bold" fontFamily="Segoe UI">
+                                            <rect x="-35" y="-30" width="70" height="35" rx="8" fill="#110028" filter="url(#shadow)" className="dark:fill-white" />
+                                            <text x="0" y="-8" textAnchor="middle" fill="white" fontSize="14" fontWeight="bold" fontFamily="Segoe UI" className="dark:fill-[#110028]">
                                                 {hoveredPoint.value}
                                             </text>
-                                            <path d="M-6,5 L0,11 L6,5 Z" fill="#110028" />
+                                            <path d="M-6,5 L0,11 L6,5 Z" fill="#110028" className="dark:fill-white" />
                                         </g>
                                     )}
 
                                     {/* X-Axis Labels - Dynamic */}
                                     {chartPoints && chartPoints.map((p: any, i: number) => (
-                                        <text key={i} x={p.x} y="280" textAnchor="middle" style={labelStyle} className="fill-[#110028]">{p.label}</text>
+                                        <text key={i} x={p.x} y="280" textAnchor="middle" style={labelStyle} className="fill-[#110028] dark:fill-gray-400">{p.label}</text>
                                     ))}
 
                                     {/* Area Path - Dynamic */}
@@ -224,7 +224,7 @@ export default function AdminDashboard() {
                                             onMouseLeave={() => setHoveredPoint(null)}
                                             className="cursor-pointer"
                                         >
-                                            <circle cx={point.x} cy={point.y} r="6" fill="#5D7DF3" stroke="white" strokeWidth="2" className="transition-all hover:r-8" />
+                                            <circle cx={point.x} cy={point.y} r="6" fill="#5D7DF3" stroke="white" strokeWidth="2" className="transition-all hover:r-8 dark:stroke-[#1e1e1e]" />
                                             <circle cx={point.x} cy={point.y} r="20" fill="transparent" />
                                         </g>
                                     ))}
@@ -236,7 +236,7 @@ export default function AdminDashboard() {
                     {/* Total Ratings Chart */}
                     <div>
                         <h2
-                            className="text-[#110028] mb-4"
+                            className="text-[#110028] dark:text-white mb-4"
                             style={{
                                 fontFamily: '"Segoe UI", sans-serif',
                                 fontWeight: 700,
@@ -247,7 +247,7 @@ export default function AdminDashboard() {
                         >
                             Total Ratings
                         </h2>
-                        <div className="bg-white rounded-[20px] p-6 shadow-sm border border-gray-100">
+                        <div className="bg-white dark:bg-[#1e1e1e] rounded-[20px] p-6 shadow-sm border border-gray-100 dark:border-gray-800 transition-colors">
                             <div className="h-[300px] w-full flex items-end justify-between px-4 sm:px-10 pb-4 gap-2">
                                 {ratingChartData.length > 0 ? ratingChartData.map((d, i) => (
                                     <Bar key={i} label={d.label} height={`${(d.value / 5) * 100}%`} />
@@ -270,7 +270,7 @@ export default function AdminDashboard() {
 
 function StatCard({ title, value, icon, iconSize = 20 }: { title: string, value: string, icon: string, iconSize?: number }) {
     return (
-        <div className="bg-white rounded-[20px] p-5 flex items-center gap-4 shadow-sm border border-gray-100">
+        <div className="bg-white dark:bg-[#1e1e1e] rounded-[20px] p-5 flex items-center gap-4 shadow-sm border border-gray-100 dark:border-gray-800 transition-colors">
             <div
                 className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0"
                 style={{ background: "linear-gradient(147.84deg, #6359E8 7.16%, #110028 92.84%)" }}
@@ -285,8 +285,8 @@ function StatCard({ title, value, icon, iconSize = 20 }: { title: string, value:
                 />
             </div>
             <div>
-                <p className="text-xs font-bold text-[#110028] mb-0.5">{title}</p>
-                <p className="text-lg font-bold text-[#110028]">{value}</p>
+                <p className="text-xs font-bold text-[#110028] dark:text-gray-400 mb-0.5">{title}</p>
+                <p className="text-lg font-bold text-[#110028] dark:text-white">{value}</p>
             </div>
         </div>
     );
@@ -302,7 +302,7 @@ function Bar({ label, height }: { label: string, height: string }) {
                 />
             </div>
             <span
-                className="text-[#110028] text-[9px] sm:text-[10.77px] text-center w-full truncate px-1"
+                className="text-[#110028] dark:text-gray-400 text-[9px] sm:text-[10.77px] text-center w-full truncate px-1"
                 style={{
                     fontFamily: '"Segoe UI", sans-serif',
                     fontWeight: 700,

@@ -222,7 +222,7 @@ export default function DriverManagement() {
                     {/* Header Section */}
                     <div>
                         <h1
-                            className="text-[#110028] mb-1"
+                            className="text-[#110028] dark:text-white mb-1"
                             style={{
                                 fontFamily: 'Segoe UI',
                                 fontWeight: 700,
@@ -233,7 +233,7 @@ export default function DriverManagement() {
                         >
                             Driver Management
                         </h1>
-                        <p className="text-gray-500 text-sm">Monitor and manage driver accounts</p>
+                        <p className="text-gray-500 dark:text-gray-400 text-sm">Monitor and manage driver accounts</p>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -352,11 +352,11 @@ export default function DriverManagement() {
 
 
                 {/* Table */}
-                <div className="bg-white rounded-[20px] overflow-hidden border border-gray-100 shadow-sm">
+                <div className="bg-white dark:bg-[#1e1e1e] rounded-[20px] shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden transition-colors">
                     <div className="overflow-x-auto overflow-y-auto max-h-[600px] custom-scrollbar">
                         <table className="w-full relative">
-                            <thead className="sticky top-0 z-10">
-                                <tr className="bg-[#110028] text-white text-left">
+                            <thead className="sticky top-0 z-10 bg-[#110028] dark:bg-[#2a2a2a] text-white text-left">
+                                <tr className="bg-[#110028] dark:bg-[#2a2a2a] text-white text-left">
                                     <th className="py-5 px-6 font-bold text-sm whitespace-nowrap">Name</th>
                                     <th className="py-5 px-6 font-bold text-sm whitespace-nowrap">Vehicle</th>
                                     <th className="py-5 px-6 font-bold text-sm whitespace-nowrap">Verified</th>
@@ -372,14 +372,14 @@ export default function DriverManagement() {
                                     <th className="py-5 px-6 font-bold text-sm text-center whitespace-nowrap">Action</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-gray-100">
+                            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                                 {loading ? (
-                                    <tr><td colSpan={8} className="text-center py-6">Loading drivers...</td></tr>
+                                    <tr><td colSpan={8} className="text-center py-6 text-gray-700 dark:text-gray-300">Loading drivers...</td></tr>
                                 ) : (
                                     paginatedDrivers.map((driver, index) => (
-                                        <tr key={driver._id} className="hover:bg-gray-50 transition-colors">
-                                            <td className="py-4 px-6 text-sm font-medium text-gray-700">{driver.name}</td>
-                                            <td className="py-4 px-6 text-sm text-gray-600">{driver.vehicle}</td>
+                                        <tr key={driver._id} className="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
+                                            <td className="py-4 px-6 text-sm font-medium text-gray-700 dark:text-gray-300">{driver.name}</td>
+                                            <td className="py-4 px-6 text-sm text-gray-600 dark:text-gray-400">{driver.vehicle}</td>
                                             <td className="py-4 px-6">
                                                 {view === 'pending' ? (
                                                     <span className="text-yellow-500 font-medium text-sm whitespace-nowrap">Pending</span>
@@ -395,8 +395,8 @@ export default function DriverManagement() {
                                             </td>
                                             {view === 'all' && (
                                                 <>
-                                                    <td className="py-4 px-6 text-sm text-gray-600">{driver.trips}</td>
-                                                    <td className="py-4 px-6 text-sm text-gray-600">{driver.earnings}</td>
+                                                    <td className="py-4 px-6 text-sm text-gray-600 dark:text-gray-400">{driver.trips}</td>
+                                                    <td className="py-4 px-6 text-sm text-gray-600 dark:text-gray-400">{driver.earnings}</td>
                                                     <td className="py-4 px-6">
                                                         <div className="flex items-center gap-1.5">
                                                             <span className="text-yellow-400 text-lg">★</span>
@@ -419,7 +419,7 @@ export default function DriverManagement() {
                                                 </td>
                                             )}
                                             <td className="py-4 px-6">
-                                                <span className={`text-sm whitespace-nowrap ${driver.status === 'Active' ? 'text-gray-600' : 'text-gray-400'}`}>
+                                                <span className={`text-sm whitespace-nowrap ${driver.status === 'Active' ? 'text-gray-600 dark:text-gray-300' : 'text-gray-400'}`}>
                                                     {driver.status}
                                                 </span>
                                             </td>
@@ -446,34 +446,49 @@ export default function DriverManagement() {
                                                                 e.stopPropagation();
                                                                 setActiveDropdown(activeDropdown === driver._id ? null : driver._id);
                                                             }}
-                                                            className="text-gray-400 hover:text-[#110028] transition-colors p-2 rounded-full hover:bg-gray-100"
+                                                            className="text-gray-400 hover:text-[#110028] dark:hover:text-white transition-colors p-2 rounded-full hover:bg-gray-100 dark:hover:bg-white/5"
                                                         >
                                                             <BsThreeDotsVertical size={20} />
                                                         </button>
 
                                                         {activeDropdown === driver._id && (
-                                                            <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden text-left bg-white">
-                                                                <button
-                                                                    onClick={() => handleDriverAction(driver._id, driver.status === 'Active' ? 'suspend' : 'activate')}
-                                                                    className={`w-full text-left px-4 py-3 text-sm font-medium hover:bg-gray-50 flex items-center gap-2 ${driver.status === 'Active' ? 'text-orange-500' : 'text-green-600'}`}
-                                                                >
-                                                                    {driver.status === 'Active' ? 'Suspend Account' : 'Activate Account'}
-                                                                </button>
-
-                                                                <button
-                                                                    onClick={() => handleDriverAction(driver._id, driver.verified ? 'unverify' : 'verify')}
-                                                                    className="w-full text-left px-4 py-3 text-sm font-medium hover:bg-gray-50 text-gray-700 border-t border-gray-100"
-                                                                >
-                                                                    {driver.verified ? 'Revoke Verification' : 'Mark as Verified'}
-                                                                </button>
-
-                                                                <button
-                                                                    onClick={() => handleDriverAction(driver._id, 'reject')}
-                                                                    className="w-full text-left px-4 py-3 text-sm font-medium hover:bg-red-50 text-red-500 border-t border-gray-100"
-                                                                >
-                                                                    Reject / Decline
-                                                                </button>
-                                                            </div>
+                                                            <>
+                                                                <div
+                                                                    className="fixed inset-0 z-10"
+                                                                    onClick={() => setActiveDropdown(null)}
+                                                                />
+                                                                <div className="absolute right-0 top-full mt-2 w-48 bg-white dark:bg-[#1e1e1e] rounded-xl shadow-xl border border-gray-100 dark:border-gray-700 z-20 overflow-hidden text-left animate-in fade-in zoom-in duration-150 transition-colors">
+                                                                    <div className="p-1">
+                                                                        <button
+                                                                            className="w-full text-left px-3 py-2 hover:bg-gray-50 dark:hover:bg-white/5 rounded-lg text-sm text-gray-700 dark:text-gray-300 font-medium flex items-center gap-2"
+                                                                            onClick={() => {
+                                                                                // Handle View Profile
+                                                                                setActiveDropdown(null);
+                                                                            }}
+                                                                        >
+                                                                            View Profile
+                                                                        </button>
+                                                                        <button
+                                                                            className="w-full text-left px-3 py-2 hover:bg-gray-50 dark:hover:bg-white/5 rounded-lg text-sm text-gray-700 dark:text-gray-300 font-medium flex items-center gap-2"
+                                                                            onClick={() => {
+                                                                                // Handle Suspend
+                                                                                setActiveDropdown(null);
+                                                                            }}
+                                                                        >
+                                                                            Suspend Driver
+                                                                        </button>
+                                                                        <button
+                                                                            className="w-full text-left px-3 py-2 hover:bg-gray-50 dark:hover:bg-white/5 rounded-lg text-sm text-red-600 dark:text-red-400 font-medium flex items-center gap-2"
+                                                                            onClick={() => {
+                                                                                // Handle Delete
+                                                                                setActiveDropdown(null);
+                                                                            }}
+                                                                        >
+                                                                            Delete Account
+                                                                        </button>
+                                                                    </div>
+                                                                </div>
+                                                            </>
                                                         )}
                                                     </div>
                                                 )}
@@ -495,8 +510,8 @@ export default function DriverManagement() {
             {/* Decline Modal */}
             {
                 isModalOpen && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-                        <div className="bg-[#EBEFFF] rounded-[20px] p-8 w-full max-w-lg relative shadow-2xl">
+                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+                        <div className="bg-white dark:bg-[#1e1e1e] rounded-[20px] p-8 w-full max-w-lg relative shadow-2xl transition-colors">
                             <button
                                 onClick={handleCloseModal}
                                 className="absolute right-4 top-4 w-6 h-6 bg-black rounded-full flex items-center justify-center text-white hover:bg-gray-800 transition-colors"
@@ -504,14 +519,14 @@ export default function DriverManagement() {
                                 <FiX size={14} />
                             </button>
 
-                            <h3 className="text-[28px] font-bold text-[#110028] mb-6">Reason for declined</h3>
+                            <h3 className="text-[28px] font-bold text-[#110028] dark:text-white mb-6">Reason for declined</h3>
 
                             <textarea
                                 value={declineReason}
                                 onChange={(e) => setDeclineReason(e.target.value)}
                                 onKeyDown={handleKeyDown}
                                 placeholder="Write a reason for the decline.........."
-                                className="w-full h-40 p-4 rounded-xl border border-[#5D7DF3] bg-[#EBEFFF] focus:outline-none focus:ring-1 focus:ring-[#5D7DF3] resize-none text-[#110028] placeholder-gray-400"
+                                className="w-full h-40 p-4 rounded-xl border border-[#5D7DF3] bg-[#EBEFFF] dark:bg-[#2a2a2a] focus:outline-none focus:ring-1 focus:ring-[#5D7DF3] resize-none text-[#110028] dark:text-white placeholder-gray-400 transition-colors"
                             />
 
                             <div className="mt-6 flex justify-end">
@@ -531,7 +546,7 @@ export default function DriverManagement() {
             {
                 isDocsModalOpen && selectedDriverForDocs && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-                        <div className="bg-[#EBEFFF] rounded-[20px] p-8 w-full max-w-2xl relative shadow-2xl max-h-[90vh] overflow-y-auto">
+                        <div className="bg-[#EBEFFF] dark:bg-[#1e1e1e] rounded-[20px] p-8 w-full max-w-2xl relative shadow-2xl max-h-[90vh] overflow-y-auto transition-colors">
                             <button
                                 onClick={() => {
                                     setIsDocsModalOpen(false);
@@ -542,24 +557,24 @@ export default function DriverManagement() {
                                 <FiX size={16} />
                             </button>
 
-                            <h3 className="text-[28px] font-bold text-[#110028] mb-6 border-b border-gray-200 pb-4">
+                            <h3 className="text-[28px] font-bold text-[#110028] dark:text-white mb-6 border-b border-gray-200 dark:border-gray-700 pb-4">
                                 Submitted Documents
-                                <span className="block text-sm font-normal text-gray-500 mt-1">Reviewing docs for: {selectedDriverForDocs.name}</span>
+                                <span className="block text-sm font-normal text-gray-500 dark:text-gray-400 mt-1">Reviewing docs for: {selectedDriverForDocs.name}</span>
                             </h3>
 
                             <div className="space-y-6">
                                 {selectedDriverForDocs.documents ? (
                                     selectedDriverForDocs.documents.map((doc: any, i: number) => (
-                                        <div key={i} className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                                        <div key={i} className="bg-white dark:bg-[#2a2a2a] p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 transition-colors">
                                             <div className="flex justify-between items-center mb-3">
-                                                <h4 className="font-bold text-gray-800">{doc.title}</h4>
+                                                <h4 className="font-bold text-gray-800 dark:text-white">{doc.title}</h4>
                                                 <span className={`text-xs px-2 py-1 rounded-full ${doc.status === 'Approved' ? 'bg-green-100 text-green-600' : 'bg-yellow-100 text-yellow-600'}`}>
                                                     {doc.status || 'Pending'}
                                                 </span>
                                             </div>
                                             <div className="flex gap-4">
                                                 {/* Preview Area */}
-                                                <div className="w-24 h-24 bg-gray-100 rounded-lg flex items-center justify-center overflow-hidden border border-gray-200">
+                                                <div className="w-24 h-24 bg-gray-100 dark:bg-black/20 rounded-lg flex items-center justify-center overflow-hidden border border-gray-200 dark:border-gray-600">
                                                     {doc.url && doc.url !== 'simulated_url' ? (
                                                         <Image
                                                             src={doc.url}
@@ -574,7 +589,7 @@ export default function DriverManagement() {
                                                     )}
                                                 </div>
                                                 <div className="flex-1">
-                                                    <p className="text-sm text-gray-500 mb-2">Uploaded on: {doc.date || 'N/A'}</p>
+                                                    <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">Uploaded on: {doc.date || 'N/A'}</p>
                                                     <div className="flex gap-2">
                                                         <button
                                                             onClick={() => {
@@ -582,7 +597,7 @@ export default function DriverManagement() {
                                                                     setFullImagePreview(doc.url);
                                                                 }
                                                             }}
-                                                            className={`text-xs font-bold px-3 py-1.5 rounded-lg transition-colors ${doc.url && doc.url !== 'simulated_url' ? 'bg-[#5D7DF3] text-white hover:bg-blue-600' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
+                                                            className={`text-xs font-bold px-3 py-1.5 rounded-lg transition-colors ${doc.url && doc.url !== 'simulated_url' ? 'bg-[#5D7DF3] text-white hover:bg-blue-600' : 'bg-gray-200 dark:bg-gray-700 text-gray-400 cursor-not-allowed'}`}
                                                             disabled={!doc.url || doc.url === 'simulated_url'}
                                                         >
                                                             View Full

@@ -52,8 +52,8 @@ export default function CustomerDashboard() {
         <div className="flex flex-col gap-8">
 
             <div>
-                <h1 className="text-4xl font-bold text-[#110028] mb-2">Dashboard</h1>
-                <p className="text-[#110028] font-medium">Book a ride and get where you need to go</p>
+                <h1 className="text-4xl font-bold text-[#110028] dark:text-white mb-2">Dashboard</h1>
+                <p className="text-[#110028] dark:text-gray-300 font-medium">Book a ride and get where you need to go</p>
             </div>
 
 
