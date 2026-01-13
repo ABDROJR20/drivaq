@@ -6,6 +6,7 @@ import { useState, useEffect } from "react";
 import { FaChevronDown, FaChevronUp, FaRoute, FaCrown, FaClipboardList } from "react-icons/fa";
 import { BsInfoCircle, BsChatDots } from "react-icons/bs";
 import { useUser } from "@/components/UserContext";
+import { useNotifications } from "@/components/NotificationProvider";
 
 interface SidebarProps {
     isOpen?: boolean;
@@ -26,8 +27,8 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     const pathname = usePathname();
     const router = useRouter();
     const { user, logout } = useUser();
+    const { chatUnreadCount } = useNotifications();
     const [expandedItems, setExpandedItems] = useState<string[]>([]);
-    const [unreadCount, setUnreadCount] = useState(0);
 
     const toggleExpand = (name: string) => {
         setExpandedItems(prev =>
@@ -45,28 +46,6 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             if (onClose) onClose();
         }
     };
-
-    // Poll for notifications
-    useEffect(() => {
-        const fetchNotifications = async () => {
-            if (!user || !user.email) return;
-            try {
-                const res = await fetch(`/api/notifications/chat?email=${user.email}&role=driver`);
-                if (res.ok) {
-                    const data = await res.json();
-                    setUnreadCount(data.count || 0);
-                }
-            } catch (error) {
-                console.error("Error fetching notifications:", error);
-            }
-        };
-
-        if (user?.email) {
-            fetchNotifications();
-            // const interval = setInterval(fetchNotifications, 10000);
-            // return () => clearInterval(interval);
-        }
-    }, [user?.email]);
 
     const navItems: NavItem[] = [
         {
@@ -89,7 +68,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             name: "Chat",
             path: "/driver/chat",
             iconComponent: <BsChatDots className="text-xl" />,
-            badge: unreadCount
+            badge: chatUnreadCount
         },
         {
             name: "Earnings",
@@ -145,13 +124,13 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         <>
 
             <div
-                className={`fixed inset-0 z-40 bg-black/50 transition-opacity lg:hidden ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+                className={`fixed inset-0 z-[55] bg-black/50 transition-opacity lg:hidden ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
                 onClick={onClose}
             />
 
 
             <div className={`
-                fixed inset-y-0 left-0 z-50 w-72 bg-[#110028] dark:bg-[#050505] text-white flex flex-col transition-all duration-300
+                fixed inset-y-0 left-0 z-[60] w-72 bg-[#110028] dark:bg-[#050505] text-white flex flex-col transition-all duration-300
                 lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:shrink-0
                 ${isOpen ? 'translate-x-0' : '-translate-x-full'}
             `}>

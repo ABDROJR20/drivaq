@@ -63,6 +63,24 @@ export async function POST(req: Request) {
             text
         });
 
+        // EMIT SOCKET EVENT FOR REAL-TIME CHAT
+        const recipientEmail = senderRole === 'driver' ? job.customerEmail : job.driverEmail;
+        if (recipientEmail) {
+            const { emitNotification } = await import('@/lib/events');
+            emitNotification({
+                title: 'New Message',
+                message: text,
+                recipientRole: senderRole === 'driver' ? 'customer' : 'driver',
+                // specific targeting by email ensures correct room delivery via socket bridge
+                metadata: {
+                    recipientEmail: recipientEmail,
+                    type: 'chat_message',
+                    message: newMessage
+                },
+                type: 'chat_message' // Event type for client handler
+            });
+        }
+
         return NextResponse.json({ message: 'Message sent', data: newMessage }, { status: 201 });
 
     } catch (error) {

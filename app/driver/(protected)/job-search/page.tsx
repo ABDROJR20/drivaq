@@ -20,6 +20,7 @@ import Header from "@/components/Header";
 import { useUser } from "@/components/UserContext";
 import { useDriverSearch } from "@/components/DriverSearchContext";
 import { useNotifications } from "@/components/NotificationProvider";
+import { useStatus } from "@/components/StatusContext";
 import JobTrackingView from "@/components/JobTrackingView";
 import { useLoadScript, Autocomplete, Libraries } from "@react-google-maps/api";
 
@@ -49,6 +50,7 @@ export default function JobSearch() {
 
     const { searchTerm } = useDriverSearch();
     const { socket } = useNotifications();
+    const { isOnline } = useStatus();
 
     // Listen for Real-time Job Updates (Taken/Cancelled)
     useEffect(() => {
@@ -61,6 +63,11 @@ export default function JobSearch() {
                     console.log(`[JobSearch] Real-time removal of job: ${jobId}`);
                     setJobs(prev => prev.filter(j => j._id !== jobId));
                 }
+            }
+            if (notif.type === 'new_job') {
+                console.log(`[JobSearch] New job received! Refreshing list...`);
+                // Add a small delay to ensure DB consistency if it takes a ms to commit
+                setTimeout(() => fetchJobs(true), 500);
             }
         };
 
@@ -104,7 +111,7 @@ export default function JobSearch() {
     });
 
     // Filter jobs based on global search term
-    const filteredJobs = jobs.filter(job => {
+    const filteredJobs = !isOnline ? [] : jobs.filter(job => {
         if (!searchTerm) return true;
         const searchTerms = searchTerm.toLowerCase().trim().split(/\s+/).filter(Boolean);
         if (searchTerms.length === 0) return true;
@@ -186,13 +193,15 @@ export default function JobSearch() {
 
         try {
             const payload: any = { action };
+            if (user && user.email) {
+                payload.driverEmail = user.email;
+            } else {
+                alert("You must be logged in to perform this action.");
+                return;
+            }
+
             if (action === 'accept') {
-                if (user && user.email) {
-                    payload.driverEmail = user.email;
-                } else {
-                    alert("You must be logged in to accept jobs.");
-                    return;
-                }
+                // Additional accept logic if needed
             }
 
             const res = await fetch(`/api/driver/jobs/${job._id}`, {
@@ -499,7 +508,7 @@ export default function JobSearch() {
                     </div>
 
 
-                    <p className="text-gray-500 dark:text-gray-400 font-bold mb-4">{loading ? 'Loading jobs...' : `${jobs.length} Jobs available`}</p>
+                    <p className="text-gray-500 dark:text-gray-400 font-bold mb-4">{loading ? 'Loading jobs...' : (!isOnline ? 'You are offline - Go Online to see jobs' : `${jobs.length} Jobs available`)}</p>
 
 
                     <div className="space-y-6">

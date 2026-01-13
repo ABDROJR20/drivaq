@@ -105,7 +105,7 @@ const ioHandler = (req: NextApiRequest, res: NextApiResponseServerIO) => {
             if (recipientEmail) {
                 targetRooms.add(`user_${recipientEmail.toLowerCase()}`);
             }
-            if (recipientRole) {
+            if (recipientRole && !recipientId && !recipientEmail) {
                 targetRooms.add(`role_${recipientRole}`);
             }
 

@@ -128,7 +128,7 @@ export default function CustomDatePicker({ value, onChange, label, iconSrc = "/A
         const bgSelected = "bg-[#5D7DF3]";
         const textSelected = "text-white";
         const bgHover = "hover:bg-blue-50";
-        const textToday = "text-[#5D7DF3] font-bold";
+        const textToday = "border-2 border-[#5D7DF3] text-[#5D7DF3] font-bold";
         const disabledClass = "opacity-30 cursor-not-allowed text-gray-400";
 
         for (let i = 0; i < startDay; i++) {

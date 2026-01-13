@@ -222,7 +222,7 @@ export default function DocumentsPage() {
 
             <div className="w-full flex flex-col items-center">
 
-                <h1 className="text-3xl font-bold text-black mb-12">Document</h1>
+                <h1 className="text-3xl font-bold text-black dark:text-white mb-12">Document</h1>
 
                 {/* Global Rejection Banner */}
                 {user?.status === 'rejected' && (
@@ -245,7 +245,7 @@ export default function DocumentsPage() {
 
                 <div className="w-full mb-6">
                     <h2 className="text-[#5D7DF3] font-bold text-lg mb-1">Document Needed</h2>
-                    <p className="text-gray-600 text-sm">Here's what you need to do to set up your account.</p>
+                    <p className="text-gray-600 dark:text-gray-400 text-sm">Here's what you need to do to set up your account.</p>
                 </div>
 
                 <div className="w-full space-y-0 mb-12">
@@ -255,7 +255,7 @@ export default function DocumentsPage() {
 
                         // Determine status visuals
                         let StatusIcon = FaRegCircle;
-                        let statusColor = "text-gray-300";
+                        let statusColor = "text-gray-300 dark:text-gray-600";
                         let statusText = doc.subtitle;
 
                         if (status === 'completed') {
@@ -273,12 +273,12 @@ export default function DocumentsPage() {
                         } else {
                             // missing
                             StatusIcon = FaRegCircle;
-                            statusColor = "text-gray-300";
+                            statusColor = "text-gray-300 dark:text-gray-600";
                             statusText = "Recommended next step";
                         }
 
                         const Content = () => (
-                            <div className={`flex items-center gap-4 py-4 px-2 ${doc.hasArrow ? 'hover:bg-blue-50/50 transition-colors rounded-lg -mx-2 px-4' : ''}`}>
+                            <div className={`flex items-center gap-4 py-4 px-2 ${doc.hasArrow ? 'hover:bg-blue-50/50 dark:hover:bg-gray-800 transition-colors rounded-lg -mx-2 px-4' : ''}`}>
 
                                 <div className={`text-2xl ${statusColor}`}>
                                     {status === 'rejected' ? (
@@ -291,7 +291,7 @@ export default function DocumentsPage() {
                                 </div>
 
                                 <div className="flex-1">
-                                    <h3 className="text-black font-bold text-sm">{doc.title}</h3>
+                                    <h3 className="text-black dark:text-white font-bold text-sm">{doc.title}</h3>
                                     <p className={`text-xs font-medium ${status === 'uploaded' ? 'text-blue-500 uppercase' : 'text-[#5D7DF3]'}`}>
                                         {statusText}
                                     </p>
@@ -303,7 +303,7 @@ export default function DocumentsPage() {
                                 </div>
 
                                 {doc.hasArrow && (
-                                    <FaChevronRight className="text-black text-sm" />
+                                    <FaChevronRight className="text-black dark:text-white text-sm" />
                                 )}
                             </div>
                         );

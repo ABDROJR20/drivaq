@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { FaMapMarkerAlt, FaLocationArrow } from "react-icons/fa";
 import CustomDatePicker from "@/components/book-ride/CustomDatePicker";
 import CustomSelect from "@/components/book-ride/CustomSelect";
@@ -26,12 +26,36 @@ export default function BookRideForm() {
     });
 
     // Generate time slots (every 30 mins)
-    const timeOptions = Array.from({ length: 48 }, (_, i) => {
-        const h = Math.floor(i / 2);
-        const m = i % 2 === 0 ? "00" : "30";
-        const label = `${h.toString().padStart(2, "0")}:${m}`;
-        return { value: label, label: label };
-    });
+    const [filteredTimeOptions, setFilteredTimeOptions] = useState<{ value: string, label: string }[]>([]);
+
+    useEffect(() => {
+        const allTimes = Array.from({ length: 48 }).map((_, i) => {
+            const h = Math.floor(i / 2);
+            const m = i % 2 === 0 ? "00" : "30";
+            const label = `${h.toString().padStart(2, "0")}:${m}`;
+            return { value: label, label: label };
+        });
+
+        if (date) {
+            const today = new Date();
+            const selectedDate = new Date(date);
+
+            // Check if selected date is today (ignoring time)
+            if (selectedDate.setHours(0, 0, 0, 0) === today.setHours(0, 0, 0, 0)) {
+                const currentHour = new Date().getHours();
+                const currentMinute = new Date().getMinutes();
+                const filtered = allTimes.filter(t => {
+                    const [h, m] = t.value.split(':').map(Number);
+                    return h > currentHour || (h === currentHour && m > currentMinute);
+                });
+                setFilteredTimeOptions([{ value: "ASAP", label: "ASAP" }, ...filtered]);
+            } else {
+                setFilteredTimeOptions([{ value: "ASAP", label: "ASAP" }, ...allTimes]);
+            }
+        } else {
+            setFilteredTimeOptions([{ value: "ASAP", label: "ASAP" }, ...allTimes]);
+        }
+    }, [date]);
 
     const handleCurrentLocation = () => {
         setIsLocating(true);
@@ -192,7 +216,7 @@ export default function BookRideForm() {
                     <CustomSelect
                         value={time}
                         onChange={(val) => setTime(val as string)}
-                        options={timeOptions}
+                        options={filteredTimeOptions}
                         label="Time"
                         iconSrc="/Assets/timer.png"
                     />

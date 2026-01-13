@@ -3,6 +3,8 @@
 import { useState, useEffect, useRef } from "react";
 import { FaPaperPlane, FaUserCircle, FaArrowLeft } from "react-icons/fa";
 
+import { useNotifications } from "@/components/NotificationProvider";
+
 interface ChatInterfaceProps {
     onClose: () => void;
     job: any; // The specific job object to chat about
@@ -13,6 +15,7 @@ export default function DriverChatInterface({ onClose, job, currentUserEmail }: 
     const [messages, setMessages] = useState<any[]>([]);
     const [text, setText] = useState("");
     const messagesEndRef = useRef<HTMLDivElement>(null);
+    const { socket, refreshChatUnreadCount } = useNotifications();
 
     // Fetch Messages
     const fetchMessages = async () => {
@@ -22,13 +25,14 @@ export default function DriverChatInterface({ onClose, job, currentUserEmail }: 
             if (res.ok) {
                 const data = await res.json();
                 setMessages(data.messages || []);
+                refreshChatUnreadCount(); // Refresh count as messages are read
             }
         } catch (error) {
             console.error("Error fetching messages:", error);
         }
     };
 
-    // Poll for messages
+    // Poll for messages (Backup)
     useEffect(() => {
         if (job?._id) {
             fetchMessages();
@@ -36,6 +40,27 @@ export default function DriverChatInterface({ onClose, job, currentUserEmail }: 
             return () => clearInterval(interval);
         }
     }, [job?._id]);
+
+    // Real-time Socket Listener
+    useEffect(() => {
+        if (!socket || !job?._id) return;
+
+        const handleRealTimeMessage = (notif: any) => {
+            if (notif.type === 'chat_message' && notif.metadata?.message && notif.metadata.message.jobId === job._id) {
+                const newMessage = notif.metadata.message;
+                setMessages(prev => {
+                    // Avoid duplicates
+                    if (prev.some(m => m._id === newMessage._id)) return prev;
+                    return [...prev, newMessage];
+                });
+            }
+        };
+
+        socket.on('notification', handleRealTimeMessage);
+        return () => {
+            socket.off('notification', handleRealTimeMessage);
+        };
+    }, [socket, job?._id]);
 
     // Scroll to bottom
     useEffect(() => {

@@ -3,6 +3,7 @@
 import Image from "next/image";
 
 import { useState, useEffect } from "react";
+import { useNotifications } from "@/components/NotificationProvider";
 
 const getControlPoint = (current: any, previous: any, next: any, reverse?: boolean) => {
     const p = previous || current;
@@ -40,26 +41,45 @@ export default function AdminDashboard() {
     const [ratingChartData, setRatingChartData] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
 
+    const { socket } = useNotifications();
+
+    const fetchDashboardData = async () => {
+        try {
+            const res = await fetch('/api/admin/dashboard');
+            const data = await res.json();
+            if (res.ok) {
+                setStats(data.stats);
+                setDriverChartData(data.charts.drivers);
+                setRatingChartData(data.charts.ratings);
+            }
+        } catch (error) {
+            console.error("Failed to fetch dashboard data", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
-        const fetchDashboardData = async () => {
-            try {
-                const res = await fetch('/api/admin/dashboard');
-                const data = await res.json();
-                if (res.ok) {
-                    setStats(data.stats);
-                    setDriverChartData(data.charts.drivers);
-                    setRatingChartData(data.charts.ratings);
-                }
-            } catch (error) {
-                console.error("Failed to fetch dashboard data", error);
-                import('react-hot-toast').then(({ toast }) => toast.error("Failed to load dashboard data"));
-            } finally {
-                setLoading(false);
+        fetchDashboardData();
+    }, []);
+
+    // Auto-Refresh on Socket Events
+    useEffect(() => {
+        if (!socket) return;
+
+        const handleUpdate = (notif: any) => {
+            if (['new_job_admin', 'job_cancelled_admin', 'job_update'].includes(notif.type)) {
+                console.log("[AdminDashboard] Update received:", notif.type);
+                fetchDashboardData();
             }
         };
 
-        fetchDashboardData();
-    }, []);
+        socket.on('notification', handleUpdate);
+
+        return () => {
+            socket.off('notification', handleUpdate);
+        };
+    }, [socket]);
 
     const getChartPath = (data: any[], width: number, height: number, isArea: boolean = false) => {
         if (!data || data.length === 0) return { d: "", points: [] };

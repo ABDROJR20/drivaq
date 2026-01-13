@@ -224,6 +224,8 @@ function BookingContent() {
 
     useEffect(() => {
         const stepParam = searchParams?.get('step');
+        const editId = searchParams?.get('editJobId');
+
         if (stepParam && parseInt(stepParam) === 3) {
             const pickup = searchParams?.get('pickup') || "";
             const dropoff = searchParams?.get('dropoff') || "";
@@ -239,8 +241,44 @@ function BookingContent() {
             }));
             setCurrentStep(3);
             setViewingNewBooking(true);
+        } else if (editId && activeJobs.length > 0) {
+            const job = activeJobs.find(j => j._id === editId);
+            if (job) {
+                setEditingJobId(job._id);
+                setFormData({
+                    pickup: job.pickup || "",
+                    dropoff: job.dropoff || "",
+                    pickupCoords: job.pickupCoords || null,
+                    dropoffCoords: job.dropoffCoords || null,
+                    locationType: job.locationType || "",
+                    date: job.date ? (typeof job.date === 'string' && job.date.includes('T') ? job.date.split('T')[0] : job.date) : '',
+                    time: job.time || "",
+                    normalHours: job.normalHours || "",
+                    outOfHours: job.outOfHours || "",
+                    passengers: job.passengers || 1,
+                    rideType: job.rideType || "standard",
+                    recoveryReason: job.title && job.title.includes(' - ') ? job.title.split(' - ')[1] : (job.recoveryReason || ""),
+                    photo: job.photo || "",
+                    hasKeys: job.hasKeys || "yes",
+                    recoveryMethod: job.recoveryMethod || "",
+                    recoveryType: job.recoveryType || "",
+                    vehicleType: job.vehicleType || "",
+                    vehicleColor: job.vehicleColor || "",
+                    vehicleRegistration: job.vehicleRegistration || "",
+                    canRoll: job.canRoll || "",
+                    needsWinch: job.needsWinch || "",
+                    keysAvailable: job.keysAvailable || "",
+                    groundClearance: job.groundClearance || "",
+                    needsSpecLift: job.needsSpecLift || "",
+                    isMotorway: job.isMotorway || "",
+                    isOutOfHours: job.isOutOfHours || "",
+                    notes: job.notes || ""
+                });
+                setViewingNewBooking(true);
+                setCurrentStep(1);
+            }
         }
-    }, [searchParams]);
+    }, [searchParams, activeJobs]);
 
 
     useEffect(() => {
@@ -1484,17 +1522,19 @@ function BookingContent() {
                                         const errorData = await res.json();
                                         console.error("Failed to save job", errorData);
                                         alert(`Failed to confirm booking: ${errorData.message}`);
+                                        setIsSubmitting(false); // Enable retry
                                     }
                                 } catch (error) {
                                     console.error("Error submitting booking:", error);
                                     alert("An error occurred. Please try again.");
+                                    setIsSubmitting(false); // Enable retry
                                 }
                             } : handleNext}
 
-
-                            className="w-1/2 py-3.5 rounded-xl bg-[#5D7DF3] text-white font-bold hover:bg-blue-600 transition-colors shadow-lg shadow-blue-500/20"
+                            disabled={currentStep === 5 && isSubmitting}
+                            className={`w-1/2 py-3.5 rounded-xl bg-[#5D7DF3] text-white font-bold transition-colors shadow-lg shadow-blue-500/20 ${currentStep === 5 && isSubmitting ? "opacity-70 cursor-wait" : "hover:bg-blue-600"}`}
                         >
-                            {currentStep === 5 ? "Pay & Request" : "Next"}
+                            {currentStep === 5 ? (isSubmitting ? "Processing..." : "Pay & Request") : "Next"}
                         </button>
 
                     </div>

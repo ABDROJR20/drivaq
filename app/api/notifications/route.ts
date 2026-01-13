@@ -23,13 +23,13 @@ export async function GET(req: Request) {
 
         const query: any = {
             $or: [
-                { recipientId: userId }
+                { recipientId: userId },
+                {
+                    recipientRole: role,
+                    recipientId: { $exists: false } // Only fetch role broadcasts that are NOT targeted at a specific user
+                }
             ]
         };
-
-        if (role) {
-            query.$or.push({ recipientRole: role });
-        }
 
         const notifications = await Notification.find(query)
             .sort({ createdAt: -1 })

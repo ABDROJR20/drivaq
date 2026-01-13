@@ -122,7 +122,7 @@ export default function DriverLicensePage() {
     };
 
     return (
-        <div className="w-full max-w-4xl mx-auto py-2 font-sans">
+        <div className="w-full max-w-4xl mx-auto py-2 font-sans text-black dark:text-white">
 
             <div className="mb-4">
                 <button
@@ -135,23 +135,23 @@ export default function DriverLicensePage() {
 
             {/* Rejection Alert */}
             {user?.documents?.driverLicense?.status === 'rejected' && user.documents.driverLicense.declineReason && (
-                <div className="mb-6 bg-red-50 border border-red-200 rounded-xl p-4">
-                    <p className="text-red-800 text-sm font-bold mb-1">Document Declined</p>
-                    <p className="text-red-600 text-xs">{user.documents.driverLicense.declineReason}</p>
+                <div className="mb-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4">
+                    <p className="text-red-800 dark:text-red-300 text-sm font-bold mb-1">Document Declined</p>
+                    <p className="text-red-600 dark:text-red-400 text-xs">{user.documents.driverLicense.declineReason}</p>
                 </div>
             )}
 
-            <h1 className="text-xl md:text-3xl font-bold text-black mb-4 text-center">
+            <h1 className="text-xl md:text-3xl font-bold text-black dark:text-white mb-4 text-center">
                 Valid UK Driver’s License
             </h1>
 
             <div className="flex flex-col md:flex-row gap-4 justify-center items-center mb-8">
                 {/* Front Side */}
                 <div className="flex flex-col items-center gap-2 w-full max-w-[280px] md:max-w-sm">
-                    <span className="text-black font-bold text-sm">Driving License- Front Side</span>
+                    <span className="text-black dark:text-gray-300 font-bold text-sm">Driving License- Front Side</span>
                     <div
                         onClick={() => frontInputRef.current?.click()}
-                        className="w-full aspect-[1.6/1] bg-black rounded-3xl flex items-center justify-center cursor-pointer hover:opacity-90 transition-opacity overflow-hidden relative"
+                        className="w-full aspect-[1.6/1] bg-black dark:bg-gray-800 rounded-3xl flex items-center justify-center cursor-pointer hover:opacity-90 transition-opacity overflow-hidden relative"
                     >
                         {frontImage ? (
                             <Image src={frontImage} alt="License Front" fill className="object-cover" />
@@ -170,10 +170,10 @@ export default function DriverLicensePage() {
 
                 {/* Back Side */}
                 <div className="flex flex-col items-center gap-2 w-full max-w-[280px] md:max-w-sm">
-                    <span className="text-black font-bold text-sm">Driving License- Back Side</span>
+                    <span className="text-black dark:text-gray-300 font-bold text-sm">Driving License- Back Side</span>
                     <div
                         onClick={() => backInputRef.current?.click()}
-                        className="w-full aspect-[1.6/1] bg-black rounded-3xl flex items-center justify-center cursor-pointer hover:opacity-90 transition-opacity overflow-hidden relative"
+                        className="w-full aspect-[1.6/1] bg-black dark:bg-gray-800 rounded-3xl flex items-center justify-center cursor-pointer hover:opacity-90 transition-opacity overflow-hidden relative"
                     >
                         {backImage ? (
                             <Image src={backImage} alt="License Back" fill className="object-cover" />

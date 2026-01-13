@@ -300,16 +300,16 @@ export default function VehiclePage() {
     };
 
     return (
-        <div className="w-full text-black max-w-5xl mx-auto py-6 font-sans px-4 md:px-8 min-h-screen pb-32">
+        <div className="w-full text-black dark:text-white max-w-5xl mx-auto py-6 font-sans px-4 md:px-8 min-h-screen pb-32">
 
             {/* Success Modal */}
             {showSuccess && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm animate-in fade-in duration-200 px-4">
-                    <div className="bg-white rounded-3xl p-8 flex flex-col items-center shadow-2xl transform scale-100 animate-in zoom-in-95 duration-200 w-full max-w-xs">
+                    <div className="bg-white dark:bg-gray-900 rounded-3xl p-8 flex flex-col items-center shadow-2xl transform scale-100 animate-in zoom-in-95 duration-200 w-full max-w-xs">
                         <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mb-4 text-green-500">
                             <FaCheck className="text-3xl" />
                         </div>
-                        <h3 className="text-xl font-bold text-[#110028] mb-2">Success!</h3>
+                        <h3 className="text-xl font-bold text-[#110028] dark:text-white mb-2">Success!</h3>
                         <p className="text-gray-500 text-center mb-6 text-sm">Information has been updated successfully.</p>
                         <button
                             onClick={() => setShowSuccess(false)}
@@ -356,105 +356,92 @@ export default function VehiclePage() {
 
                     {/* Car Model */}
                     <div className="flex flex-col gap-1">
-                        <label className="text-black text-sm font-medium ml-1">Car Model</label>
+                        <label className="text-black dark:text-white text-sm font-medium ml-1">Car Model</label>
                         <input
                             type="text"
                             name="carModel"
                             value={formData.carModel}
                             onChange={handleChange}
                             placeholder="write a car model......."
-                            className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
+                            className="w-full bg-[#EBEFFF] dark:bg-gray-800 border border-[#5D7DF3] dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-500 text-black dark:text-white"
                         />
                     </div>
 
                     {/* Reg Number */}
                     <div className="flex flex-col gap-1">
-                        <label className="text-black text-sm font-medium ml-1">Reg Number</label>
+                        <label className="text-black dark:text-white text-sm font-medium ml-1">Reg Number</label>
                         <input
                             type="text"
                             name="regNumber"
                             value={formData.regNumber}
                             onChange={handleChange}
                             placeholder="write a reg number......."
-                            className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
+                            className="w-full bg-[#EBEFFF] dark:bg-gray-800 border border-[#5D7DF3] dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-500 text-black dark:text-white"
                         />
                     </div>
 
-                    {/* Recovery truck type
-                    <div className="flex flex-col gap-1">
-                        <label className="text-black text-sm font-medium ml-1">Recovery truck type</label>
-                        <input
-                            type="text"
-                            name="recoveryTruckType"
-                            value={formData.recoveryTruckType}
-                            onChange={handleChange}
-                            placeholder="write a recovery truck......."
-                            className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
-                        />
-                    </div> */}
-
                     {/* Weight capacity */}
                     <div className="flex flex-col gap-1">
-                        <label className="text-black text-sm font-medium ml-1">Weight capacity</label>
+                        <label className="text-black dark:text-white text-sm font-medium ml-1">Weight capacity</label>
                         <input
                             type="text"
                             name="weightCapacity"
                             value={formData.weightCapacity}
                             onChange={handleChange}
                             placeholder="write a weight capacity......."
-                            className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
+                            className="w-full bg-[#EBEFFF] dark:bg-gray-800 border border-[#5D7DF3] dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-500 text-black dark:text-white"
                         />
                     </div>
 
                     {/* Winch type */}
                     <div className="flex flex-col gap-1">
-                        <label className="text-black text-sm font-medium ml-1">Winch type</label>
+                        <label className="text-black dark:text-white text-sm font-medium ml-1">Winch type</label>
                         <input
                             type="text"
                             name="winchType"
                             value={formData.winchType}
                             onChange={handleChange}
                             placeholder="write a winch type......."
-                            className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
+                            className="w-full bg-[#EBEFFF] dark:bg-gray-800 border border-[#5D7DF3] dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-500 text-black dark:text-white"
                         />
                     </div>
 
                     {/* Ramp type */}
                     <div className="flex flex-col gap-1">
-                        <label className="text-black text-sm font-medium ml-1">Ramp type</label>
+                        <label className="text-black dark:text-white text-sm font-medium ml-1">Ramp type</label>
                         <input
                             type="text"
                             name="rampType"
                             value={formData.rampType}
                             onChange={handleChange}
                             placeholder="write a ramp type......."
-                            className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
+                            className="w-full bg-[#EBEFFF] dark:bg-gray-800 border border-[#5D7DF3] dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-500 text-black dark:text-white"
                         />
                     </div>
 
                     {/* Winch availability */}
                     <div className="flex flex-col gap-1">
-                        <label className="text-black text-sm font-medium ml-1">Winch availability</label>
+                        <label className="text-black dark:text-white text-sm font-medium ml-1">Winch availability</label>
                         <input
                             type="text"
                             name="winchAvailability"
                             value={formData.winchAvailability}
                             onChange={handleChange}
                             placeholder="write a winch availability......."
-                            className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
+                            className="w-full bg-[#EBEFFF] dark:bg-gray-800 border border-[#5D7DF3] dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-500 text-black dark:text-white"
                         />
                     </div>
 
                     {/* Recovery vehicle type - CUSTOM DROPDOWN */}
                     <div className="flex flex-col gap-1 relative z-40" ref={recoveryVehicleTypeRef}>
-                        <label className="text-black text-sm font-medium ml-1">Recovery vehicle type</label>
+                        <label className="text-black dark:text-white text-sm font-medium ml-1">Recovery vehicle type</label>
 
                         {/* Trigger */}
                         <div
                             onClick={() => setIsRecoveryVehicleTypeOpen(!isRecoveryVehicleTypeOpen)}
-                            className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-lg px-4 py-3 text-sm flex items-center justify-between cursor-pointer"
+                            className="w-full bg-[#EBEFFF] dark:bg-gray-800 border border-[#5D7DF3] dark:border-gray-700 rounded-lg px-4 py-3 text-sm flex items-center justify-between cursor-pointer"
                         >
-                            <span className={formData.recoveryVehicleType ? "text-black" : "text-gray-400"}>
+                            <span className={formData.recoveryVehicleType ? "text-black dark:text-white" : "text-gray-400"}>
                                 {formData.recoveryVehicleType || "Select a recovery vehicle type......."}
                             </span>
                             <FaChevronDown className={`text-gray-400 transition-transform duration-200 mr-3 ${isRecoveryVehicleTypeOpen ? 'rotate-180' : ''}`} />
@@ -462,17 +449,17 @@ export default function VehiclePage() {
 
                         {/* Dropdown Menu */}
                         {isRecoveryVehicleTypeOpen && (
-                            <div className="absolute top-full left-0 right-0 mt-2 bg-[#EBEFFF] border border-blue-600/30 rounded-2xl shadow-xl z-50 overflow-hidden">
+                            <div className="absolute top-full left-0 right-0 mt-2 bg-[#EBEFFF] dark:bg-gray-900 border border-blue-600/30 dark:border-gray-700 rounded-2xl shadow-xl z-50 overflow-hidden">
                                 {/* Search Bar */}
-                                <div className="p-3 border-b border-blue-100">
+                                <div className="p-3 border-b border-blue-100 dark:border-gray-700">
                                     <div className="flex items-center gap-2 bg-transparent px-2">
-                                        <FaSearch className="text-black text-lg" />
+                                        <FaSearch className="text-black dark:text-white text-lg" />
                                         <input
                                             type="text"
                                             value={recoveryVehicleTypeSearch}
                                             onChange={(e) => setRecoveryVehicleTypeSearch(e.target.value)}
                                             placeholder="Search types..."
-                                            className="w-full bg-transparent outline-none text-black text-sm placeholder-black"
+                                            className="w-full bg-transparent outline-none text-black dark:text-white text-sm placeholder-black dark:placeholder-gray-400"
                                             autoFocus
                                             onClick={(e) => e.stopPropagation()}
                                         />
@@ -480,7 +467,7 @@ export default function VehiclePage() {
                                 </div>
 
                                 {/* Options List */}
-                                <div className="max-h-60 overflow-y-auto bg-white">
+                                <div className="max-h-60 overflow-y-auto bg-white dark:bg-gray-900">
                                     {filteredRecoveryVehicleTypes.map((option, index) => (
                                         <div
                                             key={index}
@@ -489,7 +476,7 @@ export default function VehiclePage() {
                                                 setIsRecoveryVehicleTypeOpen(false);
                                                 setRecoveryVehicleTypeSearch("");
                                             }}
-                                            className="px-5 py-3 text-black text-sm hover:bg-blue-600/10 cursor-pointer transition-colors"
+                                            className="px-5 py-3 text-black dark:text-white text-sm hover:bg-blue-600/10 dark:hover:bg-gray-800 cursor-pointer transition-colors"
                                         >
                                             {option}
                                         </div>
@@ -506,14 +493,14 @@ export default function VehiclePage() {
 
                     {/* Vehicle type - CUSTOM DROPDOWN */}
                     <div className="flex flex-col gap-1 relative z-30" ref={vehicleTypeRef}>
-                        <label className="text-black text-sm font-medium ml-1">Recovery truck type</label>
+                        <label className="text-black dark:text-white text-sm font-medium ml-1">Recovery truck type</label>
 
                         {/* Trigger */}
                         <div
                             onClick={() => setIsVehicleTypeOpen(!isVehicleTypeOpen)}
-                            className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-lg px-4 py-3 text-sm flex items-center justify-between cursor-pointer"
+                            className="w-full bg-[#EBEFFF] dark:bg-gray-800 border border-[#5D7DF3] dark:border-gray-700 rounded-lg px-4 py-3 text-sm flex items-center justify-between cursor-pointer"
                         >
-                            <span className={formData.vehicleType ? "text-black" : "text-gray-400"}>
+                            <span className={formData.vehicleType ? "text-black dark:text-white" : "text-gray-400"}>
                                 {formData.vehicleType || "Select a vehicle types......."}
                             </span>
                             <FaChevronDown className={`text-gray-400 transition-transform duration-200 mr-3 ${isVehicleTypeOpen ? 'rotate-180' : ''}`} />
@@ -521,17 +508,17 @@ export default function VehiclePage() {
 
                         {/* Dropdown Menu */}
                         {isVehicleTypeOpen && (
-                            <div className="absolute top-full left-0 right-0 mt-2 bg-[#EBEFFF] border border-blue-600/30 rounded-2xl shadow-xl z-50 overflow-hidden">
+                            <div className="absolute top-full left-0 right-0 mt-2 bg-[#EBEFFF] dark:bg-gray-900 border border-blue-600/30 dark:border-gray-700 rounded-2xl shadow-xl z-50 overflow-hidden">
                                 {/* Search Bar */}
-                                <div className="p-3 border-b border-blue-100">
+                                <div className="p-3 border-b border-blue-100 dark:border-gray-700">
                                     <div className="flex items-center gap-2 bg-transparent px-2">
-                                        <FaSearch className="text-black text-lg" />
+                                        <FaSearch className="text-black dark:text-white text-lg" />
                                         <input
                                             type="text"
                                             value={vehicleTypeSearch}
                                             onChange={(e) => setVehicleTypeSearch(e.target.value)}
                                             placeholder="Recovery truck Type"
-                                            className="w-full bg-transparent outline-none text-black text-sm placeholder-black"
+                                            className="w-full bg-transparent outline-none text-black dark:text-white text-sm placeholder-black dark:placeholder-gray-400"
                                             autoFocus
                                             onClick={(e) => e.stopPropagation()}
                                         />
@@ -539,7 +526,7 @@ export default function VehiclePage() {
                                 </div>
 
                                 {/* Options List */}
-                                <div className="max-h-60 overflow-y-auto bg-white">
+                                <div className="max-h-60 overflow-y-auto bg-white dark:bg-gray-900">
                                     {filteredVehicleTypes.map((option, index) => (
                                         <div
                                             key={index}
@@ -548,7 +535,7 @@ export default function VehiclePage() {
                                                 setIsVehicleTypeOpen(false);
                                                 setVehicleTypeSearch("");
                                             }}
-                                            className="px-5 py-3 text-black text-sm hover:bg-blue-600/10 cursor-pointer transition-colors"
+                                            className="px-5 py-3 text-black dark:text-white text-sm hover:bg-blue-600/10 dark:hover:bg-gray-800 cursor-pointer transition-colors"
                                         >
                                             {option}
                                         </div>
@@ -565,27 +552,27 @@ export default function VehiclePage() {
 
                     {/* Size limits */}
                     <div className="flex flex-col gap-1">
-                        <label className="text-black text-sm font-medium ml-1">Size limits</label>
+                        <label className="text-black dark:text-white text-sm font-medium ml-1">Size limits</label>
                         <input
                             type="text"
                             name="sizeLimits"
                             value={formData.sizeLimits}
                             onChange={handleChange}
                             placeholder="write a size limits......."
-                            className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
+                            className="w-full bg-[#EBEFFF] dark:bg-gray-800 border border-[#5D7DF3] dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-500 text-black dark:text-white"
                         />
                     </div>
 
                     {/* Vehicle types you can carry - CUSTOM DROPDOWN */}
                     <div className="flex flex-col gap-1 relative z-20" ref={vehicleTypesCarriedRef}>
-                        <label className="text-black text-sm font-medium ml-1">Vehicle types you can carry</label>
+                        <label className="text-black dark:text-white text-sm font-medium ml-1">Vehicle types you can carry</label>
 
                         {/* Trigger */}
                         <div
                             onClick={() => setIsVehicleTypesCarriedOpen(!isVehicleTypesCarriedOpen)}
-                            className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-lg px-4 py-3 text-sm flex items-center justify-between cursor-pointer"
+                            className="w-full bg-[#EBEFFF] dark:bg-gray-800 border border-[#5D7DF3] dark:border-gray-700 rounded-lg px-4 py-3 text-sm flex items-center justify-between cursor-pointer"
                         >
-                            <span className={formData.vehicleTypesCarried ? "text-black" : "text-gray-400"}>
+                            <span className={formData.vehicleTypesCarried ? "text-black dark:text-white" : "text-gray-400"}>
                                 {formData.vehicleTypesCarried || "write a vehicle types......."}
                             </span>
                             <FaChevronDown className={`text-gray-400 transition-transform duration-200 mr-3 ${isVehicleTypesCarriedOpen ? 'rotate-180' : ''}`} />
@@ -593,24 +580,24 @@ export default function VehiclePage() {
 
                         {/* Dropdown Menu */}
                         {isVehicleTypesCarriedOpen && (
-                            <div className="absolute top-full left-0 right-0 mt-2 bg-[#EBEFFF] border border-blue-600/30 rounded-2xl shadow-xl z-50 overflow-hidden">
+                            <div className="absolute top-full left-0 right-0 mt-2 bg-[#EBEFFF] dark:bg-gray-900 border border-blue-600/30 dark:border-gray-700 rounded-2xl shadow-xl z-50 overflow-hidden">
                                 {/* Search Bar */}
-                                <div className="p-3 border-b border-blue-100">
+                                <div className="p-3 border-b border-blue-100 dark:border-gray-700">
                                     <div className="flex items-center gap-2 bg-transparent px-2">
-                                        <FaSearch className="text-black text-lg" />
+                                        <FaSearch className="text-black dark:text-white text-lg" />
                                         <input
                                             type="text"
                                             value={vehicleTypesCarriedSearch}
                                             onChange={(e) => setVehicleTypesCarriedSearch(e.target.value)}
                                             placeholder="Search types..."
-                                            className="w-full bg-transparent outline-none text-black text-sm placeholder-black"
+                                            className="w-full bg-transparent outline-none text-black dark:text-white text-sm placeholder-black dark:placeholder-gray-400"
                                             autoFocus
                                             onClick={(e) => e.stopPropagation()}
                                         />
                                     </div>
                                 </div>
 
-                                <div className="max-h-60 overflow-y-auto bg-white">
+                                <div className="max-h-60 overflow-y-auto bg-white dark:bg-gray-900">
                                     {filteredVehicleTypesCarried.map((option, index) => (
                                         <div
                                             key={index}
@@ -619,7 +606,7 @@ export default function VehiclePage() {
                                                 setIsVehicleTypesCarriedOpen(false);
                                                 setVehicleTypesCarriedSearch("");
                                             }}
-                                            className="px-5 py-3 text-black text-sm hover:bg-blue-600/10 cursor-pointer transition-colors"
+                                            className="px-5 py-3 text-black dark:text-white text-sm hover:bg-blue-600/10 dark:hover:bg-gray-800 cursor-pointer transition-colors"
                                         >
                                             {option}
                                         </div>
@@ -637,10 +624,10 @@ export default function VehiclePage() {
                     {/* Coverage area */}
                     <div className="flex flex-col gap-4 md:col-span-2">
                         <div className="flex items-center justify-between">
-                            <label className="text-black text-sm font-medium ml-1">Coverage Area Selection</label>
+                            <label className="text-black dark:text-white text-sm font-medium ml-1">Coverage Area Selection</label>
                             <button
                                 onClick={handleGetCurrentLocation}
-                                className="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-full border border-blue-600 hover:bg-blue-100 transition-colors flex items-center gap-1"
+                                className="text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 px-3 py-1.5 rounded-full border border-blue-600 dark:border-blue-500/50 hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors flex items-center gap-1"
                             >
                                 <FaMapMarkerAlt className="text-[10px]" />
                                 Use Current Location
@@ -671,7 +658,7 @@ export default function VehiclePage() {
                                         value={formData.coverageArea}
                                         onChange={handleChange}
                                         placeholder="Search for a city or area..."
-                                        className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 mb-4"
+                                        className="w-full bg-[#EBEFFF] dark:bg-gray-800 border border-[#5D7DF3] dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-500 text-black dark:text-white mb-4"
                                     />
                                 </Autocomplete>
                             ) : (
@@ -679,12 +666,12 @@ export default function VehiclePage() {
                                     type="text"
                                     placeholder="Loading maps..."
                                     disabled
-                                    className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-lg px-4 py-3 text-sm opacity-50 mb-4"
+                                    className="w-full bg-[#EBEFFF] dark:bg-gray-800 border border-[#5D7DF3] dark:border-gray-700 rounded-lg px-4 py-3 text-sm opacity-50 mb-4 dark:text-gray-400"
                                 />
                             )}
                         </div>
 
-                        <div className="h-[300px] w-full rounded-2xl border border-blue-200 overflow-hidden relative shadow-inner bg-gray-50">
+                        <div className="h-[300px] w-full rounded-2xl border border-blue-200 dark:border-gray-800 overflow-hidden relative shadow-inner bg-gray-50 dark:bg-gray-900">
                             {isLoaded ? (
                                 <GoogleMap
                                     mapContainerStyle={mapContainerStyle}
@@ -713,7 +700,7 @@ export default function VehiclePage() {
                                 </div>
                             )}
                         </div>
-                        <p className="text-[10px] text-gray-500 italic mt-1 ml-1 px-1">
+                        <p className="text-[10px] text-gray-500 dark:text-gray-400 italic mt-1 ml-1 px-1">
                             *Click on the map to manually pin your center of operation. Jobs will be prioritized based on your coverage area.
                         </p>
                     </div>

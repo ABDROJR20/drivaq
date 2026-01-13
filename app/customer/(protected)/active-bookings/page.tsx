@@ -127,9 +127,17 @@ export default function ActiveBookingsPage() {
                                     Track Live Location
                                 </Link>
                             ) : (
-                                <div className="w-full bg-gray-100 dark:bg-[#2a2a2a] text-gray-400 dark:text-gray-500 font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 cursor-not-allowed">
-                                    <FaClock className="text-sm" />
-                                    Waiting for Driver
+                                <div className="flex gap-2">
+                                    <div className="flex-1 bg-gray-100 dark:bg-[#2a2a2a] text-gray-400 dark:text-gray-500 font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 cursor-not-allowed">
+                                        <FaClock className="text-sm" />
+                                        Waiting for Driver
+                                    </div>
+                                    <Link
+                                        href={`/customer/booking?editJobId=${job._id}`}
+                                        className="px-6 bg-orange-100 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400 font-bold rounded-xl flex items-center justify-center hover:bg-orange-200 dark:hover:bg-orange-900/40 transition-colors"
+                                    >
+                                        Edit
+                                    </Link>
                                 </div>
                             )}
                         </div>

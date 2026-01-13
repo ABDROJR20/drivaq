@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { GoogleMap, LoadScript, Marker, DirectionsRenderer, InfoWindow } from "@react-google-maps/api";
 import { useParams, useRouter } from "next/navigation";
-import { FaChevronLeft, FaPhone, FaCommentDots, FaClock, FaRoute, FaTruckLoading, FaCheckCircle, FaFlagCheckered, FaMapMarkerAlt } from "react-icons/fa";
+import { FaChevronLeft, FaPhone, FaCommentDots, FaClock, FaRoute, FaTruckLoading, FaCheckCircle, FaFlagCheckered, FaMapMarkerAlt, FaTimes } from "react-icons/fa";
 import { useNotifications } from "@/components/NotificationProvider";
 import Image from "next/image";
 
@@ -31,6 +31,25 @@ export default function CustomerTrackingPage() {
     const [driverLocation, setDriverLocation] = useState<{ lat: number; lng: number; heading?: number } | null>(null);
     const [loading, setLoading] = useState(true);
     const [directions, setDirections] = useState<any>(null);
+
+    const handleCancel = async () => {
+        if (!confirm("Are you sure you want to cancel this booking? This action cannot be undone.")) return;
+
+        try {
+            const res = await fetch(`/api/customer/booking?jobId=${id}`, {
+                method: 'DELETE',
+            });
+            if (res.ok) {
+                router.push('/customer/active-bookings');
+            } else {
+                const err = await res.json();
+                alert(err.message || "Failed to cancel booking");
+            }
+        } catch (error) {
+            console.error("Error cancelling:", error);
+            alert("An error occurred while cancelling");
+        }
+    };
 
     const fetchJobDetails = useCallback(async () => {
         try {
@@ -135,21 +154,7 @@ export default function CustomerTrackingPage() {
 
     return (
         <div className="h-screen w-full flex flex-col bg-gray-50 dark:bg-[#0a0a0a] overflow-hidden font-sans transition-colors">
-            {/* Header */}
-            <div className="absolute top-0 left-0 right-0 z-10 p-4 pointer-events-none">
-                <div className="flex justify-between items-center max-w-lg mx-auto w-full">
-                    <button
-                        onClick={() => router.back()}
-                        className="w-12 h-12 bg-white dark:bg-[#1e1e1e] rounded-2xl shadow-xl flex items-center justify-center text-[#110028] dark:text-white pointer-events-auto hover:bg-gray-50 dark:hover:bg-white/10 transition-all active:scale-95"
-                    >
-                        <FaChevronLeft />
-                    </button>
-                    <div className="bg-white dark:bg-[#1e1e1e] px-6 py-3 rounded-2xl shadow-xl pointer-events-auto border border-gray-100 dark:border-gray-800 flex items-center gap-3">
-                        <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
-                        <span className="font-bold text-[#110028] dark:text-white text-sm tracking-tight">Live Tracking</span>
-                    </div>
-                </div>
-            </div>
+            {/* Header Removed - Handled by Main Layout Header */}
 
             {/* Map Area */}
             <div className="flex-1 relative">
@@ -242,6 +247,13 @@ export default function CustomerTrackingPage() {
                             className="w-12 h-12 bg-[#110028] text-white rounded-2xl flex items-center justify-center hover:bg-black transition-all shadow-lg active:scale-95"
                         >
                             <FaCommentDots />
+                        </button>
+                        <button
+                            onClick={handleCancel}
+                            className="w-12 h-12 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-2xl flex items-center justify-center hover:bg-red-200 dark:hover:bg-red-900/50 transition-all shadow-lg active:scale-95"
+                            title="Cancel Booking"
+                        >
+                            <FaTimes />
                         </button>
                     </div>
                 </div>

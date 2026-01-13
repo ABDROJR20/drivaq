@@ -162,7 +162,7 @@ This helps keep the platform safe and professional.`
                 ))}
 
                 <div className="pt-8 text-center text-gray-500 dark:text-gray-400 text-sm">
-                    <p>For further help, visit the <a href="/driver/support" className="text-[#5D7DF3] dark:text-blue-400 hover:underline">Help & Support</a> section on Drivaq.</p>
+                    <p>For further help, visit the <a href="/driver/contact" className="text-[#5D7DF3] dark:text-blue-400 hover:underline">Help & Support</a> section on Drivaq.</p>
                 </div>
             </div>
         </div>

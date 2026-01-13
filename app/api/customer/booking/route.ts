@@ -266,8 +266,7 @@ export async function POST(req: Request) {
                     const driverNotification = await Notification.create({
                         title: 'New Job Available!',
                         message: `A new ${vehicleType} recovery job is available ${nearbyDriversFound ? 'in your area' : 'near ' + (pickup || "location")}.`,
-                        recipientRole: 'driver',
-                        recipientId: driver._id,
+                        recipientId: driver._id, // Targeted specifically
                         type: 'new_job',
                         metadata: {
                             jobId: savedJob._id,
@@ -389,7 +388,17 @@ export async function DELETE(req: Request) {
             return NextResponse.json({ message: 'Job ID is required' }, { status: 400 });
         }
 
-        const deletedJob = await Job.findByIdAndDelete(jobId);
+        // Soft delete: Update status to CANCELLED instead of removing record
+        const deletedJob = await Job.findByIdAndUpdate(
+            jobId,
+            {
+                $set: {
+                    status: 'CANCELLED',
+                    updatedAt: new Date()
+                }
+            },
+            { new: true }
+        );
 
         if (!deletedJob) {
             return NextResponse.json({ message: 'Job not found' }, { status: 404 });
@@ -421,21 +430,16 @@ export async function DELETE(req: Request) {
                         html: EMAIL_TEMPLATES.jobCancelledDriver(deletedJob)
                     });
                     // Also send in-app notification to driver
-                    const driverNotif = await Notification.create({
-                        title: 'Job Cancelled',
-                        message: `Job ${jobId} has been cancelled by the customer.`,
-                        recipientRole: 'driver',
-                        type: 'job_cancelled',
-                        metadata: { jobId: jobId, status: 'CANCELLED' }
-                    });
-                    // We need to look up the driver ID ideally, but if we don't have it handy we might skip recipientId 
-                    // or do a quick lookup. For now, let's just emit and rely on email backup.
-                    // Actually, if we want the driver to see it in dashboard, we need recipientId.
-                    // But deletedJob only has email. Let's do a quick lookup.
+                    // Also send in-app notification to driver
                     const driverUser = await User.findOne({ email: deletedJob.driverEmail });
                     if (driverUser) {
-                        driverNotif.recipientId = driverUser._id;
-                        await driverNotif.save();
+                        const driverNotif = await Notification.create({
+                            title: 'Job Cancelled',
+                            message: `Job ${jobId} has been cancelled by the customer.`,
+                            recipientId: driverUser._id,
+                            type: 'job_cancelled',
+                            metadata: { jobId: jobId, status: 'CANCELLED' }
+                        });
                         emitNotification(driverNotif);
                     }
 

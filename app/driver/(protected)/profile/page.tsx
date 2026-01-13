@@ -222,16 +222,16 @@ export default function ProfilePage() {
     ];
 
     return (
-        <div className="min-h-screen w-full bg-[#E0E7FF] flex items-center justify-center p-4 font-sans relative">
+        <div className="min-h-screen w-full bg-[#E0E7FF] dark:bg-[#111111] flex items-center justify-center p-4 font-sans relative">
 
             {/* Success Modal */}
             {showSuccess && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
-                    <div className="bg-white rounded-3xl p-8 flex flex-col items-center shadow-2xl transform scale-100 animate-in zoom-in-95 duration-200 w-80">
+                    <div className="bg-white dark:bg-gray-900 rounded-3xl p-8 flex flex-col items-center shadow-2xl transform scale-100 animate-in zoom-in-95 duration-200 w-80">
                         <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mb-4 text-green-500">
                             <FaCheck className="text-3xl" />
                         </div>
-                        <h3 className="text-xl font-bold text-[#110028] mb-2">Success!</h3>
+                        <h3 className="text-xl font-bold text-[#110028] dark:text-white mb-2">Success!</h3>
                         <p className="text-gray-500 text-center mb-6 text-sm">Profile details updated successfully.</p>
                         <button
                             onClick={() => setShowSuccess(false)}
@@ -243,11 +243,11 @@ export default function ProfilePage() {
                 </div>
             )}
 
-            <div className={`w-full max-w-md flex flex-col items-center bg-white/50 backdrop-blur-sm p-8 rounded-3xl shadow-sm transition-all duration-300 ${showSuccess ? 'blur-sm scale-[0.98]' : ''}`}>
+            <div className={`w-full max-w-md flex flex-col items-center bg-white/50 dark:bg-[#1a1a1a] backdrop-blur-sm p-8 rounded-3xl shadow-sm transition-all duration-300 ${showSuccess ? 'blur-sm scale-[0.98]' : ''}`}>
 
 
                 <div
-                    className="relative w-32 h-32 rounded-full overflow-hidden mb-4 border-4 border-white shadow-lg bg-gray-100 flex items-center justify-center cursor-pointer group"
+                    className="relative w-32 h-32 rounded-full overflow-hidden mb-4 border-4 border-white dark:border-gray-800 shadow-lg bg-gray-100 dark:bg-gray-800 flex items-center justify-center cursor-pointer group"
                     onClick={() => fileInputRef.current?.click()}
                 >
                     {imagePreview || user?.avatar ? (
@@ -279,12 +279,12 @@ export default function ProfilePage() {
 
 
                 <div className="w-full mb-8">
-                    <label className="block text-sm font-bold text-gray-700 mb-1 ml-1 text-center">Name</label>
+                    <label className="block text-sm font-bold text-gray-700 dark:text-gray-400 mb-1 ml-1 text-center">Name</label>
                     <input
                         type="text"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        className="w-full text-center text-2xl font-bold text-black bg-transparent border-b-2 border-transparent hover:border-gray-200 focus:border-[#5D7DF3] focus:outline-none transition-colors px-2 py-1"
+                        className="w-full text-center text-2xl font-bold text-black dark:text-white bg-transparent border-b-2 border-transparent hover:border-gray-200 dark:hover:border-gray-700 focus:border-[#5D7DF3] focus:outline-none transition-colors px-2 py-1"
                     />
                 </div>
 
@@ -299,15 +299,15 @@ export default function ProfilePage() {
                             onClick={() => item.onClick ? item.onClick() : (item.href && router.push(item.href))}
                         >
                             <div className="flex justify-between items-center py-3 px-2">
-                                <span className={`text-gray-700 font-medium text-sm ${item.href || item.onClick ? 'group-hover:text-[#5D7DF3] transition-colors' : ''}`}>{item.label}</span>
+                                <span className={`text-gray-700 dark:text-gray-300 font-medium text-sm ${item.href || item.onClick ? 'group-hover:text-[#5D7DF3] transition-colors' : ''}`}>{item.label}</span>
                                 <div className="flex items-center gap-2">
                                     {/* @ts-ignore - explicitly ignoring value prop check here as it's ad-hoc */}
                                     {item.value && <span className="text-xs text-gray-500">{item.value}</span>}
-                                    <FaChevronRight className={`text-black text-xs ${item.href || item.onClick ? 'group-hover:text-[#5D7DF3] transition-colors' : ''}`} />
+                                    <FaChevronRight className={`text-black dark:text-white text-xs ${item.href || item.onClick ? 'group-hover:text-[#5D7DF3] transition-colors' : ''}`} />
                                 </div>
                             </div>
 
-                            <div className="h-[1px] w-full bg-[#5D7DF3]" />
+                            <div className="h-[1px] w-full bg-[#5D7DF3]/20" />
                         </div>
                     ))}
                 </div>
@@ -326,8 +326,8 @@ export default function ProfilePage() {
             {/* Change Password Modal */}
             {isPasswordModalOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
-                    <div className="bg-white rounded-3xl p-8 shadow-2xl w-full max-w-sm mx-4 transform scale-100 animate-in zoom-in-95 duration-200">
-                        <h3 className="text-2xl font-bold text-[#110028] mb-6 text-center">Change Password</h3>
+                    <div className="bg-white dark:bg-gray-900 rounded-3xl p-8 shadow-2xl w-full max-w-sm mx-4 transform scale-100 animate-in zoom-in-95 duration-200">
+                        <h3 className="text-2xl font-bold text-[#110028] dark:text-white mb-6 text-center">Change Password</h3>
 
                         <div className="space-y-4">
                             <div className="space-y-1">
@@ -337,7 +337,7 @@ export default function ProfilePage() {
                                         type={showCurrentPassword ? "text" : "password"}
                                         value={currentPassword}
                                         onChange={(e) => setCurrentPassword(e.target.value)}
-                                        className="w-full border-b border-gray-300 py-2 text-gray-800 focus:border-[#5D7DF3] outline-none pr-8"
+                                        className="w-full bg-transparent border-b border-gray-300 dark:border-gray-700 py-2 text-gray-800 dark:text-white focus:border-[#5D7DF3] outline-none pr-8"
                                         placeholder="Enter current password"
                                     />
                                     <button
@@ -356,7 +356,7 @@ export default function ProfilePage() {
                                         type={showNewPassword ? "text" : "password"}
                                         value={newPassword}
                                         onChange={(e) => setNewPassword(e.target.value)}
-                                        className="w-full border-b border-gray-300 py-2 text-gray-800 focus:border-[#5D7DF3] outline-none pr-8"
+                                        className="w-full bg-transparent border-b border-gray-300 dark:border-gray-700 py-2 text-gray-800 dark:text-white focus:border-[#5D7DF3] outline-none pr-8"
                                         placeholder="Enter new password"
                                     />
                                     <button
@@ -375,7 +375,7 @@ export default function ProfilePage() {
                                         type={showConfirmPassword ? "text" : "password"}
                                         value={confirmNewPassword}
                                         onChange={(e) => setConfirmNewPassword(e.target.value)}
-                                        className="w-full border-b border-gray-300 py-2 text-gray-800 focus:border-[#5D7DF3] outline-none pr-8"
+                                        className="w-full bg-transparent border-b border-gray-300 dark:border-gray-700 py-2 text-gray-800 dark:text-white focus:border-[#5D7DF3] outline-none pr-8"
                                         placeholder="Confirm new password"
                                     />
                                     <button
@@ -391,7 +391,7 @@ export default function ProfilePage() {
                         <div className="flex gap-3 mt-8">
                             <button
                                 onClick={() => setIsPasswordModalOpen(false)}
-                                className="flex-1 py-3 rounded-xl border border-gray-200 text-gray-600 font-bold hover:bg-gray-50 transition-colors"
+                                className="flex-1 py-3 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 font-bold hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
                             >
                                 Cancel
                             </button>

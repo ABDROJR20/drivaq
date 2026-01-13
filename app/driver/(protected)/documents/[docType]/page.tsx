@@ -135,28 +135,28 @@ export default function DocumentUploadPage() {
     };
 
     return (
-        <div className="min-h-screen w-full bg-[#E0E7FF] flex items-center justify-center p-4 font-sans">
-            <div className="w-full max-w-md bg-white rounded-3xl p-6 shadow-sm">
+        <div className="min-h-screen w-full bg-[#E0E7FF] dark:bg-[#111111] flex items-center justify-center p-4 font-sans">
+            <div className="w-full max-w-md bg-white dark:bg-[#1a1a1a] rounded-3xl p-6 shadow-sm border border-gray-100 dark:border-gray-800">
 
                 {/* Header */}
                 <div className="flex items-center gap-4 mb-8">
                     <button
                         onClick={() => router.back()}
-                        className="w-10 h-10 bg-[#E0E7FF] rounded-full flex items-center justify-center text-[#5D7DF3] hover:bg-blue-100 transition-colors"
+                        className="w-10 h-10 bg-[#E0E7FF] dark:bg-gray-800 rounded-full flex items-center justify-center text-[#5D7DF3] dark:text-gray-200 hover:bg-blue-100 dark:hover:bg-gray-700 transition-colors"
                     >
                         <FaChevronLeft />
                     </button>
                     <div>
-                        <h1 className="text-xl font-bold text-black leading-tight">{docInfo.title}</h1>
-                        <p className="text-xs text-gray-500">{docInfo.subtitle}</p>
+                        <h1 className="text-xl font-bold text-black dark:text-white leading-tight">{docInfo.title}</h1>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">{docInfo.subtitle}</p>
                     </div>
                 </div>
 
                 {/* Rejection Alert */}
                 {rejectionReason && (
-                    <div className="mb-6 bg-red-50 border border-red-200 rounded-xl p-4">
-                        <p className="text-red-800 text-sm font-bold mb-1">Document Declined</p>
-                        <p className="text-red-600 text-xs">{rejectionReason}</p>
+                    <div className="mb-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4">
+                        <p className="text-red-800 dark:text-red-300 text-sm font-bold mb-1">Document Declined</p>
+                        <p className="text-red-600 dark:text-red-400 text-xs">{rejectionReason}</p>
                     </div>
                 )}
 
@@ -164,7 +164,7 @@ export default function DocumentUploadPage() {
                 <div className="mb-8">
                     {!file ? (
                         <div
-                            className="border-2 border-dashed border-gray-300 rounded-2xl p-8 flex flex-col items-center justify-center text-center cursor-pointer hover:border-[#5D7DF3] hover:bg-blue-50/50 transition-all min-h-[200px]"
+                            className="border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-2xl p-8 flex flex-col items-center justify-center text-center cursor-pointer hover:border-[#5D7DF3] hover:bg-blue-50/50 dark:hover:bg-gray-800 transition-all min-h-[200px]"
                             onDragOver={(e) => e.preventDefault()}
                             onDrop={handleDrop}
                             onClick={() => document.getElementById('file-upload')?.click()}
@@ -176,26 +176,26 @@ export default function DocumentUploadPage() {
                                 onChange={handleFileChange}
                                 accept="image/*,.pdf"
                             />
-                            <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mb-4 text-[#5D7DF3]">
+                            <div className="w-16 h-16 bg-blue-50 dark:bg-blue-900/20 rounded-full flex items-center justify-center mb-4 text-[#5D7DF3] dark:text-blue-400">
                                 <FaCloudUploadAlt className="text-3xl" />
                             </div>
-                            <p className="text-sm font-bold text-gray-700 mb-1">Click to upload or drag and drop</p>
+                            <p className="text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">Click to upload or drag and drop</p>
                             <p className="text-xs text-gray-400">PDF, JPG or PNG (max. 5MB)</p>
                         </div>
                     ) : (
-                        <div className="bg-blue-50 rounded-2xl p-4 flex items-center justify-between">
+                        <div className="bg-blue-50 dark:bg-blue-900/20 rounded-2xl p-4 flex items-center justify-between">
                             <div className="flex items-center gap-3 overflow-hidden">
-                                <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center text-[#5D7DF3] shrink-0">
+                                <div className="w-10 h-10 bg-white dark:bg-[#1a1a1a] rounded-lg flex items-center justify-center text-[#5D7DF3] shrink-0">
                                     <FaFile />
                                 </div>
                                 <div className="min-w-0">
-                                    <p className="text-sm font-bold text-gray-800 truncate">{file.name}</p>
+                                    <p className="text-sm font-bold text-gray-800 dark:text-white truncate">{file.name}</p>
                                     <p className="text-xs text-gray-500">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
                                 </div>
                             </div>
                             <button
                                 onClick={() => setFile(null)}
-                                className="text-red-500 p-2 hover:bg-red-50 rounded-full transition-colors"
+                                className="text-red-500 p-2 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-full transition-colors"
                             >
                                 <FaTrash />
                             </button>

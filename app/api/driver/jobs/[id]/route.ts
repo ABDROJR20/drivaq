@@ -156,7 +156,16 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
                 break;
 
             case 'decline':
-                return NextResponse.json({ message: 'Job declined' }, { status: 200 });
+                if (!driverEmail) {
+                    return NextResponse.json({ message: 'Driver email is required to decline job' }, { status: 400 });
+                }
+                job.declinedBy = job.declinedBy || [];
+                if (!job.declinedBy.includes(driverEmail)) {
+                    job.declinedBy.push(driverEmail);
+                }
+                nextStatus = job.status; // Status doesn't change globally
+                // No notification needed for decline typically
+                break;
 
             default:
                 return NextResponse.json({ message: 'Invalid action provided' }, { status: 400 });

@@ -5,11 +5,12 @@ import { useRouter } from "next/navigation";
 import { useUser } from "@/components/UserContext";
 import { FaPaperPlane, FaArrowLeft, FaStar } from "react-icons/fa";
 import { BsChatDots } from "react-icons/bs";
-import { io as ClientIO } from "socket.io-client";
+import { useNotifications } from "@/components/NotificationProvider";
 
 export default function CustomerChatPage() {
     const router = useRouter();
     const { user } = useUser();
+    const { socket } = useNotifications();
 
     // State
     const [conversations, setConversations] = useState<any[]>([]);
@@ -18,7 +19,7 @@ export default function CustomerChatPage() {
     const [text, setText] = useState("");
     const [loading, setLoading] = useState(true);
     const [loadingMessages, setLoadingMessages] = useState(false);
-    const [socket, setSocket] = useState<any>(null);
+    // const [socket, setSocket] = useState<any>(null); // Shared socket used now
 
     const [ratingModalOpen, setRatingModalOpen] = useState(false);
     const [rating, setRating] = useState(0);
@@ -28,58 +29,34 @@ export default function CustomerChatPage() {
 
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
-    // Initialize Socket
-    useEffect(() => {
-        let socketInstance: any = null;
-
-        const initSocket = async () => {
-            try {
-                await fetch("/api/socket/io");
-
-                socketInstance = ClientIO({
-                    path: "/api/socket/io",
-                    addTrailingSlash: false,
-                });
-
-                socketInstance.on("connect", () => {
-                    console.log("Socket connected:", socketInstance.id);
-                });
-
-                socketInstance.on("connect_error", (err: any) => {
-                    console.error("Socket connect error:", err);
-                });
-
-                setSocket(socketInstance);
-            } catch (error) {
-                console.error("Failed to initialize socket:", error);
-            }
-        };
-
-        if (user?.email) {
-            initSocket();
-        }
-
-        return () => {
-            if (socketInstance) socketInstance.disconnect();
-        };
-    }, [user?.email]);
-
-    // Listen for incoming messages
+    // Listen for incoming messages via Notification channel (Chat)
     useEffect(() => {
         if (!socket) return;
 
-        socket.on("receive_message", (message: any) => {
-            setMessages((prev) => {
-                const exists = prev.some(m => m._id === message._id);
-                if (exists) return prev;
-                return [...prev, message];
-            });
-        });
+        const handleRealTimeMessage = (notif: any) => {
+            if (notif.type === 'chat_message' && notif.metadata?.message) {
+                const newMessage = notif.metadata.message;
+                // Only add if it belongs to current job or we are viewing list
+                setMessages((prev) => {
+                    // Check duplicate
+                    if (prev.some(m => m._id === newMessage._id)) return prev;
+                    // If focused on the job, add it
+                    if (selectedJob && (newMessage.jobId === selectedJob._id)) {
+                        return [...prev, newMessage];
+                    }
+                    return prev;
+                });
+
+                // Also update conversation query if needed? For now just messages.
+            }
+        };
+
+        socket.on('notification', handleRealTimeMessage);
 
         return () => {
-            socket.off("receive_message");
+            socket.off('notification', handleRealTimeMessage);
         };
-    }, [socket]);
+    }, [socket, selectedJob]);
 
     // Join Room when Job Selected
     useEffect(() => {

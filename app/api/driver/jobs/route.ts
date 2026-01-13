@@ -48,7 +48,8 @@ export async function GET(req: Request) {
                                 { driverEmail: email }
                             ]
                         },
-                        { status: { $nin: ['COMPLETED', 'REJECTED', 'CANCELLED'] } }
+                        { status: { $nin: ['COMPLETED', 'REJECTED', 'CANCELLED'] } },
+                        { declinedBy: { $ne: email } } // Exclude jobs declined by this driver
                     ]
                 }).sort({ createdAt: -1 }).lean();
 

@@ -18,8 +18,10 @@ interface Notification {
 interface NotificationContextType {
     notifications: Notification[];
     unreadCount: number;
+    chatUnreadCount: number;
     markAsRead: (id: string) => void;
     markAllRead: () => void;
+    refreshChatUnreadCount: () => Promise<void>;
     socket: Socket | null;
 }
 
@@ -28,8 +30,22 @@ const NotificationContext = createContext<NotificationContextType | undefined>(u
 export function NotificationProvider({ children }: { children: ReactNode }) {
     const { user } = useUser();
     const [notifications, setNotifications] = useState<Notification[]>([]);
+    const [chatUnreadCount, setChatUnreadCount] = useState(0);
     const [socket, setSocket] = useState<Socket | null>(null);
     const processedIdsRef = React.useRef<Set<string>>(new Set());
+
+    const fetchChatUnreadCount = async () => {
+        if (!user?.email) return;
+        try {
+            const res = await fetch(`/api/notifications/chat?email=${user.email}&role=${user.role}`);
+            if (res.ok) {
+                const data = await res.json();
+                setChatUnreadCount(data.count || 0);
+            }
+        } catch (error) {
+            console.error('[NotificationProvider] Failed to fetch chat count:', error);
+        }
+    };
 
     // 1. Fetch historical notifications on load/login
     useEffect(() => {
@@ -43,7 +59,6 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
                 if (res.ok) {
                     const history = data.notifications || [];
                     setNotifications(history);
-                    // Mark history as processed so we don't toast them if they come in again
                     history.forEach((n: Notification) => processedIdsRef.current.add(n._id));
                 }
             } catch (error) {
@@ -53,11 +68,13 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
         if (user?.id) {
             fetchInitialNotifications();
+            fetchChatUnreadCount();
         } else {
             setNotifications([]);
+            setChatUnreadCount(0);
             processedIdsRef.current.clear();
         }
-    }, [user?.id]);
+    }, [user?.id, user?.email]);
 
     // 2. Setup Socket.io connection for real-time notifications
     useEffect(() => {
@@ -75,15 +92,8 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
         socketInstance.on('connect', () => {
             console.log('%c[SocketIO] Connected! ID: ' + socketInstance.id, 'color: #10b981; font-weight: bold');
-
-            // Identify with ID, Role and Email to ensure we catch all directed and role-based notifications
-            if (user.id) {
-                socketInstance.emit('identify', { userId: user.id, role: user.role });
-            }
-
-            if (user.email) {
-                socketInstance.emit('identify', { userId: user.email.toLowerCase(), role: user.role });
-            }
+            if (user.id) socketInstance.emit('identify', { userId: user.id, role: user.role });
+            if (user.email) socketInstance.emit('identify', { userId: user.email.toLowerCase(), role: user.role });
         });
 
         socketInstance.on('identified', (data) => {
@@ -91,15 +101,19 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         });
 
         socketInstance.on('notification', (newNotification: Notification) => {
-            console.log('%c[SocketIO] RECEIVED:', 'color: #f59e0b; font-weight: bold', newNotification.title);
+            console.log('%c[SocketIO] RECEIVED:', 'color: #f59e0b; font-weight: bold', newNotification.type, newNotification.title);
 
-            // Deduplication using Ref (immediate check)
-            if (processedIdsRef.current.has(newNotification._id)) {
-                console.log('[SocketIO] Ignored duplicate notification (Ref check):', newNotification._id);
+            // Handle Chat Messages Separately
+            if (newNotification.type === 'chat_message') {
+                setChatUnreadCount(prev => prev + 1);
+                // We typically don't show a toast for chat messages IF we are in the chat view (this logic can be refined later if needed)
+                // For now, let's allow it or rely on the Chat component to show it?
+                // Actually, if it's a chat message, we usually don't want it in the 'notifications' list which is for system alerts
                 return;
             }
 
-            // Mark as processed immediately
+            // Deduplication using Ref (immediate check)
+            if (processedIdsRef.current.has(newNotification._id)) return;
             processedIdsRef.current.add(newNotification._id);
 
             // Show floating toast
@@ -145,11 +159,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     const unreadCount = notifications.filter(n => !n.read).length;
 
     const markAsRead = async (id: string) => {
-        // Optimistic update
-        setNotifications(prev =>
-            prev.map(n => n._id === id ? { ...n, read: true } : n)
-        );
-
+        setNotifications(prev => prev.map(n => n._id === id ? { ...n, read: true } : n));
         try {
             await fetch('/api/notifications', {
                 method: 'PATCH',
@@ -163,12 +173,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
     const markAllRead = async () => {
         if (!user?.id) return;
-
-        // Optimistic update
-        setNotifications(prev =>
-            prev.map(n => ({ ...n, read: true }))
-        );
-
+        setNotifications(prev => prev.map(n => ({ ...n, read: true })));
         try {
             await fetch('/api/notifications', {
                 method: 'PATCH',
@@ -181,7 +186,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     };
 
     return (
-        <NotificationContext.Provider value={{ notifications, unreadCount, markAsRead, markAllRead, socket }}>
+        <NotificationContext.Provider value={{ notifications, unreadCount, chatUnreadCount, markAsRead, markAllRead, refreshChatUnreadCount: fetchChatUnreadCount, socket }}>
             {children}
         </NotificationContext.Provider>
     );

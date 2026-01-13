@@ -118,6 +118,7 @@ const JobSchema: Schema = new Schema({
     payoutStatus: { type: String, enum: ['pending', 'paid'], default: 'pending' },
     commissionAmount: { type: Number },
     driverPayoutAmount: { type: Number },
+    declinedBy: { type: [String], default: [] }, // Emails of drivers who declined
 
 }, {
     timestamps: true,

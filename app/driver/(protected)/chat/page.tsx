@@ -4,10 +4,11 @@ import { useState, useEffect, useRef } from "react";
 import { useUser } from "@/components/UserContext";
 import { FaPaperPlane, FaArrowLeft } from "react-icons/fa";
 import { BsChatDots } from "react-icons/bs";
-import { io as ClientIO } from "socket.io-client";
+import { useNotifications } from "@/components/NotificationProvider";
 
 export default function DriverChatPage() {
     const { user } = useUser();
+    const { socket, refreshChatUnreadCount } = useNotifications();
 
     // State
     const [conversations, setConversations] = useState<any[]>([]);
@@ -15,63 +16,47 @@ export default function DriverChatPage() {
     const [messages, setMessages] = useState<any[]>([]);
     const [text, setText] = useState("");
     const [loading, setLoading] = useState(true);
-    const [socket, setSocket] = useState<any>(null);
+    // const [socket, setSocket] = useState<any>(null); // Shared socket
 
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
-    // Initialize Socket
-    useEffect(() => {
-        let socketInstance: any = null;
-
-        const initSocket = async () => {
-            try {
-                await fetch("/api/socket/io");
-
-                socketInstance = ClientIO({
-                    path: "/api/socket/io",
-                    addTrailingSlash: false,
-                });
-
-                socketInstance.on("connect", () => {
-                    console.log("Socket connected:", socketInstance.id);
-                });
-
-                socketInstance.on("connect_error", (err: any) => {
-                    console.error("Socket connect error:", err);
-                });
-
-                setSocket(socketInstance);
-            } catch (error) {
-                console.error("Failed to initialize socket:", error);
-            }
-        };
-
-        if (user?.email) {
-            initSocket();
-        }
-
-        return () => {
-            if (socketInstance) socketInstance.disconnect();
-        };
-    }, [user?.email]);
-
-    // Listen for incoming messages
+    // Listen for incoming messages via Notification channel (Chat)
     useEffect(() => {
         if (!socket) return;
 
-        socket.on("receive_message", (message: any) => {
-            setMessages((prev) => {
-                // Check if ID exists (real DB ID)
-                const exists = prev.some(m => m._id === message._id);
-                if (exists) return prev;
-                return [...prev, message];
-            });
-        });
+        const handleRealTimeMessage = (notif: any) => {
+            if (notif.type === 'chat_message' && notif.metadata?.message) {
+                const newMessage = notif.metadata.message;
+                setMessages((prev) => {
+                    // Check duplicate
+                    if (prev.some(m => m._id === newMessage._id)) return prev;
+
+                    // If focused on the job, add it.
+                    // Note: For multi-conversation view, we might also want to update the conversation list to show latest msg preview
+                    // For now, updating the message list if focused is key.
+                    if (selectedJob && (newMessage.jobId === selectedJob._id)) {
+                        return [...prev, newMessage];
+                    }
+                    return prev;
+                });
+
+                // If we receive a message for the CURRENTLY selected job, we should mark it as read immediately?
+                // Or let the user interaction (click/fetch) handle it?
+                // If the user is staring at the chat, it should probably clear the badge.
+                if (selectedJob && (newMessage.jobId === selectedJob._id)) {
+                    // We could optimistically decrement unread count or just call refresh
+                    // But calling refresh API on every msg might be heavy. 
+                    // Let's assume fetching handles "marking read", and here we just view.
+                }
+            }
+        };
+
+        socket.on('notification', handleRealTimeMessage);
 
         return () => {
-            socket.off("receive_message");
+            socket.off('notification', handleRealTimeMessage);
         };
-    }, [socket]);
+    }, [socket, selectedJob]);
 
 
     // Join Room when Job Selected
@@ -114,6 +99,7 @@ export default function DriverChatPage() {
             if (res.ok) {
                 const data = await res.json();
                 setMessages(data.messages || []);
+                refreshChatUnreadCount(); // Refresh the count when messages are loaded (read)
             }
         } catch (error) {
             console.error("Error fetching messages:", error);

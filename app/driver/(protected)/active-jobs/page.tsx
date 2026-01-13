@@ -96,7 +96,7 @@ export default function ActiveJobs() {
 
     const [selectedTrackingJobId, setSelectedTrackingJobId] = useState<string | null>(null);
 
-    const handleAction = async (jobId: string, action: 'accept' | 'complete' | 'decline') => {
+    const handleAction = async (jobId: string, action: 'accept' | 'complete' | 'decline' | 'cancel') => {
         try {
             const payload: any = { action };
             if (action === 'accept') {
@@ -288,6 +288,16 @@ export default function ActiveJobs() {
                                                 Chat
                                             </button>
                                         </div>
+                                        <button
+                                            onClick={() => {
+                                                if (confirm("Are you sure you want to cancel this job? This action cannot be undone.")) {
+                                                    handleAction(job._id, 'cancel');
+                                                }
+                                            }}
+                                            className="w-full mt-3 bg-red-50 dark:bg-red-900/10 text-red-600 dark:text-red-400 border border-red-100 dark:border-red-900/30 py-3 rounded-xl font-bold text-sm hover:bg-red-100 dark:hover:bg-red-900/20 transition-colors"
+                                        >
+                                            Cancel Job
+                                        </button>
                                     </div>
                                 ))}
                             </div>

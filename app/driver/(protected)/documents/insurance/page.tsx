@@ -51,7 +51,7 @@ export default function InsurancePage() {
                 if (!res.ok) throw new Error('Upload failed');
             }
 
-           
+
             const currentDocs = JSON.parse(localStorage.getItem('driverDocuments') || '{}');
             currentDocs['insurance'] = {
                 status: 'completed',
@@ -79,7 +79,7 @@ export default function InsurancePage() {
     };
 
     return (
-        <div className="w-full max-w-4xl mx-auto py-6 font-sans">
+        <div className="w-full max-w-4xl mx-auto py-6 font-sans text-black dark:text-white">
 
             {/* Back Button */}
             <div className="mb-6">
@@ -93,14 +93,14 @@ export default function InsurancePage() {
 
             {/* Rejection Alert */}
             {user?.documents?.insurance?.status === 'rejected' && user.documents.insurance.declineReason && (
-                <div className="mb-6 bg-red-50 border border-red-200 rounded-xl p-4 max-w-xl mx-auto">
-                    <p className="text-red-800 text-sm font-bold mb-1">Document Declined</p>
-                    <p className="text-red-600 text-xs">{user.documents.insurance.declineReason}</p>
+                <div className="mb-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 max-w-xl mx-auto">
+                    <p className="text-red-800 dark:text-red-300 text-sm font-bold mb-1">Document Declined</p>
+                    <p className="text-red-600 dark:text-red-400 text-xs">{user.documents.insurance.declineReason}</p>
                 </div>
             )}
 
             {/* Title */}
-            <h1 className="text-2xl md:text-3xl font-bold text-black mb-12 text-center max-w-xl mx-auto">
+            <h1 className="text-2xl md:text-3xl font-bold text-black dark:text-white mb-12 text-center max-w-xl mx-auto">
                 Valid UK Motor Insurance Certificate
             </h1>
 
@@ -108,7 +108,7 @@ export default function InsurancePage() {
             <div className="flex flex-col items-center justify-center mb-12">
                 <div
                     onClick={() => fileInputRef.current?.click()}
-                    className="w-full max-w-md aspect-[1.6/1] bg-black rounded-3xl flex items-center justify-center cursor-pointer hover:opacity-90 transition-opacity shadow-2xl overflow-hidden relative"
+                    className="w-full max-w-md aspect-[1.6/1] bg-black dark:bg-gray-800 rounded-3xl flex items-center justify-center cursor-pointer hover:opacity-90 transition-opacity shadow-2xl overflow-hidden relative"
                 >
                     {image ? (
                         <Image src={image} alt="Insurance Certificate" fill className="object-cover" />

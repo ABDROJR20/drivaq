@@ -70,13 +70,18 @@ export default function DriverLayout({
                         router.push('/driver/profile');
                     }
                 }
+            } else {
+                // If Verified, prevent access to Approval page
+                if (pathname === '/driver/approval') {
+                    router.replace('/driver/dashboard');
+                }
             }
         }
     }, [user, loading, router, pathname]);
 
     if (loading) {
         return (
-            <div className="h-screen w-full flex items-center justify-center bg-[#E0E7FF]">
+            <div className="h-screen w-full flex items-center justify-center bg-[#E0E7FF] dark:bg-[#0a0a0a]">
                 <div className="w-12 h-12 border-4 border-[#5D7DF3] border-t-transparent rounded-full animate-spin"></div>
             </div>
         );
