@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
-import { GoogleMap, LoadScript, Marker, DirectionsRenderer, InfoWindow } from "@react-google-maps/api";
+import { GoogleMap, useLoadScript, Marker, DirectionsRenderer, Libraries, InfoWindow } from "@react-google-maps/api";
 import { useParams, useRouter } from "next/navigation";
 import { FaChevronLeft, FaPhone, FaCommentDots, FaClock, FaRoute, FaTruckLoading, FaCheckCircle, FaFlagCheckered, FaMapMarkerAlt, FaTimes } from "react-icons/fa";
 import { useNotifications } from "@/components/NotificationProvider";
 import Image from "next/image";
+
+const libraries: Libraries = ["places"];
 
 const mapContainerStyle = {
     width: "100%",
@@ -29,8 +31,14 @@ export default function CustomerTrackingPage() {
     const [job, setJob] = useState<any>(null);
     const [driver, setDriver] = useState<any>(null);
     const [driverLocation, setDriverLocation] = useState<{ lat: number; lng: number; heading?: number } | null>(null);
+    const [currentAddress, setCurrentAddress] = useState<string>("");
     const [loading, setLoading] = useState(true);
     const [directions, setDirections] = useState<any>(null);
+
+    const { isLoaded } = useLoadScript({
+        googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY!,
+        libraries,
+    });
 
     const handleCancel = async () => {
         if (!confirm("Are you sure you want to cancel this booking? This action cannot be undone.")) return;
@@ -102,6 +110,23 @@ export default function CustomerTrackingPage() {
         };
     }, [socket, id, fetchJobDetails]);
 
+    const [eta, setEta] = useState<string>("");
+
+    // Reverse Geocoding to get street name
+    useEffect(() => {
+        if (!driverLocation || !isLoaded || !window.google) return;
+
+        const geocoder = new window.google.maps.Geocoder();
+        geocoder.geocode({ location: driverLocation }, (results, status) => {
+            if (status === "OK" && results?.[0]) {
+                // Prefer 'route' (Street name) or fall back to first result
+                // We split by comma to usually get just the street/area part
+                const address = results[0].formatted_address.split(',')[0];
+                setCurrentAddress(address);
+            }
+        });
+    }, [driverLocation, isLoaded]);
+
     // Calculate directions between driver and pickup
     const calculateDirections = useCallback(() => {
         if (!job || !driverLocation || !window.google) return;
@@ -109,6 +134,7 @@ export default function CustomerTrackingPage() {
         // Only show directions if driver is en-route
         if (job.status !== 'EN_ROUTE') {
             if (directions) setDirections(null);
+            setEta(""); // Clear ETA if not en-route
             return;
         }
 
@@ -120,8 +146,13 @@ export default function CustomerTrackingPage() {
                 travelMode: window.google.maps.TravelMode.DRIVING,
             },
             (result, status) => {
-                if (status === window.google.maps.DirectionsStatus.OK) {
+                if (status === window.google.maps.DirectionsStatus.OK && result) {
                     setDirections(result);
+                    // Extract duration
+                    const route = result.routes[0];
+                    if (route && route.legs && route.legs[0] && route.legs[0].duration) {
+                        setEta(route.legs[0].duration.text);
+                    }
                 }
             }
         );
@@ -158,7 +189,7 @@ export default function CustomerTrackingPage() {
 
             {/* Map Area */}
             <div className="flex-1 relative">
-                <LoadScript googleMapsApiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY!}>
+                {isLoaded ? (
                     <GoogleMap
                         mapContainerStyle={mapContainerStyle}
                         center={center}
@@ -176,14 +207,29 @@ export default function CustomerTrackingPage() {
                     >
                         {/* Driver Marker */}
                         {driverLocation && (
-                            <Marker
-                                position={driverLocation}
-                                icon={{
-                                    url: "/Assets/truck-icon.png", // Fallback to provided icon if exists
-                                    scaledSize: new window.google.maps.Size(40, 40),
-                                    rotation: driverLocation.heading || 0
-                                }}
-                            />
+                            <>
+                                <Marker
+                                    position={driverLocation}
+                                    icon={{
+                                        url: "https://maps.google.com/mapfiles/kml/shapes/truck.png", // Reliable online fallback
+                                        scaledSize: new window.google.maps.Size(40, 40),
+                                        rotation: driverLocation.heading || 0
+                                    }}
+                                />
+                                {currentAddress && (
+                                    <InfoWindow
+                                        position={driverLocation}
+                                        options={{
+                                            disableAutoPan: true,
+                                            pixelOffset: new window.google.maps.Size(0, -40)
+                                        }}
+                                    >
+                                        <div className="text-[#110028] font-bold text-xs px-1">
+                                            {currentAddress}
+                                        </div>
+                                    </InfoWindow>
+                                )}
+                            </>
                         )}
 
                         {/* Destination (Pickup or Dropoff) */}
@@ -209,7 +255,11 @@ export default function CustomerTrackingPage() {
                             />
                         )}
                     </GoogleMap>
-                </LoadScript>
+                ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-gray-100 dark:bg-[#1a1a1a] text-gray-400">
+                        Loading Map...
+                    </div>
+                )}
             </div>
 
             {/* Bottom Status Card */}
@@ -287,7 +337,7 @@ export default function CustomerTrackingPage() {
                         </div>
                         <div>
                             <p className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest">Estimated Arrival</p>
-                            <p className="text-base font-bold text-[#110028] dark:text-white">{job.status === 'EN_ROUTE' ? "5-10 mins" : "Calculating..."}</p>
+                            <p className="text-base font-bold text-[#110028] dark:text-white">{eta || (job.status === 'EN_ROUTE' ? "Calculating..." : "Pending Start")}</p>
                         </div>
                     </div>
                     <div className="text-right">

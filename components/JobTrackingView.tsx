@@ -3,7 +3,9 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { FaChevronLeft, FaCommentDots, FaMapMarkerAlt, FaCheckCircle, FaRoute, FaTruckLoading, FaFlagCheckered, FaPoundSign } from "react-icons/fa";
-import { GoogleMap, LoadScript, Marker } from "@react-google-maps/api";
+import { GoogleMap, useLoadScript, Marker, Libraries } from "@react-google-maps/api";
+
+const libraries: Libraries = ["places"];
 import DriverChatInterface from "./DriverChatInterface";
 import { useUser } from "./UserContext";
 import { useNotifications } from "./NotificationProvider";
@@ -31,9 +33,19 @@ export default function JobTrackingView({ job, onClose, onRefresh }: JobTracking
     const { socket } = useNotifications();
     const { user } = useUser();
 
+    const { isLoaded } = useLoadScript({
+        googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY!,
+        libraries,
+    });
+
+    const [gpsError, setGpsError] = useState<string | null>(null);
+
     // Live Tracking Logic
     useEffect(() => {
         if (!socket || !job?._id) return;
+
+        // Join the job room primarily for chat/notifications, but good practice
+        socket.emit('join_job', job._id);
 
         // Only track when en-route or in-progress
         const isTracking = currentStatus === 'EN_ROUTE' || currentStatus === 'IN_PROGRESS';
@@ -41,6 +53,7 @@ export default function JobTrackingView({ job, onClose, onRefresh }: JobTracking
         if (!isTracking) return;
 
         console.log('[LiveTracking] Starting location updates for job:', job._id);
+        setGpsError(null);
 
         let watchId: number;
 
@@ -48,8 +61,10 @@ export default function JobTrackingView({ job, onClose, onRefresh }: JobTracking
             watchId = navigator.geolocation.watchPosition(
                 (position) => {
                     const { latitude, longitude, heading } = position.coords;
-                    console.log(`[LiveTracking] Update: ${latitude}, ${longitude}`);
+                    console.log(`[LiveTracking] Update: ${latitude}, ${longitude}, Heading: ${heading}`);
+                    setGpsError(null);
                     setDriverLocation({ lat: latitude, lng: longitude });
+
                     socket.emit('update_location', {
                         jobId: job._id,
                         lat: latitude,
@@ -57,9 +72,20 @@ export default function JobTrackingView({ job, onClose, onRefresh }: JobTracking
                         heading: heading || 0
                     });
                 },
-                (error) => console.error('[LiveTracking] Error:', error),
-                { enableHighAccuracy: true, maximumAge: 10000 }
+                (error) => {
+                    console.error('[LiveTracking] Error:', error);
+                    let errMsg = "Unknown GPS error";
+                    switch (error.code) {
+                        case error.PERMISSION_DENIED: errMsg = "GPS Permission denied. Please enable location services."; break;
+                        case error.POSITION_UNAVAILABLE: errMsg = "Location information is unavailable."; break;
+                        case error.TIMEOUT: errMsg = "The request to get user location timed out."; break;
+                    }
+                    setGpsError(errMsg);
+                },
+                { enableHighAccuracy: true, maximumAge: 0, timeout: 5000 }
             );
+        } else {
+            setGpsError("Geolocation is not supported by this browser.");
         }
 
         return () => {
@@ -220,9 +246,15 @@ export default function JobTrackingView({ job, onClose, onRefresh }: JobTracking
 
             {/* Scrollable Content */}
             <div className="flex-1 overflow-y-auto overflow-x-hidden w-full">
+                {gpsError && (
+                    <div className="mx-4 mt-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl flex items-center gap-3 animate-in slide-in-from-top-2">
+                        <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse flex-shrink-0" />
+                        <p className="text-xs font-bold text-red-600 dark:text-red-400">{gpsError}</p>
+                    </div>
+                )}
                 {/* Live Map Area */}
                 <div className="w-full h-64 bg-gray-100 relative mb-6 overflow-hidden">
-                    <LoadScript googleMapsApiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY!}>
+                    {isLoaded ? (
                         <GoogleMap
                             mapContainerStyle={{ width: '100%', height: '100%' }}
                             center={driverLocation || job.pickupCoords || { lat: 53.4808, lng: -2.2426 }}
@@ -245,7 +277,11 @@ export default function JobTrackingView({ job, onClose, onRefresh }: JobTracking
                                 <Marker position={job.pickupCoords} label="P" />
                             )}
                         </GoogleMap>
-                    </LoadScript>
+                    ) : (
+                        <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs">
+                            Loading Map...
+                        </div>
+                    )}
                     <div className="absolute top-4 right-4 z-10">
                         <div className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm px-4 py-2 rounded-2xl text-[10px] font-bold text-[#110028] dark:text-white flex items-center gap-2 shadow-xl border border-blue-100 dark:border-gray-800">
                             <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
