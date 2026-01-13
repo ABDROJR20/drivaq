@@ -126,13 +126,13 @@ export default function CustomerSidebar({ isOpen, onClose }: SidebarProps) {
         <>
             {/* Mobile Overlay */}
             <div
-                className={`fixed inset-0 z-40 bg-black/50 transition-opacity lg:hidden ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+                className={`fixed inset-0 z-[60] bg-black/50 transition-opacity lg:hidden ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
                 onClick={onClose}
             />
 
             {/* Sidebar */}
             <div className={`
-                fixed inset-y-0 left-0 z-50 w-72 bg-[#110028] dark:bg-[#050505] text-white flex flex-col transition-all duration-300
+                fixed inset-y-0 left-0 z-[70] w-72 bg-[#110028] dark:bg-[#050505] text-white flex flex-col transition-all duration-300
                 lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:shrink-0
                 ${isOpen ? 'translate-x-0' : '-translate-x-full'}
             `}>
