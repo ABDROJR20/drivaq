@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "react-hot-toast";
+import ThemeToggle from '@/components/ThemeToggle';
 
 export default function VerifyEmail() {
     const router = useRouter();
@@ -40,7 +41,11 @@ export default function VerifyEmail() {
         }
     };
     return (
-        <div className="min-h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#110028]">
+        <div className="min-h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#110028] dark:bg-[#0a0a0a]">
+            {/* Theme Toggle - Top Right */}
+            <div className="absolute top-6 right-6 z-50">
+                <ThemeToggle />
+            </div>
 
             <div className="absolute inset-0 z-0">
                 <Image
@@ -50,7 +55,7 @@ export default function VerifyEmail() {
                     className="object-cover"
                     priority
                 />
-                <div className="absolute inset-0 bg-[#110028] opacity-20 mix-blend-multiply" />
+                <div className="absolute inset-0 bg-[#110028] opacity-20 dark:bg-black/40 mix-blend-multiply" />
             </div>
 
 

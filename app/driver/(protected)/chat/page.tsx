@@ -178,29 +178,29 @@ export default function DriverChatPage() {
     if (loading) return (
         <div className="flex flex-col items-center justify-center p-8 min-h-[400px]">
             <div className="w-12 h-12 border-4 border-[#5D7DF3] border-t-transparent rounded-full animate-spin mb-4"></div>
-            <p className="text-[#110028] font-medium">Loading conversations...</p>
+            <p className="text-[#110028] dark:text-white font-medium">Loading conversations...</p>
         </div>
     );
 
     if (conversations.length === 0) {
         return (
-            <div className="flex flex-col items-center justify-center p-8 bg-white rounded-3xl border border-gray-100 shadow-sm text-center min-h-[400px]">
-                <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center text-3xl mb-4 text-gray-400">
+            <div className="flex flex-col items-center justify-center p-8 bg-white dark:bg-[#1a1a1a] rounded-3xl border border-gray-100 dark:border-gray-800 shadow-sm text-center min-h-[400px]">
+                <div className="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center text-3xl mb-4 text-gray-400">
                     <BsChatDots />
                 </div>
-                <h2 className="text-2xl font-bold text-[#110028] mb-2">No Conversations</h2>
-                <p className="text-gray-500">You don't have any chat history yet.</p>
+                <h2 className="text-2xl font-bold text-[#110028] dark:text-white mb-2">No Conversations</h2>
+                <p className="text-gray-500 dark:text-gray-400">You don't have any chat history yet.</p>
             </div>
         );
     }
 
     return (
-        <div className="flex h-[calc(100vh-120px)] bg-white rounded-3xl border border-[#110028] shadow-sm overflow-hidden">
+        <div className="flex h-[calc(100vh-120px)] bg-white dark:bg-[#111111] rounded-3xl border border-[#110028] dark:border-gray-800 shadow-sm overflow-hidden">
 
             {/* Sidebar List (Visible on Large Screens or if no job selected on mobile) */}
-            <div className={`${selectedJob ? 'hidden lg:flex' : 'flex'} flex-col w-full lg:w-80 border-r border-gray-100 bg-gray-50/50`}>
-                <div className="p-4 border-b border-gray-100 bg-white">
-                    <h2 className="font-bold text-[#110028] text-lg">Messages</h2>
+            <div className={`${selectedJob ? 'hidden lg:flex' : 'flex'} flex-col w-full lg:w-80 border-r border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-[#1a1a1a]/50`}>
+                <div className="p-4 border-b border-gray-100 dark:border-gray-800 bg-white dark:bg-[#1a1a1a]">
+                    <h2 className="font-bold text-[#110028] dark:text-white text-lg">Messages</h2>
                 </div>
                 <div className="flex-1 overflow-y-auto">
                     {conversations.map((job) => {
@@ -209,18 +209,18 @@ export default function DriverChatPage() {
                             <div
                                 key={job._id}
                                 onClick={() => setSelectedJob(job)}
-                                className={`p-4 border-b border-gray-100 cursor-pointer hover:bg-white transition-colors ${selectedJob?._id === job._id ? 'bg-white border-l-4 border-l-[#5D7DF3]' : 'border-l-4 border-l-transparent'}`}
+                                className={`p-4 border-b border-gray-100 dark:border-gray-800 cursor-pointer hover:bg-white dark:hover:bg-gray-800 transition-colors ${selectedJob?._id === job._id ? 'bg-white dark:bg-gray-800 border-l-4 border-l-[#5D7DF3]' : 'border-l-4 border-l-transparent'}`}
                             >
                                 <div className="flex justify-between items-start mb-1">
-                                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${active ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-600'}`}>
+                                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${active ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400' : 'bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-400'}`}>
                                         {active ? 'Active' : job.status}
                                     </span>
                                     <span className="text-[10px] text-gray-400">
                                         {new Date(job.createdAt).toLocaleDateString()}
                                     </span>
                                 </div>
-                                <h3 className="font-bold text-[#110028] text-sm mb-0.5 max-w-[140px] truncate">{job.displayName || job.customerName || "Customer"}</h3>
-                                <p className="text-xs text-gray-500 truncate">{job.pickup} • {job.vehicleType}</p>
+                                <h3 className="font-bold text-[#110028] dark:text-white text-sm mb-0.5 max-w-[140px] truncate">{job.displayName || job.customerName || "Customer"}</h3>
+                                <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{job.pickup} • {job.vehicleType}</p>
                             </div>
                         );
                     })}
@@ -228,26 +228,26 @@ export default function DriverChatPage() {
             </div>
 
             {/* Chat Area */}
-            <div className={`${!selectedJob ? 'hidden lg:flex' : 'flex'} flex-1 flex-col bg-white relative`}>
+            <div className={`${!selectedJob ? 'hidden lg:flex' : 'flex'} flex-1 flex-col bg-white dark:bg-[#111111] relative`}>
                 {selectedJob ? (
                     <>
                         {/* Chat Header */}
-                        <div className="p-4 border-b border-gray-100 bg-[#EBEFFF] flex items-center justify-between">
+                        <div className="p-4 border-b border-gray-100 dark:border-gray-800 bg-[#EBEFFF] dark:bg-indigo-900/20 flex items-center justify-between">
                             <div className="flex items-center gap-3">
                                 <button
                                     onClick={() => setSelectedJob(null)}
-                                    className="lg:hidden bg-white p-2 rounded-full hover:bg-gray-100 text-gray-600 shadow-sm"
+                                    className="lg:hidden bg-white dark:bg-gray-800 p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 shadow-sm"
                                 >
                                     <FaArrowLeft className="text-sm" />
                                 </button>
                                 <div>
-                                    <h2 className="font-bold text-[#110028] text-lg">{selectedJob.displayName || selectedJob.customerName || "Customer"}</h2>
-                                    <p className="text-xs text-gray-500">
+                                    <h2 className="font-bold text-[#110028] dark:text-white text-lg">{selectedJob.displayName || selectedJob.customerName || "Customer"}</h2>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400">
                                         {isJobActive(selectedJob.status) ? 'Active Job' : 'Job Completed'}
                                     </p>
                                 </div>
                             </div>
-                            <div className="bg-white/50 px-3 py-1 rounded-lg">
+                            <div className="bg-white/50 dark:bg-gray-800/50 px-3 py-1 rounded-lg">
                                 <span className={`text-xs font-bold ${isJobActive(selectedJob.status) ? 'text-green-600' : 'text-gray-500'}`}>
                                     {selectedJob.status}
                                 </span>
@@ -255,7 +255,7 @@ export default function DriverChatPage() {
                         </div>
 
                         {/* Messages */}
-                        <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50">
+                        <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50 dark:bg-[#0a0a0a]">
                             {messages.length === 0 && (
                                 <div className="flex flex-col items-center justify-center h-full text-gray-400">
                                     <BsChatDots className="text-4xl mb-2 opacity-50" />
@@ -269,7 +269,7 @@ export default function DriverChatPage() {
                                     <div key={idx} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
                                         <div className={`max-w-[75%] p-3 rounded-2xl text-sm shadow-sm ${isMe
                                             ? 'bg-[#5D7DF3] text-white rounded-tr-none'
-                                            : 'bg-white border border-gray-200 text-gray-800 rounded-tl-none'
+                                            : 'bg-white dark:bg-[#1a1a1a] border border-gray-200 dark:border-gray-800 text-gray-800 dark:text-gray-100 rounded-tl-none'
                                             }`}>
                                             <p>{msg.text}</p>
                                             <span className={`text-[10px] block mt-1 text-right ${isMe ? 'text-blue-100' : 'text-gray-400'}`}>
@@ -284,25 +284,25 @@ export default function DriverChatPage() {
 
                         {/* Input Area */}
                         {isJobActive(selectedJob.status) ? (
-                            <div className="p-4 bg-white border-t border-gray-100 flex gap-2">
+                            <div className="p-4 bg-white dark:bg-[#111111] border-t border-gray-100 dark:border-gray-800 flex gap-2">
                                 <input
                                     type="text"
                                     value={text}
                                     onChange={(e) => setText(e.target.value)}
                                     onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                                     placeholder="Type a message..."
-                                    className="flex-1 bg-[#F3F4F6] text-black rounded-full px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-sm"
+                                    className="flex-1 bg-[#F3F4F6] dark:bg-gray-800/50 text-black dark:text-white rounded-full px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-sm"
                                 />
                                 <button
                                     onClick={handleSend}
                                     disabled={!text.trim()}
-                                    className="w-12 h-12 bg-[#110028] text-white rounded-full flex items-center justify-center hover:bg-black transition-colors disabled:opacity-50"
+                                    className="w-12 h-12 bg-[#110028] dark:bg-white text-white dark:text-[#110028] rounded-full flex items-center justify-center hover:bg-black dark:hover:bg-gray-200 transition-colors disabled:opacity-50"
                                 >
                                     <FaPaperPlane className="text-sm" />
                                 </button>
                             </div>
                         ) : (
-                            <div className="p-4 bg-gray-50 border-t border-gray-100 text-center text-gray-500 text-sm font-medium">
+                            <div className="p-4 bg-gray-50 dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800 text-center text-gray-500 dark:text-gray-400 text-sm font-medium">
                                 Job completed. Chat closed.
                             </div>
                         )}

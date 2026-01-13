@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, useRef, useEffect } from "react";
 import { toast } from "react-hot-toast";
+import ThemeToggle from '@/components/ThemeToggle';
 
 function OTPContent() {
     const searchParams = useSearchParams();
@@ -112,7 +113,11 @@ function OTPContent() {
     };
 
     return (
-        <div className="h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#110028]">
+        <div className="h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#110028] dark:bg-[#0a0a0a]">
+            {/* Theme Toggle - Top Right */}
+            <div className="absolute top-6 right-6 z-50">
+                <ThemeToggle />
+            </div>
 
             <div className="absolute inset-0 z-0">
                 <Image
@@ -122,7 +127,7 @@ function OTPContent() {
                     className="object-cover"
                     priority
                 />
-                <div className="absolute inset-0 bg-[#110028] opacity-20 mix-blend-multiply" />
+                <div className="absolute inset-0 bg-[#110028] opacity-20 dark:bg-black/40 mix-blend-multiply" />
             </div>
 
 
@@ -214,7 +219,7 @@ function OTPContent() {
 
 export default function OTPPage() {
     return (
-        <Suspense fallback={<div className="min-h-screen bg-[#110028] flex items-center justify-center text-white">Loading...</div>}>
+        <Suspense fallback={<div className="min-h-screen bg-[#110028] dark:bg-[#0a0a0a] flex items-center justify-center text-white">Loading...</div>}>
             <OTPContent />
         </Suspense>
     );

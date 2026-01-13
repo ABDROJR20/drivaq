@@ -1,38 +1,56 @@
-import Image from "next/image";
+const CheckIcon = () => (
+    <svg
+        width="32"
+        height="32"
+        viewBox="0 0 32 32"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="flex-shrink-0 text-[#110028] dark:text-white"
+    >
+        <circle
+            cx="16"
+            cy="16"
+            r="12.5"
+            stroke="currentColor"
+            strokeWidth="2.5"
+        />
+        <path
+            d="M10 16.5L14 20.5L22 11"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+        />
+    </svg>
+);
 
 const WhyChooseUs = () => {
     return (
-        <section className="py-24 bg-[#EBEFFE]">
+        <section className="py-24 bg-[#EBEFFE] dark:bg-[#0a0a0a] transition-colors duration-300">
             <div className="container mx-auto px-6">
-                <div className="grid lg:grid-cols-2 gap-16 items-center">
-                    <div className="relative h-[400px] lg:h-[500px] rounded-3xl overflow-hidden shadow-2xl">
-                        <Image
-                            src="/Assets/truck.png"
-                            alt="Our Fleet"
-                            fill
-                            className="object-cover object-center bg-[#110028]"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#110028] to-transparent opacity-60"></div>
-                    </div>
-
-                    <div className="space-y-8">
+                <div className="max-w-4xl">
+                    <div className="space-y-10">
                         <div>
-                            <h2 className="text-4xl font-bold text-[#110028] mb-4">WHY CHOOSE ELITE RECOVERY</h2>
-                            <p className="text-gray-600 text-lg">We're committed to providing the fastest, most professional recovery service in the UK with your safety and peace of mind as our priority.</p>
+                            <h2 className="text-4xl md:text-5xl font-black text-[#110028] dark:text-white mb-6 tracking-tight uppercase">
+                                WHY CHOOSE ELITE RECOVERY
+                            </h2>
+                            <p className="text-[#110028] dark:text-gray-300 text-lg md:text-xl leading-relaxed max-w-3xl opacity-90">
+                                We&apos;re committed to providing the fastest, most professional recovery service in the UK with your safety and peace of mind as our priority.
+                            </p>
                         </div>
 
-                        <div className="space-y-6">
+                        <div className="space-y-5">
                             {[
                                 "Professional certified operators",
-                                "Average 30-minute response time",
-                                "Transparent pricing with no hidden fees",
-                                "Real-time tracking of your recovery vehicle"
+                                "Professional certified operators",
+                                "Professional certified operators",
+                                "Professional certified operators"
                             ].map((item, i) => (
-                                <div key={i} className="flex items-center gap-4 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-                                    <div className="w-8 h-8 rounded-full bg-[#5D7DF3]/10 flex items-center justify-center flex-shrink-0">
-                                        <Image src="/Assets/checkmark.png" width={14} height={14} alt="check" />
-                                    </div>
-                                    <span className="font-semibold text-[#110028]">{item}</span>
+                                <div key={i} className="flex items-center gap-5 group">
+                                    <CheckIcon />
+                                    <span className="text-xl md:text-2xl font-semibold text-[#110028] dark:text-white tracking-tight">
+                                        {item}
+                                    </span>
                                 </div>
                             ))}
                         </div>

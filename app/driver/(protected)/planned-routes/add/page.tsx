@@ -110,15 +110,15 @@ export default function AddNewRoutePage() {
 
     return (
         <div className="w-full">
-            <h1 className="text-3xl font-bold text-[#110028] mb-8">Add New Route</h1>
+            <h1 className="text-3xl font-bold text-[#110028] dark:text-white mb-8">Add New Route</h1>
 
-            <div className="w-full text-black max-w-4xl space-y-8">
+            <div className="w-full text-black dark:text-gray-300 max-w-4xl space-y-8">
 
                 {/* From / To Row */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     {/* From */}
                     <div className="flex flex-col gap-2">
-                        <label className="text-black font-bold text-lg">From</label>
+                        <label className="text-black dark:text-gray-300 font-bold text-lg">From</label>
                         <div className="relative">
                             <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 z-10">
                                 <FaMapMarkerAlt />
@@ -134,14 +134,14 @@ export default function AddNewRoutePage() {
                                         value={formData.fromLocation}
                                         onChange={handleChange}
                                         placeholder="Enter your location"
-                                        className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-xl pl-12 pr-4 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
+                                        className="w-full bg-[#EBEFFF] dark:bg-gray-800/50 text-black dark:text-white border border-[#5D7DF3] dark:border-gray-700 rounded-xl pl-12 pr-4 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-500"
                                     />
                                 </Autocomplete>
                             ) : (
                                 <input
                                     type="text"
                                     placeholder="Loading Maps..."
-                                    className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-xl pl-12 pr-4 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
+                                    className="w-full bg-[#EBEFFF] dark:bg-gray-800/50 text-black dark:text-white border border-[#5D7DF3] dark:border-gray-700 rounded-xl pl-12 pr-4 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-500"
                                     disabled
                                 />
                             )}
@@ -150,7 +150,7 @@ export default function AddNewRoutePage() {
 
                     {/* To */}
                     <div className="flex flex-col gap-2">
-                        <label className="text-black font-bold text-lg">To</label>
+                        <label className="text-black dark:text-gray-300 font-bold text-lg">To</label>
                         <div className="relative">
                             <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 z-10">
                                 <FaMapMarkerAlt />
@@ -166,14 +166,14 @@ export default function AddNewRoutePage() {
                                         value={formData.toLocation}
                                         onChange={handleChange}
                                         placeholder="Enter your location"
-                                        className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-xl pl-12 pr-4 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
+                                        className="w-full bg-[#EBEFFF] dark:bg-gray-800/50 text-black dark:text-white border border-[#5D7DF3] dark:border-gray-700 rounded-xl pl-12 pr-4 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-500"
                                     />
                                 </Autocomplete>
                             ) : (
                                 <input
                                     type="text"
                                     placeholder="Loading Maps..."
-                                    className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-xl pl-12 pr-4 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
+                                    className="w-full bg-[#EBEFFF] dark:bg-gray-800/50 text-black dark:text-white border border-[#5D7DF3] dark:border-gray-700 rounded-xl pl-12 pr-4 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-500"
                                     disabled
                                 />
                             )}
@@ -232,7 +232,7 @@ export default function AddNewRoutePage() {
                     <button
                         onClick={handleSubmit}
                         disabled={loading}
-                        className="bg-[#5D7DF3] text-white font-bold py-3 px-12 rounded-xl hover:bg-blue-600 transition-colors shadow-lg shadow-blue-600/20 disabled:opacity-70 disabled:cursor-not-allowed"
+                        className="bg-[#5D7DF3] dark:bg-white text-white dark:text-[#5D7DF3] font-bold py-3 px-12 rounded-xl hover:bg-blue-600 dark:hover:bg-gray-200 transition-colors shadow-lg shadow-blue-600/20 disabled:opacity-70 disabled:cursor-not-allowed"
                     >
                         {loading ? "Saving..." : "Save Route"}
                     </button>

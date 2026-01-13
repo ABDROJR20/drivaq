@@ -24,10 +24,6 @@ export async function GET(req: Request) {
         // Status Filter
         if (statusFilter && statusFilter !== 'All') {
             query.subscriptionStatus = statusFilter.toLowerCase();
-        } else {
-            // If filter is 'All', we generally want to see people who HAVE interacted with subscriptions
-            // So we filter for those who have at least a subscriptionStatus set, or stripeSubscriptionId
-            query.stripeSubscriptionId = { $exists: true, $ne: null };
         }
 
         // Get Drivers

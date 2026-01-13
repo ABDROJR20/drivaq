@@ -276,9 +276,9 @@ export default function DriverManagement() {
             <div className="space-y-4">
                 {/* ... Headers ... */}
                 {view === 'pending' ? (
-                    <h1 className="text-[#110028] mb-6 text-[35px] font-bold font-[Segoe UI] leading-[100%]">Pending list</h1>
+                    <h1 className="text-[#110028] dark:text-white mb-6 text-[35px] font-bold font-[Segoe UI] leading-[100%]">Pending list</h1>
                 ) : (
-                    <h2 className="text-[#110028] text-[35px] font-bold font-[Segoe UI] leading-[100%]">All Drivers</h2>
+                    <h2 className="text-[#110028] dark:text-white text-[35px] font-bold font-[Segoe UI] leading-[100%]">All Drivers</h2>
                 )}
 
                 {/* Controls */}
@@ -289,49 +289,49 @@ export default function DriverManagement() {
                             placeholder="Search Drivers"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full pl-5 pr-12 py-3 rounded-xl border border-[#5D7DF3] focus:outline-none focus:ring-1 focus:ring-[#5D7DF3] text-sm placeholder-gray-400 bg-white"
+                            className="w-full pl-5 pr-12 py-3 rounded-xl border border-[#5D7DF3] dark:border-gray-700 focus:outline-none focus:ring-1 focus:ring-[#5D7DF3] text-sm placeholder-gray-400 dark:placeholder-gray-500 bg-white dark:bg-[#1a1a1a] dark:text-white"
                         />
-                        <FiSearch className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-500 text-xl" />
+                        <FiSearch className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 text-xl" />
                     </div>
                     <div className="flex gap-3 relative flex-1 md:flex-none">
                         {/* Filter Dropdown */}
                         <div className="relative">
                             <button
                                 onClick={() => setIsFilterOpen(!isFilterOpen)}
-                                className={`flex items-center gap-2 px-8 py-2.5 rounded-xl border border-[#5D7DF3] font-bold transition-colors text-sm ${statusFilter !== 'all' && view !== 'pending' ? 'bg-[#5D7DF3] text-white' : 'bg-white text-[#110028]'}`}
+                                className={`flex items-center gap-2 px-8 py-2.5 rounded-xl border border-[#5D7DF3] dark:border-gray-700 font-bold transition-colors text-sm ${statusFilter !== 'all' && view !== 'pending' ? 'bg-[#5D7DF3] text-white' : 'bg-white dark:bg-[#1a1a1a] text-[#110028] dark:text-white'}`}
                             >
                                 <span>Filter {statusFilter !== 'all' && view !== 'pending' ? `(${statusFilter})` : ''}</span>
                             </button>
 
                             {isFilterOpen && (
-                                <div className="absolute top-full left-0 mt-2 w-40 bg-white rounded-xl shadow-xl border border-gray-100 z-20 overflow-hidden py-1">
+                                <div className="absolute top-full left-0 mt-2 w-40 bg-white dark:bg-[#1a1a1a] rounded-xl shadow-xl border border-gray-100 dark:border-gray-800 z-20 overflow-hidden py-1">
                                     <button
                                         onClick={() => { setStatusFilter('all'); setView('all'); setIsFilterOpen(false); }}
-                                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${statusFilter === 'all' && view !== 'pending' ? 'text-[#5D7DF3] font-bold' : 'text-gray-700'}`}
+                                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-800 ${statusFilter === 'all' && view !== 'pending' ? 'text-[#5D7DF3] font-bold' : 'text-gray-700 dark:text-gray-300'}`}
                                     >
                                         All
                                     </button>
                                     <button
                                         onClick={() => { setStatusFilter('active'); setView('all'); setIsFilterOpen(false); }}
-                                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${statusFilter === 'active' ? 'text-[#5D7DF3] font-bold' : 'text-gray-700'}`}
+                                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-800 ${statusFilter === 'active' ? 'text-[#5D7DF3] font-bold' : 'text-gray-700 dark:text-gray-300'}`}
                                     >
                                         Active
                                     </button>
                                     <button
                                         onClick={() => { setStatusFilter('pending'); setView('all'); setIsFilterOpen(false); }}
-                                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${statusFilter === 'pending' ? 'text-[#5D7DF3] font-bold' : 'text-gray-700'}`}
+                                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-800 ${statusFilter === 'pending' ? 'text-[#5D7DF3] font-bold' : 'text-gray-700 dark:text-gray-300'}`}
                                     >
                                         Pending
                                     </button>
                                     <button
                                         onClick={() => { setStatusFilter('inactive'); setView('all'); setIsFilterOpen(false); }}
-                                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${statusFilter === 'inactive' ? 'text-[#5D7DF3] font-bold' : 'text-gray-700'}`}
+                                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-800 ${statusFilter === 'inactive' ? 'text-[#5D7DF3] font-bold' : 'text-gray-700 dark:text-gray-300'}`}
                                     >
                                         Inactive
                                     </button>
                                     <button
                                         onClick={() => { setStatusFilter('rejected'); setView('all'); setIsFilterOpen(false); }}
-                                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${statusFilter === 'rejected' ? 'text-[#5D7DF3] font-bold' : 'text-gray-700'}`}
+                                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-800 ${statusFilter === 'rejected' ? 'text-[#5D7DF3] font-bold' : 'text-gray-700 dark:text-gray-300'}`}
                                     >
                                         Rejected
                                     </button>
@@ -434,7 +434,7 @@ export default function DriverManagement() {
                                                         </button>
                                                         <button
                                                             onClick={() => handleDecline(driver._id)}
-                                                            className="bg-white border text-red-500 border-red-200 text-[10px] font-bold px-4 py-1.5 rounded-lg hover:bg-red-50 transition-colors"
+                                                            className="bg-white dark:bg-gray-800 border text-red-500 border-red-200 dark:border-red-900/30 text-[10px] font-bold px-4 py-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                                                         >
                                                             Decline
                                                         </button>
@@ -677,7 +677,7 @@ export default function DriverManagement() {
 // Stats Card Component
 function StatCard({ title, value, icon, isRating = false }: { title: string, value: string, icon: string, isRating?: boolean }) {
     return (
-        <div className="bg-white rounded-[20px] p-6 flex items-center gap-4 shadow-sm border border-gray-100">
+        <div className="bg-white dark:bg-[#1a1a1a] rounded-[20px] p-6 flex items-center gap-4 shadow-sm border border-gray-100 dark:border-gray-800">
             <div
                 className="w-14 h-14 rounded-full flex items-center justify-center flex-shrink-0"
                 style={{ background: "linear-gradient(147.84deg, #6359E8 7.16%, #110028 92.84%)" }}
@@ -692,10 +692,10 @@ function StatCard({ title, value, icon, isRating = false }: { title: string, val
                 />
             </div>
             <div>
-                <p className="text-sm font-bold text-[#110028] mb-1">{title}</p>
+                <p className="text-sm font-bold text-[#110028] dark:text-gray-300 mb-1">{title}</p>
                 <div className="flex items-center gap-2">
                     {isRating && <span className="text-yellow-400 text-lg">★</span>}
-                    <p className="text-2xl font-bold text-[#110028]">{value}</p>
+                    <p className="text-2xl font-bold text-[#110028] dark:text-white">{value}</p>
                 </div>
             </div>
         </div>

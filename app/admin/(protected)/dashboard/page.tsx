@@ -103,7 +103,7 @@ export default function AdminDashboard() {
 
             <div>
                 <h1 className="text-[32px] font-bold text-[#110028] dark:text-white mb-1">Admin Dashboard</h1>
-                <p className="text-black dark:text-gray-300 text-sm">Welcome back! Here's your business overview.</p>
+                <p className="text-gray-600 dark:text-gray-400 text-sm">Welcome back! Here's your business overview.</p>
             </div>
 
 
@@ -151,7 +151,7 @@ export default function AdminDashboard() {
                         >
                             Total Drivers
                         </h2>
-                        <div className="bg-white dark:bg-[#1e1e1e] rounded-[20px] p-6 shadow-sm border border-gray-100 dark:border-gray-800 transition-colors">
+                        <div className="bg-white dark:bg-[#1a1a1a] rounded-[20px] p-6 shadow-sm border border-gray-100 dark:border-gray-800 transition-colors">
                             <div className="h-[300px] w-full relative">
                                 {/* Mock Chart using SVG for pixel-perfect design match */}
                                 <svg viewBox="0 0 1200 300" className="w-full h-full overflow-visible">
@@ -247,7 +247,7 @@ export default function AdminDashboard() {
                         >
                             Total Ratings
                         </h2>
-                        <div className="bg-white dark:bg-[#1e1e1e] rounded-[20px] p-6 shadow-sm border border-gray-100 dark:border-gray-800 transition-colors">
+                        <div className="bg-white dark:bg-[#1a1a1a] rounded-[20px] p-6 shadow-sm border border-gray-100 dark:border-gray-800 transition-colors">
                             <div className="h-[300px] w-full flex items-end justify-between px-4 sm:px-10 pb-4 gap-2">
                                 {ratingChartData.length > 0 ? ratingChartData.map((d, i) => (
                                     <Bar key={i} label={d.label} height={`${(d.value / 5) * 100}%`} />
@@ -270,7 +270,7 @@ export default function AdminDashboard() {
 
 function StatCard({ title, value, icon, iconSize = 20 }: { title: string, value: string, icon: string, iconSize?: number }) {
     return (
-        <div className="bg-white dark:bg-[#1e1e1e] rounded-[20px] p-5 flex items-center gap-4 shadow-sm border border-gray-100 dark:border-gray-800 transition-colors">
+        <div className="bg-white dark:bg-[#1a1a1a] rounded-[20px] p-5 flex items-center gap-4 shadow-sm border border-gray-100 dark:border-gray-800 transition-colors">
             <div
                 className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0"
                 style={{ background: "linear-gradient(147.84deg, #6359E8 7.16%, #110028 92.84%)" }}
@@ -295,7 +295,7 @@ function StatCard({ title, value, icon, iconSize = 20 }: { title: string, value:
 function Bar({ label, height }: { label: string, height: string }) {
     return (
         <div className="flex flex-col items-center gap-2 sm:gap-3 flex-1 min-w-[40px] group">
-            <div className="w-full bg-gray-100 rounded-t-lg h-[250px] relative flex items-end justify-center overflow-hidden bg-transparent">
+            <div className="w-full rounded-t-lg h-[250px] relative flex items-end justify-center overflow-hidden">
                 <div
                     className="w-full bg-[#5D7DF3] rounded-sm transition-all duration-500 group-hover:bg-blue-600"
                     style={{ height: height }}

@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { toast } from "react-hot-toast";
 import { FiEye, FiEyeOff } from "react-icons/fi";
+import ThemeToggle from '@/components/ThemeToggle';
 
 function ForgotPasswordContent() {
     const router = useRouter();
@@ -53,7 +54,11 @@ function ForgotPasswordContent() {
     };
 
     return (
-        <div className="min-h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#110028]">
+        <div className="min-h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#110028] dark:bg-[#0a0a0a]">
+            {/* Theme Toggle - Top Right */}
+            <div className="absolute top-6 right-6 z-50">
+                <ThemeToggle />
+            </div>
             <div className="absolute inset-0 z-0">
                 <Image
                     src="/Assets/Background.png"
@@ -62,7 +67,7 @@ function ForgotPasswordContent() {
                     className="object-cover"
                     priority
                 />
-                <div className="absolute inset-0 bg-[#110028] opacity-20 mix-blend-multiply" />
+                <div className="absolute inset-0 bg-[#110028] opacity-20 dark:bg-black/40 mix-blend-multiply" />
             </div>
 
             <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col-reverse md:flex-row items-center justify-between h-full min-h-screen gap-10 py-10">
@@ -153,7 +158,7 @@ function ForgotPasswordContent() {
 
 export default function ForgotPassword() {
     return (
-        <Suspense fallback={<div className="min-h-screen bg-[#110028] flex items-center justify-center text-white">Loading...</div>}>
+        <Suspense fallback={<div className="min-h-screen bg-[#110028] dark:bg-[#0a0a0a] flex items-center justify-center text-white">Loading...</div>}>
             <ForgotPasswordContent />
         </Suspense>
     );

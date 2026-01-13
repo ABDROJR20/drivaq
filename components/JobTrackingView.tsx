@@ -196,19 +196,19 @@ export default function JobTrackingView({ job, onClose, onRefresh }: JobTracking
     }
 
     return (
-        <div className="bg-white rounded-3xl h-full flex flex-col shadow-xl overflow-hidden border border-gray-100 font-sans relative">
+        <div className="bg-white dark:bg-[#1a1a1a] rounded-3xl h-full flex flex-col shadow-xl overflow-hidden border border-gray-100 dark:border-gray-800 font-sans relative">
 
             {/* Header */}
-            <div className="p-4 border-b border-gray-100 flex items-center justify-between bg-white z-10">
+            <div className="p-4 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between bg-white dark:bg-[#1a1a1a] z-10">
                 <button
                     onClick={onClose}
-                    className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-600 hover:bg-gray-200 transition-colors"
+                    className="w-10 h-10 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
                 >
                     <FaChevronLeft />
                 </button>
                 <div className="text-center">
-                    <h2 className="text-lg font-bold text-[#110028]">Job Tracking</h2>
-                    <p className="text-xs text-gray-400">Notifying Customer</p>
+                    <h2 className="text-lg font-bold text-[#110028] dark:text-white">Job Tracking</h2>
+                    <p className="text-xs text-gray-400 dark:text-gray-500">Notifying Customer</p>
                 </div>
                 <button
                     onClick={() => setIsChatOpen(true)}
@@ -247,7 +247,7 @@ export default function JobTrackingView({ job, onClose, onRefresh }: JobTracking
                         </GoogleMap>
                     </LoadScript>
                     <div className="absolute top-4 right-4 z-10">
-                        <div className="bg-white/90 backdrop-blur-sm px-4 py-2 rounded-2xl text-[10px] font-bold text-[#110028] flex items-center gap-2 shadow-xl border border-blue-100">
+                        <div className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm px-4 py-2 rounded-2xl text-[10px] font-bold text-[#110028] dark:text-white flex items-center gap-2 shadow-xl border border-blue-100 dark:border-gray-800">
                             <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
                             Sharing Live Location
                         </div>
@@ -255,14 +255,14 @@ export default function JobTrackingView({ job, onClose, onRefresh }: JobTracking
                 </div>
 
                 {/* Customer Info Card */}
-                <div className="mx-6 mb-8 p-6 bg-white border border-gray-100 rounded-3xl shadow-sm">
+                <div className="mx-6 mb-8 p-6 bg-white dark:bg-gray-800/20 border border-gray-100 dark:border-gray-800 rounded-3xl shadow-sm">
                     <div className="flex justify-between items-start mb-4">
                         <div>
-                            <h3 className="text-xl font-bold text-[#110028]">{job.customerName || "Customer Name"}</h3>
-                            <p className="text-sm text-gray-400">{job.vehicleType || "Vehicle"} • {job.reg || "REG123"}</p>
+                            <h3 className="text-xl font-bold text-[#110028] dark:text-white">{job.customerName || "Customer Name"}</h3>
+                            <p className="text-sm text-gray-400 dark:text-gray-500">{job.vehicleType || "Vehicle"} • {job.reg || "REG123"}</p>
                         </div>
                         <div className="text-right">
-                            <div className="text-lg font-bold text-[#110028]">£{job.price}</div>
+                            <div className="text-lg font-bold text-[#110028] dark:text-white">£{job.price}</div>
                             <button
                                 onClick={() => setShowPriceModal(true)}
                                 className="text-[10px] text-[#5D7DF3] font-bold underline cursor-pointer hover:text-blue-700"
@@ -274,19 +274,19 @@ export default function JobTrackingView({ job, onClose, onRefresh }: JobTracking
 
                     {/* Route */}
                     <div className="space-y-4 relative pl-2">
-                        <div className="absolute left-[7px] top-2 bottom-6 w-[2px] bg-gray-100"></div>
+                        <div className="absolute left-[7px] top-2 bottom-6 w-[2px] bg-gray-100 dark:bg-gray-800"></div>
                         <div className="flex items-start gap-4 relative z-10">
-                            <div className="w-4 h-4 rounded-full bg-white border-4 border-[#5D7DF3] flex-shrink-0"></div>
+                            <div className="w-4 h-4 rounded-full bg-white dark:bg-gray-900 border-4 border-[#5D7DF3] flex-shrink-0"></div>
                             <div>
-                                <p className="text-xs text-gray-400 uppercase font-bold tracking-wider">Pickup</p>
-                                <p className="text-sm font-bold text-[#110028]">{job.pickup}</p>
+                                <p className="text-xs text-gray-400 dark:text-gray-500 uppercase font-bold tracking-wider">Pickup</p>
+                                <p className="text-sm font-bold text-[#110028] dark:text-white">{job.pickup}</p>
                             </div>
                         </div>
                         <div className="flex items-start gap-4 relative z-10">
-                            <div className="w-4 h-4 rounded-full bg-white border-4 border-[#FF5F5F] flex-shrink-0"></div>
+                            <div className="w-4 h-4 rounded-full bg-white dark:bg-gray-900 border-4 border-[#FF5F5F] flex-shrink-0"></div>
                             <div>
-                                <p className="text-xs text-gray-400 uppercase font-bold tracking-wider">Dropoff</p>
-                                <p className="text-sm font-bold text-[#110028]">{job.dropoff}</p>
+                                <p className="text-xs text-gray-400 dark:text-gray-500 uppercase font-bold tracking-wider">Dropoff</p>
+                                <p className="text-sm font-bold text-[#110028] dark:text-white">{job.dropoff}</p>
                             </div>
                         </div>
                     </div>
@@ -294,10 +294,10 @@ export default function JobTrackingView({ job, onClose, onRefresh }: JobTracking
 
                 {/* Timeline Progress */}
                 <div className="mx-6 mb-6">
-                    <h3 className="text-lg font-bold text-[#110028] mb-6">Status Update</h3>
+                    <h3 className="text-lg font-bold text-[#110028] dark:text-white mb-6">Status Update</h3>
                     <div className="relative flex justify-between items-start pt-2">
                         {/* Connecting Line */}
-                        <div className="absolute top-[22px] left-4 right-4 h-[2px] bg-gray-100 -z-0" />
+                        <div className="absolute top-[22px] left-4 right-4 h-[2px] bg-gray-100 dark:bg-gray-800 -z-0" />
 
                         {STEPS.map((step, index) => {
                             const isCompleted = index <= activeStepIndex;
@@ -306,12 +306,12 @@ export default function JobTrackingView({ job, onClose, onRefresh }: JobTracking
                             return (
                                 <div key={step.id} className={`relative z-10 flex flex-col items-center gap-2 w-20 flex-shrink-0 ${isActive ? 'scale-110 transition-transform' : isCompleted ? 'opacity-100' : 'opacity-50'}`}>
                                     <div className={`w-11 h-11 rounded-full flex items-center justify-center border-[3px] shadow-sm transition-all duration-300
-                                        ${isCompleted ? 'bg-[#5D7DF3] border-[#5D7DF3] text-white' : 'bg-white border-gray-100 text-gray-300'}`}>
+                                        ${isCompleted ? 'bg-[#5D7DF3] border-[#5D7DF3] text-white' : 'bg-white dark:bg-gray-900 border-gray-100 dark:border-gray-800 text-gray-300 dark:text-gray-600'}`}>
                                         <step.icon className="text-sm" />
                                     </div>
 
                                     <div className="text-center px-1">
-                                        <p className={`text-[9px] font-bold leading-tight ${isCompleted ? 'text-[#110028]' : 'text-gray-400'}`}>
+                                        <p className={`text-[9px] font-bold leading-tight ${isCompleted ? 'text-[#110028] dark:text-white' : 'text-gray-400 dark:text-gray-500'}`}>
                                             {step.label}
                                         </p>
                                     </div>
@@ -323,12 +323,12 @@ export default function JobTrackingView({ job, onClose, onRefresh }: JobTracking
             </div>
 
             {/* Bottom Actions */}
-            <div className="p-6 bg-white border-t border-gray-100 shadow-[0_-5px_20px_rgba(0,0,0,0.05)] z-20">
+            <div className="p-6 bg-white dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-gray-800 shadow-[0_-5px_20px_rgba(0,0,0,0.05)] z-20">
                 {currentStatus !== 'COMPLETED' ? (
                     <div className="flex flex-col gap-3">
                         <button
                             onClick={handleNextStep}
-                            className="w-full py-4 bg-[#110028] text-white rounded-2xl font-bold hover:bg-gray-900 transition-colors shadow-lg flex items-center justify-center gap-3 text-sm md:text-base group"
+                            className="w-full py-4 bg-[#110028] dark:bg-white text-white dark:text-[#110028] rounded-2xl font-bold hover:bg-gray-900 dark:hover:bg-gray-200 transition-colors shadow-lg flex items-center justify-center gap-3 text-sm md:text-base group"
                         >
                             <span>{getButtonText()}</span>
                             <FaChevronLeft className="rotate-180 group-hover:translate-x-1 transition-transform" />
@@ -336,19 +336,19 @@ export default function JobTrackingView({ job, onClose, onRefresh }: JobTracking
 
                         <button
                             onClick={handleCancelJob}
-                            className="text-red-500 text-xs font-bold py-2 hover:bg-red-50 rounded-lg transition-colors"
+                            className="text-red-500 text-xs font-bold py-2 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-colors"
                         >
                             Cancel Job
                         </button>
                     </div>
                 ) : (
                     <div className="text-center">
-                        <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 text-green-500 rounded-full mb-4">
+                        <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 dark:bg-green-500/10 text-green-500 rounded-full mb-4">
                             <FaCheckCircle className="text-3xl" />
                         </div>
-                        <h3 className="text-xl font-bold text-[#110028] mb-2">Job Completed!</h3>
-                        <p className="text-gray-500 text-sm mb-4">The customer has been notified.</p>
-                        <button onClick={onClose} className="w-full py-3 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition-colors">
+                        <h3 className="text-xl font-bold text-[#110028] dark:text-white mb-2">Job Completed!</h3>
+                        <p className="text-gray-500 dark:text-gray-400 text-sm mb-4">The customer has been notified.</p>
+                        <button onClick={onClose} className="w-full py-3 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-bold rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
                             Back to Dashboard
                         </button>
                     </div>
@@ -357,15 +357,15 @@ export default function JobTrackingView({ job, onClose, onRefresh }: JobTracking
 
             {/* Price Update Modal */}
             {showPriceModal && (
-                <div className="absolute inset-0 z-50 bg-black/50 flex items-center justify-center p-6 backdrop-blur-sm animate-in fade-in duration-200">
-                    <div className="bg-white rounded-3xl p-6 w-full max-w-xs shadow-2xl">
-                        <div className="flex items-center gap-3 mb-4 text-[#110028]">
-                            <div className="w-10 h-10 bg-blue-50 rounded-full flex items-center justify-center text-[#5D7DF3]">
+                <div className="absolute inset-0 z-50 bg-black/60 flex items-center justify-center p-6 backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="bg-white dark:bg-[#1a1a1a] rounded-3xl p-6 w-full max-w-xs shadow-2xl border border-gray-100 dark:border-gray-800">
+                        <div className="flex items-center gap-3 mb-4 text-[#110028] dark:text-white">
+                            <div className="w-10 h-10 bg-blue-50 dark:bg-blue-500/10 rounded-full flex items-center justify-center text-[#5D7DF3]">
                                 <FaPoundSign />
                             </div>
                             <h3 className="font-bold text-lg">Update Price</h3>
                         </div>
-                        <p className="text-xs text-gray-500 mb-4">Change the price if extra charges apply (e.g. waiting time, extra mileage).</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">Change the price if extra charges apply (e.g. waiting time, extra mileage).</p>
 
                         <div className="relative mb-6">
                             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold">£</span>
@@ -373,14 +373,14 @@ export default function JobTrackingView({ job, onClose, onRefresh }: JobTracking
                                 type="number"
                                 value={newPrice}
                                 onChange={(e) => setNewPrice(e.target.value)}
-                                className="w-full bg-gray-50 border border-gray-200 rounded-xl py-3 pl-8 pr-4 text-xl font-bold text-[#110028] focus:outline-none focus:border-[#5D7DF3]"
+                                className="w-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl py-3 pl-8 pr-4 text-xl font-bold text-[#110028] dark:text-white focus:outline-none focus:border-[#5D7DF3]"
                             />
                         </div>
 
                         <div className="flex gap-3">
                             <button
                                 onClick={() => setShowPriceModal(false)}
-                                className="flex-1 py-3 text-gray-500 font-bold hover:bg-gray-50 rounded-xl transition-colors text-sm"
+                                className="flex-1 py-3 text-gray-500 dark:text-gray-400 font-bold hover:bg-gray-50 dark:hover:bg-gray-800 rounded-xl transition-colors text-sm"
                             >
                                 Cancel
                             </button>

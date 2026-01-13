@@ -88,7 +88,7 @@ export default function Header({
                 {/* Mobile Menu Button */}
                 <button
                     onClick={onMenuClick}
-                    className="lg:hidden text-[#110028] p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                    className="lg:hidden text-[#110028] dark:text-white p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
                 >
                     <FaBars size={24} />
                 </button>

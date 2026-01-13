@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useUser } from "@/components/UserContext";
 import { toast } from 'react-hot-toast';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
+import ThemeToggle from '@/components/ThemeToggle';
 
 export default function LoginPage() {
     const router = useRouter();
@@ -62,7 +63,11 @@ export default function LoginPage() {
     };
 
     return (
-        <div className="min-h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#110028]">
+        <div className="min-h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#110028] dark:bg-[#0a0a0a]">
+            {/* Theme Toggle - Top Right */}
+            <div className="absolute top-6 right-6 z-50">
+                <ThemeToggle />
+            </div>
 
             <div className="absolute inset-0 z-0">
                 <Image
@@ -72,7 +77,7 @@ export default function LoginPage() {
                     className="object-cover"
                     priority
                 />
-                <div className="absolute inset-0 bg-[#110028] opacity-20 mix-blend-multiply" />
+                <div className="absolute inset-0 bg-[#110028] opacity-20 dark:bg-black/40 mix-blend-multiply" />
             </div>
 
 
@@ -81,7 +86,7 @@ export default function LoginPage() {
 
                 <div className="w-full md:w-5/12 flex flex-col justify-center p-4 md:p-8">
                     <div className="mb-12">
-                        <h1 className="text-5xl font-bold text-white mb-2 tracking-tight"> Login</h1>
+                        <h1 className="text-5xl font-bold text-white mb-2 tracking-tight">Login</h1>
                     </div>
 
                     <form className="space-y-8 w-full max-w-md" onSubmit={handleLogin}>

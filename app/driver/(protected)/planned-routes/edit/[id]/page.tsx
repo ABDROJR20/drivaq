@@ -114,11 +114,11 @@ export default function EditRoutePage() {
         }
     };
 
-    if (fetching) return <div className="p-8 text-center">Loading route details...</div>;
+    if (fetching) return <div className="p-8 text-center text-gray-500 dark:text-gray-400">Loading route details...</div>;
 
     return (
-        <div className="w-full text-black">
-            <h1 className="text-3xl font-bold text-[#110028] mb-8">Edit Route</h1>
+        <div className="w-full text-black dark:text-gray-300">
+            <h1 className="text-3xl font-bold text-[#110028] dark:text-white mb-8">Edit Route</h1>
 
             <div className="w-full max-w-4xl space-y-8">
 
@@ -126,7 +126,7 @@ export default function EditRoutePage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     {/* From */}
                     <div className="flex flex-col gap-2">
-                        <label className="text-black font-bold text-lg">From</label>
+                        <label className="text-black dark:text-gray-300 font-bold text-lg">From</label>
                         <div className="relative">
                             <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
                                 <FaMapMarkerAlt />
@@ -137,14 +137,14 @@ export default function EditRoutePage() {
                                 value={formData.fromLocation}
                                 onChange={handleChange}
                                 placeholder="Enter your location"
-                                className="w-full text-black bg-[#EBEFFF] border border-[#5D7DF3] rounded-xl pl-12 pr-4 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
+                                className="w-full text-black dark:text-white bg-[#EBEFFF] dark:bg-gray-800/50 border border-[#5D7DF3] dark:border-gray-700 rounded-xl pl-12 pr-4 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-500"
                             />
                         </div>
                     </div>
 
                     {/* To */}
                     <div className="flex flex-col gap-2">
-                        <label className="text-black font-bold text-lg">To</label>
+                        <label className="text-black dark:text-gray-300 font-bold text-lg">To</label>
                         <div className="relative">
                             <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
                                 <FaMapMarkerAlt />
@@ -155,7 +155,7 @@ export default function EditRoutePage() {
                                 value={formData.toLocation}
                                 onChange={handleChange}
                                 placeholder="Enter your location"
-                                className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-xl pl-12 pr-4 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
+                                className="w-full text-black dark:text-white bg-[#EBEFFF] dark:bg-gray-800/50 border border-[#5D7DF3] dark:border-gray-700 rounded-xl pl-12 pr-4 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-500"
                             />
                         </div>
                     </div>
@@ -211,7 +211,7 @@ export default function EditRoutePage() {
                     <button
                         onClick={handleUpdate}
                         disabled={loading}
-                        className="bg-[#5D7DF3] text-white font-bold py-3 px-12 rounded-xl hover:bg-blue-600 transition-colors shadow-lg shadow-blue-600/20 disabled:opacity-70 disabled:cursor-not-allowed"
+                        className="bg-[#5D7DF3] dark:bg-white text-white dark:text-[#5D7DF3] font-bold py-3 px-12 rounded-xl hover:bg-blue-600 dark:hover:bg-gray-200 transition-colors shadow-lg shadow-blue-600/20 disabled:opacity-70 disabled:cursor-not-allowed"
                     >
                         {loading ? "Updating..." : "Update Route"}
                     </button>

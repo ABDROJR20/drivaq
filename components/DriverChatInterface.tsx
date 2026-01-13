@@ -72,14 +72,14 @@ export default function DriverChatInterface({ onClose, job, currentUserEmail }: 
     if (!job) return null;
 
     return (
-        <div className="flex flex-col h-full bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden animate-in fade-in slide-in-from-right-4 duration-300">
+        <div className="flex flex-col h-full bg-white dark:bg-[#1a1a1a] rounded-3xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden animate-in fade-in slide-in-from-right-4 duration-300">
 
             {/* Header - Fixed Height */}
-            <div className="flex-shrink-0 p-4 bg-white border-b border-gray-100 flex items-center justify-between shadow-sm z-20">
+            <div className="flex-shrink-0 p-4 bg-white dark:bg-[#1a1a1a] border-b border-gray-100 dark:border-gray-800 flex items-center justify-between shadow-sm z-20">
                 <div className="flex items-center gap-4">
                     <button
                         onClick={onClose}
-                        className="p-2 hover:bg-gray-100 rounded-full transition-colors text-gray-600 flex items-center gap-2"
+                        className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors text-gray-600 dark:text-gray-400 flex items-center gap-2"
                     >
                         <FaArrowLeft />
                         <span className="hidden md:inline text-sm font-bold">Back</span>
@@ -90,10 +90,10 @@ export default function DriverChatInterface({ onClose, job, currentUserEmail }: 
                             <FaUserCircle size={20} />
                         </div>
                         <div>
-                            <h3 className="font-bold text-[#110028]">{job.customerName || "Customer"}</h3>
+                            <h3 className="font-bold text-[#110028] dark:text-white">{job.customerName || "Customer"}</h3>
                             <div className="flex items-center gap-2">
                                 <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-                                <p className="text-xs text-gray-500">Live Chat</p>
+                                <p className="text-xs text-gray-500 dark:text-gray-400">Live Chat</p>
                             </div>
                         </div>
                     </div>
@@ -101,7 +101,7 @@ export default function DriverChatInterface({ onClose, job, currentUserEmail }: 
             </div>
 
             {/* Messages Area - Flexible Height with Scroll */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#F8FAFC] min-h-0">
+            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#F8FAFC] dark:bg-[#111111] min-h-0">
                 {messages.length === 0 && (
                     <div className="h-full flex flex-col items-center justify-center text-gray-400 opacity-50">
                         <FaPaperPlane className="text-4xl mb-2" />
@@ -115,7 +115,7 @@ export default function DriverChatInterface({ onClose, job, currentUserEmail }: 
                         <div key={idx} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
                             <div className={`max-w-[85%] md:max-w-[70%] p-3 md:p-4 rounded-2xl text-sm shadow-sm ${isMe
                                 ? 'bg-[#5D7DF3] text-white rounded-tr-none'
-                                : 'bg-white text-gray-800 border border-gray-100 rounded-tl-none'
+                                : 'bg-white dark:bg-[#1a1a1a] text-gray-800 dark:text-gray-100 border border-gray-100 dark:border-gray-800 rounded-tl-none'
                                 }`}>
                                 <p>{msg.text}</p>
                                 <p className={`text-[10px] mt-1 text-right ${isMe ? 'text-blue-100' : 'text-gray-400'}`}>
@@ -129,7 +129,7 @@ export default function DriverChatInterface({ onClose, job, currentUserEmail }: 
             </div>
 
             {/* Input Area - Fixed Height */}
-            <div className="flex-shrink-0 p-4 bg-white border-t border-gray-100 z-20">
+            <div className="flex-shrink-0 p-4 bg-white dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-gray-800 z-20">
                 <div className="flex gap-2">
                     <input
                         type="text"
@@ -137,12 +137,12 @@ export default function DriverChatInterface({ onClose, job, currentUserEmail }: 
                         onChange={(e) => setText(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                         placeholder="Type a message..."
-                        className="flex-1 bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-[#5D7DF3]/20 focus:bg-white focus:border-[#5D7DF3] transition-all outline-none"
+                        className="flex-1 bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-[#5D7DF3]/20 focus:bg-white dark:focus:bg-[#1a1a1a] focus:border-[#5D7DF3] text-gray-900 dark:text-white transition-all outline-none"
                     />
                     <button
                         onClick={handleSend}
                         disabled={!text.trim()}
-                        className="bg-[#110028] text-white w-12 h-12 rounded-2xl flex items-center justify-center hover:bg-black transition-transform active:scale-95 disabled:opacity-50 disabled:scale-100 shadow-lg shadow-blue-900/10"
+                        className="bg-[#110028] dark:bg-white dark:text-[#110028] text-white w-12 h-12 rounded-2xl flex items-center justify-center hover:bg-black dark:hover:bg-gray-200 transition-transform active:scale-95 disabled:opacity-50 disabled:scale-100 shadow-lg shadow-blue-900/10"
                     >
                         <FaPaperPlane />
                     </button>

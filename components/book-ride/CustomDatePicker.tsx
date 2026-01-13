@@ -168,7 +168,7 @@ export default function CustomDatePicker({ value, onChange, label, iconSrc = "/A
                 {!showYearPicker && (
                     <button
                         onClick={(e) => { e.stopPropagation(); handlePrevMonth(); }}
-                        className="p-2 hover:bg-gray-100 rounded-full text-gray-600 transition-colors"
+                        className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full text-gray-600 dark:text-gray-400 transition-colors"
                     >
                         <FaChevronLeft size={14} />
                     </button>
@@ -191,7 +191,7 @@ export default function CustomDatePicker({ value, onChange, label, iconSrc = "/A
                 {!showYearPicker && (
                     <button
                         onClick={(e) => { e.stopPropagation(); handleNextMonth(); }}
-                        className="p-2 hover:bg-gray-100 rounded-full text-gray-600 transition-colors"
+                        className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full text-gray-600 dark:text-gray-400 transition-colors"
                     >
                         <FaChevronRight size={14} />
                     </button>

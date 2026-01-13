@@ -259,7 +259,7 @@ export default function CustomerManagement() {
                     {/* Header Section */}
                     <div>
                         <h1
-                            className="text-[#110028] mb-1"
+                            className="text-[#110028] dark:text-white mb-1"
                             style={{
                                 fontFamily: 'Segoe UI',
                                 fontWeight: 700,
@@ -270,7 +270,7 @@ export default function CustomerManagement() {
                         >
                             Customer Management
                         </h1>
-                        <p className="text-gray-500 text-sm">Monitor and manage customer accounts</p>
+                        <p className="text-gray-500 dark:text-gray-400 text-sm">Monitor and manage customer accounts</p>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -313,9 +313,9 @@ export default function CustomerManagement() {
             <div className="space-y-4">
                 {/* ... Headers ... */}
                 {view === 'pending' ? (
-                    <h1 className="text-[#110028] mb-6 text-[35px] font-bold font-[Segoe UI] leading-[100%]">Pending list</h1>
+                    <h1 className="text-[#110028] dark:text-white mb-6 text-[35px] font-bold font-[Segoe UI] leading-[100%]">Pending list</h1>
                 ) : (
-                    <h2 className="text-[#110028] text-[35px] font-bold font-[Segoe UI] leading-[100%]">All Customers</h2>
+                    <h2 className="text-[#110028] dark:text-white text-[35px] font-bold font-[Segoe UI] leading-[100%]">All Customers</h2>
                 )}
 
                 {/* Controls */}
@@ -326,9 +326,9 @@ export default function CustomerManagement() {
                             placeholder="Search Customers"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full pl-5 pr-12 py-3 rounded-xl border border-[#5D7DF3] focus:outline-none focus:ring-1 focus:ring-[#5D7DF3] text-sm placeholder-gray-400 bg-white"
+                            className="w-full pl-5 pr-12 py-3 rounded-xl border border-[#5D7DF3] dark:border-gray-700 focus:outline-none focus:ring-1 focus:ring-[#5D7DF3] text-sm placeholder-gray-400 dark:placeholder-gray-500 bg-white dark:bg-[#1a1a1a] dark:text-white"
                         />
-                        <FiSearch className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-500 text-xl" />
+                        <FiSearch className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 text-xl" />
                     </div>
                     <div className="flex gap-3 relative flex-1 md:flex-none">
                         <div className="relative">
@@ -346,7 +346,7 @@ export default function CustomerManagement() {
 
                             {isFilterOpen && (
                                 <div
-                                    className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden"
+                                    className="absolute right-0 mt-2 w-48 bg-white dark:bg-[#1a1a1a] rounded-xl shadow-xl border border-gray-100 dark:border-gray-800 z-50 overflow-hidden"
                                     onClick={(e) => e.stopPropagation()}
                                 >
                                     {['All', 'Active', 'Pending', 'Suspended', 'Rejected'].map((status) => (
@@ -356,7 +356,7 @@ export default function CustomerManagement() {
                                                 setFilterStatus(status);
                                                 setIsFilterOpen(false);
                                             }}
-                                            className={`w-full text-left px-4 py-3 text-sm hover:bg-gray-50 flex items-center justify-between ${filterStatus === status ? 'text-[#5D7DF3] font-bold bg-blue-50' : 'text-gray-600'
+                                            className={`w-full text-left px-4 py-3 text-sm hover:bg-gray-50 dark:hover:bg-white/5 flex items-center justify-between ${filterStatus === status ? 'text-[#5D7DF3] font-bold bg-blue-50 dark:bg-white/10' : 'text-gray-600 dark:text-gray-300'
                                                 }`}
                                         >
                                             {status}
@@ -371,11 +371,11 @@ export default function CustomerManagement() {
 
 
                 {/* Table */}
-                <div className="bg-white rounded-[20px] overflow-hidden border border-gray-100 shadow-sm">
+                <div className="bg-white dark:bg-[#1a1a1a] rounded-[20px] overflow-hidden border border-gray-100 dark:border-gray-800 shadow-sm">
                     <div className="overflow-x-auto overflow-y-auto max-h-[600px] custom-scrollbar">
                         <table className="w-full relative">
                             <thead className="sticky top-0 z-10">
-                                <tr className="bg-[#110028] text-white text-left">
+                                <tr className="bg-[#110028] dark:bg-[#2a2a2a] text-white text-left">
                                     <th className="py-5 px-6 font-bold text-sm whitespace-nowrap cursor-pointer hover:bg-opacity-80" onClick={() => handleSort('name')}>
                                         Name {sortConfig.key === 'name' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}
                                     </th>
@@ -397,17 +397,17 @@ export default function CustomerManagement() {
                                     <th className="py-5 px-6 font-bold text-sm text-center whitespace-nowrap">Action</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-gray-100">
+                            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                                 {loading ? (
                                     <tr><td colSpan={7} className="text-center py-6">Loading customers...</td></tr>
                                 ) : (
                                     paginatedCustomers.map((customer) => (
-                                        <tr key={customer._id} className="hover:bg-gray-50 transition-colors">
-                                            <td className="py-4 px-6 text-sm font-medium text-gray-700">{customer.name}</td>
-                                            <td className="py-4 px-6 text-sm text-gray-600">{customer.email}</td>
-                                            <td className="py-4 px-6 text-sm text-gray-600">{customer.phone}</td>
-                                            <td className="py-4 px-6 text-sm text-gray-600 text-center">{customer.jobsCreated}</td>
-                                            <td className="py-4 px-6 text-sm text-gray-600">{customer.date}</td>
+                                        <tr key={customer._id} className="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
+                                            <td className="py-4 px-6 text-sm font-medium text-gray-700 dark:text-gray-300">{customer.name}</td>
+                                            <td className="py-4 px-6 text-sm text-gray-600 dark:text-gray-400">{customer.email}</td>
+                                            <td className="py-4 px-6 text-sm text-gray-600 dark:text-gray-400">{customer.phone}</td>
+                                            <td className="py-4 px-6 text-sm text-gray-600 dark:text-gray-400 text-center">{customer.jobsCreated}</td>
+                                            <td className="py-4 px-6 text-sm text-gray-600 dark:text-gray-400">{customer.date}</td>
                                             <td className="py-4 px-6 text-sm">
                                                 <span className={`px-3 py-1 rounded-full text-xs font-medium ${customer.status === 'Active' ? 'bg-green-100 text-green-700' :
                                                     customer.status === 'Suspended' ? 'bg-orange-100 text-orange-700' :
@@ -425,22 +425,22 @@ export default function CustomerManagement() {
                                                             setActiveDropdown(activeDropdown === customer._id ? null : customer._id);
                                                             setIsFilterOpen(false);
                                                         }}
-                                                        className="text-gray-400 hover:text-[#110028] transition-colors p-2 rounded-full hover:bg-gray-100"
+                                                        className="text-gray-400 hover:text-[#110028] dark:hover:text-white transition-colors p-2 rounded-full hover:bg-gray-100 dark:hover:bg-white/5"
                                                     >
                                                         <BsThreeDotsVertical size={20} />
                                                     </button>
 
                                                     {activeDropdown === customer._id && (
-                                                        <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden text-left bg-white">
+                                                        <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-[#1a1a1a] rounded-xl shadow-xl border border-gray-100 dark:border-gray-800 z-50 overflow-hidden text-left bg-white">
                                                             <button
                                                                 onClick={() => handleSuspendClick(customer)}
-                                                                className={`w-full text-left px-4 py-3 text-sm font-medium hover:bg-gray-50 flex items-center gap-2 ${customer.status?.toLowerCase() === 'suspended' ? 'text-green-600' : 'text-orange-500'}`}
+                                                                className={`w-full text-left px-4 py-3 text-sm font-medium hover:bg-gray-50 dark:hover:bg-white/5 flex items-center gap-2 ${customer.status?.toLowerCase() === 'suspended' ? 'text-green-600' : 'text-orange-500'}`}
                                                             >
                                                                 {customer.status?.toLowerCase() === 'suspended' ? 'Activate Account' : 'Suspend Account'}
                                                             </button>
                                                             <button
                                                                 onClick={() => handleDeleteClick(customer._id)}
-                                                                className="w-full text-left px-4 py-3 text-sm font-medium hover:bg-red-50 text-red-500 border-t border-gray-100"
+                                                                className="w-full text-left px-4 py-3 text-sm font-medium hover:bg-red-50 dark:hover:bg-red-900/20 text-red-500 border-t border-gray-100 dark:border-gray-800"
                                                             >
                                                                 Delete Account
                                                             </button>
@@ -466,7 +466,7 @@ export default function CustomerManagement() {
             {
                 isModalOpen && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-                        <div className="bg-[#EBEFFF] rounded-[20px] p-8 w-full max-w-lg relative shadow-2xl">
+                        <div className="bg-[#EBEFFF] dark:bg-[#1a1a1a] rounded-[20px] p-8 w-full max-w-lg relative shadow-2xl border border-[#5D7DF3] dark:border-gray-800">
                             <button
                                 onClick={handleCloseModal}
                                 className="absolute right-4 top-4 w-6 h-6 bg-black rounded-full flex items-center justify-center text-white hover:bg-gray-800 transition-colors"
@@ -474,14 +474,14 @@ export default function CustomerManagement() {
                                 <FiX size={14} />
                             </button>
 
-                            <h3 className="text-[28px] font-bold text-[#110028] mb-6">Reason for declined</h3>
+                            <h3 className="text-[28px] font-bold text-[#110028] dark:text-white mb-6">Reason for declined</h3>
 
                             <textarea
                                 value={declineReason}
                                 onChange={(e) => setDeclineReason(e.target.value)}
                                 onKeyDown={handleKeyDown}
                                 placeholder="Write a reason for the decline.........."
-                                className="w-full h-40 p-4 rounded-xl border border-[#5D7DF3] bg-[#EBEFFF] focus:outline-none focus:ring-1 focus:ring-[#5D7DF3] resize-none text-[#110028] placeholder-gray-400"
+                                className="w-full h-40 p-4 rounded-xl border border-[#5D7DF3] dark:border-gray-700 bg-[#EBEFFF] dark:bg-[#2a2a2a] focus:outline-none focus:ring-1 focus:ring-[#5D7DF3] resize-none text-[#110028] dark:text-white placeholder-gray-400"
                             />
 
                             <div className="mt-6 flex justify-end">
@@ -501,12 +501,12 @@ export default function CustomerManagement() {
             {
                 isSuspendModalOpen && customerToSuspend && (
                     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-                        <div className="bg-white rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl transform animate-in zoom-in-95 duration-200">
+                        <div className="bg-white dark:bg-[#1a1a1a] rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl transform animate-in zoom-in-95 duration-200 border border-gray-100 dark:border-gray-800">
                             <div className="p-8 text-center">
-                                <h3 className="text-2xl font-bold text-[#110028] mb-2">
+                                <h3 className="text-2xl font-bold text-[#110028] dark:text-white mb-2">
                                     {customerToSuspend!.action === 'suspend' ? 'Suspend Account?' : 'Activate Account?'}
                                 </h3>
-                                <p className="text-gray-500 mb-8 px-4">
+                                <p className="text-gray-500 dark:text-gray-400 mb-8 px-4">
                                     {customerToSuspend!.action === 'suspend'
                                         ? `Are you sure you want to suspend ${customerToSuspend!.name}? They will no longer be able to log in.`
                                         : `Are you sure you want to activate ${customerToSuspend!.name}? They will regain access to the platform.`}
@@ -514,7 +514,7 @@ export default function CustomerManagement() {
                                 <div className="flex gap-4">
                                     <button
                                         onClick={() => { setIsSuspendModalOpen(false); setCustomerToSuspend(null); }}
-                                        className="flex-1 py-4 bg-gray-100 hover:bg-gray-200 text-[#110028] font-bold rounded-2xl transition-all active:scale-95"
+                                        className="flex-1 py-4 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-[#110028] dark:text-white font-bold rounded-2xl transition-all active:scale-95"
                                     >
                                         Cancel
                                     </button>
@@ -536,21 +536,21 @@ export default function CustomerManagement() {
             {
                 isDeleteModalOpen && (
                     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-                        <div className="bg-white rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl transform animate-in zoom-in-95 duration-200">
+                        <div className="bg-white dark:bg-[#1a1a1a] rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl transform animate-in zoom-in-95 duration-200 border border-gray-100 dark:border-gray-800">
                             <div className="p-8 text-center">
-                                <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-6">
+                                <div className="w-20 h-20 bg-red-50 dark:bg-red-900/10 rounded-full flex items-center justify-center mx-auto mb-6">
                                     <svg className="w-10 h-10 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                     </svg>
                                 </div>
-                                <h3 className="text-2xl font-bold text-[#110028] mb-2 font-['Segoe UI']">Delete Account?</h3>
-                                <p className="text-gray-500 mb-8 px-4">
+                                <h3 className="text-2xl font-bold text-[#110028] dark:text-white mb-2 font-['Segoe UI']">Delete Account?</h3>
+                                <p className="text-gray-500 dark:text-gray-400 mb-8 px-4">
                                     Are you sure you want to delete this customer? This action cannot be undone.
                                 </p>
                                 <div className="flex gap-4">
                                     <button
                                         onClick={() => { setIsDeleteModalOpen(false); setCustomerToDelete(null); }}
-                                        className="flex-1 py-4 bg-gray-100 hover:bg-gray-200 text-[#110028] font-bold rounded-2xl transition-all active:scale-95"
+                                        className="flex-1 py-4 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-[#110028] dark:text-white font-bold rounded-2xl transition-all active:scale-95"
                                     >
                                         Cancel
                                     </button>
@@ -574,7 +574,7 @@ export default function CustomerManagement() {
 // Stats Card Component
 function StatCard({ title, value, icon }: { title: string, value: string, icon: string }) {
     return (
-        <div className="bg-white rounded-[20px] p-6 flex items-center gap-4 shadow-sm border border-gray-100">
+        <div className="bg-white dark:bg-[#1a1a1a] rounded-[20px] p-6 flex items-center gap-4 shadow-sm border border-gray-100 dark:border-gray-800">
             <div
                 className="w-14 h-14 rounded-full flex items-center justify-center flex-shrink-0"
                 style={{ background: "linear-gradient(147.84deg, #6359E8 7.16%, #110028 92.84%)" }}
@@ -589,9 +589,9 @@ function StatCard({ title, value, icon }: { title: string, value: string, icon: 
                 />
             </div>
             <div>
-                <p className="text-sm font-bold text-[#110028] mb-1">{title}</p>
+                <p className="text-sm font-bold text-[#110028] dark:text-gray-300 mb-1">{title}</p>
                 <div className="flex items-center gap-2">
-                    <p className="text-2xl font-bold text-[#110028]">{value}</p>
+                    <p className="text-2xl font-bold text-[#110028] dark:text-white">{value}</p>
                 </div>
             </div>
         </div>

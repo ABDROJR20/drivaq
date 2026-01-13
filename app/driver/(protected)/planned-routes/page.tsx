@@ -156,7 +156,7 @@ export default function PlannedRoutesPage() {
         <div className="w-full relative">
             {/* Header */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-                <h1 className="text-3xl font-bold text-[#110028]">Planned Routes</h1>
+                <h1 className="text-3xl font-bold text-[#110028] dark:text-white">Planned Routes</h1>
                 <Link href="/driver/planned-routes/add">
                     <button className="bg-[#5D7DF3] text-white px-6 py-3 rounded-xl font-medium hover:bg-blue-600 transition-colors shadow-lg">
                         Add Planned Routes
@@ -167,30 +167,30 @@ export default function PlannedRoutesPage() {
             {/* Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {loading ? (
-                    <p className="text-gray-500">Loading routes...</p>
+                    <p className="text-gray-500 dark:text-gray-400">Loading routes...</p>
                 ) : routes.length === 0 ? (
-                    <p className="text-gray-500">No planned routes found.</p>
+                    <p className="text-gray-500 dark:text-gray-400">No planned routes found.</p>
                 ) : (
                     routes.map((route) => (
-                        <div key={route._id} className="bg-white rounded-[32px] p-6 border border-blue-100 shadow-sm relative">
+                        <div key={route._id} className="bg-white dark:bg-[#1a1a1a] rounded-[32px] p-6 border border-blue-100 dark:border-gray-800 shadow-sm relative">
                             {/* Card Header */}
                             <div className="flex justify-between items-start mb-4">
                                 <div className="flex items-center gap-2">
-                                    <FaMapMarkerAlt className="text-[#110028] text-lg" />
-                                    <h3 className="text-[#110028] font-bold text-lg">
+                                    <FaMapMarkerAlt className="text-[#110028] dark:text-white text-lg" />
+                                    <h3 className="text-[#110028] dark:text-white font-bold text-lg">
                                         {route.fromLocation} to {route.toLocation}
                                     </h3>
                                 </div>
                                 <div className="flex gap-3">
                                     <button
                                         onClick={() => handleEditClick(route)}
-                                        className="text-black hover:text-blue-600 transition-colors"
+                                        className="text-black dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                                     >
                                         <FaEdit size={18} />
                                     </button>
                                     <button
                                         onClick={() => handleDelete(route._id)}
-                                        className="text-black hover:text-red-500 transition-colors"
+                                        className="text-black dark:text-gray-300 hover:text-red-500 dark:hover:text-red-400 transition-colors"
                                     >
                                         <FaTrash size={18} />
                                     </button>
@@ -200,7 +200,7 @@ export default function PlannedRoutesPage() {
                             {/* Details */}
                             <div className="space-y-3">
                                 {/* Date */}
-                                <div className="flex items-center gap-2 text-gray-500 text-sm">
+                                <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400 text-sm">
                                     <FaRegCalendarAlt />
                                     <span>Start: {formatDate(route.startDate)}</span>
                                     <span className="mx-1"></span>
@@ -209,13 +209,13 @@ export default function PlannedRoutesPage() {
                                 </div>
 
                                 {/* Time */}
-                                <div className="flex items-center gap-2 text-gray-500 text-sm">
+                                <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400 text-sm">
                                     <FaRegClock />
                                     <span>{route.time}</span>
                                 </div>
 
                                 {/* Trip Type */}
-                                <div className="flex items-center gap-2 text-gray-500 text-sm">
+                                <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400 text-sm">
                                     <FaRoute />
                                     <span>Trip Type: {route.tripType}</span>
                                 </div>
@@ -223,8 +223,8 @@ export default function PlannedRoutesPage() {
                                 {/* Status */}
                                 <div className="flex items-center gap-2 text-sm mt-2">
                                     <FaPaperclip className="text-gray-400" />
-                                    <span className="text-gray-500">Status: </span>
-                                    <span className="font-bold text-green-600">
+                                    <span className="text-gray-500 dark:text-gray-400">Status: </span>
+                                    <span className="font-bold text-green-600 dark:text-green-400">
                                         Active
                                     </span>
                                 </div>
@@ -238,35 +238,35 @@ export default function PlannedRoutesPage() {
             {isEditModalOpen && editingRoute && (
                 <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm">
                     <div className="flex min-h-full items-center justify-center p-4">
-                        <div className="bg-white rounded-[20px] p-6 md:p-8 w-full max-w-2xl relative shadow-2xl">
+                        <div className="bg-white dark:bg-[#1a1a1a] rounded-[20px] p-6 md:p-8 w-full max-w-2xl relative shadow-2xl border border-gray-100 dark:border-gray-800">
                             <button
                                 onClick={() => setIsEditModalOpen(false)}
-                                className="absolute right-4 top-4 w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center text-gray-600 hover:bg-gray-200 transition-colors z-10"
+                                className="absolute right-4 top-4 w-8 h-8 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors z-10"
                             >
                                 <FiX size={20} />
                             </button>
 
-                            <h2 className="text-2xl font-bold text-[#110028] mb-6">Edit Route</h2>
+                            <h2 className="text-2xl font-bold text-[#110028] dark:text-white mb-6">Edit Route</h2>
 
                             <div className="space-y-6">
                                 {/* From / To Row */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div className="flex flex-col gap-2">
-                                        <label className="text-black font-bold">From</label>
+                                        <label className="text-black dark:text-gray-300 font-bold">From</label>
                                         <input
                                             type="text"
                                             value={editingRoute.fromLocation}
                                             onChange={(e) => handleEditChange('fromLocation', e.target.value)}
-                                            className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
+                                            className="w-full bg-[#EBEFFF] dark:bg-gray-800/50 text-black dark:text-white border border-[#5D7DF3] dark:border-gray-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-500"
                                         />
                                     </div>
                                     <div className="flex flex-col gap-2">
-                                        <label className="text-black font-bold">To</label>
+                                        <label className="text-black dark:text-gray-300 font-bold">To</label>
                                         <input
                                             type="text"
                                             value={editingRoute.toLocation}
                                             onChange={(e) => handleEditChange('toLocation', e.target.value)}
-                                            className="w-full bg-[#EBEFFF] border border-[#5D7DF3] rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400"
+                                            className="w-full bg-[#EBEFFF] dark:bg-gray-800/50 text-black dark:text-white border border-[#5D7DF3] dark:border-gray-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-500"
                                         />
                                     </div>
                                 </div>
@@ -319,7 +319,7 @@ export default function PlannedRoutesPage() {
                                     <button
                                         onClick={handleUpdate}
                                         disabled={updateLoading}
-                                        className="bg-[#5D7DF3] text-white font-bold py-3 px-8 rounded-xl hover:bg-blue-600 transition-colors shadow-lg shadow-blue-600/20 disabled:opacity-70 disabled:cursor-not-allowed"
+                                        className="bg-[#5D7DF3] dark:bg-white text-white dark:text-[#5D7DF3] font-bold py-3 px-8 rounded-xl hover:bg-blue-600 dark:hover:bg-gray-200 transition-colors shadow-lg shadow-blue-600/20 disabled:opacity-70 disabled:cursor-not-allowed"
                                     >
                                         {updateLoading ? "Updating..." : "Update Route"}
                                     </button>
@@ -333,27 +333,27 @@ export default function PlannedRoutesPage() {
             {/* Delete Confirmation Modal */}
             {isDeleteModalOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-                    <div className="bg-white rounded-[20px] p-8 w-full max-w-md relative shadow-2xl text-center">
+                    <div className="bg-white dark:bg-[#1a1a1a] rounded-[20px] p-8 w-full max-w-md relative shadow-2xl text-center border border-gray-100 dark:border-gray-800">
                         <button
                             onClick={() => setIsDeleteModalOpen(false)}
-                            className="absolute right-4 top-4 w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center text-gray-600 hover:bg-gray-200 transition-colors z-10"
+                            className="absolute right-4 top-4 w-8 h-8 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors z-10"
                         >
                             <FiX size={20} />
                         </button>
 
-                        <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                            <FaTrash className="text-red-500 text-2xl" />
+                        <div className="w-16 h-16 bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <FaTrash className="text-red-500 dark:text-red-400 text-2xl" />
                         </div>
 
-                        <h2 className="text-2xl font-bold text-[#110028] mb-2">Delete Route?</h2>
-                        <p className="text-gray-500 mb-8">
+                        <h2 className="text-2xl font-bold text-[#110028] dark:text-white mb-2">Delete Route?</h2>
+                        <p className="text-gray-500 dark:text-gray-400 mb-8">
                             Are you sure you want to delete this planned route? This action cannot be undone.
                         </p>
 
                         <div className="flex gap-4 justify-center">
                             <button
                                 onClick={() => setIsDeleteModalOpen(false)}
-                                className="px-6 py-3 rounded-xl font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-colors flex-1"
+                                className="px-6 py-3 rounded-xl font-bold text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors flex-1"
                             >
                                 Cancel
                             </button>

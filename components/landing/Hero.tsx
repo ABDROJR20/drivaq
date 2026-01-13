@@ -3,14 +3,14 @@ import Link from "next/link";
 
 const Hero = () => {
     return (
-        <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[#110028] pt-20 pb-60">
-            {/* Background Effects */}
-            <div className="absolute inset-0 z-0">
+        <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[#110028] dark:bg-[#050014] pt-20 pb-60 transition-colors duration-300">
+            {/* Background Effects - Visible in both modes */}
+            <div className="absolute inset-0 z-0 block">
                 <Image
                     src="/Assets/Background.png"
                     alt="Background Pattern"
                     fill
-                    className="object-cover "
+                    className="object-cover"
                     priority
                 />
                 <div className="absolute inset-0 bg-gradient-to-r from-[#13022D]/20 to-[#3C008E]/55"></div>
@@ -18,7 +18,7 @@ const Hero = () => {
 
             <div className="max-w-7xl mx-auto px-6 relative z-10 grid lg:grid-cols-2 gap-12 items-center">
                 <div className="text-left space-y-2">
-                    <div className="inline-flex items-center gap-2 px-6 py-2 rounded-full bg-[#E6E9FF] text-[#110028] text-sm font-bold  animate-enter">
+                    <div className="inline-flex items-center gap-2 px-6 py-2 rounded-full bg-[#E6E9FF] text-[#110028] text-sm font-bold animate-enter">
                         <Image
                             src="/Assets/exclamation.png"
                             width={20}
@@ -30,12 +30,12 @@ const Hero = () => {
                         <span>24/7 Emergency Recovery Available</span>
                     </div>
 
-                    <h1 className="text-5xl lg:text-7xl font-bold text-white leading-tight">
+                    <h1 className="text-5xl lg:text-7xl font-bold text-white leading-tight transition-colors">
                         <span className="block text-nowrap">FAST & RELIABLE</span>
                         <span className="block text-nowrap">VEHICLE RECOVERY</span>
                     </h1>
 
-                    <p className="text-lg text-gray-300 max-w-xl leading-relaxed">
+                    <p className="text-lg text-gray-300 max-w-xl leading-relaxed transition-colors">
                         Stranded on the roadside? Get professional recovery assistance across the UK within minutes. Available around the clock.
                     </p>
 
@@ -75,27 +75,28 @@ const Hero = () => {
                     <div className="w-10 h-10 relative">
                         <Image src="/Assets/blue_time.png" fill alt="24/7" className="object-contain" />
                     </div>
-                    <h3 className="text-white font-bold text-base mt-2">24/7 Available</h3>
-                    <p className="text-white text-xs text-nowrap mt-1">Round the clock service</p>
+                    <h3 className="text-white font-bold text-base mt-2 transition-colors">24/7 Available</h3>
+                    <p className="text-white text-xs text-nowrap mt-1 opacity-70 transition-colors">Round the clock service</p>
                 </div>
                 <div className="flex flex-col items-center text-center gap-0">
                     <div className="w-10 h-10 relative">
                         <Image src="/Assets/blue_lightning.png" fill alt="Fast" className="object-contain" />
                     </div>
-                    <h3 className="text-white font-bold text-base mt-2">Fast Response</h3>
-                    <p className="text-white text-xs text-nowrap mt-1">Average 30 min arrival</p>
+                    <h3 className="text-white font-bold text-base mt-2 transition-colors">Fast Response</h3>
+                    <p className="text-white text-xs text-nowrap mt-1 opacity-70 transition-colors">Average 30 min arrival</p>
                 </div>
                 <div className="flex flex-col items-center text-center gap-0">
                     <div className="w-10 h-10 relative">
                         <Image src="/Assets/blue_location.png" fill alt="UK Wide" className="object-contain" />
                     </div>
-                    <h3 className="text-white font-bold text-base mt-2">UK Wide</h3>
-                    <p className="text-white text-xs text-nowrap mt-1">Coverage across the country</p>
+                    <h3 className="text-white font-bold text-base mt-2 transition-colors">UK Wide</h3>
+                    <p className="text-white text-xs text-nowrap mt-1 opacity-70 transition-colors">Coverage across the country</p>
                 </div>
             </div>
 
 
         </section >
+
     );
 };
 

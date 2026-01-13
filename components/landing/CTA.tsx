@@ -1,39 +1,40 @@
-import Image from "next/image";
+import { Phone } from "lucide-react";
 import Link from "next/link";
 
 const CTA = () => {
     return (
-        <section className="py-20 relative overflow-hidden" style={{ background: "radial-gradient(360.36% 280.81% at 49.88% 50%, #110028 42.76%, #3C008E 100%)" }}>
+        <section
+            className="py-16 md:py-24 text-center relative overflow-hidden w-full m-0"
+            style={{ background: "radial-gradient(360.36% 280.81% at 49.88% 50%, #110028 42.76%, #3C008E 100%)" }}
+        >
+            <div className="relative z-10 space-y-10 w-full">
+                <div className="px-4">
+                    <h2 className="text-xl md:text-3xl lg:text-4xl font-black text-white tracking-widest uppercase whitespace-nowrap">
+                        NEED RECOVERY HELP RIGHT NOW?
+                    </h2>
+                    <p className="mt-4 text-base md:text-xl text-white opacity-80">
+                        Call our team immediately or book online for fastest service
+                    </p>
+                </div>
 
-            <div className="container mx-auto px-6 relative z-10 text-center">
-                <h2 className="text-3xl md:text-5xl font-bold text-white mb-6">
-                    NEED RECOVERY HELP RIGHT NOW?
-                </h2>
-                <p className="text-xl text-gray-300 mb-10 max-w-2xl mx-auto">
-                    Call our team immediately or book online for fastest service
-                </p>
-
-                <div className="flex flex-col sm:flex-row gap-6 justify-center">
+                <div className="flex flex-col md:flex-row gap-5 justify-center items-center px-4 w-full">
                     <Link
                         href="tel:+44265532"
-                        className="flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-[#5D7DF3] text-white font-bold text-lg hover:bg-[#4b66d1] transition-all shadow-lg"
+                        className="flex items-center justify-center gap-2 w-full max-w-[340px] md:w-[340px] h-[65px] rounded-xl bg-[#5263FF] text-white font-bold text-lg hover:bg-[#4352e6] transition-all shadow-xl"
                     >
-                        <Image src="/Assets/phone.png" width={20} height={20} alt="Phone" className="brightness-0 invert" />
-                        <div>
-                            <span className="block text-xs font-normal opacity-80 text-left">Emergency Call</span>
-                            <span>+44-265532</span>
-                        </div>
+                        <Phone className="w-5 h-5 fill-white" />
+                        <span>Emergency Call: +44-265532</span>
                     </Link>
 
                     <Link
                         href="/customer/booking"
-                        className="flex items-center justify-center gap-2 px-8 py-4 rounded-xl border border-white/20 bg-transparent text-white font-bold text-lg hover:bg-white/10 transition-all shadow-lg"
+                        className="flex items-center justify-center w-full max-w-[340px] md:w-[340px] h-[65px] rounded-xl border-2 border-[#5263FF]/50 bg-[#0B001A] text-white font-bold text-lg hover:bg-white/5 transition-all shadow-xl"
                     >
                         Book Online
                     </Link>
                 </div>
 
-                <p className="mt-6 text-sm text-gray-400">
+                <p className="text-xs md:text-sm text-white opacity-60">
                     Average response time: 15 minutes | Available 24/7 across the UK
                 </p>
             </div>

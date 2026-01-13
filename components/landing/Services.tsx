@@ -30,11 +30,11 @@ const Services = () => {
     ];
 
     return (
-        <section id="services" className="py-24 bg-[#EBEFFE]">
+        <section id="services" className="py-24 bg-[#EBEFFE] dark:bg-[#0a0a0a] transition-colors duration-300">
             <div className="container mx-auto px-6">
                 <div className="text-center max-w-3xl mx-auto mb-16">
-                    <h2 className="text-5xl font-bold text-[#110028] mb-4">OUR RECOVERY SERVICES</h2>
-                    <p className="text-black text-lg">Professional vehicle recovery and roadside assistance across the United Kingdom</p>
+                    <h2 className="text-5xl font-bold text-[#110028] dark:text-white mb-4">OUR RECOVERY SERVICES</h2>
+                    <p className="text-black dark:text-gray-300 text-lg">Professional vehicle recovery and roadside assistance across the United Kingdom</p>
                 </div>
 
                 <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-8 max-w-5xl mx-auto">
@@ -62,18 +62,19 @@ const Services = () => {
                         </div>
                     ))}
                 </div>
+            </div>
 
-                <div className="mt-16 max-w-5xl mx-auto rounded-3xl overflow-hidden relative h-[300px] md:h-[500px]">
-                    <Image
-                        src="/Assets/tow-truck.png"
-                        alt="Vehicle Recovery in Action"
-                        fill
-                        className="object-cover"
-                    />
-                </div>
+            <div className="mt-20 w-full relative h-[300px] md:h-[600px]">
+                <Image
+                    src="/Assets/tow-truck.png"
+                    alt="Vehicle Recovery in Action"
+                    fill
+                    className="object-cover"
+                />
             </div>
         </section>
     );
 };
 
 export default Services;
+

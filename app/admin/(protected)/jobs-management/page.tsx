@@ -200,7 +200,7 @@ export default function JobsManagement() {
             {/* Header Section */}
             <div>
                 <h1
-                    className="text-[#110028] mb-1"
+                    className="text-[#110028] dark:text-white mb-1"
                     style={{
                         fontFamily: '"Segoe UI", sans-serif',
                         fontWeight: 700,
@@ -211,13 +211,13 @@ export default function JobsManagement() {
                 >
                     Jobs Management
                 </h1>
-                <p className="text-gray-600 text-sm">Manage and monitor your business operations</p>
+                <p className="text-gray-600 dark:text-gray-400 text-sm">Manage and monitor your business operations</p>
             </div>
 
             {/* Stats Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {stats.map((stat, index) => (
-                    <div key={index} className="bg-white rounded-[20px] p-5 flex items-center gap-4 shadow-sm border border-gray-100">
+                    <div key={index} className="bg-white dark:bg-[#1a1a1a] rounded-[20px] p-5 flex items-center gap-4 shadow-sm border border-gray-100 dark:border-gray-800">
                         <div
                             className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0"
                             style={{ background: "linear-gradient(147.84deg, #6359E8 7.16%, #110028 92.84%)" }}
@@ -231,8 +231,8 @@ export default function JobsManagement() {
                             />
                         </div>
                         <div>
-                            <p className="text-sm font-bold text-[#110028] mb-0.5">{stat.title}</p>
-                            <p className="text-lg font-bold text-[#110028]">{stat.value}</p>
+                            <p className="text-sm font-bold text-[#110028] dark:text-gray-300 mb-0.5">{stat.title}</p>
+                            <p className="text-lg font-bold text-[#110028] dark:text-white">{stat.value}</p>
                         </div>
                     </div>
                 ))}
@@ -241,7 +241,7 @@ export default function JobsManagement() {
             {/* All Jobs Section */}
             <div className="space-y-6">
                 <h2
-                    className="text-[#110028]"
+                    className="text-[#110028] dark:text-white"
                     style={{
                         fontFamily: '"Segoe UI", sans-serif',
                         fontWeight: 700,
@@ -259,27 +259,27 @@ export default function JobsManagement() {
                         <input
                             type="text"
                             placeholder="Search Jobs"
-                            className="w-full pl-6 pr-12 py-3 bg-white border border-[#5D7DF3] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#5D7DF3]/20 text-gray-600 placeholder:text-gray-400"
+                            className="w-full pl-6 pr-12 py-3 bg-white dark:bg-[#1a1a1a] border border-[#5D7DF3] dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#5D7DF3]/20 text-gray-600 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
-                        <FiSearch className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-xl" />
+                        <FiSearch className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500 text-xl" />
                     </div>
                     <div className="relative">
                         <button
                             onClick={() => setIsFilterOpen(!isFilterOpen)}
-                            className="w-full sm:w-48 py-3 bg-white border border-[#5D7DF3] text-[#110028] font-bold rounded-xl hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
+                            className="w-full sm:w-48 py-3 bg-white dark:bg-[#1a1a1a] border border-[#5D7DF3] dark:border-gray-700 text-[#110028] dark:text-white font-bold rounded-xl hover:bg-gray-50 dark:hover:bg-white/5 transition-colors flex items-center justify-center gap-2"
                         >
                             <span>Filter {statusFilter !== 'All' ? `(${statusFilter})` : ''}</span>
                         </button>
 
                         {isFilterOpen && (
-                            <div className="absolute top-full right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 z-20 overflow-hidden py-1">
+                            <div className="absolute top-full right-0 mt-2 w-48 bg-white dark:bg-[#1a1a1a] rounded-xl shadow-xl border border-gray-100 dark:border-gray-800 z-20 overflow-hidden py-1">
                                 {["All", "Available", "Accepted", "Completed"].map((option) => (
                                     <button
                                         key={option}
                                         onClick={() => handleStatusFilterChange(option)}
-                                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${statusFilter === option ? 'text-[#5D7DF3] font-bold' : 'text-gray-700'}`}
+                                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-white/5 ${statusFilter === option ? 'text-[#5D7DF3] font-bold bg-blue-50 dark:bg-white/10' : 'text-gray-700 dark:text-gray-300'}`}
                                     >
                                         {option}
                                     </button>
@@ -290,10 +290,10 @@ export default function JobsManagement() {
                 </div>
 
                 {/* Table */}
-                <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden overflow-x-auto">
+                <div className="bg-white dark:bg-[#1a1a1a] rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden overflow-x-auto">
                     <div className="overflow-x-auto overflow-y-auto max-h-[600px] custom-scrollbar">
                         <table className="w-full border-collapse">
-                            <thead className="sticky top-0 z-10 bg-[#110028]">
+                            <thead className="sticky top-0 z-10 bg-[#110028] dark:bg-[#2a2a2a]">
                                 <tr className="text-white">
                                     <th className="px-8 py-5 text-center font-bold text-sm whitespace-nowrap">Job Title</th>
                                     <th className="px-6 py-5 text-center font-bold text-sm whitespace-nowrap">Location</th>
@@ -304,16 +304,16 @@ export default function JobsManagement() {
                                     <th className="px-6 py-5 text-center font-bold text-sm whitespace-nowrap">Action</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-gray-100">
+                            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                                 {paginatedJobs.map((job) => (
-                                    <tr key={job.id} className="hover:bg-gray-50/50 transition-colors">
-                                        <td className="px-8 py-5 text-sm text-[#110028] font-medium text-center">{job.title}</td>
-                                        <td className="px-6 py-5 text-sm text-[#110028] min-w-[200px] text-center">{job.pickup}</td>
-                                        <td className="px-6 py-5 text-sm text-[#110028] text-center">{job.driverName}</td>
-                                        <td className="px-6 py-5 text-sm text-[#110028] text-center">
+                                    <tr key={job.id} className="hover:bg-gray-50/50 dark:hover:bg-white/5 transition-colors">
+                                        <td className="px-8 py-5 text-sm text-[#110028] dark:text-gray-300 font-medium text-center">{job.title}</td>
+                                        <td className="px-6 py-5 text-sm text-[#110028] dark:text-gray-300 min-w-[200px] text-center">{job.pickup}</td>
+                                        <td className="px-6 py-5 text-sm text-[#110028] dark:text-gray-300 text-center">{job.driverName}</td>
+                                        <td className="px-6 py-5 text-sm text-[#110028] dark:text-gray-300 text-center">
                                             {job.price.startsWith('£') ? job.price : `£${job.price}`}
                                         </td>
-                                        <td className="px-6 py-5 text-sm text-[#110028] whitespace-nowrap text-center">
+                                        <td className="px-6 py-5 text-sm text-[#110028] dark:text-gray-300 whitespace-nowrap text-center">
                                             {new Date(job.createdAt).toLocaleDateString()}
                                         </td>
                                         <td className="px-6 py-5 text-center">
@@ -331,13 +331,13 @@ export default function JobsManagement() {
                                                     e.stopPropagation();
                                                     setActiveMenuId(activeMenuId === job.id ? null : job.id);
                                                 }}
-                                                className="text-[#110028] hover:bg-gray-100 p-1 rounded-full transition-colors"
+                                                className="text-[#110028] dark:text-white hover:bg-gray-100 dark:hover:bg-white/5 p-1 rounded-full transition-colors"
                                             >
                                                 <BsThreeDotsVertical />
                                             </button>
 
                                             {activeMenuId === job.id && (
-                                                <div className="absolute right-0 top-full mt-[-10px] w-48 bg-white rounded-lg shadow-xl border border-gray-100 z-50 overflow-hidden py-1 transform translate-x-[-20px]">
+                                                <div className="absolute right-0 top-full mt-[-10px] w-48 bg-white dark:bg-[#1a1a1a] rounded-lg shadow-xl border border-gray-100 dark:border-gray-800 z-50 overflow-hidden py-1 transform translate-x-[-20px]">
                                                     {['ACCEPTED', 'IN_PROGRESS'].includes(job.status) && (
                                                         <button
                                                             onClick={() => {
@@ -345,7 +345,7 @@ export default function JobsManagement() {
                                                                 setIsRevertModalOpen(true);
                                                                 setActiveMenuId(null);
                                                             }}
-                                                            className="w-full text-left px-4 py-2 text-sm text-orange-600 hover:bg-orange-50 flex items-center gap-2 font-medium"
+                                                            className="w-full text-left px-4 py-2 text-sm text-orange-600 hover:bg-orange-50 dark:hover:bg-orange-900/20 flex items-center gap-2 font-medium"
                                                         >
                                                             Revert to Pending
                                                         </button>
@@ -357,14 +357,14 @@ export default function JobsManagement() {
                                                                 setIsBlockModalOpen(true);
                                                                 setActiveMenuId(null);
                                                             }}
-                                                            className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2 font-medium"
+                                                            className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 flex items-center gap-2 font-medium"
                                                         >
                                                             Block Driver
                                                         </button>
                                                     )}
                                                     <button
                                                         onClick={() => handleDeleteJob(job.id)}
-                                                        className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2 font-medium"
+                                                        className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5 flex items-center gap-2 font-medium"
                                                     >
                                                         Delete Job
                                                     </button>
@@ -393,21 +393,21 @@ export default function JobsManagement() {
             {/* Delete Confirmation Modal */}
             {isDeleteModalOpen && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-                    <div className="bg-white rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl transform animate-in zoom-in-95 duration-200">
+                    <div className="bg-white dark:bg-[#1a1a1a] rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl transform animate-in zoom-in-95 duration-200 border border-gray-100 dark:border-gray-800">
                         <div className="p-8 text-center">
-                            <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <div className="w-20 h-20 bg-red-50 dark:bg-red-900/10 rounded-full flex items-center justify-center mx-auto mb-6">
                                 <svg className="w-10 h-10 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                 </svg>
                             </div>
-                            <h3 className="text-2xl font-bold text-[#110028] mb-2 font-['Segoe UI']">Confirm Delete</h3>
-                            <p className="text-gray-500 mb-8 px-4">
+                            <h3 className="text-2xl font-bold text-[#110028] dark:text-white mb-2 font-['Segoe UI']">Confirm Delete</h3>
+                            <p className="text-gray-500 dark:text-gray-400 mb-8 px-4">
                                 Are you sure you want to delete this job? This action cannot be undone.
                             </p>
                             <div className="flex gap-4">
                                 <button
                                     onClick={() => { setIsDeleteModalOpen(false); setJobToDelete(null); }}
-                                    className="flex-1 py-4 bg-gray-100 hover:bg-gray-200 text-[#110028] font-bold rounded-2xl transition-all active:scale-95"
+                                    className="flex-1 py-4 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-[#110028] dark:text-white font-bold rounded-2xl transition-all active:scale-95"
                                 >
                                     Cancel
                                 </button>
@@ -427,16 +427,16 @@ export default function JobsManagement() {
             {/* Block Driver Modal */}
             {isBlockModalOpen && driverToBlock && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-                    <div className="bg-white rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl transform animate-in zoom-in-95 duration-200">
+                    <div className="bg-white dark:bg-[#1a1a1a] rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl transform animate-in zoom-in-95 duration-200 border border-gray-100 dark:border-gray-800">
                         <div className="p-8 text-center">
-                            <h3 className="text-2xl font-bold text-[#110028] mb-2">Block Driver?</h3>
-                            <p className="text-gray-500 mb-8 px-4">
+                            <h3 className="text-2xl font-bold text-[#110028] dark:text-white mb-2">Block Driver?</h3>
+                            <p className="text-gray-500 dark:text-gray-400 mb-8 px-4">
                                 Are you sure you want to block <strong>{driverToBlock.name}</strong>? They will no longer be able to accept jobs.
                             </p>
                             <div className="flex gap-4">
                                 <button
                                     onClick={() => { setIsBlockModalOpen(false); setDriverToBlock(null); }}
-                                    className="flex-1 py-4 bg-gray-100 hover:bg-gray-200 text-[#110028] font-bold rounded-2xl transition-all active:scale-95"
+                                    className="flex-1 py-4 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-[#110028] dark:text-white font-bold rounded-2xl transition-all active:scale-95"
                                 >
                                     Cancel
                                 </button>
@@ -456,16 +456,16 @@ export default function JobsManagement() {
             {/* Revert Job Modal */}
             {isRevertModalOpen && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-                    <div className="bg-white rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl transform animate-in zoom-in-95 duration-200">
+                    <div className="bg-white dark:bg-[#1a1a1a] rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl transform animate-in zoom-in-95 duration-200 border border-gray-100 dark:border-gray-800">
                         <div className="p-8 text-center">
-                            <h3 className="text-2xl font-bold text-[#110028] mb-2">Revert Job?</h3>
-                            <p className="text-gray-500 mb-8 px-4">
+                            <h3 className="text-2xl font-bold text-[#110028] dark:text-white mb-2">Revert Job?</h3>
+                            <p className="text-gray-500 dark:text-gray-400 mb-8 px-4">
                                 This will change the job status back to <strong>Pending/Available</strong> and unassign the current driver.
                             </p>
                             <div className="flex gap-4">
                                 <button
                                     onClick={() => { setIsRevertModalOpen(false); setJobToRevert(null); }}
-                                    className="flex-1 py-4 bg-gray-100 hover:bg-gray-200 text-[#110028] font-bold rounded-2xl transition-all active:scale-95"
+                                    className="flex-1 py-4 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-[#110028] dark:text-white font-bold rounded-2xl transition-all active:scale-95"
                                 >
                                     Cancel
                                 </button>

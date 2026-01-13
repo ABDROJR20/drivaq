@@ -6,6 +6,7 @@ import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
 import { FiEye, FiEyeOff } from "react-icons/fi";
+import ThemeToggle from '@/components/ThemeToggle';
 
 const countries = [
   { code: "+44", iso: "gb", name: "United Kingdom" },
@@ -110,7 +111,11 @@ export default function SignUp() {
   };
 
   return (
-    <div className="h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#110028]">
+    <div className="h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#110028] dark:bg-[#0a0a0a]">
+      {/* Theme Toggle - Top Right */}
+      <div className="absolute top-6 right-6 z-50">
+        <ThemeToggle />
+      </div>
 
       <div className="absolute inset-0 z-0">
         <Image
@@ -120,7 +125,7 @@ export default function SignUp() {
           className="object-cover"
           priority
         />
-        <div className="absolute inset-0 bg-[#110028] opacity-20 mix-blend-multiply" />
+        <div className="absolute inset-0 bg-[#110028] opacity-20 dark:bg-black/40 mix-blend-multiply" />
       </div>
 
 
@@ -196,7 +201,7 @@ export default function SignUp() {
 
 
                   {isDropdownOpen && (
-                    <div className="absolute top-full left-0 mt-2 w-64 bg-[#0a0a20] border border-blue-600/30 rounded-lg shadow-xl z-50 max-h-60 overflow-y-auto backdrop-blur-xl">
+                    <div className="absolute top-full left-0 mt-2 w-64 bg-[#0a0a20] dark:bg-[#1a1a1a] border border-blue-600/30 rounded-lg shadow-xl z-50 max-h-60 overflow-y-auto backdrop-blur-xl">
                       {countries.map((c) => (
                         <button
                           key={c.code}

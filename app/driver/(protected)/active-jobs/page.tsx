@@ -126,7 +126,7 @@ export default function ActiveJobs() {
     };
 
     if (loading) {
-        return <div className="p-8 text-center">Loading jobs...</div>;
+        return <div className="p-8 text-center text-[#110028] dark:text-white">Loading jobs...</div>;
     }
 
     if (isChatOpen && selectedChatJobId) {
@@ -158,7 +158,7 @@ export default function ActiveJobs() {
     return (
         <>
             {!isVerified ? (
-                <div className="flex flex-col items-center justify-center p-8 bg-white rounded-3xl border border-gray-100 shadow-sm text-center min-h-[400px]">
+                <div className="flex flex-col items-center justify-center p-8 bg-white dark:bg-[#1a1a1a] rounded-3xl border border-gray-100 dark:border-gray-800 shadow-sm text-center min-h-[400px]">
                     {/* Check if user has uploaded documents AND vehicle details to decide which screen to show */}
                     {(
                         (user?.documents?.driverLicense?.status === 'pending' ||
@@ -174,8 +174,8 @@ export default function ActiveJobs() {
                             <div className="w-16 h-16 bg-yellow-50 text-yellow-500 rounded-full flex items-center justify-center text-3xl mb-6">
                                 <FaExclamationTriangle />
                             </div>
-                            <h2 className="text-2xl font-bold text-[#110028] mb-3">Account Under Review</h2>
-                            <p className="text-gray-500 max-w-md mb-2">
+                            <h2 className="text-2xl font-bold text-[#110028] dark:text-white mb-3">Account Under Review</h2>
+                            <p className="text-gray-500 dark:text-gray-400 max-w-md mb-2">
                                 Your documents and vehicle details are currently being reviewed by our admin team. You will not be able to see or accept jobs until your account is verified.
                             </p>
                             <p className="text-sm text-gray-400">Typical review time: 24-48 hours.</p>
@@ -186,8 +186,8 @@ export default function ActiveJobs() {
                             <div className="w-20 h-20 bg-[#110028] text-white rounded-full flex items-center justify-center text-3xl mb-6 shadow-lg shadow-purple-900/20">
                                 <FaExclamationTriangle />
                             </div>
-                            <h2 className="text-2xl font-bold text-[#110028] mb-3">Complete Your Profile</h2>
-                            <p className="text-gray-500 max-w-md mb-8">
+                            <h2 className="text-2xl font-bold text-[#110028] dark:text-white mb-3">Complete Your Profile</h2>
+                            <p className="text-gray-500 dark:text-gray-400 max-w-md mb-8">
                                 You need to complete your profile verification (Documents & Vehicle Details) before you can view and accept jobs.
                             </p>
                             <div className="flex flex-col gap-3 w-full max-w-xs">
@@ -199,7 +199,7 @@ export default function ActiveJobs() {
                                 </button>
                                 <button
                                     onClick={() => router.push('/driver/vehicle')}
-                                    className="bg-white border-2 border-[#110028] text-[#110028] px-8 py-3 rounded-xl font-bold hover:bg-gray-50 transition-all"
+                                    className="bg-white dark:bg-transparent border-2 border-[#110028] dark:border-white text-[#110028] dark:text-white px-8 py-3 rounded-xl font-bold hover:bg-gray-50 dark:hover:bg-white/10 transition-all"
                                 >
                                     Add Vehicle Details
                                 </button>
@@ -210,21 +210,21 @@ export default function ActiveJobs() {
             ) : (
                 <>
                     <div className="mb-8">
-                        <h1 className="text-3xl font-bold text-[#110028] mb-1">Active Jobs & Requests</h1>
-                        <p className="text-black text-sm">Manage your current Jobs and incoming requests</p>
+                        <h1 className="text-3xl font-bold text-[#110028] dark:text-white mb-1">Active Jobs & Requests</h1>
+                        <p className="text-black dark:text-gray-300 text-sm">Manage your current Jobs and incoming requests</p>
                     </div>
 
                     <div className="mb-12">
-                        <h2 className="text-2xl font-bold text-[#110028] mb-6">Currently Active ({filteredActiveJobs.length})</h2>
+                        <h2 className="text-2xl font-bold text-[#110028] dark:text-white mb-6">Currently Active ({filteredActiveJobs.length})</h2>
                         {filteredActiveJobs.length === 0 ? (
-                            <p className="text-gray-500">No active jobs found.</p>
+                            <p className="text-gray-500 dark:text-gray-400">No active jobs found.</p>
                         ) : (
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                                 {filteredActiveJobs.map((job, index) => (
-                                    <div key={job._id || index} className="bg-white p-6 rounded-3xl border border-blue-200 shadow-sm">
+                                    <div key={job._id || index} className="bg-white dark:bg-[#1a1a1a] p-6 rounded-3xl border border-blue-200 dark:border-gray-800 shadow-sm">
                                         <div className="flex justify-between items-start mb-4">
                                             <div>
-                                                <h3 className="text-2xl font-bold text-[#110028]">{job.customerName || job.company || job.title}</h3>
+                                                <h3 className="text-2xl font-bold text-[#110028] dark:text-white">{job.customerName || job.company || job.title}</h3>
                                                 <div className="flex items-center gap-2 mt-1">
                                                     <div className="flex text-yellow-400 text-xs">
                                                         {[...Array(5)].map((_, i) => (
@@ -235,26 +235,26 @@ export default function ActiveJobs() {
                                                 </div>
                                                 <div className="flex items-center gap-1 mt-1">
                                                     <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                                                    <span className="text-[10px] text-gray-500 whitespace-nowrap">{job.status}</span>
+                                                    <span className="text-[10px] text-gray-500 dark:text-gray-400 whitespace-nowrap">{job.status}</span>
                                                 </div>
                                             </div>
                                             <div className="text-right">
-                                                <p className="text-2xl font-bold text-[#110028]">£{job.price}</p>
+                                                <p className="text-2xl font-bold text-[#110028] dark:text-white">£{job.price}</p>
                                                 <p className="text-xs text-gray-400">{job.time}</p>
                                             </div>
                                         </div>
 
                                         <div className="space-y-4 mb-6 relative">
                                             {/* Vertical Line */}
-                                            <div className="absolute left-[9px] top-2 bottom-6 w-[2px] bg-gray-200 -z-10"></div>
+                                            <div className="absolute left-[9px] top-2 bottom-6 w-[2px] bg-gray-200 dark:bg-gray-700 -z-10"></div>
 
                                             <div className="flex items-start gap-3">
                                                 <div className="relative w-5 h-5 flex-shrink-0 mt-0.5">
-                                                    <Image src="/Assets/location black.png" alt="Pickup" width={20} height={20} className="object-contain" />
+                                                    <Image src="/Assets/location black.png" alt="Pickup" width={20} height={20} className="object-contain dark:invert" />
                                                 </div>
                                                 <div>
-                                                    <p className="text-sm font-bold text-[#110028]">Pickup</p>
-                                                    <p className="text-xs text-gray-500">{job.pickup}</p>
+                                                    <p className="text-sm font-bold text-[#110028] dark:text-white">Pickup</p>
+                                                    <p className="text-xs text-gray-500 dark:text-gray-400">{job.pickup}</p>
                                                 </div>
                                             </div>
 
@@ -263,18 +263,18 @@ export default function ActiveJobs() {
                                                     <Image src="/Assets/location red.png" alt="Dropoff" width={20} height={20} className="object-contain" />
                                                 </div>
                                                 <div>
-                                                    <p className="text-sm font-bold text-[#110028]">Dropoff</p>
-                                                    <p className="text-xs text-gray-500">{job.dropoff}</p>
+                                                    <p className="text-sm font-bold text-[#110028] dark:text-white">Dropoff</p>
+                                                    <p className="text-xs text-gray-500 dark:text-gray-400">{job.dropoff}</p>
                                                 </div>
                                             </div>
                                         </div>
 
-                                        <p className="text-xs text-gray-500 mb-6">{job.distance}</p>
+                                        <p className="text-xs text-gray-500 dark:text-gray-400 mb-6">{job.distance}</p>
 
                                         <div className="flex gap-4">
                                             <button
                                                 onClick={() => setSelectedTrackingJobId(job._id)}
-                                                className="flex-1 bg-[#110028] text-white py-3 rounded-xl font-bold text-sm hover:bg-gray-900 transition-colors shadow-lg"
+                                                className="flex-1 bg-[#110028] dark:bg-white text-white dark:text-[#110028] py-3 rounded-xl font-bold text-sm hover:bg-gray-900 dark:hover:bg-gray-200 transition-colors shadow-lg"
                                             >
                                                 Update Status
                                             </button>
@@ -283,7 +283,7 @@ export default function ActiveJobs() {
                                                     setSelectedChatJobId(job._id);
                                                     setIsChatOpen(true);
                                                 }}
-                                                className="flex-1 bg-white text-[#110028] border border-[#110028] py-3 rounded-xl font-bold text-sm hover:bg-gray-50 transition-colors"
+                                                className="flex-1 bg-white dark:bg-transparent text-[#110028] dark:text-white border border-[#110028] dark:border-gray-600 py-3 rounded-xl font-bold text-sm hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
                                             >
                                                 Chat
                                             </button>
