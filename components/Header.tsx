@@ -48,6 +48,8 @@ export default function Header({
     const notificationRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
+
+        console.log(user)
         function handleClickOutside(event: MouseEvent) {
             if (notificationRef.current && !notificationRef.current.contains(event.target as Node)) {
                 setShowNotifications(false);
@@ -156,6 +158,7 @@ export default function Header({
                                     alt="User"
                                     fill
                                     className="object-cover"
+                                    unoptimized
                                 />
                             ) : (
                                 <span className="text-[10px] font-bold text-gray-400 dark:text-gray-200">

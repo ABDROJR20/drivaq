@@ -14,16 +14,13 @@ const nextConfig: NextConfig = {
     ],
     localPatterns: [
       {
-        pathname: '/api/driver/documents/view',
-        search: '?id=*',
+        pathname: '/api/**',
       },
       {
         pathname: '/Assets/**',
-        search: '',
       },
       {
         pathname: '/uploads/**',
-        search: '',
       },
     ],
   },

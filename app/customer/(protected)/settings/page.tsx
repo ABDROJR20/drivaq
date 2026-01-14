@@ -63,7 +63,33 @@ export default function SettingsPage() {
 
     return (
         <div className="flex flex-col h-full flex-1">
-            <Toaster position="top-right" />
+            <Toaster
+                        position="top-right"
+                        toastOptions={{
+                            duration: 3000,
+                            style: {
+                                background: '#1e293b',
+                                color: '#fff',
+                                border: '1px solid rgba(255, 255, 255, 0.1)',
+                                borderRadius: '12px',
+                                padding: '16px',
+                                boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.5)',
+                            },
+                            success: {
+                                iconTheme: {
+                                    primary: '#5D7DF3',
+                                    secondary: '#fff',
+                                },
+                            },
+                            error: {
+                                iconTheme: {
+                                    primary: '#ef4444',
+                                    secondary: '#fff',
+                                },
+                            },
+                        }}
+                    />
+            {/* <Toaster position="top-right" /> */}
             <div className="mb-8">
                 <h1 className="text-4xl font-bold text-[#110028] dark:text-white mb-2">Settings</h1>
                 <p className="text-[#110028] dark:text-gray-400 font-medium text-sm">Manage your account preferences</p>

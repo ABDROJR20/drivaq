@@ -31,6 +31,7 @@ export default function ProfilePage() {
     const router = useRouter();
 
     useEffect(() => {
+
         const fetchProfile = async () => {
             if (!user || !user.email) return;
 
