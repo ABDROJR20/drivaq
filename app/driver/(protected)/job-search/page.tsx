@@ -520,7 +520,7 @@ export default function JobSearch() {
                                         <div>
                                             <div className="flex items-center gap-3 mb-1">
                                                 <h3 className="text-2xl font-bold text-black dark:text-white">{job.customerName || "Customer"}</h3>
-                                                <span className={`text-white text-[10px] px-3 py-1 rounded-full font-bold whitespace-nowrap ${job.status === 'AVAILABLE' ? 'bg-green-500' : 'bg-[#110028] dark:bg-gray-800'}`}>
+                                                <span className={`text-white text-[10px] px-3 py-1 rounded-full font-bold whitespace-nowrap capitalize ${job.status === 'AVAILABLE' ? 'bg-green-500' : 'bg-[#110028] dark:bg-gray-800'}`}>
                                                     {job.status?.toLowerCase().replace('_', ' ') || "available"}
                                                 </span>
                                             </div>
@@ -653,7 +653,7 @@ export default function JobSearch() {
                                                     </button>
                                                 </>
                                             ) : (
-                                                ['ACCEPTED', 'IN_PROGRESS', 'EN_ROUTE', 'ARRIVED', 'COMPLETED'].includes(job.status) ? (
+                                                ['Accepted', 'In_progress', 'En_route', 'Arrived', 'Completed'].includes(job.status) ? (
                                                     <button
                                                         onClick={() => setSelectedTrackingJobId(job._id)}
                                                         className="flex-1 md:flex-none w-full md:w-[150px] bg-[#110028] dark:bg-white text-white dark:text-[#110028] font-bold py-2.5 px-4 rounded-xl hover:bg-gray-900 dark:hover:bg-gray-200 transition-colors shadow-lg shadow-black/20 text-sm flex items-center justify-center gap-2"
