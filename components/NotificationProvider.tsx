@@ -83,76 +83,86 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
             return;
         }
 
-        const socketInstance = io(window.location.origin, {
-            path: '/api/socket/io',
-            addTrailingSlash: false,
-            transports: ['polling', 'websocket'],
-            reconnectionAttempts: 5,
-        });
+        let socketInstance: Socket | null = null;
 
-        socketInstance.on('connect', () => {
-            console.log('%c[SocketIO] Connected! ID: ' + socketInstance.id, 'color: #10b981; font-weight: bold');
-            if (user.id) socketInstance.emit('identify', { userId: user.id, role: user.role });
-            if (user.email) socketInstance.emit('identify', { userId: user.email.toLowerCase(), role: user.role });
-        });
-
-        socketInstance.on('identified', (data) => {
-            console.log('%c[SocketIO] Identified on server', 'color: #3b82f6; font-weight: bold', data);
-        });
-
-        socketInstance.on('notification', (newNotification: Notification) => {
-            console.log('%c[SocketIO] RECEIVED:', 'color: #f59e0b; font-weight: bold', newNotification.type, newNotification.title);
-
-            // Handle Chat Messages Separately
-            if (newNotification.type === 'chat_message') {
-                setChatUnreadCount(prev => prev + 1);
-                // We typically don't show a toast for chat messages IF we are in the chat view (this logic can be refined later if needed)
-                // For now, let's allow it or rely on the Chat component to show it?
-                // Actually, if it's a chat message, we usually don't want it in the 'notifications' list which is for system alerts
-                return;
+        const socketInitializer = async () => {
+            try {
+                await fetch('/api/socket/io');
+            } catch (e) {
+                console.error("Failed to init socket route", e);
             }
 
-            // Deduplication using Ref (immediate check)
-            if (processedIdsRef.current.has(newNotification._id)) return;
-            processedIdsRef.current.add(newNotification._id);
+            socketInstance = io(window.location.origin, {
+                path: '/api/socket/io',
+                addTrailingSlash: false,
+                transports: ['polling', 'websocket'],
+                reconnectionAttempts: 5,
+            });
 
-            // Show floating toast
-            toast.custom((t) => (
-                <div className={`${t.visible ? 'animate-enter' : 'animate-leave'} max-w-sm w-full bg-white shadow-2xl rounded-2xl pointer-events-auto flex ring-1 ring-black ring-opacity-5 border-l-4 border-[#5D7DF3] overflow-hidden`}>
-                    <div className="flex-1 w-0 p-4">
-                        <div className="flex items-start">
-                            <div className="ml-3 flex-1">
-                                <p className="text-sm font-bold text-[#110028]">{newNotification.title}</p>
-                                <p className="mt-1 text-sm text-gray-500">{newNotification.message}</p>
-                                {newNotification.metadata?.eta && (
-                                    <p className="mt-2 text-xs font-bold text-[#5D7DF3]">ETA: {newNotification.metadata.eta}</p>
-                                )}
+            socketInstance.on('connect', () => {
+                console.log('%c[SocketIO] Connected! ID: ' + socketInstance!.id, 'color: #10b981; font-weight: bold');
+                if (user.id) socketInstance!.emit('identify', { userId: user.id, role: user.role });
+                if (user.email) socketInstance!.emit('identify', { userId: user.email.toLowerCase(), role: user.role });
+            });
+
+            socketInstance.on('identified', (data) => {
+                console.log('%c[SocketIO] Identified on server', 'color: #3b82f6; font-weight: bold', data);
+            });
+
+            socketInstance.on('notification', (newNotification: Notification) => {
+                console.log('%c[SocketIO] RECEIVED:', 'color: #f59e0b; font-weight: bold', newNotification.type, newNotification.title);
+
+                // Handle Chat Messages Separately
+                if (newNotification.type === 'chat_message') {
+                    setChatUnreadCount(prev => prev + 1);
+                    return;
+                }
+
+                // Deduplication using Ref (immediate check)
+                if (processedIdsRef.current.has(newNotification._id)) return;
+                processedIdsRef.current.add(newNotification._id);
+
+                // Show floating toast
+                toast.custom((t) => (
+                    <div className={`${t.visible ? 'animate-enter' : 'animate-leave'} max-w-sm w-full bg-white shadow-2xl rounded-2xl pointer-events-auto flex ring-1 ring-black ring-opacity-5 border-l-4 border-[#5D7DF3] overflow-hidden`}>
+                        <div className="flex-1 w-0 p-4">
+                            <div className="flex items-start">
+                                <div className="ml-3 flex-1">
+                                    <p className="text-sm font-bold text-[#110028]">{newNotification.title}</p>
+                                    <p className="mt-1 text-sm text-gray-500">{newNotification.message}</p>
+                                    {newNotification.metadata?.eta && (
+                                        <p className="mt-2 text-xs font-bold text-[#5D7DF3]">ETA: {newNotification.metadata.eta}</p>
+                                    )}
+                                </div>
                             </div>
                         </div>
+                        <div className="flex border-l border-gray-200">
+                            <button
+                                onClick={() => toast.dismiss(t.id)}
+                                className="w-full border border-transparent rounded-none rounded-r-lg p-4 flex items-center justify-center text-xs font-bold text-gray-400 hover:text-gray-600 focus:outline-none uppercase tracking-wider transition-colors"
+                            >
+                                Close
+                            </button>
+                        </div>
                     </div>
-                    <div className="flex border-l border-gray-200">
-                        <button
-                            onClick={() => toast.dismiss(t.id)}
-                            className="w-full border border-transparent rounded-none rounded-r-lg p-4 flex items-center justify-center text-xs font-bold text-gray-400 hover:text-gray-600 focus:outline-none uppercase tracking-wider transition-colors"
-                        >
-                            Close
-                        </button>
-                    </div>
-                </div>
-            ), { duration: 6000 });
+                ), { duration: 6000 });
 
-            setNotifications((prev) => [newNotification, ...prev]);
-        });
+                setNotifications((prev) => [newNotification, ...prev]);
+            });
 
-        socketInstance.on('connect_error', (err) => {
-            console.error('[SocketIO] Connection error:', err.message);
-        });
+            socketInstance.on('connect_error', (err) => {
+                console.warn('[SocketIO] Connection error details:', err.message);
+                // Don't spam console error to avoid "Runtime Error" overlay in dev
+            });
 
-        setSocket(socketInstance);
+            setSocket(socketInstance);
+        };
+
+        socketInitializer();
 
         return () => {
             console.log('[NotificationProvider] Cleaning up socket...');
-            socketInstance.disconnect();
+            if (socketInstance) socketInstance.disconnect();
         };
     }, [user?.id, user?.email]);
 
