@@ -516,23 +516,27 @@ export default function JobSearch() {
                             filteredJobs.map((job, index) => (
                                 <div key={job._id || index} className="bg-white dark:bg-[#1e1e1e] p-6 rounded-3xl border border-[#110028] dark:border-gray-700 shadow-sm relative overflow-hidden transition-colors">
                                     {/* Header */}
-                                    <div className="flex justify-between items-start mb-6">
-                                        <div>
-                                            <div className="flex items-center gap-3 mb-1">
-                                                <h3 className="text-2xl font-bold text-black dark:text-white">{job.customerName || "Customer"}</h3>
+                                    <div className="flex flex-col sm:flex-row justify-between items-start mb-6 gap-4">
+                                        <div className="w-full sm:w-auto">
+                                            <div className="flex flex-wrap items-center gap-3 mb-1">
+                                                <h3 className="text-xl sm:text-2xl font-bold text-black dark:text-white break-words">{job.customerName || "Customer"}</h3>
                                                 <span className={`text-white text-[10px] px-3 py-1 rounded-full font-bold whitespace-nowrap capitalize ${job.status === 'AVAILABLE' ? 'bg-green-500' : 'bg-[#110028] dark:bg-gray-800'}`}>
                                                     {job.status?.toLowerCase().replace('_', ' ') || "available"}
                                                 </span>
                                             </div>
                                             <p className="text-gray-400 text-xs">{job.title || "Recovery Job"}</p>
                                         </div>
-                                        <div className="text-center">
-                                            <p className="font-bold text-[#110028] dark:text-gray-300 text-xs">Total Price</p>
-                                            <p className="text-2xl font-bold text-[#110028] dark:text-white">{job.price}</p>
-                                            <p className="text-xs text-gray-400 mb-1">{job.applicants || 0} applicants</p>
-                                            <div className="flex items-center justify-center gap-1 text-yellow-400 text-sm font-bold">
-                                                <FaStar />
-                                                <span>{job.rating || "New"}</span>
+                                        <div className="w-full sm:w-auto flex flex-row sm:flex-col justify-between sm:justify-start items-center sm:items-end gap-2 sm:gap-0">
+                                            <div className="text-left sm:text-right">
+                                                <p className="font-bold text-[#110028] dark:text-gray-300 text-xs">Total Price</p>
+                                                <p className="text-2xl font-bold text-[#110028] dark:text-white">{job.price}</p>
+                                            </div>
+                                            <div className="text-right">
+                                                <p className="text-xs text-gray-400 mb-1">{job.applicants || 0} applicants</p>
+                                                <div className="flex items-center justify-end gap-1 text-yellow-400 text-sm font-bold">
+                                                    <FaStar />
+                                                    <span>{job.rating || "New"}</span>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -636,18 +640,18 @@ export default function JobSearch() {
                                         </div>
 
                                         {/* Action Button */}
-                                        <div className="flex gap-4 w-full md:w-auto">
+                                        <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto mt-4 lg:mt-0">
                                             {job.status === 'AVAILABLE' ? (
                                                 <>
                                                     <button
                                                         onClick={() => handleAction('accept', job)}
-                                                        className="flex-1 md:flex-none w-full md:w-[120px] bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-2.5 px-4 rounded-xl transition-all shadow-lg shadow-blue-600/20 text-sm"
+                                                        className="w-full sm:w-auto bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-xl transition-all shadow-lg shadow-blue-600/20 text-sm whitespace-nowrap"
                                                     >
                                                         Accept
                                                     </button>
                                                     <button
                                                         onClick={() => handleAction('decline', job)}
-                                                        className="flex-1 md:flex-none w-full md:w-[120px] bg-white dark:bg-transparent border border-[#5D7DF3] text-[#110028] dark:text-white font-bold py-2.5 px-4 rounded-xl hover:bg-gray-50 dark:hover:bg-white/10 transition-all shadow-sm text-sm"
+                                                        className="w-full sm:w-auto bg-white dark:bg-transparent border border-[#5D7DF3] text-[#110028] dark:text-white font-bold py-3 px-6 rounded-xl hover:bg-gray-50 dark:hover:bg-white/10 transition-all shadow-sm text-sm whitespace-nowrap"
                                                     >
                                                         Decline
                                                     </button>
@@ -656,12 +660,12 @@ export default function JobSearch() {
                                                 ['Accepted', 'In_progress', 'En_route', 'Arrived', 'Completed'].includes(job.status) ? (
                                                     <button
                                                         onClick={() => setSelectedTrackingJobId(job._id)}
-                                                        className="flex-1 md:flex-none w-full md:w-[150px] bg-[#110028] dark:bg-white text-white dark:text-[#110028] font-bold py-2.5 px-4 rounded-xl hover:bg-gray-900 dark:hover:bg-gray-200 transition-colors shadow-lg shadow-black/20 text-sm flex items-center justify-center gap-2"
+                                                        className="w-full sm:w-auto bg-[#110028] dark:bg-white text-white dark:text-[#110028] font-bold py-3 px-6 rounded-xl hover:bg-gray-900 dark:hover:bg-gray-200 transition-colors shadow-lg shadow-black/20 text-sm flex items-center justify-center gap-2"
                                                     >
                                                         Update Status <FaArrowRight className="text-xs" />
                                                     </button>
                                                 ) : (
-                                                    <div className="bg-gray-100 dark:bg-[#2a2a2a] text-gray-500 dark:text-gray-400 px-6 py-2.5 rounded-xl font-bold text-sm border border-gray-200 dark:border-gray-700">
+                                                    <div className="bg-gray-100 dark:bg-[#2a2a2a] text-gray-500 dark:text-gray-400 px-6 py-2.5 rounded-xl font-bold text-sm border border-gray-200 dark:border-gray-700 w-full text-center">
                                                         Job {job.status?.toLowerCase().replace('_', ' ')}
                                                     </div>
                                                 )

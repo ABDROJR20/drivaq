@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useUser } from "@/components/UserContext";
 import { FaPaperPlane, FaArrowLeft, FaStar } from "react-icons/fa";
 import { BsChatDots } from "react-icons/bs";
@@ -9,6 +9,7 @@ import { useNotifications } from "@/components/NotificationProvider";
 
 export default function CustomerChatPage() {
     const router = useRouter();
+    const searchParams = useSearchParams();
     const { user } = useUser();
     const { socket } = useNotifications();
 
@@ -76,8 +77,20 @@ export default function CustomerChatPage() {
                 const sortedJobs = data.jobs || [];
                 setConversations(sortedJobs);
 
+                // Check for URL param for deep linking
+                const targetJobId = searchParams?.get('jobId');
+                let foundTarget = false;
+
+                if (targetJobId) {
+                    const targetJob = sortedJobs.find((j: any) => j._id === targetJobId);
+                    if (targetJob) {
+                        setSelectedJob(targetJob);
+                        foundTarget = true;
+                    }
+                }
+
                 // Auto-select first job if none selected (This will be the one with latest message/activity)
-                if (!selectedJob && sortedJobs.length > 0) {
+                if (!foundTarget && !selectedJob && sortedJobs.length > 0) {
                     setSelectedJob(sortedJobs[0]);
                 }
             }

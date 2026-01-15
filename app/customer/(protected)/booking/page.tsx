@@ -650,7 +650,7 @@ function BookingContent() {
                                 vehicleType={job.vehicleType}
                                 vehicleColor={job.vehicleColor}
                                 distance={job.distance}
-                                onChat={() => router.push('/customer/chat')}
+                                onChat={() => router.push(`/customer/chat?jobId=${job._id}`)}
                                 onEdit={() => {
                                     setEditingJobId(job._id);
                                     setFormData({

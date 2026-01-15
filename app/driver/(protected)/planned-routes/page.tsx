@@ -174,23 +174,23 @@ export default function PlannedRoutesPage() {
                     routes.map((route) => (
                         <div key={route._id} className="bg-white dark:bg-[#1a1a1a] rounded-[32px] p-6 border border-blue-100 dark:border-gray-800 shadow-sm relative">
                             {/* Card Header */}
-                            <div className="flex justify-between items-start mb-4">
-                                <div className="flex items-center gap-2">
-                                    <FaMapMarkerAlt className="text-[#110028] dark:text-white text-lg" />
-                                    <h3 className="text-[#110028] dark:text-white font-bold text-lg">
+                            <div className="flex justify-between items-start mb-4 gap-4">
+                                <div className="flex items-start gap-2 max-w-[70%]">
+                                    <FaMapMarkerAlt className="text-[#110028] dark:text-white text-lg mt-1 shrink-0" />
+                                    <h3 className="text-[#110028] dark:text-white font-bold text-lg break-words line-clamp-2 leading-tight">
                                         {route.fromLocation} to {route.toLocation}
                                     </h3>
                                 </div>
-                                <div className="flex gap-3">
+                                <div className="flex gap-3 shrink-0">
                                     <button
                                         onClick={() => handleEditClick(route)}
-                                        className="text-black dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                                        className="text-black dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors p-1"
                                     >
                                         <FaEdit size={18} />
                                     </button>
                                     <button
                                         onClick={() => handleDelete(route._id)}
-                                        className="text-black dark:text-gray-300 hover:text-red-500 dark:hover:text-red-400 transition-colors"
+                                        className="text-black dark:text-gray-300 hover:text-red-500 dark:hover:text-red-400 transition-colors p-1"
                                     >
                                         <FaTrash size={18} />
                                     </button>

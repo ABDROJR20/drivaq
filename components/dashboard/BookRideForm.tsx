@@ -110,7 +110,7 @@ export default function BookRideForm() {
     };
 
     return (
-        <div className="bg-white dark:bg-[#1e1e1e] p-8 rounded-3xl shadow-sm border border-[#003A86] dark:border-gray-700 h-full transition-colors">
+        <div className="bg-white dark:bg-[#1e1e1e] p-6 md:p-8 rounded-3xl shadow-sm border border-[#003A86] dark:border-gray-700 h-full transition-colors">
             <h2 className="text-2xl font-bold text-[#110028] dark:text-white mb-6">Booking</h2>
 
             <form className="space-y-6">
@@ -207,7 +207,7 @@ export default function BookRideForm() {
                     </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <CustomDatePicker
                         value={date}
                         onChange={setDate}

@@ -86,9 +86,9 @@ export default function Header({
 
     return (
 
-        <div className="flex justify-between items-center mb-8 gap-4 relative z-50">
+        <div className="flex justify-between items-center mb-8 gap-2 sm:gap-4 relative z-50">
             {/* Left Section: Menu & Search */}
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 sm:gap-4">
                 {/* Mobile Menu Button */}
                 <button
                     onClick={onMenuClick}
@@ -166,14 +166,14 @@ export default function Header({
                                 </span>
                             )}
                         </div>
-                        <span className="text-xs sm:text-sm font-medium text-[#110028] dark:text-white whitespace-nowrap">{user?.name || "Guest"}</span>
+                        <span className="hidden sm:block text-xs sm:text-sm font-medium text-[#110028] dark:text-white whitespace-nowrap">{user?.name || "Guest"}</span>
                     </div>
 
                     <ThemeToggle />
 
                     {isStatusToggleVisible && (
                         <div className="flex items-center gap-2 sm:gap-3 px-2 sm:px-0">
-                            <span className={`text-[10px] sm:text-sm font-medium ${!isOnline ? "text-[#110028] dark:text-white font-bold" : "text-gray-400"}`}>Offline</span>
+                            <span className={`hidden sm:block text-[10px] sm:text-sm font-medium ${!isOnline ? "text-[#110028] dark:text-white font-bold" : "text-gray-400"}`}>Offline</span>
                             <div
                                 className={`w-12 h-6 sm:w-14 sm:h-7 rounded-full p-1 cursor-pointer flex items-center transition-colors ${isOnline ? "bg-green-500" : "bg-[#8E8E93]"}`}
                                 onClick={toggleStatus}
@@ -182,7 +182,7 @@ export default function Header({
                                     className={`w-4 h-4 sm:w-5 sm:h-5 bg-[#110028] dark:bg-white rounded-full shadow-md transform transition-transform ${isOnline ? "translate-x-6 sm:translate-x-7 bg-white dark:bg-[#110028]" : "translate-x-0"}`}
                                 />
                             </div>
-                            <span className={`text-[10px] sm:text-sm font-medium ${isOnline ? "text-[#110028] dark:text-white font-bold" : "text-gray-400"}`}>Online</span>
+                            <span className={`hidden sm:block text-[10px] sm:text-sm font-medium ${isOnline ? "text-[#110028] dark:text-white font-bold" : "text-gray-400"}`}>Online</span>
                         </div>
                     )}
 
