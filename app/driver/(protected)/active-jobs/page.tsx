@@ -21,6 +21,8 @@ export default function ActiveJobs() {
     const [isVerified, setIsVerified] = useState(true); // Default to true, update based on API
     const [isChatOpen, setIsChatOpen] = useState(false);
     const [selectedChatJobId, setSelectedChatJobId] = useState<string | null>(null);
+    const [cancelModalOpen, setCancelModalOpen] = useState(false);
+    const [jobToCancel, setJobToCancel] = useState<string | null>(null);
 
     // Filter Logic
     const filterJobs = (jobs: any[]) => {
@@ -169,7 +171,15 @@ export default function ActiveJobs() {
         );
     }
 
+    const jobToTrack = activeJobs.find(j => j._id === selectedTrackingJobId);
+
     if (selectedTrackingJobId) {
+        if (!jobToTrack) {
+            // Job might have been completed or removed while viewing
+            setSelectedTrackingJobId(null);
+            return null;
+        }
+
         return (
             <div className="h-[85vh] animate-in fade-in slide-in-from-right-8 duration-300">
                 <JobTrackingView
@@ -177,7 +187,7 @@ export default function ActiveJobs() {
                         setSelectedTrackingJobId(null);
                         fetchJobs();
                     }}
-                    job={activeJobs.find(j => j._id === selectedTrackingJobId)}
+                    job={jobToTrack}
                 />
             </div>
         );
@@ -318,9 +328,8 @@ export default function ActiveJobs() {
                                         </div>
                                         <button
                                             onClick={() => {
-                                                if (confirm("Are you sure you want to cancel this job? This action cannot be undone.")) {
-                                                    handleAction(job._id, 'cancel');
-                                                }
+                                                setJobToCancel(job._id);
+                                                setCancelModalOpen(true);
                                             }}
                                             className="w-full mt-3 bg-red-50 dark:bg-red-900/10 text-red-600 dark:text-red-400 border border-red-100 dark:border-red-900/30 py-3 rounded-xl font-bold text-sm hover:bg-red-100 dark:hover:bg-red-900/20 transition-colors"
                                         >
@@ -332,6 +341,47 @@ export default function ActiveJobs() {
                         )}
                     </div>
                 </>
+            )}
+
+            {/* Cancel Confirmation Modal */}
+            {cancelModalOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="bg-white dark:bg-[#1a1a1a] rounded-3xl p-6 w-full max-w-sm shadow-2xl border border-gray-100 dark:border-gray-800 scale-100 animate-in zoom-in-95 duration-200">
+                        <div className="flex flex-col items-center text-center mb-6">
+                            <div className="w-16 h-16 bg-red-50 dark:bg-red-900/20 text-red-500 rounded-full flex items-center justify-center text-2xl mb-4">
+                                <FaExclamationTriangle />
+                            </div>
+                            <h3 className="text-xl font-bold text-[#110028] dark:text-white mb-2">Cancel Job?</h3>
+                            <p className="text-gray-500 dark:text-gray-400 text-sm">
+                                Are you sure you want to cancel this job? This action cannot be undone and may affect your completion rate.
+                            </p>
+                        </div>
+
+                        <div className="flex gap-3">
+                            <button
+                                onClick={() => {
+                                    setCancelModalOpen(false);
+                                    setJobToCancel(null);
+                                }}
+                                className="flex-1 py-3.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-bold rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+                            >
+                                Keep Job
+                            </button>
+                            <button
+                                onClick={() => {
+                                    if (jobToCancel) {
+                                        handleAction(jobToCancel, 'cancel');
+                                        setCancelModalOpen(false);
+                                        setJobToCancel(null);
+                                    }
+                                }}
+                                className="flex-1 py-3.5 bg-red-500 text-white font-bold rounded-xl hover:bg-red-600 transition-colors shadow-lg shadow-red-500/20"
+                            >
+                                Yes, Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
             )}
         </>
     );

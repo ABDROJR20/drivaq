@@ -69,6 +69,10 @@ const UserSchema = new mongoose.Schema({
     stripeSubscriptionId: { type: String },
     subscriptionStatus: { type: String, enum: ['active', 'inactive', 'past_due', 'canceled', 'incomplete'], default: 'inactive' },
     stripeConnectedAccountId: { type: String },
+    notificationPreferences: {
+        jobUpdates: { type: Boolean, default: true },
+        promotionalOffers: { type: Boolean, default: true }
+    },
     createdAt: { type: Date, default: Date.now },
 });
 

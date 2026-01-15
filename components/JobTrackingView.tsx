@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import { FaChevronLeft, FaCommentDots, FaMapMarkerAlt, FaCheckCircle, FaRoute, FaTruckLoading, FaFlagCheckered, FaPoundSign } from "react-icons/fa";
+import { FaChevronLeft, FaCommentDots, FaMapMarkerAlt, FaCheckCircle, FaRoute, FaTruckLoading, FaFlagCheckered, FaPoundSign, FaExclamationTriangle } from "react-icons/fa";
 import { GoogleMap, useLoadScript, Marker, Libraries } from "@react-google-maps/api";
 
 const libraries: Libraries = ["places"];
@@ -28,6 +28,7 @@ export default function JobTrackingView({ job, onClose, onRefresh }: JobTracking
     // Mock local state for UI demonstration since backend is not to be touched
     const [currentStatus, setCurrentStatus] = useState(job.status || 'ACCEPTED');
     const [showPriceModal, setShowPriceModal] = useState(false);
+    const [showCancelModal, setShowCancelModal] = useState(false);
     const [newPrice, setNewPrice] = useState(job.price?.toString() || "");
     const [driverLocation, setDriverLocation] = useState<{ lat: number, lng: number } | null>(null);
     const { socket } = useNotifications();
@@ -166,7 +167,7 @@ export default function JobTrackingView({ job, onClose, onRefresh }: JobTracking
     };
 
     const handleCancelJob = async () => {
-        if (!window.confirm("Are you sure you want to cancel this job?")) return;
+        // Confirmation is handled by modal now
 
         try {
             const response = await fetch(`/api/driver/jobs/${job._id}`, {
@@ -371,7 +372,7 @@ export default function JobTrackingView({ job, onClose, onRefresh }: JobTracking
                         </button>
 
                         <button
-                            onClick={handleCancelJob}
+                            onClick={() => setShowCancelModal(true)}
                             className="text-red-500 text-xs font-bold py-2 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-colors"
                         >
                             Cancel Job
@@ -425,6 +426,41 @@ export default function JobTrackingView({ job, onClose, onRefresh }: JobTracking
                                 className="flex-1 py-3 bg-[#5D7DF3] text-white font-bold rounded-xl hover:bg-blue-600 transition-colors shadow-lg shadow-blue-500/20 text-sm"
                             >
                                 Update
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Cancel Confirmation Modal */}
+            {showCancelModal && (
+                <div className="absolute inset-0 z-50 bg-black/60 flex items-center justify-center p-6 backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="bg-white dark:bg-[#1a1a1a] rounded-3xl p-6 w-full max-w-sm shadow-2xl border border-gray-100 dark:border-gray-800 animate-in zoom-in-95 duration-200">
+                        <div className="flex flex-col items-center text-center mb-6">
+                            <div className="w-16 h-16 bg-red-50 dark:bg-red-900/20 text-red-500 rounded-full flex items-center justify-center text-2xl mb-4">
+                                <FaExclamationTriangle />
+                            </div>
+                            <h3 className="text-xl font-bold text-[#110028] dark:text-white mb-2">Cancel Job?</h3>
+                            <p className="text-gray-500 dark:text-gray-400 text-sm">
+                                Are you sure you want to cancel this job? This action cannot be undone and may affect your completion rate.
+                            </p>
+                        </div>
+
+                        <div className="flex gap-3">
+                            <button
+                                onClick={() => setShowCancelModal(false)}
+                                className="flex-1 py-3.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-bold rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+                            >
+                                Keep Job
+                            </button>
+                            <button
+                                onClick={() => {
+                                    handleCancelJob();
+                                    setShowCancelModal(false);
+                                }}
+                                className="flex-1 py-3.5 bg-red-500 text-white font-bold rounded-xl hover:bg-red-600 transition-colors shadow-lg shadow-red-500/20"
+                            >
+                                Yes, Cancel
                             </button>
                         </div>
                     </div>
