@@ -48,124 +48,18 @@ export async function POST(req: Request) {
         } = body;
 
         // --- PRE-CALCULATE MATCHING DRIVERS ---
-        // We do this matching *before* saving to set the 'nearbyDriversFound' flag correctly on the job.
+        // We do this matching *before* saving to set the 'nearbyDriversFound' flag correctly.
+        // Import our shared matching logic
+        const { findMatchingDrivers } = await import('@/lib/matching');
 
-        // 1. Fetch online, verified drivers
-        const potentialDrivers = await User.find({
-            role: 'driver',
-            status: 'active',
-            isVerified: true,
-            isOnline: true
-        }).select('email vehicleDetails location _id');
-
-        // NEW: Fetch relevant planned routes for these drivers
-        const pDriverEmails = potentialDrivers.map((d: any) => d.email);
-        const allRoutes = await Route.find({
-            driverEmail: { $in: pDriverEmails }
+        const targetDrivers = await findMatchingDrivers({
+            pickupCoords,
+            pickup,
+            vehicleType,
+            date
         });
 
-        // Build map for O(1) access inside loop
-        const driverRoutesMap: Record<string, any[]> = {};
-        allRoutes.forEach((r: any) => {
-            if (!driverRoutesMap[r.driverEmail]) driverRoutesMap[r.driverEmail] = [];
-            driverRoutesMap[r.driverEmail].push(r);
-        });
-
-        let nearbyDrivers: any[] = [];
-        let cityDrivers: any[] = [];
-
-        const jobLat = pickupCoords?.lat;
-        const jobLng = pickupCoords?.lng;
-
-        // Extract matching tokens
-        const pickupStr = (pickup || "").toLowerCase();
-        const requiredVehicleType = (vehicleType || "car").toLowerCase();
-
-        console.log(`[Matching] Job Pickup: "${pickupStr}", Vehicle: "${requiredVehicleType}"`);
-
-        // 2. Filter drivers
-        for (const driver of potentialDrivers) {
-            const vDetails = driver.vehicleDetails || {};
-
-            // A. Vehicle Capability Match
-            // Driver specifies what they carry in `vehicleTypesCarried` (e.g. "Cars, Vans, 4x4")
-            const dTypesCarried = (vDetails.vehicleTypesCarried || "").toLowerCase();
-            const dRecoveryType = (vDetails.recoveryVehicleType || "").toLowerCase();
-
-            // Match if matches carried types list OR is a generic match
-            // We do a loose check: if driver carries 'car', and job is 'car', it matches.
-            const isVehicleMatch = dTypesCarried.includes(requiredVehicleType) ||
-                dRecoveryType.includes(requiredVehicleType) ||
-                (requiredVehicleType === 'car' && dTypesCarried.includes('car'));
-
-            if (!isVehicleMatch) {
-                // console.log(`[Matching] Driver ${driver.email} skipped. Carried: ${dTypesCarried} vs Req: ${requiredVehicleType}`);
-                continue;
-            }
-
-            // B. Geolocation Match (Primary: 15km Radius)
-            let isLocationMatch = false;
-            if (jobLat && jobLng && vDetails.coverageCoords?.lat && vDetails.coverageCoords?.lng) {
-                const dist = getDistanceFromLatLonInKm(
-                    jobLat,
-                    jobLng,
-                    vDetails.coverageCoords.lat,
-                    vDetails.coverageCoords.lng
-                );
-                if (dist <= 15) { // Increased to 15km for better reach
-                    isLocationMatch = true;
-                }
-            }
-
-            // C. Text-based Location Match (Fallback & City Wide)
-            // If lat/lng failing, we check text.
-            // We check BOTH specific Coverage Area AND general Driver Location (Home City)
-            // This ensures if a driver sets "Piccadilly" but lives in "Manchester", they still get "Manchester" jobs if the match allows.
-            if (!isLocationMatch) {
-                const dCoverage = (vDetails.coverageArea || "").toLowerCase();
-                const dHomeBase = (driver.location || "").toLowerCase(); // Typically "City, UK"
-
-                // Check Coverage Area Match
-                if (dCoverage && (pickupStr.includes(dCoverage) || dCoverage.includes(pickupStr))) {
-                    isLocationMatch = true;
-                }
-                // Check Home Base / City Match
-                else if (dHomeBase && (pickupStr.includes(dHomeBase) || dHomeBase.includes(pickupStr))) {
-                    isLocationMatch = true;
-                }
-                // D. Check Planned Routes Match
-                else {
-                    const dRoutes = driverRoutesMap[driver.email] || [];
-                    for (const route of dRoutes) {
-                        // 1. Check Date (Simple string comparison of YYYY-MM-DD)
-                        if (date && route.startDate) {
-                            const jobDateStr = date; // e.g. "2024-12-25"
-                            const routeDateStr = new Date(route.startDate).toISOString().split('T')[0];
-                            if (jobDateStr !== routeDateStr) continue;
-                        }
-
-                        // 2. Check Location (From or To)
-                        const rFrom = (route.fromLocation || "").toLowerCase();
-                        const rTo = (route.toLocation || "").toLowerCase();
-
-                        // Check if pickup is in From or To (or vice versa)
-                        if ((rFrom && pickupStr.includes(rFrom)) || (rTo && pickupStr.includes(rTo))) {
-                            isLocationMatch = true;
-                            console.log(`[Matching] Driver ${driver.email} matched via Planned Route: ${rFrom} -> ${rTo}`);
-                            break;
-                        }
-                    }
-                }
-            }
-
-            if (isLocationMatch) {
-                nearbyDrivers.push(driver);
-            }
-        }
-
-        const nearbyDriversFound = nearbyDrivers.length > 0;
-        const targetDrivers = nearbyDrivers; // We now treat "nearby" as the main pool including text matches
-
+        const nearbyDriversFound = targetDrivers.length > 0;
         console.log(`[Matching] nearbyDriversFound: ${nearbyDriversFound}. Target Count: ${targetDrivers.length}`);
 
         // Use direct database access to bypass potentially stale Mongoose schema cache
@@ -208,7 +102,10 @@ export async function POST(req: Request) {
             recoveryType: recoveryType || "Breakdown",
             groundClearance: groundClearance || "",
             notes: notes || "",
-            status: 'AVAILABLE',
+            // CRITICAL: Job is hidden from drivers until Payment Verified
+            status: 'PENDING_PAYMENT',
+            paymentStatus: 'unpaid',
+
             customerName: customerName || "Unknown Customer",
             customerEmail: customerEmail || email || "unknown@example.com",
 
@@ -225,7 +122,7 @@ export async function POST(req: Request) {
                 noKeys: pricing?.noKeys || 30,
                 nonRolling: pricing?.nonRolling || 30,
                 motorway: pricing?.motorway || 40,
-                outOfHours: pricing?.outOfHoursPrice || 40 // Note: field name in settings model is outOfHoursPrice? No, let's check
+                outOfHours: pricing?.outOfHoursPrice || 40
             },
 
             createdAt: new Date(),
@@ -238,20 +135,21 @@ export async function POST(req: Request) {
         // Return the inserted doc
         const savedJob = { ...newJobDoc, _id: result.insertedId };
 
-        // Send confirmation to customer
+        // Send confirmation to customer (received request)
         const recipientEmail = customerEmail || email;
         if (recipientEmail) {
             const customer = await User.findOne({ email: recipientEmail });
             if (customer) {
+                // If we want to be strict, we can say "Waiting for Payment"
                 const newNotification = await Notification.create({
-                    title: 'Job Request Submitted',
-                    message: `Your booking for vehicle recovery (${vehicleType}) has been confirmed. Identifying nearby drivers...`,
+                    title: 'Job Request Initiated',
+                    message: `Your booking for vehicle recovery (${vehicleType}) is pending payment.`,
                     recipientRole: 'customer',
                     recipientId: customer._id,
-                    type: 'job_confirmed',
+                    type: 'job_pending_payment',
                     metadata: {
                         jobId: savedJob._id,
-                        status: 'AVAILABLE',
+                        status: 'PENDING_PAYMENT',
                         recipientEmail: recipientEmail
                     }
                 });
@@ -259,53 +157,7 @@ export async function POST(req: Request) {
             }
         }
 
-        // --- Notify Matching Drivers ---
-        try {
-            if (targetDrivers.length > 0) {
-                for (const driver of targetDrivers) {
-                    const driverNotification = await Notification.create({
-                        title: 'New Job Available!',
-                        message: `A new ${vehicleType} recovery job is available ${nearbyDriversFound ? 'in your area' : 'near ' + (pickup || "location")}.`,
-                        recipientId: driver._id, // Targeted specifically
-                        type: 'new_job',
-                        metadata: {
-                            jobId: savedJob._id,
-                            pickup: pickup,
-                            price: price,
-                            vehicleType: vehicleType,
-                            recipientEmail: driver.email
-                        }
-                    });
-                    emitNotification(driverNotification);
-
-                    // --- EMAIL NOTIFICATION: New Job (Backup for Offline) ---
-                    // We send to all matched drivers to ensure coverage
-                    if (driver.email) {
-                        try {
-                            const { sendEmail, EMAIL_TEMPLATES } = await import('@/lib/email');
-                            await sendEmail({
-                                to: driver.email,
-                                subject: 'Drivaq - New Job Opportunity',
-                                html: EMAIL_TEMPLATES.newJobAvailable({
-                                    pickup: pickup || "Unknown Location",
-                                    vehicleType: vehicleType || "Vehicle",
-                                    price: price || "TBD"
-                                })
-                            });
-                        } catch (emailErr) {
-                            console.error(`[Matching] Failed to email driver ${driver.email}:`, emailErr);
-                        }
-                    }
-
-                    console.log(`[Matching] Notification sent to driver: ${driver.email}`);
-                }
-            } else {
-                console.log("[Matching] No drivers found (neither nearby nor city).");
-            }
-
-        } catch (matchError) {
-            console.error('[Matching] Error notifying matching drivers:', matchError);
-        }
+        // --- NOTE: We do NOT notify drivers yet. We wait for Webhook (Payment Success) ---
 
         // --- Notify Admins: New Job Created ---
         try {

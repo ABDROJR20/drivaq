@@ -50,7 +50,73 @@ export async function POST(req: Request) {
                     if (!job) return NextResponse.json({ message: 'Job not found' }, { status: 404 });
 
                     // Update payment status
+                    // Update payment status
                     job.paymentStatus = 'paid';
+
+                    // IF job was PENDING_PAYMENT, make it AVAILABLE now
+                    if (job.status === 'PENDING_PAYMENT') {
+                        job.status = 'AVAILABLE';
+
+                        // --- NOTIFY DRIVERS NOW ---
+                        try {
+                            const { findMatchingDrivers } = await import('@/lib/matching');
+                            const targetDrivers = await findMatchingDrivers({
+                                pickupCoords: job.pickupCoords,
+                                pickup: job.pickup,
+                                vehicleType: job.vehicleType,
+                                date: job.date
+                            });
+
+                            const nearbyDriversFound = targetDrivers.length > 0;
+                            // Update job record if we found drivers now (e.g. if they logged in since booking)
+                            job.nearbyDriversFound = nearbyDriversFound;
+
+                            if (targetDrivers.length > 0) {
+                                for (const driver of targetDrivers) {
+                                    // In-App Notification
+                                    const driverNotification = await (Notification as any).create({
+                                        title: 'New Job Available!',
+                                        message: `A new ${job.vehicleType} recovery job is available ${nearbyDriversFound ? 'in your area' : 'near ' + (job.pickup || "location")}.`,
+                                        recipientId: driver._id,
+                                        type: 'new_job',
+                                        metadata: {
+                                            jobId: job._id,
+                                            pickup: job.pickup,
+                                            price: job.price,
+                                            vehicleType: job.vehicleType,
+                                            recipientEmail: driver.email
+                                        }
+                                    });
+                                    emitNotification(driverNotification);
+
+                                    // Email Notification
+                                    if (driver.email) {
+                                        try {
+                                            const { sendEmail, EMAIL_TEMPLATES } = await import('@/lib/email');
+                                            await sendEmail({
+                                                to: driver.email,
+                                                subject: 'Drivaq - New Job Opportunity',
+                                                html: EMAIL_TEMPLATES.newJobAvailable({
+                                                    pickup: job.pickup || "Unknown Location",
+                                                    vehicleType: job.vehicleType || "Vehicle",
+                                                    price: job.price || "TBD"
+                                                })
+                                            });
+                                        } catch (emailErr) {
+                                            console.error(`[Webhook] Failed to email driver ${driver.email}:`, emailErr);
+                                        }
+                                    }
+                                }
+                                console.log(`[Webhook] Notified ${targetDrivers.length} drivers for Job ${job._id}`);
+                            } else {
+                                console.log(`[Webhook] No matching drivers found for Job ${job._id}`);
+                            }
+
+                        } catch (matchErr) {
+                            console.error('[Webhook] Error finding/notifying drivers:', matchErr);
+                        }
+                    }
+
                     await job.save();
 
                     // If job was ALREADY completed by driver, trigger payout now

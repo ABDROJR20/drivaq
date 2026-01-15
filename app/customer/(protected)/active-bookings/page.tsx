@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useUser } from "@/components/UserContext";
 import { FaMapMarkerAlt, FaStar, FaCar, FaClock } from "react-icons/fa";
 import { BsChatDots } from "react-icons/bs";
+import { useNotifications } from "@/components/NotificationProvider";
 import Link from "next/link";
 
 export default function ActiveBookingsPage() {
@@ -35,6 +36,36 @@ export default function ActiveBookingsPage() {
             return () => clearInterval(interval);
         }
     }, [user?.email]);
+
+    const { socket } = useNotifications();
+
+    // Real-time Updates
+    useEffect(() => {
+        if (!socket) return;
+
+        const handleUpdate = (notif: any) => {
+            if (['job_accepted', 'job_started', 'job_completed', 'job_cancelled', 'job_update', 'driver_assigned'].includes(notif.type)) {
+                console.log("[ActiveBookings] Real-time update received:", notif.type);
+                // Define fetchActiveBookings inside or move it outside. 
+                // Since it's inside the other useEffect, we can't call it directly. 
+                // We should refactor fetching logic or duplicate it slightly/move it up.
+                // Refactoring is cleaner.
+
+                // Triggering a re-fetch manually
+                if (user?.email) {
+                    fetch(`/api/customer/active-bookings?email=${user.email}`)
+                        .then(res => res.json())
+                        .then(data => setJobs(data.jobs || []))
+                        .catch(err => console.error(err));
+                }
+            }
+        };
+
+        socket.on('notification', handleUpdate);
+        return () => {
+            socket.off('notification', handleUpdate);
+        };
+    }, [socket, user?.email]);
 
     const getStatusColor = (status: string) => {
         switch (status) {

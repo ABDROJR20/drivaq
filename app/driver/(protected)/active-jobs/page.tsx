@@ -9,6 +9,9 @@ import { useDriverSearch } from "@/components/DriverSearchContext";
 import DriverChatInterface from "@/components/DriverChatInterface";
 import JobTrackingView from "@/components/JobTrackingView";
 
+import { useNotifications } from "@/components/NotificationProvider"; // Added import
+
+
 export default function ActiveJobs() {
     const router = useRouter();
     const { user } = useUser();
@@ -87,7 +90,32 @@ export default function ActiveJobs() {
         if (user && user.email) {
             fetchJobs();
         }
-        // Poll for new jobs
+    }, [user]);
+
+    // Socket Auto-Refresh
+    const { socket } = useNotifications();
+
+    useEffect(() => {
+        if (!socket) return;
+
+        const handleUpdate = (notif: any) => {
+            // Listen for events that affect active jobs
+            if (['job_update', 'job_cancelled', 'job_completed', 'job_assigned'].includes(notif.type)) {
+                console.log("[ActiveJobs] Real-time update received:", notif.type);
+                fetchJobs();
+            }
+        };
+
+        socket.on('notification', handleUpdate);
+
+        return () => {
+            socket.off('notification', handleUpdate);
+        };
+    }, [socket]);
+
+    // Polling backup (keep for reliability)
+    useEffect(() => {
+        if (!user) return;
         const interval = setInterval(() => {
             if (user && user.email) fetchJobs();
         }, 10000);

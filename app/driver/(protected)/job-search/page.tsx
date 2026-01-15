@@ -64,8 +64,8 @@ export default function JobSearch() {
                     setJobs(prev => prev.filter(j => j._id !== jobId));
                 }
             }
-            if (notif.type === 'new_job') {
-                console.log(`[JobSearch] New job received! Refreshing list...`);
+            if (notif.type === 'new_job' || notif.type === 'job_update') {
+                console.log(`[JobSearch] Job update/new job received! Refreshing list...`);
                 // Add a small delay to ensure DB consistency if it takes a ms to commit
                 setTimeout(() => fetchJobs(true), 500);
             }

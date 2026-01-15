@@ -68,7 +68,7 @@ export default function AdminDashboard() {
         if (!socket) return;
 
         const handleUpdate = (notif: any) => {
-            if (['new_job_admin', 'job_cancelled_admin', 'job_update'].includes(notif.type)) {
+            if (['new_job_admin', 'job_cancelled_admin', 'job_update', 'job_completed'].includes(notif.type)) {
                 console.log("[AdminDashboard] Update received:", notif.type);
                 fetchDashboardData();
             }
