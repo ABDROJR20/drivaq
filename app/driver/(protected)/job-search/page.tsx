@@ -168,7 +168,9 @@ export default function JobSearch() {
                 }
             }
         } catch (error) {
-            console.error("Failed to fetch jobs", error);
+            if (!silent) {
+                console.error("Failed to fetch jobs", error);
+            }
         } finally {
             if (!silent) setLoading(false);
         }
