@@ -3,7 +3,7 @@ import Link from "next/link";
 
 const Footer = () => {
     return (
-        <footer className="relative pt-32 pb-12 w-full overflow-hidden">
+        <footer className="relative pt-32 pb-12 w-full overflow-hidden bg-[#4b66d1]">
             <div className="absolute inset-0 z-0">
                 <Image
                     src="/Assets/blue_footer.png"

@@ -1,9 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 
-const Hero = () => {
+interface HeroProps {
+    onOpenWaitlist: () => void;
+}
+
+const Hero = ({ onOpenWaitlist }: HeroProps) => {
     return (
-        <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[#110028] dark:bg-[#050014] pt-20 pb-60 transition-colors duration-300">
+        <section className="relative min-h-[800px] lg:min-h-screen flex flex-col justify-center overflow-hidden bg-[#110028] dark:bg-[#050014] pt-24 pb-12 lg:pt-32 lg:pb-32 transition-colors duration-300">
             {/* Background Effects - Visible in both modes */}
             <div className="absolute inset-0 z-0 block">
                 <Image
@@ -16,86 +20,72 @@ const Hero = () => {
                 <div className="absolute inset-0 bg-gradient-to-r from-[#13022D]/20 to-[#3C008E]/55"></div>
             </div>
 
-            <div className="max-w-7xl mx-auto px-6 relative z-10 grid lg:grid-cols-2 gap-12 items-center">
-                <div className="text-left space-y-2">
-                    <div className="inline-flex items-center gap-2 px-6 py-2 rounded-full bg-[#E6E9FF] text-[#110028] text-sm font-bold animate-enter">
-                        <Image
-                            src="/Assets/exclamation.png"
-                            width={20}
-                            height={20}
-                            alt="alert"
-                            className="object-contain"
-                            style={{ filter: "invert(19%) sepia(90%) saturate(6361%) hue-rotate(357deg) brightness(98%) contrast(116%)" }}
-                        />
-                        <span>24/7 Emergency Recovery Available</span>
+            <div className="max-w-7xl mx-auto px-6 relative z-10 w-full flex flex-col lg:grid lg:grid-cols-2 gap-8 lg:gap-12 items-center flex-grow">
+                {/* Text Content */}
+                <div className="flex flex-col items-center md:items-start text-center md:text-left space-y-6 w-full lg:mb-0">
+
+                    <div className="space-y-4 w-full">
+                        <h1
+                            className="text-white uppercase leading-none tracking-normal"
+                            style={{
+                                fontFamily: '"Segoe UI", sans-serif',
+                                fontWeight: 700,
+                                fontSize: 'clamp(42px, 5vw, 64px)'
+                            }}
+                        >
+                            <span className="block">STOP DRIVING</span>
+                            <span className="block">BACK EMPTY</span>
+                        </h1>
+
+                        <p className="text-lg sm:text-xl text-white font-normal max-w-xl mx-auto md:mx-0 leading-relaxed">
+                            Drivaq matches recovery drivers with nearby vehicle <br /> recovery jobs — so every return journey makes money.
+                        </p>
                     </div>
 
-                    <h1 className="text-5xl lg:text-7xl font-bold text-white leading-tight transition-colors">
-                        <span className="block text-nowrap">FAST & RELIABLE</span>
-                        <span className="block text-nowrap">VEHICLE RECOVERY</span>
-                    </h1>
-
-                    <p className="text-lg text-gray-300 max-w-xl leading-relaxed transition-colors">
-                        Stranded on the roadside? Get professional recovery assistance across the UK within minutes. Available around the clock.
-                    </p>
-
-                    <div className="flex flex-col sm:flex-row gap-6 pt-4 mb-12">
-                        <Link
-                            href="tel:+44265532"
-                            className="flex items-center justify-center gap-2 px-4 py-2 w-full sm:w-[320px] rounded-xl bg-[#5D7DF3] text-white font-bold text-base hover:bg-[#4b66d1] transition-all whitespace-nowrap"
-                        >
-                            <Image src="/Assets/phone.png" width={20} height={20} alt="Phone" className="brightness-0 invert" />
-                            Emergency Call: +44-265532
-                        </Link>
-
-                        <Link
-                            href="/customer/booking"
-                            className="flex items-center justify-center gap-2 px-4 py-2 w-full sm:w-[320px] rounded-xl border border-[#5868FF] bg-transparent text-white font-bold text-base hover:bg-[#5868FF]/10 transition-all shadow-lg shadow-blue-500/20"
-                        >
-                            Book Online
-                        </Link>
+                    {/* Launch Pill */}
+                    <div className="w-auto md:w-fit bg-[#E6E9FF] rounded-[12px] py-2 px-6 text-[#110028] text-xs sm:text-base font-bold shadow-lg animate-enter text-center self-center md:self-start whitespace-nowrap font-normal">
+                        Launching soon across the UK. Join the waiting list for early access.
                     </div>
 
+                    {/* Join Waiting List Scroll Button */}
+                    <button
+                        onClick={() => document.getElementById("waiting-list")?.scrollIntoView({ behavior: "smooth" })}
+                        className="w-auto px-12 py-3.5 my-6 rounded-xl bg-[#5868FF] text-white font-bold text-lg hover:bg-[#4b59d9] transition-all shadow-lg hover:shadow-xl active:scale-95 cursor-pointer self-center"
+                    >
+                        Join the Waiting List
+                    </button>
 
+                    {/* Buttons */}
+                    <div className="flex flex-col sm:flex-row gap-4 w-full max-w-xl">
+                        <button
+                            onClick={onOpenWaitlist}
+                            className="flex-1 py-2 rounded-xl bg-[#5D7DF3] text-white font-bold text-lg hover:bg-[#4b66d1] transition-all shadow-lg hover:shadow-xl active:scale-95 cursor-pointer whitespace-nowrap"
+                        >
+                            I am a Driver
+                        </button>
+
+                        <button
+                            onClick={onOpenWaitlist}
+                            className="flex-1 py-2 rounded-xl border-2 border-[#5868FF]/50 bg-black/20 text-white font-bold text-lg hover:bg-[#5868FF]/10 transition-all shadow-lg hover:shadow-xl active:scale-95 cursor-pointer whitespace-nowrap"
+                        >
+                            I am a Customer
+                        </button>
+                    </div>
                 </div>
 
-                <div className="relative h-[350px] lg:h-[320px] w-full animate-enter delay-100 -mt-8 lg:-mt-10 ml-10 lg:ml-20">
+                {/* Truck Image */}
+                <div className="relative w-full h-[280px] sm:h-[350px] lg:h-[450px] animate-enter delay-100 mt-6 lg:mt-0 lg:justify-self-end lg:translate-x-24">
                     <Image
                         src="/Assets/truck.png"
                         alt="Recovery Truck"
                         fill
-                        className="object-contain drop-shadow-2xl"
+                        className="object-contain object-center lg:object-right drop-shadow-2xl"
                         priority
                     />
                 </div>
             </div>
-
-            <div className="absolute bottom-12 left-0 right-0 z-20 max-w-5xl mx-auto px-6 grid grid-cols-3 gap-8">
-                <div className="flex flex-col items-center text-center gap-0">
-                    <div className="w-10 h-10 relative">
-                        <Image src="/Assets/blue_time.png" fill alt="24/7" className="object-contain" />
-                    </div>
-                    <h3 className="text-white font-bold text-base mt-2 transition-colors">24/7 Available</h3>
-                    <p className="text-white text-xs text-nowrap mt-1 opacity-70 transition-colors">Round the clock service</p>
-                </div>
-                <div className="flex flex-col items-center text-center gap-0">
-                    <div className="w-10 h-10 relative">
-                        <Image src="/Assets/blue_lightning.png" fill alt="Fast" className="object-contain" />
-                    </div>
-                    <h3 className="text-white font-bold text-base mt-2 transition-colors">Fast Response</h3>
-                    <p className="text-white text-xs text-nowrap mt-1 opacity-70 transition-colors">Average 30 min arrival</p>
-                </div>
-                <div className="flex flex-col items-center text-center gap-0">
-                    <div className="w-10 h-10 relative">
-                        <Image src="/Assets/blue_location.png" fill alt="UK Wide" className="object-contain" />
-                    </div>
-                    <h3 className="text-white font-bold text-base mt-2 transition-colors">UK Wide</h3>
-                    <p className="text-white text-xs text-nowrap mt-1 opacity-70 transition-colors">Coverage across the country</p>
-                </div>
-            </div>
-
-
-        </section >
+            {/* Stats removed as per new pre-launch focus */}
+        </section>
 
     );
 };

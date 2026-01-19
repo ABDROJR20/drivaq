@@ -1,42 +1,122 @@
-import { Phone } from "lucide-react";
-import Link from "next/link";
+"use client";
 
-const CTA = () => {
+import { useState } from "react";
+import { Check, ChevronDown } from "lucide-react";
+
+interface CTAProps {
+    onOpenWaitlist?: () => void;
+}
+
+const CTA = ({ onOpenWaitlist }: CTAProps) => {
+    const [isSubmitted, setIsSubmitted] = useState(false);
+    const [formData, setFormData] = useState({
+        fullName: "",
+        email: "",
+        location: "",
+        role: "Driver"
+    });
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        // Simulate API call
+        console.log("Form submitted:", formData);
+        setIsSubmitted(true);
+    };
+
     return (
-        <section
-            className="py-16 md:py-24 text-center relative overflow-hidden w-full m-0"
-            style={{ background: "radial-gradient(360.36% 280.81% at 49.88% 50%, #110028 42.76%, #3C008E 100%)" }}
-        >
-            <div className="relative z-10 space-y-10 w-full">
-                <div className="px-4">
-                    <h2 className="text-xl md:text-3xl lg:text-4xl font-black text-white tracking-widest uppercase whitespace-nowrap">
-                        NEED RECOVERY HELP RIGHT NOW?
-                    </h2>
-                    <p className="mt-4 text-base md:text-xl text-white opacity-80">
-                        Call our team immediately or book online for fastest service
-                    </p>
+        <section id="waiting-list" className="pt-20 md:pt-24 pb-0 -mb-24 md:-mb-32 transition-colors duration-300 relative z-20">
+            {/* Top half background to match previous section */}
+            <div className="absolute inset-x-0 top-0 h-1/2 bg-[#E6E9FF] dark:bg-[#0a0a0a] -z-10" />
+
+            <div className="container mx-auto px-6">
+                <div
+                    className="max-w-2xl mx-auto rounded-[32px] p-8 md:p-12 shadow-2xl relative overflow-hidden min-h-[700px] flex flex-col justify-center"
+                    style={{ background: "radial-gradient(360.36% 280.81% at 49.88% 50%, #110028 42.76%, #3C008E 100%)" }}
+                >
+                    {isSubmitted ? (
+                        <div className="text-center py-16 space-y-6 animate-enter">
+                            <div className="w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <Check className="w-10 h-10 text-green-400" />
+                            </div>
+                            <div className="space-y-4">
+                                <h2 className="text-3xl font-bold text-white">You're on the list!</h2>
+                                <p className="text-gray-300 text-lg max-w-md mx-auto">
+                                    Thanks for joining. We'll notify you when Drivaq launches in your area.
+                                </p>
+                            </div>
+                        </div>
+                    ) : (
+                        <>
+                            <h2 className="text-3xl md:text-4xl font-bold text-white text-center mb-10">
+                                Join The Waiting List
+                            </h2>
+
+                            <form onSubmit={handleSubmit} className="space-y-6">
+                                <div className="space-y-2">
+                                    <label className="block text-gray-200 text-base font-medium">Full Name</label>
+                                    <input
+                                        type="text"
+                                        required
+                                        placeholder="Full Name"
+                                        className="w-full px-4 py-3 rounded-lg border border-[#5868FF]/50 bg-[#050014]/40 focus:border-[#5868FF] focus:bg-[#050014]/60 focus:outline-none transition-all placeholder:text-gray-500 text-white"
+                                        value={formData.fullName}
+                                        onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                                    />
+                                </div>
+
+                                <div className="space-y-2">
+                                    <label className="block text-gray-200 text-base font-medium">Email Address</label>
+                                    <input
+                                        type="email"
+                                        required
+                                        placeholder="Enter your email"
+                                        className="w-full px-4 py-3 rounded-lg border border-[#5868FF]/50 bg-[#050014]/40 focus:border-[#5868FF] focus:bg-[#050014]/60 focus:outline-none transition-all placeholder:text-gray-500 text-white"
+                                        value={formData.email}
+                                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                                    />
+                                </div>
+
+                                <div className="space-y-2">
+                                    <label className="block text-gray-200 text-base font-medium">City or Postcode</label>
+                                    <input
+                                        type="text"
+                                        required
+                                        placeholder="eg. Uk"
+                                        className="w-full px-4 py-3 rounded-lg border border-[#5868FF]/50 bg-[#050014]/40 focus:border-[#5868FF] focus:bg-[#050014]/60 focus:outline-none transition-all placeholder:text-gray-500 text-white"
+                                        value={formData.location}
+                                        onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                                    />
+                                </div>
+
+                                <div className="space-y-2">
+                                    <label className="block text-gray-200 text-base font-medium">I am a</label>
+                                    <div className="relative">
+                                        <select
+                                            className="w-full px-4 py-3 rounded-lg border border-[#5868FF]/50 bg-[#050014]/40 focus:border-[#5868FF] focus:bg-[#050014]/60 focus:outline-none transition-all text-white appearance-none cursor-pointer"
+                                            value={formData.role}
+                                            onChange={(e) => setFormData({ ...formData, role: e.target.value })}
+                                        >
+                                            <option value="Driver" className="bg-[#110028]">Driver</option>
+                                            <option value="Customer" className="bg-[#110028]">Customer</option>
+                                        </select>
+                                        <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                                            <ChevronDown size={20} />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="pt-6 flex justify-center">
+                                    <button
+                                        type="submit"
+                                        className="w-full md:w-auto min-w-[200px] py-3.5 rounded-xl bg-[#5868FF] text-white font-bold text-lg hover:bg-[#4b59d9] transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+                                    >
+                                        Join the Waiting List
+                                    </button>
+                                </div>
+                            </form>
+                        </>
+                    )}
                 </div>
-
-                <div className="flex flex-col md:flex-row gap-5 justify-center items-center px-4 w-full">
-                    <Link
-                        href="tel:+44265532"
-                        className="flex items-center justify-center gap-2 w-full max-w-[340px] md:w-[340px] h-[65px] rounded-xl bg-[#5263FF] text-white font-bold text-lg hover:bg-[#4352e6] transition-all shadow-xl"
-                    >
-                        <Phone className="w-5 h-5 fill-white" />
-                        <span>Emergency Call: +44-265532</span>
-                    </Link>
-
-                    <Link
-                        href="/customer/booking"
-                        className="flex items-center justify-center w-full max-w-[340px] md:w-[340px] h-[65px] rounded-xl border-2 border-[#5263FF]/50 bg-[#0B001A] text-white font-bold text-lg hover:bg-white/5 transition-all shadow-xl"
-                    >
-                        Book Online
-                    </Link>
-                </div>
-
-                <p className="text-xs md:text-sm text-white opacity-60">
-                    Average response time: 15 minutes | Available 24/7 across the UK
-                </p>
             </div>
         </section>
     );
