@@ -57,19 +57,19 @@ const Hero = ({ onOpenWaitlist }: HeroProps) => {
 
                     {/* Buttons */}
                     <div className="flex flex-col sm:flex-row gap-4 w-full max-w-xl">
-                        <button
-                            onClick={onOpenWaitlist}
-                            className="flex-1 py-2 rounded-xl bg-[#5D7DF3] text-white font-bold text-lg hover:bg-[#4b66d1] transition-all shadow-lg hover:shadow-xl active:scale-95 cursor-pointer whitespace-nowrap"
+                        <Link
+                            href="/driver/auth/sign-up"
+                            className="flex-1 py-2 rounded-xl border-2 border-[#5868FF]/50 bg-black/20 text-white font-bold text-lg hover:bg-[#5868FF]/10 transition-all shadow-lg hover:shadow-xl active:scale-95 cursor-pointer whitespace-nowrap text-center flex items-center justify-center"
                         >
                             I am a Driver
-                        </button>
+                        </Link>
 
-                        <button
-                            onClick={onOpenWaitlist}
-                            className="flex-1 py-2 rounded-xl border-2 border-[#5868FF]/50 bg-black/20 text-white font-bold text-lg hover:bg-[#5868FF]/10 transition-all shadow-lg hover:shadow-xl active:scale-95 cursor-pointer whitespace-nowrap"
+                        <Link
+                            href="/customer/auth/sign-up"
+                            className="flex-1 py-2 rounded-xl border-2 border-[#5868FF]/50 bg-black/20 text-white font-bold text-lg hover:bg-[#5868FF]/10 transition-all shadow-lg hover:shadow-xl active:scale-95 cursor-pointer whitespace-nowrap text-center flex items-center justify-center"
                         >
                             I am a Customer
-                        </button>
+                        </Link>
                     </div>
                 </div>
 

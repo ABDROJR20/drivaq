@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
-import { FiEye, FiEyeOff } from "react-icons/fi";
+import { FiEye, FiEyeOff, FiArrowLeft } from "react-icons/fi";
 import ThemeToggle from '@/components/ThemeToggle';
 
 const countries = [
@@ -108,6 +108,12 @@ export default function SignUp() {
 
     return (
         <div className="h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#110028] dark:bg-[#0a0a0a]">
+            {/* Back to Home - Top Left */}
+            <Link href="/" className="absolute top-6 left-6 z-50 flex items-center gap-2 text-white/50 hover:text-white transition-colors">
+                <FiArrowLeft size={20} />
+                <span className="text-sm font-medium">Back to Home</span>
+            </Link>
+
             {/* Theme Toggle - Top Right */}
             <div className="absolute top-6 right-6 z-50">
                 <ThemeToggle />
