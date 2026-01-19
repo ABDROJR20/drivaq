@@ -6,7 +6,7 @@ const HowItWorks = () => {
             <section id="what-is-drivaq" className="py-20 md:py-24 bg-[#5D7DF3]">
                 <div className="container mx-auto px-6">
                     <div className="flex flex-col max-w-4xl mx-auto space-y-8">
-                        <h2 className="text-4xl md:text-5xl font-bold text-white tracking-tight uppercase text-center">
+                        <h2 className="text-3xl md:text-5xl font-bold text-white tracking-tight uppercase text-center">
                             What is Drivaq
                         </h2>
                         <div className="space-y-6 text-white w-full max-w-5xl text-left font-normal">

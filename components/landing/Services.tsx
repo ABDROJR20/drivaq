@@ -7,9 +7,9 @@ const Services = () => {
                 <div className="grid md:grid-cols-2 gap-8 max-w-6xl mx-auto">
 
                     {/* For Drivers Card */}
-                    <div id="drivers" className="bg-[#110028] rounded-[20px] p-10 md:p-12 relative overflow-hidden flex flex-col h-full shadow-2xl min-h-[600px]">
+                    <div id="drivers" className="bg-[#110028] rounded-[20px] p-8 md:p-12 relative overflow-hidden flex flex-col h-full shadow-2xl min-h-auto md:min-h-[600px]">
                         {/* Watermark Icon */}
-                        <div className="absolute top-0 right-0 w-48 h-48 opacity-50 pointer-events-none">
+                        <div className="absolute top-0 right-0 w-32 h-32 md:w-36 md:h-36 lg:w-48 lg:h-48 opacity-30 md:opacity-30 lg:opacity-50 pointer-events-none">
                             <img
                                 src="/Assets/mdi_truck-outline.svg"
                                 alt=""
@@ -52,9 +52,9 @@ const Services = () => {
                     </div>
 
                     {/* For Customers Card */}
-                    <div id="customers" className="bg-[#5868FF] rounded-[20px] p-10 md:p-12 relative overflow-hidden flex flex-col h-full shadow-2xl min-h-[700px]">
+                    <div id="customers" className="bg-[#5868FF] rounded-[20px] p-8 md:p-12 relative overflow-hidden flex flex-col h-full shadow-2xl min-h-auto md:min-h-[700px]">
                         {/* Watermark Icon */}
-                        <div className="absolute top-[26px] right-[40px] w-[156px] h-[185px] opacity-25 pointer-events-none">
+                        <div className="absolute top-4 right-4 md:top-6 md:right-8 lg:top-[26px] lg:right-[40px] w-28 h-32 md:w-32 md:h-36 lg:w-[156px] lg:h-[185px] opacity-20 md:opacity-20 lg:opacity-25 pointer-events-none">
                             <Image
                                 src="/Assets/blackcharm_shield-tick.svg"
                                 alt=""

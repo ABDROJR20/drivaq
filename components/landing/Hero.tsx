@@ -7,7 +7,7 @@ interface HeroProps {
 
 const Hero = ({ onOpenWaitlist }: HeroProps) => {
     return (
-        <section className="relative min-h-[800px] lg:min-h-screen flex flex-col justify-center overflow-hidden bg-[#110028] dark:bg-[#050014] pt-24 pb-12 lg:pt-32 lg:pb-32 transition-colors duration-300">
+        <section className="relative min-h-[85vh] md:min-h-[800px] lg:min-h-screen flex flex-col justify-center overflow-hidden bg-[#110028] dark:bg-[#050014] pt-24 pb-12 lg:pt-32 lg:pb-32 transition-colors duration-300">
             {/* Background Effects - Visible in both modes */}
             <div className="absolute inset-0 z-0 block">
                 <Image
@@ -22,7 +22,7 @@ const Hero = ({ onOpenWaitlist }: HeroProps) => {
 
             <div className="max-w-7xl mx-auto px-6 relative z-10 w-full flex flex-col lg:grid lg:grid-cols-2 gap-8 lg:gap-12 items-center flex-grow">
                 {/* Text Content */}
-                <div className="flex flex-col items-center md:items-start text-center md:text-left space-y-6 w-full lg:mb-0">
+                <div className="flex flex-col items-center lg:items-start text-center lg:text-left space-y-6 w-full lg:mb-0">
 
                     <div className="space-y-4 w-full">
                         <h1
@@ -30,7 +30,7 @@ const Hero = ({ onOpenWaitlist }: HeroProps) => {
                             style={{
                                 fontFamily: '"Segoe UI", sans-serif',
                                 fontWeight: 700,
-                                fontSize: 'clamp(42px, 5vw, 64px)'
+                                fontSize: 'clamp(32px, 8vw, 64px)'
                             }}
                         >
                             <span className="block">STOP DRIVING</span>
@@ -43,14 +43,14 @@ const Hero = ({ onOpenWaitlist }: HeroProps) => {
                     </div>
 
                     {/* Launch Pill */}
-                    <div className="w-auto md:w-fit bg-[#E6E9FF] rounded-[12px] py-2 px-6 text-[#110028] text-xs sm:text-base font-bold shadow-lg animate-enter text-center self-center md:self-start whitespace-nowrap font-normal">
+                    <div className="w-auto lg:w-fit bg-[#E6E9FF] rounded-[12px] py-2 px-6 text-[#110028] text-xs sm:text-base font-bold shadow-lg animate-enter text-center self-center lg:self-start whitespace-nowrap font-normal">
                         Launching soon across the UK. Join the waiting list for early access.
                     </div>
 
                     {/* Join Waiting List Scroll Button */}
                     <button
                         onClick={() => document.getElementById("waiting-list")?.scrollIntoView({ behavior: "smooth" })}
-                        className="w-auto px-12 py-3.5 my-6 rounded-xl bg-[#5868FF] text-white font-bold text-lg hover:bg-[#4b59d9] transition-all shadow-lg hover:shadow-xl active:scale-95 cursor-pointer self-center"
+                        className="w-auto px-12 py-3.5 my-6 rounded-xl bg-[#5868FF] text-white font-bold text-lg hover:bg-[#4b59d9] transition-all shadow-lg hover:shadow-xl active:scale-95 cursor-pointer self-center lg:self-start"
                     >
                         Join the Waiting List
                     </button>
