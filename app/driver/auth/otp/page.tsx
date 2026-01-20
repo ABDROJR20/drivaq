@@ -113,7 +113,7 @@ function OTPContent() {
     };
 
     return (
-        <div className="h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#110028] dark:bg-[#0a0a0a]">
+        <div className="min-h-screen w-full relative overflow-x-hidden flex items-center justify-center bg-[#110028] dark:bg-[#0a0a0a]">
             {/* Theme Toggle - Top Right */}
             <div className="absolute top-6 right-6 z-50">
                 <ThemeToggle />
@@ -131,7 +131,7 @@ function OTPContent() {
             </div>
 
 
-            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col-reverse md:flex-row items-center justify-between h-full gap-10">
+            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col-reverse md:flex-row items-center justify-between h-full gap-4 md:gap-10 py-6 md:py-0">
 
 
                 <div className="w-full md:w-5/12 flex flex-col justify-center p-4">
@@ -188,7 +188,7 @@ function OTPContent() {
                 </div>
 
 
-                <div className="w-full md:w-7/12 relative h-[40vh] md:h-[80vh] flex items-center justify-center">
+                <div className="w-full md:w-7/12 relative h-[30vh] md:h-[80vh] flex items-center justify-center">
 
                     <div className="absolute inset-0 flex items-center justify-center z-0">
                         <div className="relative w-full h-full max-w-2xl max-h-[700px]">
@@ -202,7 +202,7 @@ function OTPContent() {
                     </div>
 
 
-                    <div className="relative z-20 w-64 h-20">
+                    <div className="relative z-20 w-48 h-14 md:w-64 md:h-20 lg:w-72 lg:h-24 flex items-center justify-center">
                         <Image
                             src="/Assets/Drivaq_Logo-White 1.png"
                             alt="Drivaq Logo"

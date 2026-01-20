@@ -111,11 +111,11 @@ export default function SignUp() {
   };
 
   return (
-    <div className="h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#110028] dark:bg-[#0a0a0a]">
+    <div className="min-h-screen w-full relative overflow-x-hidden flex items-center justify-center bg-[#110028] dark:bg-[#0a0a0a]">
       {/* Back to Home - Top Left */}
-      <Link href="/" className="absolute top-6 left-6 z-50 flex items-center gap-2 text-white/50 hover:text-white transition-colors">
+      <Link href="/" className="absolute top-6 left-6 z-50 p-3 md:px-4 md:py-2 rounded-full bg-black/20 hover:bg-black/40 backdrop-blur-md text-white transition-all border border-white/10 flex items-center gap-2">
         <FiArrowLeft size={20} />
-        <span className="text-sm font-medium">Back to Home</span>
+        <span className="hidden md:inline text-sm font-medium">Back to Home</span>
       </Link>
 
       {/* Theme Toggle - Top Right */}
@@ -135,7 +135,7 @@ export default function SignUp() {
       </div>
 
 
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col-reverse md:flex-row items-center justify-between h-full gap-10">
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col-reverse md:flex-row items-center justify-between h-full gap-4 md:gap-10 py-6 md:py-0">
 
 
         <div className="w-full md:w-5/12 flex flex-col justify-center p-4">
@@ -326,7 +326,7 @@ export default function SignUp() {
         </div>
 
 
-        <div className="w-full md:w-7/12 relative h-[40vh] md:h-[80vh] flex items-center justify-center">
+        <div className="w-full md:w-7/12 relative h-[30vh] md:h-[80vh] flex items-center justify-center">
 
           <div className="absolute inset-0 flex items-center justify-center z-0">
             <div className="relative w-full h-full max-w-2xl max-h-[700px]">
@@ -340,7 +340,7 @@ export default function SignUp() {
           </div>
 
 
-          <div className="absolute top-[0%] left-1/2 transform -translate-x-1/2 z-20 w-48 h-14">
+          <div className="absolute top-[0%] left-1/2 transform -translate-x-1/2 z-20 w-48 h-14 md:w-64 md:h-20 lg:w-72 lg:h-24 flex items-center justify-center">
             <Image
               src="/Assets/Drivaq_Logo-White 1.png"
               alt="Drivaq Logo"

@@ -79,15 +79,15 @@ export default function LoginPage() {
             </div>
 
 
-            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col-reverse md:flex-row items-center justify-between h-full min-h-screen gap-10 py-10">
+            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col-reverse md:flex-row items-center justify-between h-full min-h-screen gap-2 md:gap-10 py-4 md:py-10">
 
 
                 <div className="w-full md:w-5/12 flex flex-col justify-center p-4 md:p-8">
-                    <div className="mb-12">
-                        <h1 className="text-5xl font-bold text-white mb-2 tracking-tight">Login</h1>
+                    <div className="mb-6 md:mb-12">
+                        <h1 className="text-3xl md:text-5xl font-bold text-white mb-2 tracking-tight">Login</h1>
                     </div>
 
-                    <form className="space-y-8 w-full max-w-md" onSubmit={handleLogin}>
+                    <form className="space-y-4 md:space-y-8 w-full max-w-md" onSubmit={handleLogin}>
                         <div className="space-y-2 relative group">
                             <label htmlFor="email" className="block text-sm font-medium text-gray-300">Email Address</label>
                             <input
@@ -148,7 +148,7 @@ export default function LoginPage() {
                 </div>
 
 
-                <div className="w-full md:w-7/12 relative h-[40vh] md:h-[80vh] flex items-center justify-center">
+                <div className="w-full md:w-7/12 relative h-[25vh] md:h-[80vh] flex items-center justify-center">
 
                     <div className="absolute inset-0 flex items-center justify-center z-0">
                         <div className="relative w-full h-full max-w-2xl max-h-[700px]">
@@ -163,7 +163,7 @@ export default function LoginPage() {
 
 
 
-                    <div className="absolute top-[0%] left-1/2 transform -translate-x-1/2 z-20 w-48 h-14">
+                    <div className="absolute top-[0%] left-1/2 transform -translate-x-1/2 z-20 w-48 h-14 md:w-64 md:h-20 lg:w-72 lg:h-24 flex items-center justify-center">
                         <Image
                             src="/Assets/Drivaq_Logo-White 1.png"
                             alt="Drivaq Logo"

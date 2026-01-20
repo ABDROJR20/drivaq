@@ -66,7 +66,7 @@ export default function VerifyEmail() {
                     </div>
 
 
-                    <div className="relative z-20 w-64 h-20">
+                    <div className="relative z-20 w-36 h-11 md:w-64 md:h-20">
                         <Image
                             src="/Assets/Drivaq_Logo-White 1.png"
                             alt="Drivaq Logo"
