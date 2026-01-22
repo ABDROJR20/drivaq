@@ -27,7 +27,7 @@ const WaitingListModal = ({ isOpen, onClose }: WaitingListModalProps) => {
     };
 
     return (
-        <div className="fixed inset-0 z-[100] overflow-y-auto bg-black/60 backdrop-blur-sm">
+        <div className="fixed inset-0 z-100 overflow-y-auto bg-black/60 backdrop-blur-sm">
             <div className="flex min-h-full items-center justify-center p-4 sm:p-6">
                 <div
                     className="relative w-full max-w-md rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-2xl animate-enter my-auto"

@@ -224,7 +224,7 @@ export default function SignUp() {
                           }}
                           className="w-full flex items-center gap-3 px-4 py-3 hover:bg-blue-600/20 text-left transition-colors border-b border-white/5 last:border-0"
                         >
-                          <div className="relative w-6 h-6 rounded-full overflow-hidden flex-shrink-0">
+                          <div className="relative w-6 h-6 rounded-full overflow-hidden shrink-0">
                             <Image
                               src={`https://flagcdn.com/w40/${c.iso}.png`}
                               alt={c.name}
