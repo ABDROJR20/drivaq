@@ -240,7 +240,13 @@ export default function SignUp() {
                                 <input
                                     type="tel"
                                     value={phoneNumber}
-                                    onChange={(e) => setPhoneNumber(e.target.value)}
+                                    onChange={(e) => {
+                                        const re = /^[0-9\b]+$/;
+                                        const val = e.target.value;
+                                        if (val === '' || (re.test(val) && val.length <= 11)) {
+                                            setPhoneNumber(val);
+                                        }
+                                    }}
                                     className="w-full px-0 py-1.5 bg-transparent outline-none text-white placeholder-gray-500 text-sm"
                                     placeholder="Enter phone number"
                                 />

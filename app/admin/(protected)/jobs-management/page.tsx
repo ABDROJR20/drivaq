@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState, useEffect } from "react";
 import { FiSearch } from "react-icons/fi";
 import { BsThreeDotsVertical } from "react-icons/bs";
+import toast from "react-hot-toast";
 import { useAdminSearch } from "@/components/AdminSearchContext";
 import Pagination from "@/components/Pagination";
 
@@ -94,7 +95,7 @@ export default function JobsManagement() {
                 setIsDeleteModalOpen(false);
                 setJobToDelete(null);
             } else {
-                alert("Failed to delete job");
+                toast.error("Failed to delete job");
             }
         } catch (error) {
             console.error("Error deleting job:", error);
@@ -113,12 +114,12 @@ export default function JobsManagement() {
                 body: JSON.stringify({ status: 'suspended' }),
             });
             if (res.ok) {
-                alert(`Driver ${driverToBlock.name} has been blocked.`);
+                toast.success(`Driver ${driverToBlock.name} has been blocked.`);
                 fetchJobData();
                 setIsBlockModalOpen(false);
                 setDriverToBlock(null);
             } else {
-                alert("Failed to block driver");
+                toast.error("Failed to block driver");
             }
         } catch (error) {
             console.error("Error blocking driver:", error);
@@ -141,7 +142,7 @@ export default function JobsManagement() {
                 setIsRevertModalOpen(false);
                 setJobToRevert(null);
             } else {
-                alert("Failed to revert job status");
+                toast.error("Failed to revert job status");
             }
         } catch (error) {
             console.error("Error reverting job:", error);

@@ -51,7 +51,13 @@ export default function LoginPage() {
             });
 
             toast.success('Login successful!');
-            router.push('/driver/dashboard');
+
+            // Redirect based on verification status
+            if (!data.user.isVerified) {
+                router.push('/driver/documents');
+            } else {
+                router.push('/driver/dashboard');
+            }
         } catch (err: any) {
             console.error("Login error:", err);
             toast.error(err.message || 'Something went wrong. Please try again.');

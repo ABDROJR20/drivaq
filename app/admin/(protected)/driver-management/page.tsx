@@ -6,6 +6,7 @@ import { BsThreeDotsVertical } from "react-icons/bs";
 import { FiSearch, FiX } from "react-icons/fi";
 import { useAdminSearch } from "@/components/AdminSearchContext";
 import Pagination from "@/components/Pagination";
+import toast from "react-hot-toast";
 
 export default function DriverManagement() {
     const [view, setView] = useState<'all' | 'pending'>('all');
@@ -24,7 +25,16 @@ export default function DriverManagement() {
     const [declineReason, setDeclineReason] = useState("");
     const [isDocsModalOpen, setIsDocsModalOpen] = useState(false);
     const [selectedDriverForDocs, setSelectedDriverForDocs] = useState<any>(null);
+    const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+    const [selectedProfileDriver, setSelectedProfileDriver] = useState<any>(null);
     const [fullImagePreview, setFullImagePreview] = useState<string | null>(null);
+
+    // Modal States for Actions
+    const [isSuspendModalOpen, setIsSuspendModalOpen] = useState(false);
+    const [driverToSuspend, setDriverToSuspend] = useState<any>(null);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [driverToDelete, setDriverToDelete] = useState<any>(null);
+    const [isProcessing, setIsProcessing] = useState(false);
 
     // Search and Filter States
     const { searchTerm, setSearchTerm } = useAdminSearch();
@@ -54,25 +64,33 @@ export default function DriverManagement() {
                 }
 
                 // Transform data to match UI
+                // Transform data to match UI
                 const formattedDrivers = data.drivers.map((d: any) => {
+                    const isDriverActive = d.status === 'active';
+
+                    // Helper to determine display status
+                    const getDocStatus = (docStatus: string) => {
+                        if (isDriverActive && (!docStatus || docStatus === 'pending')) return 'approved';
+                        return docStatus;
+                    };
+
                     // Flatten documents for modal
                     const docsArray = [];
                     if (d.documents) {
-                        if (d.documents.driverLicense?.status) docsArray.push({ id: 'driverLicense', title: 'Driver License', status: d.documents.driverLicense.status, date: 'N/A', url: d.documents.driverLicense.frontUrl }); // simplified
-                        if (d.documents.insurance?.status) docsArray.push({ id: 'insurance', title: 'Insurance', status: d.documents.insurance.status, date: 'N/A', url: d.documents.insurance.url });
-                        if (d.documents.mot?.status) docsArray.push({ id: 'mot', title: 'MOT', status: d.documents.mot.status, date: 'N/A', url: d.documents.mot.url });
-                        if (d.documents.v5c?.status) docsArray.push({ id: 'v5c', title: 'V5C', status: d.documents.v5c.status, date: 'N/A', url: d.documents.v5c.url });
-                        // Add others...
+                        if (d.documents.driverLicense?.frontUrl) docsArray.push({ id: 'driverLicense', title: 'Driver License', status: getDocStatus(d.documents.driverLicense.status), date: 'N/A', url: d.documents.driverLicense.frontUrl });
+                        if (d.documents.insurance?.url) docsArray.push({ id: 'insurance', title: 'Insurance', status: getDocStatus(d.documents.insurance.status), date: 'N/A', url: d.documents.insurance.url });
+                        if (d.documents.mot?.url) docsArray.push({ id: 'mot', title: 'MOT', status: getDocStatus(d.documents.mot.status), date: 'N/A', url: d.documents.mot.url });
+                        if (d.documents.v5c?.url) docsArray.push({ id: 'v5c', title: 'V5C', status: getDocStatus(d.documents.v5c.status), date: 'N/A', url: d.documents.v5c.url });
                     }
 
                     return {
                         _id: d._id,
                         name: d.name,
-                        email: d.email, // useful
+                        email: d.email,
                         vehicle: d.vehicleDetails?.carModel ? `${d.vehicleDetails.carModel} (${d.vehicleDetails.regNumber})` : 'No Vehicle',
                         verified: d.isVerified,
                         trips: d.driverStats?.totalReviews?.toString() || "0",
-                        earnings: "£0", // Placeholder
+                        earnings: "£0",
                         rating: d.driverStats?.averageRating ? d.driverStats.averageRating.toFixed(1) : "0.0",
                         status: d.status === 'active' ? 'Active' :
                             d.status === 'suspended' ? 'Inactive' :
@@ -92,9 +110,12 @@ export default function DriverManagement() {
 
     useEffect(() => {
         fetchDrivers();
+        const interval = setInterval(fetchDrivers, 5000); // Poll every 5 seconds
+        return () => clearInterval(interval);
     }, []);
 
     const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+    const [dropdownPos, setDropdownPos] = useState<{ top?: number, bottom?: number, right: number }>({ right: 0 });
 
     const handleDecline = (id: string) => {
         setSelectedDriverId(id);
@@ -160,12 +181,64 @@ export default function DriverManagement() {
                     body: JSON.stringify({ status: 'rejected', declineReason }),
                 });
                 if (res.ok) {
+                    toast.success("Driver rejected successfully");
                     fetchDrivers(); // Refresh
                     handleCloseModal();
+                } else {
+                    toast.error("Failed to reject driver");
                 }
             } catch (err) {
                 console.error(err);
+                toast.error("Error rejecting driver");
             }
+        }
+    };
+
+    const handleSuspendDriverConfirm = async () => {
+        if (!driverToSuspend) return;
+        setIsProcessing(true);
+        try {
+            const res = await fetch(`/api/admin/drivers/${driverToSuspend._id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: 'suspended' }),
+            });
+            if (res.ok) {
+                toast.success(`Driver ${driverToSuspend.name} has been suspended.`);
+                fetchDrivers();
+                setIsSuspendModalOpen(false);
+                setDriverToSuspend(null);
+            } else {
+                toast.error("Failed to suspend driver");
+            }
+        } catch (error) {
+            console.error(error);
+            toast.error("Error suspending driver");
+        } finally {
+            setIsProcessing(false);
+        }
+    };
+
+    const handleDeleteDriverConfirm = async () => {
+        if (!driverToDelete) return;
+        setIsProcessing(true);
+        try {
+            const res = await fetch(`/api/admin/drivers/${driverToDelete._id}`, {
+                method: 'DELETE',
+            });
+            if (res.ok) {
+                toast.success(`Driver ${driverToDelete.name} has been deleted.`);
+                fetchDrivers();
+                setIsDeleteModalOpen(false);
+                setDriverToDelete(null);
+            } else {
+                toast.error("Failed to delete driver");
+            }
+        } catch (error) {
+            console.error(error);
+            toast.error("Error deleting driver");
+        } finally {
+            setIsProcessing(false);
         }
     };
 
@@ -444,6 +517,13 @@ export default function DriverManagement() {
                                                         <button
                                                             onClick={(e) => {
                                                                 e.stopPropagation();
+                                                                const rect = e.currentTarget.getBoundingClientRect();
+                                                                const isBottom = window.innerHeight - rect.bottom < 250;
+                                                                if (isBottom) {
+                                                                    setDropdownPos({ bottom: window.innerHeight - rect.top + 5, right: window.innerWidth - rect.right });
+                                                                } else {
+                                                                    setDropdownPos({ top: rect.bottom + 5, right: window.innerWidth - rect.right });
+                                                                }
                                                                 setActiveDropdown(activeDropdown === driver._id ? null : driver._id);
                                                             }}
                                                             className="text-gray-400 hover:text-[#110028] dark:hover:text-white transition-colors p-2 rounded-full hover:bg-gray-100 dark:hover:bg-white/5"
@@ -457,12 +537,16 @@ export default function DriverManagement() {
                                                                     className="fixed inset-0 z-10"
                                                                     onClick={() => setActiveDropdown(null)}
                                                                 />
-                                                                <div className="absolute right-0 top-full mt-2 w-48 bg-white dark:bg-[#1e1e1e] rounded-xl shadow-xl border border-gray-100 dark:border-gray-700 z-20 overflow-hidden text-left animate-in fade-in zoom-in duration-150 transition-colors">
+                                                                <div
+                                                                    style={{ position: 'fixed', right: dropdownPos.right, top: dropdownPos.top, bottom: dropdownPos.bottom }}
+                                                                    className="w-48 bg-white dark:bg-[#1e1e1e] rounded-xl shadow-xl border border-gray-100 dark:border-gray-700 z-50 overflow-hidden text-left animate-in fade-in zoom-in duration-150 transition-colors"
+                                                                >
                                                                     <div className="p-1">
                                                                         <button
                                                                             className="w-full text-left px-3 py-2 hover:bg-gray-50 dark:hover:bg-white/5 rounded-lg text-sm text-gray-700 dark:text-gray-300 font-medium flex items-center gap-2"
                                                                             onClick={() => {
-                                                                                // Handle View Profile
+                                                                                setSelectedProfileDriver(driver);
+                                                                                setIsProfileModalOpen(true);
                                                                                 setActiveDropdown(null);
                                                                             }}
                                                                         >
@@ -471,7 +555,8 @@ export default function DriverManagement() {
                                                                         <button
                                                                             className="w-full text-left px-3 py-2 hover:bg-gray-50 dark:hover:bg-white/5 rounded-lg text-sm text-gray-700 dark:text-gray-300 font-medium flex items-center gap-2"
                                                                             onClick={() => {
-                                                                                // Handle Suspend
+                                                                                setDriverToSuspend(driver);
+                                                                                setIsSuspendModalOpen(true);
                                                                                 setActiveDropdown(null);
                                                                             }}
                                                                         >
@@ -480,7 +565,8 @@ export default function DriverManagement() {
                                                                         <button
                                                                             className="w-full text-left px-3 py-2 hover:bg-gray-50 dark:hover:bg-white/5 rounded-lg text-sm text-red-600 dark:text-red-400 font-medium flex items-center gap-2"
                                                                             onClick={() => {
-                                                                                // Handle Delete
+                                                                                setDriverToDelete(driver);
+                                                                                setIsDeleteModalOpen(true);
                                                                                 setActiveDropdown(null);
                                                                             }}
                                                                         >
@@ -670,6 +756,163 @@ export default function DriverManagement() {
                     </div>
                 )
             }
+
+            {/* Suspend Confirmation Modal */}
+            {isSuspendModalOpen && driverToSuspend && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="bg-white dark:bg-[#1e1e1e] rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl transform animate-in zoom-in-95 duration-200 border border-gray-100 dark:border-gray-800">
+                        <div className="p-8 text-center">
+                            <h3 className="text-2xl font-bold text-[#110028] dark:text-white mb-2">Suspend Driver?</h3>
+                            <p className="text-gray-500 dark:text-gray-400 mb-8 px-4">
+                                Are you sure you want to suspend <strong>{driverToSuspend.name}</strong>? They will be blocked from accepting new jobs.
+                            </p>
+                            <div className="flex gap-4">
+                                <button
+                                    onClick={() => { setIsSuspendModalOpen(false); setDriverToSuspend(null); }}
+                                    className="flex-1 py-4 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-[#110028] dark:text-white font-bold rounded-2xl transition-all active:scale-95"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={handleSuspendDriverConfirm}
+                                    disabled={isProcessing}
+                                    className="flex-1 py-4 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-2xl shadow-lg shadow-orange-200 transition-all active:scale-95 disabled:opacity-50"
+                                >
+                                    {isProcessing ? 'Suspending...' : 'Suspend Now'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Delete Confirmation Modal */}
+            {isDeleteModalOpen && driverToDelete && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="bg-white dark:bg-[#1e1e1e] rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl transform animate-in zoom-in-95 duration-200 border border-gray-100 dark:border-gray-800">
+                        <div className="p-8 text-center">
+                            <div className="w-20 h-20 bg-red-50 dark:bg-red-900/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                                <FiX className="w-10 h-10 text-red-500" />
+                            </div>
+                            <h3 className="text-2xl font-bold text-[#110028] dark:text-white mb-2">Delete Account?</h3>
+                            <p className="text-gray-500 dark:text-gray-400 mb-8 px-4">
+                                Are you sure you want to permanently delete <strong>{driverToDelete.name}</strong>? This action cannot be undone and they will not be able to log in.
+                            </p>
+                            <div className="flex gap-4">
+                                <button
+                                    onClick={() => { setIsDeleteModalOpen(false); setDriverToDelete(null); }}
+                                    className="flex-1 py-4 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-[#110028] dark:text-white font-bold rounded-2xl transition-all active:scale-95"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={handleDeleteDriverConfirm}
+                                    disabled={isProcessing}
+                                    className="flex-1 py-4 bg-red-500 hover:bg-red-600 text-white font-bold rounded-2xl shadow-lg shadow-red-200 transition-all active:scale-95 disabled:opacity-50"
+                                >
+                                    {isProcessing ? 'Deleting...' : 'Delete Forever'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Profile View Modal */}
+            {
+                isProfileModalOpen && selectedProfileDriver && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+                        <div className="bg-[#fff] dark:bg-[#1e1e1e] rounded-[20px] p-8 w-full max-w-2xl relative shadow-2xl max-h-[90vh] overflow-y-auto transition-colors">
+                            <button
+                                onClick={() => {
+                                    setIsProfileModalOpen(false);
+                                    setSelectedProfileDriver(null);
+                                }}
+                                className="absolute right-4 top-4 w-8 h-8 bg-black rounded-full flex items-center justify-center text-white hover:bg-gray-800 transition-colors z-10"
+                            >
+                                <FiX size={16} />
+                            </button>
+
+                            <div className="flex flex-col items-center mb-8">
+                                <div className="w-24 h-24 rounded-full bg-gray-200 dark:bg-gray-700 mb-4 overflow-hidden relative">
+                                    {selectedProfileDriver.fullData?.avatar ? (
+                                        <Image src={selectedProfileDriver.fullData.avatar} alt={selectedProfileDriver.name} fill className="object-cover" />
+                                    ) : (
+                                        <div className="w-full h-full flex items-center justify-center text-3xl font-bold text-gray-400">
+                                            {selectedProfileDriver.name.charAt(0)}
+                                        </div>
+                                    )}
+                                </div>
+                                <h3 className="text-2xl font-bold text-[#110028] dark:text-white">{selectedProfileDriver.name}</h3>
+                                <p className={`text-sm px-3 py-1 rounded-full mt-2 font-medium ${selectedProfileDriver.status === 'Active' ? 'bg-green-100 text-green-600' :
+                                    selectedProfileDriver.status === 'Inactive' ? 'bg-gray-100 text-gray-600' :
+                                        selectedProfileDriver.status === 'Rejected' ? 'bg-red-100 text-red-600' :
+                                            'bg-yellow-100 text-yellow-600'
+                                    }`}>
+                                    {selectedProfileDriver.status}
+                                </p>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                                <div className="bg-gray-50 dark:bg-[#2a2a2a] p-4 rounded-xl border border-gray-100 dark:border-gray-700">
+                                    <h4 className="text-xs font-bold text-gray-500 uppercase mb-3 tracking-wider">Contact Info</h4>
+                                    <div className="space-y-3">
+                                        <div>
+                                            <p className="text-xs text-gray-400">Email Address</p>
+                                            <p className="text-sm font-medium text-[#110028] dark:text-white">{selectedProfileDriver.email}</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-xs text-gray-400">Phone Number</p>
+                                            <p className="text-sm font-medium text-[#110028] dark:text-white">{selectedProfileDriver.fullData?.phone || 'N/A'}</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-xs text-gray-400">Location</p>
+                                            <p className="text-sm font-medium text-[#110028] dark:text-white">{selectedProfileDriver.fullData?.location || 'N/A'}</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="bg-gray-50 dark:bg-[#2a2a2a] p-4 rounded-xl border border-gray-100 dark:border-gray-700">
+                                    <h4 className="text-xs font-bold text-gray-500 uppercase mb-3 tracking-wider">Vehicle Details</h4>
+                                    <div className="space-y-3">
+                                        <div>
+                                            <p className="text-xs text-gray-400">Car Model</p>
+                                            <p className="text-sm font-medium text-[#110028] dark:text-white">{selectedProfileDriver.fullData?.vehicleDetails?.carModel || 'N/A'}</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-xs text-gray-400">License Plate</p>
+                                            <p className="text-sm font-medium text-[#110028] dark:text-white">{selectedProfileDriver.fullData?.vehicleDetails?.regNumber || 'N/A'}</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-xs text-gray-400">Vehicle Type</p>
+                                            <p className="text-sm font-medium text-[#110028] dark:text-white">{selectedProfileDriver.fullData?.vehicleDetails?.vehicleType || 'N/A'}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="bg-gray-50 dark:bg-[#2a2a2a] p-4 rounded-xl border border-gray-100 dark:border-gray-700">
+                                <h4 className="text-xs font-bold text-gray-500 uppercase mb-3 tracking-wider">Documents Status</h4>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    {selectedProfileDriver.documents?.map((doc: any, idx: number) => (
+                                        <div key={idx} className="flex items-center justify-between bg-white dark:bg-black/20 p-2 rounded-lg border border-gray-100 dark:border-gray-800">
+                                            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{doc.title}</span>
+                                            <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${doc.status === 'approved' ? 'bg-green-100 text-green-600' :
+                                                doc.status === 'rejected' ? 'bg-red-100 text-red-600' : 'bg-yellow-100 text-yellow-600'
+                                                }`}>
+                                                {doc.status || 'Pending'}
+                                            </span>
+                                        </div>
+                                    ))}
+                                    {(!selectedProfileDriver.documents || selectedProfileDriver.documents.length === 0) && (
+                                        <p className="text-sm text-gray-400 italic">No documents found.</p>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )
+            }
         </div >
     );
 }
@@ -701,6 +944,3 @@ function StatCard({ title, value, icon, isRating = false }: { title: string, val
         </div>
     );
 }
-
-// Mock Data
-

@@ -33,8 +33,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
             }
         }
 
-        // Scenario 2: Approve/Decline entire driver (e.g. verification status)
-        // Scenario 2: Approve/Decline entire driver (e.g. verification status)
+
         // Handle explicit isVerified update
         if (typeof reqBody.isVerified === 'boolean') {
             user.isVerified = reqBody.isVerified;
@@ -48,13 +47,27 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
                 if (status === 'active') {
                     user.isVerified = true;
                     user.declineReason = undefined;
+
+                    // Auto-approve all documents
+                    if (user.documents) {
+                        const docTypes = ['driverLicense', 'insurance', 'mot', 'v5c', 'proofOfAddress', 'rightToWork'];
+                        docTypes.forEach((docType: string) => {
+                            // @ts-ignore
+                            if (user.documents[docType]) {
+                                // @ts-ignore
+                                user.documents[docType].status = 'approved';
+                                // @ts-ignore
+                                user.documents[docType].declineReason = undefined;
+                            }
+                        });
+                        user.markModified('documents');
+                    }
                 } else if (status === 'rejected') {
                     // Start of fresh rejection logic
                     user.isVerified = false;
                     if (declineReason) user.declineReason = declineReason;
                 }
-                // Note: We NO LONGER automatically set isVerified=false for 'suspended'.
-                // This allows blocking earnings (suspension) while keeping verification intact.
+
             } else {
                 if (status === 'rejected' && declineReason) {
                     user.declineReason = declineReason;
@@ -109,6 +122,24 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 
     } catch (error) {
         console.error('Update Driver error:', error);
+        return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
+    }
+}
+
+export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
+    try {
+        const { id } = await params;
+        await dbConnect();
+
+        const deletedUser = await User.findByIdAndDelete(id);
+
+        if (!deletedUser) {
+            return NextResponse.json({ message: 'Driver not found' }, { status: 404 });
+        }
+
+        return NextResponse.json({ message: 'Driver deleted successfully' }, { status: 200 });
+    } catch (error) {
+        console.error('Delete Driver error:', error);
         return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
     }
 }

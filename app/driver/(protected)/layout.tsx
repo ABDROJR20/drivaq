@@ -19,6 +19,8 @@ export default function DriverLayout({
     const router = useRouter();
     const pathname = usePathname();
 
+    const isOnboarding = !loading && user && !user.isVerified && user.status !== 'rejected';
+
     useEffect(() => {
         if (!loading) {
             if (!user || user.role !== 'driver') {
@@ -28,46 +30,44 @@ export default function DriverLayout({
 
             // Enforce Onboarding Flow for Unverified Drivers
             if (!user.isVerified && user.status !== 'rejected') {
-                // Check if profile is complete (Documents + Vehicle)
-                const hasDocuments = user.documents && (
-                    user.documents.driverLicense?.status === 'pending' ||
-                    user.documents.driverLicense?.frontUrl ||
-                    user.documents.insurance?.url
+                // Check if ALL mandatory documents are uploaded
+                // We strictly require a URL (uploaded file) or an 'approved' status.
+                // Merely 'pending' status without a URL is not enough (avoids backend default-state issues).
+                const docs = user.documents || {};
+                const checkDoc = (doc: any) => {
+                    return doc && ((doc.url || doc.frontUrl) || doc.status === 'approved');
+                };
+
+                const hasDocuments = (
+                    checkDoc(docs.driverLicense) &&
+                    checkDoc(docs.insurance) &&
+                    checkDoc(docs.v5c) &&
+                    checkDoc(docs.proofOfAddress)
                 );
 
                 // Check for vehicle details
                 const hasVehicleDetails = user.vehicleDetails && (
-                    user.vehicleDetails.regNumber ||
-                    user.vehicleDetails.carModel
+                    user.vehicleDetails.regNumber &&
+                    user.vehicleDetails.carModel // changed from 'make' to 'carModel' to match vehicle page logic
                 );
 
-                const isProfileComplete = hasDocuments && hasVehicleDetails;
-
-                // 1. Profile Complete (Pending Review) -> Lock to Approval Page
-                if (isProfileComplete) {
-                    if (pathname !== '/driver/approval') {
-                        router.push('/driver/approval');
+                // 1. Missing Documents -> Redirect to Documents
+                if (!hasDocuments) {
+                    // Allow access to documents pages
+                    if (!pathname?.startsWith('/driver/documents')) {
+                        router.push('/driver/documents');
                     }
                 }
-                // 2. Profile Incomplete -> Lock to Profile/Documents/Vehicle
+                // 2. Missing Vehicle -> Redirect to Vehicle
+                else if (!hasVehicleDetails) {
+                    if (!pathname?.startsWith('/driver/vehicle')) {
+                        router.push('/driver/vehicle');
+                    }
+                }
+                // 3. Document & Vehicle DONE -> Redirect to Approval
                 else {
-                    const allowedPaths = [
-                        '/driver/profile',
-                        '/driver/documents',
-                        '/driver/documents/driver-license',
-                        '/driver/documents/insurance',
-                        '/driver/documents/mot',
-                        '/driver/documents/v5c',
-                        '/driver/documents/proof-of-address',
-                        '/driver/documents/right-to-work',
-                        '/driver/vehicle'
-                    ];
-
-                    // Allow sub-paths handling (simple startsWith check)
-                    const isAllowed = allowedPaths.some(path => pathname === path || pathname?.startsWith(path + '/'));
-
-                    if (!isAllowed) {
-                        router.push('/driver/profile');
+                    if (pathname !== '/driver/approval') {
+                        router.push('/driver/approval');
                     }
                 }
             } else {
@@ -88,6 +88,21 @@ export default function DriverLayout({
     }
 
     if (!user) return null;
+
+    if (isOnboarding) {
+        return (
+            <DriverSearchProvider>
+                <NotificationProvider>
+                    <div className="min-h-screen w-full bg-[#E0E7FF] dark:bg-[#0a0a0a] font-sans text-[#110028] dark:text-gray-100 overflow-y-auto">
+                        {/* No Sidebar or Header for Onboarding */}
+                        <div className="w-full min-h-screen">
+                            {children}
+                        </div>
+                    </div>
+                </NotificationProvider>
+            </DriverSearchProvider>
+        );
+    }
 
     return (
         <DriverSearchProvider>

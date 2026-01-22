@@ -53,7 +53,7 @@ const vehicleTypesCarriedOptions = [
 
 export default function VehiclePage() {
     const router = useRouter();
-    const { user } = useUser();
+    const { user, updateUser } = useUser();
     const [showSuccess, setShowSuccess] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [validationModal, setValidationModal] = useState({
@@ -286,8 +286,16 @@ export default function VehiclePage() {
             });
 
             if (res.ok) {
+                // Update local user context to trigger layout redirect logic
+                if (updateUser) {
+                    updateUser({ ...user, vehicleDetails: formData });
+                }
+
                 setShowSuccess(true);
-                setTimeout(() => setShowSuccess(false), 2000);
+                setTimeout(() => {
+                    setShowSuccess(false);
+                    router.push('/driver/approval');
+                }, 2000);
             } else {
                 toast.error("Failed to save to profile");
             }
