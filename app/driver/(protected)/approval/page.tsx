@@ -27,9 +27,7 @@ export default function ApprovalPage() {
                 </p>
 
                 <p className="text-[#110028] text-lg md:text-xl leading-relaxed mb-16 max-w-xs md:max-w-md">
-                    Please be patience , We'll notify<br className="hidden md:block" />
-                    you as soon as your process<br className="hidden md:block" />
-                    complete.
+                    Please be patient, We'll notify you as soon as your process is complete.
                 </p>
 
                 <button
