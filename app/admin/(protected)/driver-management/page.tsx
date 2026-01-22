@@ -733,7 +733,7 @@ export default function DriverManagement() {
             {
                 fullImagePreview && (
                     <div
-                        className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4"
+                        className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm p-4"
                         onClick={() => setFullImagePreview(null)}
                     >
                         <button
@@ -759,7 +759,7 @@ export default function DriverManagement() {
 
             {/* Suspend Confirmation Modal */}
             {isSuspendModalOpen && driverToSuspend && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
                     <div className="bg-white dark:bg-[#1e1e1e] rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl transform animate-in zoom-in-95 duration-200 border border-gray-100 dark:border-gray-800">
                         <div className="p-8 text-center">
                             <h3 className="text-2xl font-bold text-[#110028] dark:text-white mb-2">Suspend Driver?</h3>
@@ -788,7 +788,7 @@ export default function DriverManagement() {
 
             {/* Delete Confirmation Modal */}
             {isDeleteModalOpen && driverToDelete && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
                     <div className="bg-white dark:bg-[#1e1e1e] rounded-[32px] w-full max-w-md overflow-hidden shadow-2xl transform animate-in zoom-in-95 duration-200 border border-gray-100 dark:border-gray-800">
                         <div className="p-8 text-center">
                             <div className="w-20 h-20 bg-red-50 dark:bg-red-900/10 rounded-full flex items-center justify-center mx-auto mb-6">
@@ -822,7 +822,7 @@ export default function DriverManagement() {
             {
                 isProfileModalOpen && selectedProfileDriver && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-                        <div className="bg-[#fff] dark:bg-[#1e1e1e] rounded-[20px] p-8 w-full max-w-2xl relative shadow-2xl max-h-[90vh] overflow-y-auto transition-colors">
+                        <div className="bg-white dark:bg-[#1e1e1e] rounded-[20px] p-8 w-full max-w-2xl relative shadow-2xl max-h-[90vh] overflow-y-auto transition-colors">
                             <button
                                 onClick={() => {
                                     setIsProfileModalOpen(false);
@@ -922,7 +922,7 @@ function StatCard({ title, value, icon, isRating = false }: { title: string, val
     return (
         <div className="bg-white dark:bg-[#1a1a1a] rounded-[20px] p-6 flex items-center gap-4 shadow-sm border border-gray-100 dark:border-gray-800">
             <div
-                className="w-14 h-14 rounded-full flex items-center justify-center flex-shrink-0"
+                className="w-14 h-14 rounded-full flex items-center justify-center shrink-0"
                 style={{ background: "linear-gradient(147.84deg, #6359E8 7.16%, #110028 92.84%)" }}
             >
                 <Image
