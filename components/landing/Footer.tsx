@@ -31,6 +31,20 @@ const Footer = () => {
                         </p>
                     </div>
 
+                    {/* Middle Side - Legal Links */}
+                    <div className="flex flex-col items-center md:items-start space-y-2 text-white">
+                        <h3 className="text-lg md:text-xl font-bold mb-1">Legal</h3>
+                        <Link href="/terms" className="text-base md:text-lg hover:text-white/80 transition-colors">
+                            Terms & Conditions
+                        </Link>
+                        <Link href="/privacy-policy" className="text-base md:text-lg hover:text-white/80 transition-colors">
+                            Privacy Policy
+                        </Link>
+                        <Link href="/cookie-policy" className="text-base md:text-lg hover:text-white/80 transition-colors">
+                            Cookie Policy
+                        </Link>
+                    </div>
+
                     {/* Right Side - Contact Info */}
                     <div className="flex flex-col items-center md:items-end space-y-2 text-white">
                         <h3 className="text-lg md:text-xl font-bold mb-1">Contact Us</h3>

@@ -3,6 +3,7 @@ import "./globals.css";
 
 import Providers from "@/components/Providers";
 import { Toaster } from "react-hot-toast";
+import CookieBanner from "@/components/CookieBanner";
 
 import { APP_URL } from "@/lib/config";
 
@@ -51,6 +52,7 @@ export default function RootLayout({
                         }}
                     />
                     {children}
+                    <CookieBanner />
                 </Providers>
             </body>
         </html>

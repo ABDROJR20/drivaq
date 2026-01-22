@@ -51,6 +51,7 @@ export default function SignUp() {
     const [loading, setLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const [termsAccepted, setTermsAccepted] = useState(false);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -62,6 +63,11 @@ export default function SignUp() {
 
         if (!name || !lastName || !email || !phoneNumber || !password || !confirmPassword) {
             toast.error("Please fill in all fields");
+            return;
+        }
+
+        if (!termsAccepted) {
+            toast.error("You must agree to the Terms & Conditions to sign up");
             return;
         }
 
@@ -299,9 +305,14 @@ export default function SignUp() {
 
 
                         <div className="flex items-start gap-2 mt-1">
-                            <input type="checkbox" className="mt-0.5 accent-blue-600" />
+                            <input
+                                type="checkbox"
+                                className="mt-0.5 accent-blue-600"
+                                checked={termsAccepted}
+                                onChange={(e) => setTermsAccepted(e.target.checked)}
+                            />
                             <p className="text-gray-400 text-[10px]">
-                                By Signing up, you agree to our <span className="text-blue-400 cursor-pointer hover:underline">Terms of Services</span> and <span className="text-blue-400 cursor-pointer hover:underline">Privacy Policy</span>
+                                I agree to the <Link href="/terms" className="text-blue-400 cursor-pointer hover:underline">Terms & Conditions</Link> and <Link href="/privacy-policy" className="text-blue-400 cursor-pointer hover:underline">Privacy Policy</Link>
                             </p>
                         </div>
 
