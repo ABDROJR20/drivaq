@@ -2,13 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { FaChevronLeft } from "react-icons/fa";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useUser } from "@/components/UserContext";
-import { toast } from "react-hot-toast";
 
 export default function ApprovalPage() {
     const router = useRouter();
     const { user, logout } = useUser();
+    const [isApproved, setIsApproved] = useState(false);
 
     useEffect(() => {
         if (!user?.email) return;
@@ -24,7 +24,8 @@ export default function ApprovalPage() {
                     // If user becomes approved
                     if (updatedUser && (updatedUser.status === 'approved' || updatedUser.isVerified)) {
                         clearInterval(interval);
-                        toast.success("Congratulations! Your account has been approved. Please login to continue.", { duration: 5000 });
+                        setIsApproved(true);
+                        // toast.success removed to avoid double notification with system socket toast
 
                         // Force logout and redirect to login as requested
                         setTimeout(() => {
@@ -34,12 +35,7 @@ export default function ApprovalPage() {
                     }
                     if (updatedUser?.status === 'rejected') {
                         clearInterval(interval);
-                        // If rejected, maybe refresh to show rejection UI or redirect out
-                        // Currently staying on approval page might be confusing if UI doesn't handle rejection state well.
-                        // But for now, user asked about approval flow. 
-                        // Check documents page handles rejection well, so maybe redirect there?
-                        // Or just let them see status if this page supports it. This page is static "In Process".
-                        // We'll let them stay for now or the user might handle manual refresh.
+                        // Handle rejection if needed
                     }
                 }
             } catch (error) {
@@ -63,16 +59,18 @@ export default function ApprovalPage() {
 
             <div className="flex flex-col items-center text-center px-4 max-w-lg">
                 <h1 className="text-3xl md:text-4xl font-bold text-[#110028] mb-2">
-                    Approval in process
+                    {isApproved ? "Account Approved!" : "Approval in process"}
                 </h1>
 
                 <p className="text-[#110028] text-sm md:text-base font-medium mb-12">
-                    We're Reviewing your documents
+                    {isApproved ? "Redirecting to login..." : "We're Reviewing your documents"}
                 </p>
 
-                <p className="text-[#110028] text-lg md:text-xl leading-relaxed mb-16 max-w-xs md:max-w-md">
-                    Please be patient, We'll notify you as soon as your process is complete.
-                </p>
+                {!isApproved && (
+                    <p className="text-[#110028] text-lg md:text-xl leading-relaxed mb-16 max-w-xs md:max-w-md">
+                        Please be patient, We'll notify you as soon as your process is complete.
+                    </p>
+                )}
 
                 <button
                     onClick={() => router.push('/driver/how-it-works')}

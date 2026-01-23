@@ -91,6 +91,7 @@ export default function DocumentUploadPage() {
     };
 
     const handleSubmit = async () => {
+        if (loading) return;
         if (!user || !user.email) {
             toast.error("You must be logged in to upload documents.");
             return;

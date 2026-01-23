@@ -32,6 +32,8 @@ export default function DriverLicensePage() {
     const backInputRef = useRef<HTMLInputElement>(null);
 
     const handleSave = async () => {
+        if (loading) return;
+
         if ((!frontImage && !frontFile) || (!backImage && !backFile)) {
             toast.error("Please upload both front and back images");
             return;
@@ -204,9 +206,10 @@ export default function DriverLicensePage() {
             <div className="flex flex-col items-center w-full max-w-[280px] md:max-w-sm mx-auto">
                 <button
                     onClick={handleSave}
-                    className="w-full bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-3 md:py-4 rounded-xl shadow-lg shadow-blue-600/20 transition-all"
+                    disabled={loading}
+                    className={`w-full bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-3 md:py-4 rounded-xl shadow-lg shadow-blue-600/20 transition-all ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
                 >
-                    Save & Continue
+                    {loading ? 'Saving...' : 'Save & Continue'}
                 </button>
             </div>
         </div >

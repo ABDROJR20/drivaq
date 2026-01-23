@@ -370,7 +370,7 @@ export default function VehiclePage() {
                             name="carModel"
                             value={formData.carModel}
                             onChange={handleChange}
-                            placeholder="write a car model......."
+                            placeholder="Enter car model"
                             className="w-full bg-[#EBEFFF] dark:bg-gray-800 border border-[#5D7DF3] dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-500 text-black dark:text-white"
                         />
                     </div>
@@ -383,7 +383,7 @@ export default function VehiclePage() {
                             name="regNumber"
                             value={formData.regNumber}
                             onChange={handleChange}
-                            placeholder="write a reg number......."
+                            placeholder="Enter registration number"
                             className="w-full bg-[#EBEFFF] dark:bg-gray-800 border border-[#5D7DF3] dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-500 text-black dark:text-white"
                         />
                     </div>
@@ -396,7 +396,7 @@ export default function VehiclePage() {
                             name="weightCapacity"
                             value={formData.weightCapacity}
                             onChange={handleChange}
-                            placeholder="write a weight capacity......."
+                            placeholder="Enter weight capacity"
                             className="w-full bg-[#EBEFFF] dark:bg-gray-800 border border-[#5D7DF3] dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-500 text-black dark:text-white"
                         />
                     </div>
@@ -409,7 +409,7 @@ export default function VehiclePage() {
                             name="winchType"
                             value={formData.winchType}
                             onChange={handleChange}
-                            placeholder="write a winch type......."
+                            placeholder="Enter winch type"
                             className="w-full bg-[#EBEFFF] dark:bg-gray-800 border border-[#5D7DF3] dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-500 text-black dark:text-white"
                         />
                     </div>
@@ -422,7 +422,7 @@ export default function VehiclePage() {
                             name="rampType"
                             value={formData.rampType}
                             onChange={handleChange}
-                            placeholder="write a ramp type......."
+                            placeholder="Enter ramp type"
                             className="w-full bg-[#EBEFFF] dark:bg-gray-800 border border-[#5D7DF3] dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-500 text-black dark:text-white"
                         />
                     </div>
@@ -435,7 +435,7 @@ export default function VehiclePage() {
                             name="winchAvailability"
                             value={formData.winchAvailability}
                             onChange={handleChange}
-                            placeholder="write a winch availability......."
+                            placeholder="Enter winch availability"
                             className="w-full bg-[#EBEFFF] dark:bg-gray-800 border border-[#5D7DF3] dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-500 text-black dark:text-white"
                         />
                     </div>
@@ -450,7 +450,7 @@ export default function VehiclePage() {
                             className="w-full bg-[#EBEFFF] dark:bg-gray-800 border border-[#5D7DF3] dark:border-gray-700 rounded-lg px-4 py-3 text-sm flex items-center justify-between cursor-pointer"
                         >
                             <span className={formData.recoveryVehicleType ? "text-black dark:text-white" : "text-gray-400"}>
-                                {formData.recoveryVehicleType || "Select a recovery vehicle type......."}
+                                {formData.recoveryVehicleType || "Select a recovery vehicle type"}
                             </span>
                             <FaChevronDown className={`text-gray-400 transition-transform duration-200 mr-3 ${isRecoveryVehicleTypeOpen ? 'rotate-180' : ''}`} />
                         </div>
@@ -509,7 +509,7 @@ export default function VehiclePage() {
                             className="w-full bg-[#EBEFFF] dark:bg-gray-800 border border-[#5D7DF3] dark:border-gray-700 rounded-lg px-4 py-3 text-sm flex items-center justify-between cursor-pointer"
                         >
                             <span className={formData.vehicleType ? "text-black dark:text-white" : "text-gray-400"}>
-                                {formData.vehicleType || "Select a vehicle types......."}
+                                {formData.vehicleType || "Select a recovery truck type"}
                             </span>
                             <FaChevronDown className={`text-gray-400 transition-transform duration-200 mr-3 ${isVehicleTypeOpen ? 'rotate-180' : ''}`} />
                         </div>
@@ -525,7 +525,7 @@ export default function VehiclePage() {
                                             type="text"
                                             value={vehicleTypeSearch}
                                             onChange={(e) => setVehicleTypeSearch(e.target.value)}
-                                            placeholder="Recovery truck Type"
+                                            placeholder="Search types..."
                                             className="w-full bg-transparent outline-none text-black dark:text-white text-sm placeholder-black dark:placeholder-gray-400"
                                             autoFocus
                                             onClick={(e) => e.stopPropagation()}
@@ -566,7 +566,7 @@ export default function VehiclePage() {
                             name="sizeLimits"
                             value={formData.sizeLimits}
                             onChange={handleChange}
-                            placeholder="write a size limits......."
+                            placeholder="Enter size limits"
                             className="w-full bg-[#EBEFFF] dark:bg-gray-800 border border-[#5D7DF3] dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-500 text-black dark:text-white"
                         />
                     </div>
@@ -581,7 +581,7 @@ export default function VehiclePage() {
                             className="w-full bg-[#EBEFFF] dark:bg-gray-800 border border-[#5D7DF3] dark:border-gray-700 rounded-lg px-4 py-3 text-sm flex items-center justify-between cursor-pointer"
                         >
                             <span className={formData.vehicleTypesCarried ? "text-black dark:text-white" : "text-gray-400"}>
-                                {formData.vehicleTypesCarried || "write a vehicle types......."}
+                                {formData.vehicleTypesCarried || "Select vehicle types"}
                             </span>
                             <FaChevronDown className={`text-gray-400 transition-transform duration-200 mr-3 ${isVehicleTypesCarriedOpen ? 'rotate-180' : ''}`} />
                         </div>

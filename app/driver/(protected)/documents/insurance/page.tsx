@@ -30,6 +30,8 @@ export default function InsurancePage() {
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const handleSave = async () => {
+        if (loading) return;
+
         if (!image && !file) {
             toast.error("Please upload the certificate image");
             return;
@@ -130,9 +132,10 @@ export default function InsurancePage() {
                 {/* Upload Button */}
                 <button
                     onClick={handleSave}
-                    className="w-full bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-600/20 transition-all"
+                    disabled={loading}
+                    className={`w-full bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-600/20 transition-all ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
                 >
-                    Save & Continue
+                    {loading ? 'Saving...' : 'Save & Continue'}
                 </button>
             </div>
 
