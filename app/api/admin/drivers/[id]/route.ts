@@ -3,6 +3,8 @@ import dbConnect from '@/lib/mongodb';
 import User from '@/models/User';
 import Notification from '@/models/Notification';
 import { emitNotification } from '@/lib/events';
+import { EMAIL_TEMPLATES } from '@/lib/email';
+import { sendEmail } from '@/lib/email';
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
     try {
@@ -117,6 +119,21 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
                 console.error("[Admin] Failed to send verification notification:", notifError);
             }
         }
+        if (status === 'active') {
+            await sendEmail({
+                to: user.email,
+                subject: 'Driver Account Approved',
+                html: EMAIL_TEMPLATES.driverApprove(user),
+            });
+        }
+        if (status === 'rejected') {
+            await sendEmail({
+                to: user.email,
+                subject: 'Driver Account Rejected',
+                html: EMAIL_TEMPLATES.driverReject(user),
+            });
+        }
+
 
         return NextResponse.json({ message: 'Driver updated successfully', user }, { status: 200 });
 

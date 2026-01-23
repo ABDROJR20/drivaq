@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import User from '@/models/User';
 import bcrypt from 'bcryptjs';
+import { sendEmail } from '@/lib/email';
+import { EMAIL_TEMPLATES } from '@/lib/email';
 
 export async function POST(req: Request) {
     try {
@@ -9,7 +11,7 @@ export async function POST(req: Request) {
 
         const { name, lastName, email, phone, password, role } = await req.json();
 
-      
+
         if (!name || !email || !password || !phone || !role) {
             return NextResponse.json(
                 { message: 'Missing required fields' },
@@ -17,8 +19,8 @@ export async function POST(req: Request) {
             );
         }
 
-      
-        const validRoles = ['driver', 'customer']; 
+
+        const validRoles = ['driver', 'customer'];
         if (!validRoles.includes(role)) {
             return NextResponse.json(
                 { message: 'Invalid role' },
@@ -26,7 +28,7 @@ export async function POST(req: Request) {
             );
         }
 
-      
+
         const existingUser = await User.findOne({
             $or: [
                 { email },
@@ -41,10 +43,10 @@ export async function POST(req: Request) {
             );
         }
 
-       
+
         const hashedPassword = await bcrypt.hash(password, 10);
 
-      
+
         const fullName = lastName ? `${name} ${lastName}` : name;
 
         const newUser = await User.create({
@@ -54,6 +56,14 @@ export async function POST(req: Request) {
             password: hashedPassword,
             role: role,
         });
+
+        if (role === 'driver') {
+            await sendEmail({
+                to: email,
+                subject: 'Driver Registration Received',
+                html: EMAIL_TEMPLATES.driverRegister(newUser),
+            });
+        }
 
         return NextResponse.json(
             { message: 'Account created successfully', success: true, userId: newUser._id, role: newUser.role },

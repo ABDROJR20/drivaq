@@ -20,7 +20,7 @@ export async function sendEmail({ to, subject, html }: { to: string; subject: st
 
     try {
         await transporter.sendMail({
-            from: '"Drivaq Support" <support@drivaq.com>',
+            from: `"Drivaq Support" <${process.env.SMTP_USER}>`,
             to,
             subject,
             html,
@@ -35,6 +35,76 @@ export async function sendEmail({ to, subject, html }: { to: string; subject: st
 // using simple inline styles for maximum compatibility.
 
 export const EMAIL_TEMPLATES = {
+    driverRegister: (user: any) => `
+        <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
+        <h1 style="color: #110028;">Driver Registration Received</h1>
+
+        <p>Hi ${user.name || 'Driver'},</p>
+
+        <p>
+            Thank you for registering as a driver with <strong>Drivaq</strong>.
+            Your account has been successfully created and is currently
+            <strong>pending approval</strong> by our admin team.
+        </p>
+
+        <div style="background: #f4f4f4; padding: 15px; border-radius: 8px; margin: 20px 0;">
+            <p><strong>Status:</strong> Pending Admin Approval</p>
+        </div>
+
+        <p>
+            Once your account is reviewed and approved, you will receive another
+            email notifying you that you can start accepting rides.
+        </p>
+
+        <p>
+            If you have any questions or need to update your information, feel free
+            to contact our support team.
+        </p>
+        </div>
+    `,
+    driverApprove: (user: any) => `
+        <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
+        <h1 style="color: #110028;">Driver Registration Approved</h1>
+
+        <p>Hi ${user.name || 'Driver'},</p>
+
+        <p>
+            Your driver registration has been approved by our admin team.
+            You can now start accepting rides.
+        </p>
+
+        <div style="background: #f4f4f4; padding: 15px; border-radius: 8px; margin: 20px 0;">
+            <p><strong>Status:</strong> Approved</p>
+        </div>
+
+        <p>
+            If you have any questions or need to update your information, feel free
+            to contact our support team.
+        </p>
+        </div>
+    `,
+    driverReject: (user: any) => `
+        <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
+        <h1 style="color: #110028;">Driver Registration Rejected</h1>
+
+        <p>Hi ${user.name || 'Driver'},</p>
+
+        <p>
+            Your driver registration has been rejected by our admin team.
+        </p>
+
+        <div style="background: #f4f4f4; padding: 15px; border-radius: 8px; margin: 20px 0;">
+            <p><strong>Status:</strong> Rejected</p>
+        </div>
+
+        <p style="margin: 20px 0;">Reason: ${user.declineReason}</p>
+
+        <p style="margin: 20px 0;">
+            If you have any questions or need to update your information, feel free
+            to contact our support team.
+        </p>
+        </div>
+    `,
     jobConfirmation: (job: any) => `
         <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
             <h1 style="color: #110028;">Booking Confirmed</h1>
