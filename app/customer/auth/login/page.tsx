@@ -63,9 +63,7 @@ export default function LoginPage() {
     };
 
     return (
-        <div className="min-h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#110028] dark:bg-[#0a0a0a]">
-            {/* Theme Toggle - Top Right */}
-
+        <div className="h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#110028] dark:bg-[#0a0a0a]">
 
             <div className="absolute inset-0 z-0">
                 <Image
@@ -79,15 +77,15 @@ export default function LoginPage() {
             </div>
 
 
-            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col-reverse md:flex-row items-center justify-between h-full min-h-screen gap-2 md:gap-10 py-4 md:py-10">
+            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col-reverse md:flex-row items-center justify-between h-full md:h-screen gap-0 md:gap-4 overflow-y-auto md:overflow-hidden">
 
 
-                <div className="w-full md:w-5/12 flex flex-col justify-center p-4 md:p-8">
-                    <div className="mb-6 md:mb-12">
+                <div className="w-full md:w-5/12 flex flex-col justify-center p-4 md:p-8 h-auto md:h-full z-20">
+                    <div className="mb-4 md:mb-8">
                         <h1 className="text-3xl md:text-5xl font-bold text-white mb-2 tracking-tight">Login</h1>
                     </div>
 
-                    <form className="space-y-4 md:space-y-8 w-full max-w-md" onSubmit={handleLogin}>
+                    <form className="space-y-4 md:space-y-6 w-full max-w-md" onSubmit={handleLogin}>
                         <div className="space-y-2 relative group">
                             <label htmlFor="email" className="block text-sm font-medium text-gray-300">Email Address</label>
                             <input
@@ -128,17 +126,15 @@ export default function LoginPage() {
                             </div>
                         </div>
 
-                        {/* <Link href="/customer/dashboard"> */}
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-4 px-4 rounded-xl transition-all shadow-lg shadow-blue-600/20 mt-4 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="w-full bg-[#5D7DF3] hover:bg-blue-600 text-white font-bold py-3.5 px-4 rounded-xl transition-all shadow-lg shadow-blue-600/20 mt-4 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {loading ? 'Logging in...' : 'Login'}
                         </button>
-                        {/* </Link> */}
 
-                        <div className="text-center mt-6">
+                        <div className="text-center mt-4">
                             <p className="text-sm text-gray-400">
                                 Don't have an account?{" "}
                                 <Link href="/customer/auth/sign-up" className="text-blue-500 hover:text-blue-400 font-medium transition-colors">
@@ -150,39 +146,22 @@ export default function LoginPage() {
                 </div>
 
 
-                <div className="w-full md:w-7/12 relative h-[25vh] md:h-[80vh] flex items-center justify-center">
-
-                    <div className="absolute inset-0 flex items-center justify-center z-0">
-                        <div className="relative w-full h-full max-w-2xl max-h-[700px]">
-                            <Image
-                                src="/Assets/gradient.png"
-                                alt="Gradient"
-                                fill
-                                className="object-contain"
-                            />
-                        </div>
-                    </div>
-
-
-
-                    <div className="absolute top-[0%] left-1/2 transform -translate-x-1/2 z-20 w-48 h-14 md:w-64 md:h-20 lg:w-72 lg:h-24 flex items-center justify-center">
+                <div className="flex bg w-full md:w-6/12 h-[30vh] md:h-screen items-center justify-center relative shrink-0">
+                    <div className="relative w-[90%] md:w-[85%] h-full md:h-[75vh]">
                         <Image
-                            src="/Assets/Drivaq_Logo-White 1.png"
-                            alt="Drivaq Logo"
+                            src="/Assets/customer new image.svg"
+                            alt="Customer Experience"
                             fill
                             className="object-contain"
+                            priority
                         />
-                    </div>
-
-
-                    <div className="relative z-20 w-full h-full flex items-end justify-center pb-10">
-                        <div className="relative w-[65%] h-[70%] -mr-20 mt-10 translate-y-10 md:mt-32 md:translate-y-24">
+                        {/* Logo positioned centered at the top, overlapping slightly */}
+                        <div className="absolute top-2 md:-top-6 left-1/2 transform -translate-x-1/2 z-30 w-32 md:w-48 h-12 md:h-16">
                             <Image
-                                src="/Assets/nissan_juke.png"
-                                alt="Nissan Juke"
+                                src="/Assets/Drivaq_Logo-White 1.png"
+                                alt="Drivaq Logo"
                                 fill
-                                className="object-contain drop-shadow-2xl"
-                                priority
+                                className="object-contain"
                             />
                         </div>
                     </div>

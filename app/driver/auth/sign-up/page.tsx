@@ -117,11 +117,11 @@ export default function SignUp() {
   };
 
   return (
-    <div className="min-h-screen w-full relative overflow-x-hidden flex items-center justify-center bg-[#110028] dark:bg-[#0a0a0a]">
+    <div className="min-h-screen w-full relative flex items-center justify-center bg-[#110028] dark:bg-[#0a0a0a] overflow-x-hidden">
       {/* Back to Home - Top Left */}
-      <Link href="/" className="absolute top-6 left-6 z-50 p-3 md:px-4 md:py-2 rounded-full bg-black/20 hover:bg-black/40 backdrop-blur-md text-white transition-all border border-white/10 flex items-center gap-2">
+      <Link href="/" className="group absolute top-6 left-6 z-50 p-3 rounded-full bg-black/20 hover:bg-black/40 backdrop-blur-md text-white transition-all border border-white/10 flex items-center gap-0 hover:gap-2">
         <FiArrowLeft size={20} />
-        <span className="hidden md:inline text-sm font-medium">Back to Home</span>
+        <span className="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-300 ease-in-out whitespace-nowrap text-sm font-medium opacity-0 group-hover:opacity-100">Back to Home</span>
       </Link>
 
       {/* Theme Toggle - Top Right */}
@@ -139,13 +139,13 @@ export default function SignUp() {
       </div>
 
 
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col-reverse md:flex-row items-center justify-between h-full gap-4 md:gap-10 py-6 md:py-0">
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col-reverse md:flex-row items-center justify-between h-auto md:h-screen gap-6 md:gap-4 py-8 md:py-0">
 
 
-        <div className="w-full md:w-5/12 flex flex-col justify-center p-4">
+        <div className="w-full md:w-5/12 flex flex-col justify-center p-4 h-auto md:h-full z-20 md:pt-32 lg:pt-0">
           <div className="mb-4">
-            <h1 className="text-4xl font-bold text-white mb-1 tracking-tight">Sign Up</h1>
-            <p className="text-gray-400 text-sm">Please fill up the form to register</p>
+            <h1 className="text-3xl md:text-4xl font-bold text-white mb-1 tracking-tight">Sign Up</h1>
+            <p className="text-gray-400 text-xs md:text-sm">Please fill up the form to register</p>
           </div>
 
           <form className="space-y-3 w-full max-w-md">
