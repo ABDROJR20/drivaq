@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { toast } from "react-hot-toast";
 import { FiEye, FiEyeOff } from "react-icons/fi";
-import ThemeToggle from '@/components/ThemeToggle';
+
 
 function ForgotPasswordContent() {
     const router = useRouter();
@@ -57,9 +57,7 @@ function ForgotPasswordContent() {
     return (
         <div className="min-h-screen w-full relative overflow-x-hidden flex items-center justify-center bg-[#110028] dark:bg-[#0a0a0a]">
             {/* Theme Toggle - Top Right */}
-            <div className="absolute top-6 right-6 z-50">
-                <ThemeToggle />
-            </div>
+
             <div className="absolute inset-0 z-0">
                 <Image
                     src="/Assets/Background.png"

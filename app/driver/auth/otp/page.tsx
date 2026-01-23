@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, useRef, useEffect } from "react";
 import { toast } from "react-hot-toast";
-import ThemeToggle from '@/components/ThemeToggle';
+
 
 function OTPContent() {
     const searchParams = useSearchParams();
@@ -115,9 +115,7 @@ function OTPContent() {
     return (
         <div className="min-h-screen w-full relative overflow-x-hidden flex items-center justify-center bg-[#110028] dark:bg-[#0a0a0a]">
             {/* Theme Toggle - Top Right */}
-            <div className="absolute top-6 right-6 z-50">
-                <ThemeToggle />
-            </div>
+
 
             <div className="absolute inset-0 z-0">
                 <Image

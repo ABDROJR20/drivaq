@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "react-hot-toast";
 import { FiArrowLeft } from "react-icons/fi";
-import ThemeToggle from '@/components/ThemeToggle';
+
 
 export default function VerifyEmail() {
     const router = useRouter();
@@ -44,9 +44,7 @@ export default function VerifyEmail() {
     return (
         <div className="min-h-screen w-full relative overflow-x-hidden flex items-center justify-center bg-[#110028] dark:bg-[#0a0a0a]">
             {/* Theme Toggle - Top Right */}
-            <div className="absolute top-6 right-6 z-50">
-                <ThemeToggle />
-            </div>
+
 
             <div className="absolute inset-0 z-0">
                 <Image

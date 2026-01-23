@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useUser } from "@/components/UserContext";
 import { toast } from 'react-hot-toast';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
-import ThemeToggle from '@/components/ThemeToggle';
+
 
 export default function LoginPage() {
     const router = useRouter();
@@ -69,9 +69,7 @@ export default function LoginPage() {
     return (
         <div className="min-h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#110028] dark:bg-[#0a0a0a]">
             {/* Theme Toggle - Top Right */}
-            <div className="absolute top-6 right-6 z-50">
-                <ThemeToggle />
-            </div>
+
 
             <div className="absolute inset-0 z-0">
                 <Image

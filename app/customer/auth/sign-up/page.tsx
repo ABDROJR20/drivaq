@@ -6,7 +6,7 @@ import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
 import { FiEye, FiEyeOff, FiArrowLeft } from "react-icons/fi";
-import ThemeToggle from '@/components/ThemeToggle';
+
 
 const countries = [
     { code: "+44", iso: "gb", name: "United Kingdom" },
@@ -122,9 +122,7 @@ export default function SignUp() {
             </Link>
 
             {/* Theme Toggle - Top Right */}
-            <div className="absolute top-6 right-6 z-50">
-                <ThemeToggle />
-            </div>
+
 
             <div className="absolute inset-0 z-0">
                 <Image
