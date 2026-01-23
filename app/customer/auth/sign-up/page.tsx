@@ -113,12 +113,11 @@ export default function SignUp() {
     };
 
     return (
-        <div className="min-h-screen w-full relative overflow-x-hidden flex items-center justify-center bg-[#110028] dark:bg-[#0a0a0a]">
-            {/* Back to Home - Top Left */}
-            {/* Back to Home - Top Left */}
-            <Link href="/" className="absolute top-6 left-6 z-50 p-3 md:px-4 md:py-2 rounded-full bg-black/20 hover:bg-black/40 backdrop-blur-md text-white transition-all border border-white/10 flex items-center gap-2">
+        <div className="min-h-screen w-full relative flex items-center justify-center bg-[#110028] dark:bg-[#0a0a0a] overflow-x-hidden">
+            {/* Back to Home - Positioned safely */}
+            <Link href="/" className="group absolute top-6 left-6 z-50 p-3 rounded-full bg-black/20 hover:bg-black/40 backdrop-blur-md text-white transition-all border border-white/10 flex items-center gap-0 hover:gap-2">
                 <FiArrowLeft size={20} />
-                <span className="hidden md:inline text-sm font-medium">Back to Home</span>
+                <span className="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-300 ease-in-out whitespace-nowrap text-sm font-medium opacity-0 group-hover:opacity-100">Back to Home</span>
             </Link>
 
             {/* Theme Toggle - Top Right */}
@@ -136,13 +135,13 @@ export default function SignUp() {
             </div>
 
 
-            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col-reverse md:flex-row items-center justify-between h-full gap-4 md:gap-10 py-6 md:py-0">
+            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col-reverse md:flex-row items-center justify-between h-auto md:h-screen gap-6 md:gap-4 py-8 md:py-0">
 
 
-                <div className="w-full md:w-5/12 flex flex-col justify-center p-4">
+                <div className="w-full md:w-5/12 flex flex-col justify-center p-4 h-auto md:h-full z-20 md:pt-20 lg:pt-0"> {/* Added pt for smaller desktop overlap safety */}
                     <div className="mb-4">
-                        <h1 className="text-4xl font-bold text-white mb-1 tracking-tight">Sign Up</h1>
-                        <p className="text-gray-400 text-sm">Please fill up the form to register</p>
+                        <h1 className="text-3xl md:text-4xl font-bold text-white mb-1 tracking-tight">Sign Up</h1>
+                        <p className="text-gray-400 text-xs md:text-sm">Please fill up the form to register</p>
                     </div>
 
                     <form className="space-y-3 w-full max-w-md">
@@ -338,38 +337,22 @@ export default function SignUp() {
                 </div>
 
 
-                <div className="w-full md:w-7/12 relative h-[30vh] md:h-[80vh] flex items-center justify-center">
-
-                    <div className="absolute inset-0 flex items-center justify-center z-0">
-                        <div className="relative w-full h-full max-w-2xl max-h-[700px]">
+                <div className="flex w-full md:w-6/12 h-[30vh] md:h-screen items-center justify-center relative shrink-0">
+                    <div className="relative w-[90%] md:w-[85%] h-full md:h-[75vh]">
+                        <Image
+                            src="/Assets/customer new image.svg"
+                            alt="Customer Experience"
+                            fill
+                            className="object-contain" // Contain ensures it fits well in 30vh
+                            priority
+                        />
+                        {/* Logo positioned centered at the top, overlapping slightly */}
+                        <div className="absolute top-2 md:-top-6 left-1/2 transform -translate-x-1/2 z-30 w-32 md:w-48 h-12 md:h-16">
                             <Image
-                                src="/Assets/gradient.png"
-                                alt="Gradient"
+                                src="/Assets/Drivaq_Logo-White 1.png"
+                                alt="Drivaq Logo"
                                 fill
                                 className="object-contain"
-                            />
-                        </div>
-                    </div>
-
-
-                    <div className="absolute top-[0%] left-1/2 transform -translate-x-1/2 z-20 w-48 h-14 md:w-64 md:h-20 lg:w-72 lg:h-24 flex items-center justify-center">
-                        <Image
-                            src="/Assets/Drivaq_Logo-White 1.png"
-                            alt="Drivaq Logo"
-                            fill
-                            className="object-contain"
-                        />
-                    </div>
-
-
-                    <div className="relative z-20 w-full h-full flex items-end justify-center pb-10">
-                        <div className="relative w-[65%] h-[70%] -mr-20 mt-10 translate-y-10 md:mt-32 md:translate-y-24">
-                            <Image
-                                src="/Assets/nissan_juke.png"
-                                alt="Nissan Juke"
-                                fill
-                                className="object-contain drop-shadow-2xl"
-                                priority
                             />
                         </div>
                     </div>
