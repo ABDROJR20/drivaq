@@ -61,7 +61,7 @@ export default function ProfilePage() {
                         setDocStatus("Approved");
                     } else if (data.user.documents) {
                         const docs = data.user.documents;
-                        const totalDocs = 6; // License, Insurance, MOT, V5C, Address, Right to Work
+                        const totalDocs = 4; // License, Insurance, Address, Right to Work
                         const uploadedDocs = Object.values(docs).filter((d: any) => d.url || (d.frontUrl && d.backUrl)).length;
 
                         // If all docs uploaded but not verified yet

@@ -5,23 +5,16 @@ import { useState } from "react";
 import { FaChevronLeft, FaCloudUploadAlt, FaFile, FaTrash } from "react-icons/fa";
 import { toast } from "react-hot-toast";
 import { useUser } from "@/components/UserContext";
+import CameraCapture from "@/components/CameraCapture";
 
 const DOC_TYPES: Record<string, { title: string; subtitle: string }> = {
-    "mot": {
-        title: "MOT Certificate",
-        subtitle: "if vehicle is over 3 years old"
-    },
-    "v5c": {
-        title: "V5C Logbook",
-        subtitle: "proof of vehicle ownership"
-    },
     "proof-of-address": {
         title: "Proof of Address",
         subtitle: "e.g., utility bill or bank statement"
     },
     "right-to-work": {
-        title: "Right to Work in the UK",
-        subtitle: "if applicable"
+        title: "UK Right to Work / Proof of Identity",
+        subtitle: "UK Residents & Non-UK Citizens"
     }
 };
 
@@ -34,6 +27,7 @@ export default function DocumentUploadPage() {
     const { user } = useUser();
     const [file, setFile] = useState<File | null>(null);
     const [loading, setLoading] = useState(false);
+    const [isCameraOpen, setIsCameraOpen] = useState(false);
 
     const toCamelCase = (str: string) => {
         return str.replace(/-([a-z])/g, (g) => g[1].toUpperCase());
@@ -54,7 +48,7 @@ export default function DocumentUploadPage() {
 
     const validateFile = (file: File) => {
         const MAX_SIZE = 5 * 1024 * 1024; // 5MB
-        const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp', 'application/pdf'];
+        const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp']; // Removed PDF
 
         if (file.size > MAX_SIZE) {
             toast.error("File is too large. Max size is 5MB.");
@@ -62,21 +56,16 @@ export default function DocumentUploadPage() {
         }
 
         if (!allowedTypes.includes(file.type)) {
-            toast.error("Invalid file format. Please upload JPG, PNG, or PDF.");
+            toast.error("Invalid file format. Please take a photo (JPG/PNG).");
             return false;
         }
         return true;
     };
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        if (e.target.files && e.target.files[0]) {
-            const selectedFile = e.target.files[0];
-            if (validateFile(selectedFile)) {
-                setFile(selectedFile);
-            } else {
-                // Reset input so user can try again with same file if they want (though invalid)
-                e.target.value = "";
-            }
+    const handleCapture = (capturedFile: File) => {
+        if (validateFile(capturedFile)) {
+            setFile(capturedFile);
+            setIsCameraOpen(false);
         }
     };
 
@@ -153,6 +142,21 @@ export default function DocumentUploadPage() {
                     </div>
                 </div>
 
+                {/* Right to Work Guidance */}
+                {docType === 'right-to-work' && (
+                    <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/10 rounded-xl border border-blue-100 dark:border-blue-800">
+                        <p className="text-sm font-semibold text-blue-900 dark:text-blue-100 mb-2">
+                            You must upload one of the following to confirm your legal right to work in the UK. Non-UK citizens must provide a UKVI share code.
+                        </p>
+                        <ul className="list-disc list-inside text-xs text-blue-800 dark:text-blue-200 space-y-1 ml-1">
+                            <li>UK Passport</li>
+                            <li>Irish Passport</li>
+                            <li>UK Birth Certificate + National Insurance proof</li>
+                            <li>UKVI Share Code (for non-UK citizens)</li>
+                        </ul>
+                    </div>
+                )}
+
                 {/* Rejection Alert */}
                 {rejectionReason && (
                     <div className="mb-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4">
@@ -166,22 +170,13 @@ export default function DocumentUploadPage() {
                     {!file ? (
                         <div
                             className="border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-2xl p-8 flex flex-col items-center justify-center text-center cursor-pointer hover:border-[#5D7DF3] hover:bg-blue-50/50 dark:hover:bg-gray-800 transition-all min-h-[200px]"
-                            onDragOver={(e) => e.preventDefault()}
-                            onDrop={handleDrop}
-                            onClick={() => document.getElementById('file-upload')?.click()}
+                            onClick={() => setIsCameraOpen(true)}
                         >
-                            <input
-                                type="file"
-                                id="file-upload"
-                                className="hidden"
-                                onChange={handleFileChange}
-                                accept="image/*,.pdf"
-                            />
                             <div className="w-16 h-16 bg-blue-50 dark:bg-blue-900/20 rounded-full flex items-center justify-center mb-4 text-[#5D7DF3] dark:text-blue-400">
                                 <FaCloudUploadAlt className="text-3xl" />
                             </div>
-                            <p className="text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">Click to upload or drag and drop</p>
-                            <p className="text-xs text-gray-400">PDF, JPG or PNG (max. 5MB)</p>
+                            <p className="text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">Take a photo</p>
+                            <p className="text-xs text-center text-gray-400">Camera capture only</p>
                         </div>
                     ) : (
                         <div className="bg-blue-50 dark:bg-blue-900/20 rounded-2xl p-4 flex items-center justify-between">
@@ -214,6 +209,17 @@ export default function DocumentUploadPage() {
                 </button>
 
             </div>
-        </div>
+
+
+            {
+                isCameraOpen && (
+                    <CameraCapture
+                        onCapture={handleCapture}
+                        onClose={() => setIsCameraOpen(false)}
+                        label={`Capture ${docInfo.title}`}
+                    />
+                )
+            }
+        </div >
     );
 }

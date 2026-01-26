@@ -103,22 +103,6 @@ export default function DocumentsPage() {
             href: "/driver/documents/insurance",
         },
         {
-            id: 'mot',
-            dbKey: 'mot',
-            title: "MOT Certificate (if vehicle is over 3 years old)",
-            subtitle: "Recommended next step",
-            hasArrow: true,
-            href: "/driver/documents/mot",
-        },
-        {
-            id: 'v5c',
-            dbKey: 'v5c',
-            title: "V5C Logbook (proof of vehicle ownership)",
-            subtitle: "Recommended next step",
-            hasArrow: true,
-            href: "/driver/documents/v5c",
-        },
-        {
             id: 'proof-of-address',
             dbKey: 'proofOfAddress',
             title: "Proof of Address (e.g., utility bill or bank statement)",
@@ -129,7 +113,7 @@ export default function DocumentsPage() {
         {
             id: 'right-to-work',
             dbKey: 'rightToWork',
-            title: "Right to Work in the UK (if applicable)",
+            title: "UK Right to Work / Proof of Identity",
             subtitle: "Recommended next step",
             hasArrow: true,
             href: "/driver/documents/right-to-work",
@@ -139,7 +123,7 @@ export default function DocumentsPage() {
     const handleSubmitDocuments = async () => {
         if (loading) return;
         // Validation: Check mandatory documents
-        const mandatoryIds = ['driver-license', 'insurance', 'v5c', 'proof-of-address'];
+        const mandatoryIds = ['driver-license', 'insurance', 'proof-of-address'];
         const missing = mandatoryIds.filter(id => {
             const docDef = documents.find(d => d.id === id);
             if (!docDef) return false;
@@ -162,7 +146,7 @@ export default function DocumentsPage() {
             setValidationModal({
                 isOpen: true,
                 title: "Missing Documents",
-                message: "Please upload all mandatory documents: License, Insurance, V5C, and Proof of Address to proceed."
+                message: "Please upload all mandatory documents: License, Insurance, and Proof of Address to proceed."
             });
             return;
         }
@@ -204,7 +188,7 @@ export default function DocumentsPage() {
     };
 
     return (
-        <div className="w-full max-w-2xl mx-auto py-6 font-sans">
+        <div className="w-full max-w-2xl mx-auto py-6 font-sans px-4 sm:px-6 md:px-0">
             <div className="mb-6">
                 <button
                     onClick={() => router.back()}

@@ -26,11 +26,7 @@ export async function POST(req: Request) {
             if (user.documents?.driverLicense?.expiryDate) {
                 const expiry = new Date(user.documents.driverLicense.expiryDate);
                 if (expiry < now && user.documents.driverLicense.status !== 'rejected') { // Don't spam if already rejected/handled? Or maybe status should be 'expired'
-                    // We don't have 'expired' status in enum, but we can verify logic. 
-                    // User asked for notification.
-
-                    // Check if we already notified recently? (Skip for simplicity, just notify)
-                    // Verify if we haven't already sent an expiry notification?
+                   
                     const exists = await Notification.findOne({
                         recipientId: user._id,
                         type: 'document_expiry',
@@ -193,11 +189,7 @@ export async function POST(req: Request) {
             }
         });
 
-        // 2. To Driver (Optional, as they see UI, but requested "pop up show hoo")
-        // We can rely on frontend toast for the "pop up", but here we return a flag
-        // or we can create a notification they see in their "Inbox" later.
-        // User said: "driver documents update karta ... pop up show hoo ... alag message".
-        // This is best handled by returning the 'isUpdate' flag to frontend.
+       
 
         return NextResponse.json({
             message: 'Document uploaded successfully',

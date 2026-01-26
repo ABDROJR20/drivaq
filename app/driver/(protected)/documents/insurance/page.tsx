@@ -5,6 +5,7 @@ import { FaChevronLeft, FaCamera } from "react-icons/fa";
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { useUser } from "@/components/UserContext";
+import CameraCapture from "@/components/CameraCapture";
 import { toast } from "react-hot-toast";
 
 export default function InsurancePage() {
@@ -13,6 +14,7 @@ export default function InsurancePage() {
     const [image, setImage] = useState<string | null>(null);
     const [file, setFile] = useState<File | null>(null);
     const [loading, setLoading] = useState(false);
+    const [isCameraOpen, setIsCameraOpen] = useState(false);
 
     useEffect(() => {
         // use user context data if available
@@ -33,7 +35,7 @@ export default function InsurancePage() {
         if (loading) return;
 
         if (!image && !file) {
-            toast.error("Please upload the certificate image");
+            toast.error("Please take a photo of the certificate");
             return;
         }
 
@@ -71,17 +73,22 @@ export default function InsurancePage() {
         }
     };
 
-    const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (file) {
-            const imageUrl = URL.createObjectURL(file);
-            setImage(imageUrl);
-            setFile(file);
+    const handleCapture = (file: File) => {
+        // Strictly check for image types
+        const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
+        if (!allowedTypes.includes(file.type)) {
+            toast.error("Invalid file type. Please take a photo.");
+            return;
         }
+
+        const imageUrl = URL.createObjectURL(file);
+        setImage(imageUrl);
+        setFile(file);
+        setIsCameraOpen(false);
     };
 
     return (
-        <div className="w-full max-w-4xl mx-auto py-6 font-sans text-black dark:text-white">
+        <div className="w-full max-w-4xl mx-auto py-6 font-sans text-black dark:text-white px-4 md:px-0">
 
             {/* Back Button */}
             <div className="mb-6">
@@ -109,8 +116,8 @@ export default function InsurancePage() {
             {/* Upload Area */}
             <div className="flex flex-col items-center justify-center mb-12">
                 <div
-                    onClick={() => fileInputRef.current?.click()}
-                    className="w-full max-w-md aspect-[1.6/1] bg-black dark:bg-gray-800 rounded-3xl flex items-center justify-center cursor-pointer hover:opacity-90 transition-opacity shadow-2xl overflow-hidden relative"
+                    onClick={() => setIsCameraOpen(true)}
+                    className="w-full max-w-md aspect-[1.6/1] bg-black dark:bg-gray-800 rounded-3xl flex items-center justify-center cursor-pointer hover:opacity-90 transition-opacity shadow-2xl overflow-hidden relative mx-auto"
                 >
                     {image ? (
                         <Image src={image} alt="Insurance Certificate" fill className="object-cover" />
@@ -118,14 +125,9 @@ export default function InsurancePage() {
                         <FaCamera className="text-white text-5xl" />
                     )}
                 </div>
-                <input
-                    type="file"
-                    ref={fileInputRef}
-                    className="hidden"
-                    accept="image/*"
-                    onChange={handleImageUpload}
-                />
+                <p className="text-xs text-gray-500 mt-2">Tap to take photo</p>
             </div>
+
 
             {/* Bottom Actions */}
             <div className="flex flex-col items-center gap-8 w-full max-w-sm mx-auto">
@@ -139,6 +141,16 @@ export default function InsurancePage() {
                 </button>
             </div>
 
-        </div>
+            {
+                isCameraOpen && (
+                    <CameraCapture
+                        onCapture={handleCapture}
+                        onClose={() => setIsCameraOpen(false)}
+                        label="Capture Insurance Certificate"
+                    />
+                )
+            }
+
+        </div >
     );
 }

@@ -7,6 +7,7 @@ import Image from "next/image";
 import { useUser } from "@/components/UserContext";
 import { toast } from "react-hot-toast";
 import CustomDatePicker from "@/components/book-ride/CustomDatePicker";
+import CameraCapture from "@/components/CameraCapture";
 
 export default function DriverLicensePage() {
     const router = useRouter();
@@ -17,6 +18,7 @@ export default function DriverLicensePage() {
     const [backFile, setBackFile] = useState<File | null>(null);
     const [expiryDate, setExpiryDate] = useState("");
     const [loading, setLoading] = useState(false);
+    const [activeCamera, setActiveCamera] = useState<'front' | 'back' | null>(null);
 
     useEffect(() => {
         // We could fetch from API here to show existing docs
@@ -35,7 +37,7 @@ export default function DriverLicensePage() {
         if (loading) return;
 
         if ((!frontImage && !frontFile) || (!backImage && !backFile)) {
-            toast.error("Please upload both front and back images");
+            toast.error("Please take photos of both front and back");
             return;
         }
 
@@ -109,22 +111,28 @@ export default function DriverLicensePage() {
         }
     };
 
-    const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>, isFront: boolean) => {
-        const file = e.target.files?.[0];
-        if (file) {
-            const imageUrl = URL.createObjectURL(file);
-            if (isFront) {
-                setFrontImage(imageUrl);
-                setFrontFile(file);
-            } else {
-                setBackImage(imageUrl);
-                setBackFile(file);
-            }
+
+    const handleCameraCapture = (file: File) => {
+        // Strictly check for image types
+        const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
+        if (!allowedTypes.includes(file.type)) {
+            toast.error("Invalid file type. Please take a photo.");
+            return;
         }
+
+        const imageUrl = URL.createObjectURL(file);
+        if (activeCamera === 'front') {
+            setFrontImage(imageUrl);
+            setFrontFile(file);
+        } else if (activeCamera === 'back') {
+            setBackImage(imageUrl);
+            setBackFile(file);
+        }
+        setActiveCamera(null);
     };
 
     return (
-        <div className="w-full max-w-4xl mx-auto py-2 font-sans text-black dark:text-white">
+        <div className="w-full max-w-4xl mx-auto py-2 font-sans text-black dark:text-white px-4 md:px-0">
 
             <div className="mb-4">
                 <button
@@ -147,12 +155,12 @@ export default function DriverLicensePage() {
                 Valid UK Driver’s License
             </h1>
 
-            <div className="flex flex-col md:flex-row gap-4 justify-center items-center mb-8">
+            <div className="flex flex-col md:flex-row gap-6 justify-center items-center mb-8 w-full">
                 {/* Front Side */}
                 <div className="flex flex-col items-center gap-2 w-full max-w-[280px] md:max-w-sm">
                     <span className="text-black dark:text-gray-300 font-bold text-sm">Driving License- Front Side</span>
                     <div
-                        onClick={() => frontInputRef.current?.click()}
+                        onClick={() => setActiveCamera('front')}
                         className="w-full aspect-[1.6/1] bg-black dark:bg-gray-800 rounded-3xl flex items-center justify-center cursor-pointer hover:opacity-90 transition-opacity overflow-hidden relative"
                     >
                         {frontImage ? (
@@ -161,20 +169,14 @@ export default function DriverLicensePage() {
                             <FaCamera className="text-white text-3xl md:text-4xl" />
                         )}
                     </div>
-                    <input
-                        type="file"
-                        ref={frontInputRef}
-                        className="hidden"
-                        accept="image/*"
-                        onChange={(e) => handleImageUpload(e, true)}
-                    />
+                    <p className="text-xs text-gray-500 mt-2">Tap to take photo</p>
                 </div>
 
                 {/* Back Side */}
                 <div className="flex flex-col items-center gap-2 w-full max-w-[280px] md:max-w-sm">
                     <span className="text-black dark:text-gray-300 font-bold text-sm">Driving License- Back Side</span>
                     <div
-                        onClick={() => backInputRef.current?.click()}
+                        onClick={() => setActiveCamera('back')}
                         className="w-full aspect-[1.6/1] bg-black dark:bg-gray-800 rounded-3xl flex items-center justify-center cursor-pointer hover:opacity-90 transition-opacity overflow-hidden relative"
                     >
                         {backImage ? (
@@ -183,13 +185,7 @@ export default function DriverLicensePage() {
                             <FaCamera className="text-white text-3xl md:text-4xl" />
                         )}
                     </div>
-                    <input
-                        type="file"
-                        ref={backInputRef}
-                        className="hidden"
-                        accept="image/*"
-                        onChange={(e) => handleImageUpload(e, false)}
-                    />
+                    <p className="text-xs text-gray-500 mt-2">Tap to take photo</p>
                 </div>
             </div>
 
@@ -212,6 +208,14 @@ export default function DriverLicensePage() {
                     {loading ? 'Saving...' : 'Save & Continue'}
                 </button>
             </div>
+
+            {activeCamera && (
+                <CameraCapture
+                    onCapture={handleCameraCapture}
+                    onClose={() => setActiveCamera(null)}
+                    label={activeCamera === 'front' ? "Capture License Front" : "Capture License Back"}
+                />
+            )}
         </div >
     );
 }
