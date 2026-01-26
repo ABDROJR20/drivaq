@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
+import Link from "next/link";
 
 export default function CustomerFAQPage() {
 
@@ -92,7 +93,7 @@ export default function CustomerFAQPage() {
                 ))}
 
                 <div className="pt-8 text-center text-gray-500 dark:text-gray-400 text-sm">
-                    <p>For further help, visit the <a href="/customer/support" className="text-[#5D7DF3] hover:underline">Help & Support</a> section on Drivaq.</p>
+                    <p>For further help, visit the <Link href="/customer/contact" className="text-[#5D7DF3] hover:underline">Help & Support</Link> section on Drivaq.</p>
                 </div>
             </div>
         </div>
