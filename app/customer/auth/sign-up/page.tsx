@@ -347,7 +347,7 @@ export default function SignUp() {
                             priority
                         />
                         {/* Logo positioned centered at the top, overlapping slightly */}
-                        <div className="absolute top-2 md:-top-6 left-1/2 transform -translate-x-1/2 z-30 w-32 md:w-48 h-12 md:h-16">
+                        <div className="absolute top-2 md:top-44 lg:-top-6 left-1/2 transform -translate-x-1/2 z-30 w-32 md:w-48 h-12 md:h-16">
                             <Image
                                 src="/Assets/Drivaq_Logo-White 1.png"
                                 alt="Drivaq Logo"

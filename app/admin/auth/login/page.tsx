@@ -79,7 +79,7 @@ export default function LoginPage() {
             </div>
 
 
-            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col-reverse md:flex-row items-center justify-between h-full min-h-screen gap-10 py-10">
+            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col-reverse md:flex-row items-center justify-center md:justify-between h-full min-h-screen gap-10 py-10">
 
 
                 <div className="w-full md:w-5/12 flex flex-col justify-center p-4 md:p-8">
@@ -159,7 +159,7 @@ export default function LoginPage() {
 
 
 
-                    <div className="absolute top-[0%] left-1/2 transform -translate-x-1/2 z-20 w-48 h-14">
+                    <div className="absolute top-2 md:top-44 left-1/2 transform -translate-x-1/2 z-20 w-48 h-14 md:w-64 md:h-20 lg:w-72 lg:h-24 flex items-center justify-center">
                         <Image
                             src="/Assets/Drivaq_Logo-White 1.png"
                             alt="Drivaq Logo"

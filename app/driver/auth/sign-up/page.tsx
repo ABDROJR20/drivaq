@@ -355,7 +355,7 @@ export default function SignUp() {
           </div>
 
 
-          <div className="absolute top-[0%] left-1/2 transform -translate-x-1/2 z-20 w-48 h-14 md:w-64 md:h-20 lg:w-72 lg:h-24 flex items-center justify-center">
+          <div className="absolute top-2 md:top-44 lg:-top-6 left-1/2 transform -translate-x-1/2 z-20 w-48 h-14 md:w-64 md:h-20 lg:w-72 lg:h-24 flex items-center justify-center">
             <Image
               src="/Assets/Drivaq_Logo-White 1.png"
               alt="Drivaq Logo"
