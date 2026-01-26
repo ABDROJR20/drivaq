@@ -26,7 +26,7 @@ const CTA = ({ onOpenWaitlist }: CTAProps) => {
     return (
         <section id="waiting-list" className="pt-20 md:pt-24 pb-0 -mb-24 md:-mb-32 transition-colors duration-300 relative z-20">
             {/* Top half background to match previous section */}
-            <div className="absolute inset-x-0 top-0 h-1/2 bg-[#E6E9FF] dark:bg-[#0a0a0a] -z-10" />
+            <div className="absolute inset-x-0 top-0 h-1/2 bg-[#E6E9FF] dark:bg-[#050014] -z-10 transition-colors duration-300" />
 
             <div className="container mx-auto px-6">
                 <div

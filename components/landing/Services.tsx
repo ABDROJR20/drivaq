@@ -2,7 +2,7 @@ import Image from "next/image";
 
 const Services = () => {
     return (
-        <section className="py-20 md:py-24 bg-[#E6E9FF] dark:bg-[#0a0a0a] transition-colors duration-300">
+        <section className="py-20 md:py-24 bg-[#E6E9FF] dark:bg-[#050014] transition-colors duration-300">
             <div className="container mx-auto px-6">
                 <div className="grid md:grid-cols-2 gap-8 max-w-6xl mx-auto">
 

@@ -104,7 +104,7 @@ export default function VerifyEmail() {
                 </div>
 
 
-                <div className="w-full md:w-7/12 relative h-[30vh] md:h-[80vh] flex items-center justify-center">
+                <div className="w-full md:flex-1 relative h-[30vh] md:h-[80vh] flex items-center justify-center">
 
                     <div className="absolute inset-0 flex items-center justify-center z-0">
                         <div className="relative w-full h-full max-w-2xl max-h-[700px]">
@@ -118,7 +118,7 @@ export default function VerifyEmail() {
                     </div>
 
 
-                    <div className="relative z-20 w-48 h-14 md:w-64 md:h-20 lg:w-72 lg:h-24 flex items-center justify-center">
+                    <div className="relative z-20 w-28 h-10 md:w-64 md:h-20 lg:w-72 lg:h-24 flex items-center justify-center md:ml-6">
                         <Image
                             src="/Assets/Drivaq_Logo-White 1.png"
                             alt="Drivaq Logo"

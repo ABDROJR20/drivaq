@@ -14,7 +14,7 @@ export default function Home() {
     const [showWaitlist, setShowWaitlist] = useState(false);
 
     return (
-        <main className="min-h-screen bg-[#E6E9FF] dark:bg-[#0a0a0a] font-sans">
+        <main className="min-h-screen bg-[#E6E9FF] dark:bg-[#050014] font-sans transition-colors duration-300">
             <Navbar onOpenWaitlist={() => setShowWaitlist(true)} />
             <Hero onOpenWaitlist={() => setShowWaitlist(true)} />
             <HowItWorks />

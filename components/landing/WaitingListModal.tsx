@@ -73,7 +73,7 @@ const WaitingListModal = ({ isOpen, onClose }: WaitingListModalProps) => {
                                         type="text"
                                         required
                                         placeholder="Full Name"
-                                        className="w-full px-4 py-2.5 sm:py-3 rounded-xl border-2 border-[#5868FF]/30 bg-[#E6E9FF]/90 focus:border-[#5868FF] focus:outline-none transition-colors placeholder:text-gray-500 text-[#110028] text-sm sm:text-base"
+                                        className="w-full px-4 py-2.5 sm:py-3 rounded-xl border-2 border-[#5868FF]/50 bg-[#050014]/40 focus:border-[#5868FF] focus:bg-[#050014]/60 focus:outline-none transition-all placeholder:text-gray-500 text-white text-sm sm:text-base"
                                         value={formData.fullName}
                                         onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                                     />
@@ -85,7 +85,7 @@ const WaitingListModal = ({ isOpen, onClose }: WaitingListModalProps) => {
                                         type="email"
                                         required
                                         placeholder="Enter your email"
-                                        className="w-full px-4 py-2.5 sm:py-3 rounded-xl border-2 border-[#5868FF]/30 bg-[#E6E9FF]/90 focus:border-[#5868FF] focus:outline-none transition-colors placeholder:text-gray-500 text-[#110028] text-sm sm:text-base"
+                                        className="w-full px-4 py-2.5 sm:py-3 rounded-xl border-2 border-[#5868FF]/50 bg-[#050014]/40 focus:border-[#5868FF] focus:bg-[#050014]/60 focus:outline-none transition-all placeholder:text-gray-500 text-white text-sm sm:text-base"
                                         value={formData.email}
                                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                                     />
@@ -97,7 +97,7 @@ const WaitingListModal = ({ isOpen, onClose }: WaitingListModalProps) => {
                                         type="text"
                                         required
                                         placeholder="e.g. Manchester or M1"
-                                        className="w-full px-4 py-2.5 sm:py-3 rounded-xl border-2 border-[#5868FF]/30 bg-[#E6E9FF]/90 focus:border-[#5868FF] focus:outline-none transition-colors placeholder:text-gray-500 text-[#110028] text-sm sm:text-base"
+                                        className="w-full px-4 py-2.5 sm:py-3 rounded-xl border-2 border-[#5868FF]/50 bg-[#050014]/40 focus:border-[#5868FF] focus:bg-[#050014]/60 focus:outline-none transition-all placeholder:text-gray-500 text-white text-sm sm:text-base"
                                         value={formData.location}
                                         onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                                     />
@@ -107,7 +107,7 @@ const WaitingListModal = ({ isOpen, onClose }: WaitingListModalProps) => {
                                     <label className="block text-gray-200 text-sm sm:text-base font-medium">I am a</label>
                                     <div className="relative">
                                         <select
-                                            className="w-full px-4 py-2.5 sm:py-3 rounded-xl border-2 border-[#5868FF]/30 bg-[#E6E9FF]/90 focus:border-[#5868FF] focus:outline-none transition-colors text-[#110028] appearance-none cursor-pointer text-sm sm:text-base"
+                                            className="w-full px-4 py-2.5 sm:py-3 rounded-xl border-2 border-[#5868FF]/50 bg-[#050014]/40 focus:border-[#5868FF] focus:bg-[#050014]/60 focus:outline-none transition-all text-white appearance-none cursor-pointer text-sm sm:text-base"
                                             value={formData.role}
                                             onChange={(e) => setFormData({ ...formData, role: e.target.value })}
                                         >
@@ -116,7 +116,7 @@ const WaitingListModal = ({ isOpen, onClose }: WaitingListModalProps) => {
                                         </select>
                                         <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
                                             <svg width="12" height="8" viewBox="0 0 12 8" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M1 1.5L6 6.5L11 1.5" stroke="#110028" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                                                <path d="M1 1.5L6 6.5L11 1.5" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                                             </svg>
                                         </div>
                                     </div>

@@ -3,7 +3,7 @@ import Image from "next/image";
 const HowItWorks = () => {
     return (
         <>
-            <section id="what-is-drivaq" className="py-20 md:py-24 bg-[#5D7DF3]">
+            <section id="what-is-drivaq" className="py-20 md:py-24 bg-[#5D7DF3] dark:bg-[#050014] transition-colors duration-300">
                 <div className="container mx-auto px-6">
                     <div className="flex flex-col max-w-4xl mx-auto space-y-8">
                         <h2 className="text-3xl md:text-5xl font-bold text-white tracking-tight uppercase text-center">
@@ -22,7 +22,7 @@ const HowItWorks = () => {
             </section>
 
             {/* 3 Truck Images Grid */}
-            <div className="w-full bg-[#E6E9FF] dark:bg-[#0a0a0a]">
+            <div className="w-full bg-[#E6E9FF] dark:bg-[#050014] transition-colors duration-300">
                 <div className="grid grid-cols-1 md:grid-cols-3">
                     <div className="relative h-[300px] md:h-[500px] w-full">
                         <Image src="/Assets/truck1.png" alt="Recovery Truck 1" fill className="object-cover" />

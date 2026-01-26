@@ -3,13 +3,13 @@ import Link from "next/link";
 
 const Footer = () => {
     return (
-        <footer className="relative pt-32 md:pt-48 pb-12 md:pb-32 w-full overflow-hidden bg-[#4b66d1]">
+        <footer className="relative pt-32 md:pt-48 pb-12 md:pb-32 w-full overflow-hidden bg-[#4b66d1] dark:bg-[#050014] transition-colors duration-300">
             <div className="absolute inset-0 z-0">
                 <Image
                     src="/Assets/blue_footer.png"
                     alt="Footer Background"
                     fill
-                    className="object-cover object-top"
+                    className="object-cover object-top dark:opacity-10 transition-opacity duration-300"
                     priority
                 />
             </div>
@@ -23,7 +23,13 @@ const Footer = () => {
                                 src="/Assets/drivaq_logo_black.png"
                                 alt="Drivaq Logo"
                                 fill
-                                className="object-contain object-left"
+                                className="object-contain object-left block dark:hidden"
+                            />
+                            <Image
+                                src="/Assets/Drivaq_Logo-White 1.png"
+                                alt="Drivaq Logo"
+                                fill
+                                className="object-contain object-left hidden dark:block"
                             />
                         </div>
                         <p className="text-white text-xs md:text-sm font-light">
