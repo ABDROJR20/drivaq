@@ -308,7 +308,7 @@ export default function ProfilePage() {
                                 </div>
                             </div>
 
-                            <div className="h-[1px] w-full bg-[#5D7DF3]/20" />
+                            <div className="h-px w-full bg-[#5D7DF3]/20" />
                         </div>
                     ))}
                 </div>

@@ -100,7 +100,7 @@ export default function CameraCapture({ onCapture, onClose, label = "Take Photo"
             <div className="relative w-full max-w-2xl h-full sm:h-auto bg-black sm:bg-[#1a1a1a] sm:rounded-3xl overflow-hidden flex flex-col">
 
                 {/* header */}
-                <div className="absolute top-0 left-0 right-0 p-4 z-10 flex justify-between items-center bg-gradient-to-b from-black/50 to-transparent">
+                <div className="absolute top-0 left-0 right-0 p-4 z-10 flex justify-between items-center bg-linear-to-b from-black/50 to-transparent">
                     <span className="text-white font-bold">{label}</span>
                     <button
                         onClick={onClose}
