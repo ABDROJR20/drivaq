@@ -4,6 +4,7 @@ import { FaStar, FaMapMarkerAlt, FaCalendarAlt, FaClock } from "react-icons/fa";
 import { useState, useEffect } from 'react';
 import { useUser } from "@/components/UserContext";
 import { useCustomerSearch } from "@/components/CustomerSearchContext";
+import { formatDateToUK } from "@/lib/dateUtils";
 
 export default function HistoryPage() {
     const { user } = useUser();
@@ -182,7 +183,7 @@ export default function HistoryPage() {
                                 </div>
                                 <div className="flex items-center gap-2 text-gray-500 text-sm">
                                     <FaCalendarAlt className="text-gray-400" />
-                                    <span>{new Date(ride.createdAt).toLocaleDateString()} {new Date(ride.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                    <span>{formatDateToUK(ride.createdAt)} {new Date(ride.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                                 </div>
                                 {ride.recoveryMethod && (
                                     <div className="flex items-center gap-2 text-gray-500 text-sm w-full md:w-auto">

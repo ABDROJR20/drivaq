@@ -7,6 +7,7 @@ import { BsThreeDotsVertical } from "react-icons/bs";
 import toast from "react-hot-toast";
 import { useAdminSearch } from "@/components/AdminSearchContext";
 import Pagination from "@/components/Pagination";
+import { formatDateToUK } from "@/lib/dateUtils";
 
 interface JobStat {
     title: string;
@@ -315,7 +316,7 @@ export default function JobsManagement() {
                                             {job.price.startsWith('£') ? job.price : `£${job.price}`}
                                         </td>
                                         <td className="px-6 py-5 text-sm text-[#110028] dark:text-gray-300 whitespace-nowrap text-center">
-                                            {new Date(job.createdAt).toLocaleDateString()}
+                                            {formatDateToUK(job.createdAt)}
                                         </td>
                                         <td className="px-6 py-5 text-center">
                                             <span className={`text-xs whitespace-nowrap px-3 py-1 rounded-full font-medium ${job.status === 'COMPLETED' ? 'bg-green-100 text-green-700' :

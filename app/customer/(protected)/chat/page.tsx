@@ -6,6 +6,7 @@ import { useUser } from "@/components/UserContext";
 import { FaPaperPlane, FaArrowLeft, FaStar } from "react-icons/fa";
 import { BsChatDots } from "react-icons/bs";
 import { useNotifications } from "@/components/NotificationProvider";
+import { formatTimeTo12Hour } from "@/lib/dateUtils";
 
 export default function CustomerChatPage() {
     const router = useRouter();
@@ -309,7 +310,7 @@ export default function CustomerChatPage() {
                                             }`}>
                                             <p>{msg.text}</p>
                                             <span className={`text-[10px] block mt-1 text-right ${isMe ? 'text-blue-100' : 'text-gray-400'}`}>
-                                                {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                                {formatTimeTo12Hour(msg.createdAt)}
                                             </span>
                                         </div>
                                     </div>

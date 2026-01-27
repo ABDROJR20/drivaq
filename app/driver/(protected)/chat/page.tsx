@@ -5,6 +5,7 @@ import { useUser } from "@/components/UserContext";
 import { FaPaperPlane, FaArrowLeft } from "react-icons/fa";
 import { BsChatDots } from "react-icons/bs";
 import { useNotifications } from "@/components/NotificationProvider";
+import { formatDateToUK, formatTimeTo12Hour } from "@/lib/dateUtils";
 
 export default function DriverChatPage() {
     const { user } = useUser();
@@ -202,7 +203,7 @@ export default function DriverChatPage() {
                                         {active ? 'Active' : job.status}
                                     </span>
                                     <span className="text-[10px] text-gray-400">
-                                        {new Date(job.createdAt).toLocaleDateString()}
+                                        {formatDateToUK(job.createdAt)}
                                     </span>
                                 </div>
                                 <h3 className="font-bold text-[#110028] dark:text-white text-sm mb-0.5 max-w-[140px] truncate">{job.displayName || job.customerName || "Customer"}</h3>
@@ -259,7 +260,7 @@ export default function DriverChatPage() {
                                             }`}>
                                             <p>{msg.text}</p>
                                             <span className={`text-[10px] block mt-1 text-right ${isMe ? 'text-blue-100' : 'text-gray-400'}`}>
-                                                {new Date(msg.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true })}
+                                                {formatTimeTo12Hour(msg.createdAt)}
                                             </span>
                                         </div>
                                     </div>

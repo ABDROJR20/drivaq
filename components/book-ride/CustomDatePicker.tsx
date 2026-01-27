@@ -222,6 +222,15 @@ export default function CustomDatePicker({ value, onChange, label, iconSrc = "/A
         </>
     );
 
+    const formatDisplayDate = (dateStr: string) => {
+        if (!dateStr) return "";
+        const parts = dateStr.split(/[-/]/);
+        if (parts.length === 3 && parts[0].length === 4) {
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+        return dateStr;
+    };
+
     return (
         <div className="space-y-3 w-full" ref={containerRef}>
             <label className="flex items-center gap-2 text-base font-bold text-[#110028] dark:text-white">
@@ -251,7 +260,7 @@ export default function CustomDatePicker({ value, onChange, label, iconSrc = "/A
                     onClick={() => setIsOpen(!isOpen)}
                     className="w-full pl-14 pr-6 h-[56px] flex items-center rounded-xl border border-[#5D7DF3] dark:border-gray-600 bg-[#E0E7FF] dark:bg-[#2a2a2a] text-left text-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 relative transition-all whitespace-nowrap overflow-hidden"
                 >
-                    {value ? value : <span className="text-gray-500 dark:text-gray-400">Select Date</span>}
+                    {value ? formatDisplayDate(value) : <span className="text-gray-500 dark:text-gray-400">Select Date</span>}
                 </button>
 
                 {isOpen && (

@@ -12,6 +12,7 @@ import {
     FaMoneyBillWave
 } from "react-icons/fa";
 import { toast } from "react-hot-toast";
+import { formatDateToUK } from "@/lib/dateUtils";
 
 export default function DriverEarningsPage() {
     const { user } = useUser();
@@ -177,11 +178,7 @@ export default function DriverEarningsPage() {
                                             <div className="text-xs text-gray-400 tracking-tight">to {job.dropoff.split(',')[0]}</div>
                                         </td>
                                         <td className="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
-                                            {new Date(job.date).toLocaleDateString('en-GB', {
-                                                day: 'numeric',
-                                                month: 'short',
-                                                year: 'numeric'
-                                            })}
+                                            {formatDateToUK(job.date)}
                                         </td>
                                         <td className="px-6 py-4">
                                             <span className="text-sm font-bold text-[#110028] dark:text-white">£{job.amount}</span>

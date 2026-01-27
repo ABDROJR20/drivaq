@@ -6,6 +6,7 @@ import { BsThreeDotsVertical } from "react-icons/bs";
 import { FiSearch, FiX, FiFilter } from "react-icons/fi";
 import { useAdminSearch } from "@/components/AdminSearchContext";
 import Pagination from "@/components/Pagination";
+import { formatDateToUK } from "@/lib/dateUtils";
 
 export default function CustomerManagement() {
     const [view, setView] = useState<'all' | 'pending'>('all');
@@ -69,7 +70,7 @@ export default function CustomerManagement() {
                         email: c.email,
                         phone: c.phone || c.contactDetails?.phoneNumber || 'N/A',
                         jobsCreated: c.jobsCreated || 0,
-                        date: c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-GB') : 'N/A',
+                        date: c.createdAt ? formatDateToUK(c.createdAt) : 'N/A',
                         rawDate: c.createdAt || '',
                         verified: c.isVerified,
                         status: c.status === 'active' ? 'Active' :

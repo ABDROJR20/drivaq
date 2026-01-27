@@ -6,6 +6,7 @@ import { useUser } from "@/components/UserContext";
 import { toast } from "react-hot-toast";
 
 import { useSearchParams } from "next/navigation";
+import { formatDateToUK } from "@/lib/dateUtils";
 
 export default function SubscriptionPage() {
     const { user, updateUser } = useUser();
@@ -80,7 +81,7 @@ export default function SubscriptionPage() {
     // Calculate dates for demo purposes
     const nextBillingDate = new Date();
     nextBillingDate.setDate(nextBillingDate.getDate() + 30);
-    const dateString = nextBillingDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    const dateString = formatDateToUK(nextBillingDate);
 
     return (
         <div className="w-full min-h-[80vh] flex flex-col items-center justify-center p-4 relative">

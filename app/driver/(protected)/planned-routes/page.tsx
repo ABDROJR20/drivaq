@@ -7,6 +7,7 @@ import { useUser } from "@/components/UserContext";
 import { toast } from "react-hot-toast";
 import CustomDatePicker from "@/components/book-ride/CustomDatePicker";
 import CustomSelect from "@/components/book-ride/CustomSelect";
+import { formatDateToUK } from "@/lib/dateUtils";
 
 interface Route {
     _id: string;
@@ -149,7 +150,7 @@ export default function PlannedRoutesPage() {
     // Helper to format date
     const formatDate = (dateString: string) => {
         if (!dateString) return "N/A";
-        return new Date(dateString).toLocaleDateString('en-GB');
+        return formatDateToUK(dateString);
     };
 
     return (
