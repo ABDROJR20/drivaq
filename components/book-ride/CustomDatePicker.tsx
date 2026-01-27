@@ -266,7 +266,7 @@ export default function CustomDatePicker({ value, onChange, label, iconSrc = "/A
                 {isOpen && (
                     <>
                         {/* Mobile Modal */}
-                        <div className="lg:hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4 animate-in fade-in duration-200">
+                        <div className="lg:hidden fixed inset-0 z-60 flex items-center justify-center bg-black/40 p-4 animate-in fade-in duration-200">
                             <div className="absolute inset-0" onClick={() => setIsOpen(false)} />
                             <div className="relative z-10 w-full max-w-[360px] bg-white dark:bg-[#1e1e1e] rounded-2xl shadow-xl p-6">
                                 <CalendarContent />
@@ -274,7 +274,7 @@ export default function CustomDatePicker({ value, onChange, label, iconSrc = "/A
                         </div>
 
                         {/* Desktop Dropdown */}
-                        <div className="hidden lg:block absolute bottom-full left-0 mb-2 z-[99] w-[320px] bg-white dark:bg-[#1e1e1e] rounded-2xl shadow-2xl border border-gray-100 dark:border-gray-700 p-5 animate-in fade-in zoom-in-95 duration-200">
+                        <div className="hidden lg:block absolute bottom-full left-0 mb-2 z-99 w-[320px] bg-white dark:bg-[#1e1e1e] rounded-2xl shadow-2xl border border-gray-100 dark:border-gray-700 p-5 animate-in fade-in zoom-in-95 duration-200">
                             <CalendarContent />
                         </div>
                     </>

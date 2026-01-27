@@ -178,7 +178,7 @@ export default function PlannedRoutesPage() {
                             <div className="flex justify-between items-start mb-4 gap-4">
                                 <div className="flex items-start gap-2 max-w-[70%]">
                                     <FaMapMarkerAlt className="text-[#110028] dark:text-white text-lg mt-1 shrink-0" />
-                                    <h3 className="text-[#110028] dark:text-white font-bold text-lg break-words line-clamp-2 leading-tight">
+                                    <h3 className="text-[#110028] dark:text-white font-bold text-lg wrap-break-word line-clamp-2 leading-tight">
                                         {route.fromLocation} to {route.toLocation}
                                     </h3>
                                 </div>

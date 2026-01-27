@@ -224,25 +224,25 @@ export default function SubscriptionPage() {
 
                         <div className="space-y-4 mb-8">
                             <div className="flex items-center gap-3">
-                                <FaCheckCircle className="text-green-500 text-lg flex-shrink-0" />
+                                <FaCheckCircle className="text-green-500 text-lg shrink-0" />
                                 <span className="text-gray-700 dark:text-gray-300">Unlimited Job Access</span>
                             </div>
                             <div className="flex items-center gap-3">
-                                <FaCheckCircle className="text-green-500 text-lg flex-shrink-0" />
+                                <FaCheckCircle className="text-green-500 text-lg shrink-0" />
                                 <span className="text-gray-700 dark:text-gray-300">Low 10% Platform Services Fee per job</span>
                             </div>
                             <div className="flex items-center gap-3">
-                                <FaCheckCircle className="text-green-500 text-lg flex-shrink-0" />
+                                <FaCheckCircle className="text-green-500 text-lg shrink-0" />
                                 <span className="text-gray-700 dark:text-gray-300">Monthly Recurring</span>
                             </div>
                             <div className="flex items-center gap-3">
-                                <FaCheckCircle className="text-green-500 text-lg flex-shrink-0" />
+                                <FaCheckCircle className="text-green-500 text-lg shrink-0" />
                                 <span className="text-gray-700 dark:text-gray-300">Cancel Anytime</span>
                             </div>
                         </div>
 
                         <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-xl flex items-start gap-3 mb-8">
-                            <FaInfoCircle className="text-[#5D7DF3] text-lg flex-shrink-0 mt-0.5" />
+                            <FaInfoCircle className="text-[#5D7DF3] text-lg shrink-0 mt-0.5" />
                             <p className="text-sm text-blue-900 dark:text-blue-200">
                                 <strong>Note:</strong> You won't be charged until your 1-month trial ends. You can cancel at any time from your settings.
                             </p>

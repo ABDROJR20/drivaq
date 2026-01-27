@@ -167,7 +167,7 @@ export default function HistoryPage() {
                             key={ride._id}
                             className="bg-white dark:bg-[#1e1e1e] border border-[#5D7DF3] dark:border-gray-700 rounded-2xl p-3 md:p-6 grid grid-cols-2 md:flex md:flex-row justify-between items-start md:items-center gap-4 shadow-sm hover:shadow-md transition-all text-left"
                         >
-                            <div className="space-y-1 col-span-1 order-1 md:order-none">
+                            <div className="space-y-1 col-span-1 order-1 md:order-0">
                                 <h3 className="text-xl font-bold text-[#110028] dark:text-white">{ride.driverName || ride.driverEmail || "Driver"}</h3>
                                 <p className="text-gray-500 dark:text-gray-400 text-sm">{ride.vehicleType || "Vehicle"}</p>
                                 <div className="flex items-center gap-2 text-gray-400 text-sm">
@@ -176,7 +176,7 @@ export default function HistoryPage() {
                                 </div>
                             </div>
 
-                            <div className="space-y-2 min-w-[200px] col-span-2 order-3 md:order-none w-full md:w-auto flex flex-row flex-wrap md:flex-col items-center justify-between md:justify-start md:items-start gap-2 md:gap-0">
+                            <div className="space-y-2 min-w-[200px] col-span-2 order-3 md:order-0 w-full md:w-auto flex flex-row flex-wrap md:flex-col items-center justify-between md:justify-start md:items-start gap-2 md:gap-0">
                                 <div className="flex items-center gap-2 text-gray-500 text-sm">
                                     <FaClock className="text-gray-400" />
                                     <span>{ride.distance || "N/A"}</span>
@@ -194,7 +194,7 @@ export default function HistoryPage() {
                             </div>
 
                             {/* Rating Section - moved to separate check for better layout control/consistency if needed but kept logic */}
-                            <div className="flex flex-col items-end gap-2 col-span-1 order-2 md:order-none">
+                            <div className="flex flex-col items-end gap-2 col-span-1 order-2 md:order-0">
                                 <span className="text-gray-500 dark:text-gray-400 text-sm">Cost</span>
                                 <span className="text-2xl font-bold text-[#110028] dark:text-white">£{ride.price || "0.00"}</span>
                                 <div className="flex flex-col items-end gap-1">
