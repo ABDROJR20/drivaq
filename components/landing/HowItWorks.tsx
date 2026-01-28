@@ -28,7 +28,7 @@ const HowItWorks = () => {
                         <Image src="/Assets/truck1.png" alt="Recovery Truck 1" fill className="object-cover" />
                     </div>
                     <div className="relative h-[300px] md:h-[500px] w-full">
-                        <Image src="/Assets/truck2.png" alt="Recovery Truck 2" fill className="object-cover" />
+                        <Image src="/Assets/landing%20image.png" alt="Landing Image" fill className="object-cover" />
                     </div>
                     <div className="relative h-[300px] md:h-[500px] w-full">
                         <Image src="/Assets/truck3.png" alt="Recovery Truck 3" fill className="object-cover" />
