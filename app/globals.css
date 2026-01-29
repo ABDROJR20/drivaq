@@ -59,14 +59,14 @@ body {
 }
 
 /* Autofill override for dark theme inputs */
+/* Autofill override for dark theme inputs - Preserves transparency */
 .dark-autofill:-webkit-autofill,
 .dark-autofill:-webkit-autofill:hover, 
 .dark-autofill:-webkit-autofill:focus, 
 .dark-autofill:-webkit-autofill:active {
-    -webkit-box-shadow: 0 0 0 1000px #110028 inset !important;
     -webkit-text-fill-color: white !important;
     caret-color: white !important;
-    transition: background-color 5000s ease-in-out 0s;
+    transition: background-color 99999s ease-in-out 0s;
 }
 
 @keyframes slideInFromRight {

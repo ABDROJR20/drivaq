@@ -58,7 +58,7 @@ const CTA = ({ onOpenWaitlist }: CTAProps) => {
                                         type="text"
                                         required
                                         placeholder="Full Name"
-                                        className="w-full px-4 py-3 rounded-lg border border-[#5868FF]/50 bg-[#050014]/40 focus:border-[#5868FF] focus:bg-[#050014]/60 focus:outline-none transition-all placeholder:text-gray-500 text-white"
+                                        className="w-full px-4 py-3 rounded-lg border border-[#5868FF]/50 bg-[#050014]/40 focus:border-[#5868FF] focus:bg-[#050014]/60 focus:outline-none transition-all placeholder:text-gray-500 text-white dark-autofill"
                                         value={formData.fullName}
                                         onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                                     />
@@ -70,7 +70,7 @@ const CTA = ({ onOpenWaitlist }: CTAProps) => {
                                         type="email"
                                         required
                                         placeholder="Enter your email"
-                                        className="w-full px-4 py-3 rounded-lg border border-[#5868FF]/50 bg-[#050014]/40 focus:border-[#5868FF] focus:bg-[#050014]/60 focus:outline-none transition-all placeholder:text-gray-500 text-white"
+                                        className="w-full px-4 py-3 rounded-lg border border-[#5868FF]/50 bg-[#050014]/40 focus:border-[#5868FF] focus:bg-[#050014]/60 focus:outline-none transition-all placeholder:text-gray-500 text-white dark-autofill"
                                         value={formData.email}
                                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                                     />
@@ -82,7 +82,7 @@ const CTA = ({ onOpenWaitlist }: CTAProps) => {
                                         type="text"
                                         required
                                         placeholder="eg. Uk"
-                                        className="w-full px-4 py-3 rounded-lg border border-[#5868FF]/50 bg-[#050014]/40 focus:border-[#5868FF] focus:bg-[#050014]/60 focus:outline-none transition-all placeholder:text-gray-500 text-white"
+                                        className="w-full px-4 py-3 rounded-lg border border-[#5868FF]/50 bg-[#050014]/40 focus:border-[#5868FF] focus:bg-[#050014]/60 focus:outline-none transition-all placeholder:text-gray-500 text-white dark-autofill"
                                         value={formData.location}
                                         onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                                     />
