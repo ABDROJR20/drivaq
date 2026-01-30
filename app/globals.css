@@ -58,8 +58,7 @@ body {
   scrollbar-color: #110028 transparent !important;
 }
 
-/* Autofill override for dark theme inputs */
-/* Autofill override for dark theme inputs - Preserves transparency */
+
 .dark-autofill:-webkit-autofill,
 .dark-autofill:-webkit-autofill:hover, 
 .dark-autofill:-webkit-autofill:focus, 
