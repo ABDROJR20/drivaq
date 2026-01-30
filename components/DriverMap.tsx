@@ -69,18 +69,7 @@ export default function DriverMap({ jobs, onLocateMe, radius = 50 }: DriverMapPr
     // Effect to fit bounds to radius when it changes
     useEffect(() => {
         if (mapRef.current && hasLocation && radius && radius < 500) {
-            // If specific radius (not nationwide), zoom to fit that radius
-            // Estimate bounds from center + radius
-            // Or simpler: let the Circle handle it? No, need manual fitBounds often.
-
-            // Create a temporary circle to get bounds (pure JS logic, doesn't need to be on map)
-            // But we need the google maps object.
-            // Simplified approach: Zoom levels appropriate for miles
-            // 10 miles ~ zoom 11/12
-            // 50 miles ~ zoom 9
-            // 100 miles ~ zoom 8
-
-            // Better: use Circle getBounds
+        
             if (google && google.maps) {
                 const circle = new google.maps.Circle({
                     center: userLoc,

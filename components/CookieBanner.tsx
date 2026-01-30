@@ -7,7 +7,7 @@ const CookieBanner = () => {
     const [isVisible, setIsVisible] = useState(false);
 
     useEffect(() => {
-        // Check if user has already accepted cookies
+        
         const cookieConsent = localStorage.getItem("cookieConsent");
         if (!cookieConsent) {
             setIsVisible(true);
