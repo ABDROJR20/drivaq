@@ -24,16 +24,19 @@ function ToggleSwitch({ enabled, onChange }: { enabled: boolean; onChange: (val:
 export default function PricingSettingsPage() {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
+    const [newItemName, setNewItemName] = useState("");
+    const [newItemPrice, setNewItemPrice] = useState("");
 
     // Initial state matching the schema
     const [settings, setSettings] = useState({
-        basePrice: 45,
-        pricePerMile: 2.50,
+        basePrice: 60,
+        includedMiles: 6,
+        pricePerMile: 1.75,
         commissionPercentage: 15,
         returnLoadDiscountEnabled: true,
         returnLoadDiscountPercentage: 20,
         outOfHoursEnabled: true,
-        outOfHoursPrice: 40,
+        outOfHoursPrice: 50,
         severeWeatherEnabled: false,
         severeWeatherPrice: 30,
         // Add-ons
@@ -42,6 +45,7 @@ export default function PricingSettingsPage() {
         noKeys: 30,
         nonRolling: 30,
         motorway: 40,
+        customAddons: [] as { name: string; price: number; enabled: boolean }[],
     });
 
     useEffect(() => {
@@ -58,8 +62,9 @@ export default function PricingSettingsPage() {
                     setSettings(prev => ({
                         ...prev,
                         ...data,
-                        // handle potential legacy 'outOfHours' if it comes as just number
-                        outOfHoursPrice: (typeof data.outOfHours === 'number') ? data.outOfHours : (data.outOfHoursPrice || prev.outOfHoursPrice)
+                        // Fix: Prioritize 'outOfHoursPrice' (new) over 'outOfHours' (legacy)
+                        // If legacy 'outOfHours' exists in DB, it was overriding the new value.
+                        outOfHoursPrice: (data.outOfHoursPrice !== undefined) ? data.outOfHoursPrice : ((typeof data.outOfHours === 'number') ? data.outOfHours : prev.outOfHoursPrice)
                     }));
                 }
             } catch (error) {
@@ -109,6 +114,31 @@ export default function PricingSettingsPage() {
         }
     };
 
+    const handleAddService = () => {
+        if (!newItemName || !newItemPrice) {
+            toast.error("Please enter service name and price");
+            return;
+        }
+        const newService = {
+            name: newItemName,
+            price: parseFloat(newItemPrice) || 0,
+            enabled: true
+        };
+        setSettings(prev => ({
+            ...prev,
+            customAddons: [...(prev.customAddons || []), newService]
+        }));
+        setNewItemName("");
+        setNewItemPrice("");
+    };
+
+    const handleRemoveCustomService = (index: number) => {
+        setSettings(prev => ({
+            ...prev,
+            customAddons: prev.customAddons.filter((_, i) => i !== index)
+        }));
+    };
+
     if (loading) {
         return <div className="p-8 text-center text-gray-500 dark:text-gray-400">Loading settings...</div>;
     }
@@ -130,6 +160,23 @@ export default function PricingSettingsPage() {
                 </div>
                 {/* Delete button (Visual only for fixed core services, or disable) */}
                 <button className="w-8 h-8 flex items-center justify-center rounded-lg bg-red-50 dark:bg-red-900/10 text-red-500 opacity-50 cursor-not-allowed" title="Core service cannot be deleted">
+                    <FaTrash size={12} />
+                </button>
+            </div>
+        </div>
+    );
+
+    const renderIncludedRow = (label: string) => (
+        <div className="flex items-center justify-between p-4 border-b border-gray-50 dark:border-gray-800 last:border-0 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
+            <div className="flex flex-col">
+                <span className="font-bold text-[#110028] dark:text-gray-300">{label}</span>
+                <span className="text-[10px] text-gray-400 font-medium italic">Charges cannot be applied</span>
+            </div>
+            <div className="flex items-center gap-4">
+                <div className="relative w-32 flex justify-end">
+                    <span className="text-xs font-bold text-gray-500 bg-gray-100 dark:bg-gray-800 px-3 py-2 rounded-lg uppercase tracking-wide w-full text-center">No Charge</span>
+                </div>
+                <button className="w-8 h-8 flex items-center justify-center rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-300 cursor-not-allowed" title="Standard service included">
                     <FaTrash size={12} />
                 </button>
             </div>
@@ -175,7 +222,7 @@ export default function PricingSettingsPage() {
 
                     <div className="space-y-6">
                         <div>
-                            <label className="block text-sm font-bold text-[#110028] dark:text-gray-300 mb-2">Base Fee (Starting Price)</label>
+                            <label className="block text-sm font-bold text-[#110028] dark:text-gray-300 mb-2">Minimum Call Out Charge</label>
                             <div className="relative">
                                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500 font-bold">£</span>
                                 <input
@@ -271,7 +318,7 @@ export default function PricingSettingsPage() {
                                 </div>
                                 <div>
                                     <h3 className="font-bold text-[#110028] dark:text-white">Out of Hours</h3>
-                                    <p className="text-xs text-gray-500 dark:text-gray-400">8pm - 6am</p>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400">9pm - 7am</p>
                                 </div>
                             </div>
                             <ToggleSwitch
@@ -338,21 +385,69 @@ export default function PricingSettingsPage() {
 
                     {/* Dynamic mapping of our known services */}
                     <div className="divide-y divide-gray-100 dark:divide-gray-800">
-                        {renderAddonRow("Winching", "winch")}
+                        {renderIncludedRow("Winching")}
                         {renderAddonRow("Spec Lift / Underlift", "specLift")}
                         {renderAddonRow("No Keys (Keys Unavailable)", "noKeys")}
-                        {renderAddonRow("Non-Rolling (Can't Roll)", "nonRolling")}
-                        {renderAddonRow("Motorway Recovery", "motorway")}
+                        {renderIncludedRow("Motorway Recovery")}
+
+                        {/* Custom Add-ons */}
+                        {settings.customAddons?.map((addon, index) => (
+                            <div key={index} className="flex items-center justify-between p-4 border-b border-gray-50 dark:border-gray-800 last:border-0 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
+                                <span className="font-bold text-[#110028] dark:text-gray-300">{addon.name}</span>
+                                <div className="flex items-center gap-4">
+                                    <div className="relative w-32">
+                                        <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500">£</div>
+                                        <input
+                                            type="number"
+                                            value={addon.price}
+                                            onChange={(e) => {
+                                                const val = parseFloat(e.target.value) || 0;
+                                                const updated = [...settings.customAddons];
+                                                updated[index].price = val;
+                                                setSettings({ ...settings, customAddons: updated });
+                                            }}
+                                            className="w-full bg-white dark:bg-[#1a1a1a] border border-gray-200 dark:border-gray-700 rounded-lg pl-6 pr-3 py-2 text-sm font-semibold text-right text-[#110028] dark:text-white focus:outline-none focus:border-[#5D7DF3]"
+                                        />
+                                    </div>
+                                    <button
+                                        onClick={() => handleRemoveCustomService(index)}
+                                        className="w-8 h-8 flex items-center justify-center rounded-lg bg-red-50 dark:bg-red-900/10 text-red-500 hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors"
+                                    >
+                                        <FaTrash size={12} />
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
                     </div>
                 </div>
 
-                {/* Fake add new for visual parity with design, disabled for now */}
-                <div className="mt-4 flex gap-4">
-                    <input type="text" disabled placeholder="e.g. Storage Fee" className="flex-1 bg-white dark:bg-[#1a1a1a] border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-sm placeholder-gray-400 dark:placeholder-gray-500" />
-                    <input type="text" disabled placeholder="£ 0.00" className="w-32 bg-white dark:bg-[#1a1a1a] border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-sm placeholder-gray-400 dark:placeholder-gray-500" />
-                    <button disabled className="bg-gray-400 dark:bg-gray-700 text-white font-bold px-6 py-3 rounded-xl cursor-not-allowed">Add Service</button>
+                {/* Add New Service Enabled */}
+                <div className="mt-4 flex flex-col md:flex-row gap-4">
+                    <input
+                        type="text"
+                        value={newItemName}
+                        onChange={(e) => setNewItemName(e.target.value)}
+                        placeholder="e.g. Storage Fee"
+                        className="flex-1 bg-white dark:bg-[#1a1a1a] border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-sm placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#5D7DF3]"
+                    />
+                    <div className="relative w-full md:w-32">
+                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500">£</span>
+                        <input
+                            type="number"
+                            value={newItemPrice}
+                            onChange={(e) => setNewItemPrice(e.target.value)}
+                            placeholder="0.00"
+                            className="w-full bg-white dark:bg-[#1a1a1a] border border-gray-200 dark:border-gray-700 rounded-xl pl-8 pr-4 py-3 text-sm placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#5D7DF3]"
+                        />
+                    </div>
+                    <button
+                        onClick={handleAddService}
+                        className="bg-[#110028] dark:bg-white text-white dark:text-[#110028] font-bold px-6 py-3 rounded-xl hover:bg-black dark:hover:bg-gray-200 transition-colors shadow-lg active:scale-95"
+                    >
+                        Add Service
+                    </button>
                 </div>
-                <p className="text-xs text-gray-400 dark:text-gray-500 mt-2 italic">* Adding new custom services is currently disabled to ensure compatibility with calculation logic.</p>
+                <p className="text-xs text-gray-400 dark:text-gray-500 mt-2 italic">* Added services will appear in the customer booking flow.</p>
             </div>
 
         </div>

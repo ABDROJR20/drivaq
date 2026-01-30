@@ -63,7 +63,7 @@ export default function LoginPage() {
     };
 
     return (
-        <div className="min-h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#110028] dark:bg-[#0a0a0a]">
+        <div className="min-h-screen md:h-screen w-full relative overflow-x-hidden md:overflow-hidden flex items-center justify-center bg-[#110028] dark:bg-[#0a0a0a]">
             {/* Theme Toggle - Top Right */}
 
 
@@ -79,7 +79,7 @@ export default function LoginPage() {
             </div>
 
 
-            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col-reverse md:flex-row items-center justify-center md:justify-between h-full min-h-screen gap-10 py-10">
+            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col-reverse md:flex-row items-center justify-center md:justify-between h-full gap-10">
 
 
                 <div className="w-full md:w-5/12 flex flex-col justify-center p-4 md:p-8">
@@ -144,33 +144,31 @@ export default function LoginPage() {
                 </div>
 
 
-                <div className="w-full md:w-7/12 relative h-[40vh] md:h-[80vh] flex items-center justify-center">
-
-                    <div className="absolute inset-0 flex items-center justify-center z-0">
-                        <div className="relative w-full h-full max-w-2xl max-h-[700px]">
+                <div className="w-full md:w-7/12 relative flex items-center justify-center p-4 md:p-0 h-[50vh] md:h-auto">
+                    <div className="relative w-full max-w-lg aspect-3/4 md:aspect-4/5 flex items-center justify-center">
+                        {/* Gradient Background */}
+                        <div className="absolute inset-0 z-0">
                             <Image
                                 src="/Assets/gradient.png"
                                 alt="Gradient"
                                 fill
                                 className="object-contain"
+                                priority
                             />
                         </div>
-                    </div>
 
+                        {/* Logo */}
+                        <div className="absolute top-[8%] left-1/2 -translate-x-1/2 z-20 w-40 h-12 md:w-64 md:h-20">
+                            <Image
+                                src="/Assets/Drivaq_Logo-White 1.png"
+                                alt="Drivaq Logo"
+                                fill
+                                className="object-contain"
+                            />
+                        </div>
 
-
-                    <div className="absolute top-2 md:top-44 left-1/2 transform -translate-x-1/2 z-20 w-48 h-14 md:w-64 md:h-20 lg:w-72 lg:h-24 flex items-center justify-center">
-                        <Image
-                            src="/Assets/Drivaq_Logo-White 1.png"
-                            alt="Drivaq Logo"
-                            fill
-                            className="object-contain"
-                        />
-                    </div>
-
-
-                    <div className="relative z-20 w-full h-full flex items-end justify-center pb-10">
-                        <div className="relative w-[65%] h-[70%] -mr-20 mt-10 translate-y-10 md:mt-32 md:translate-y-24">
+                        {/* Truck */}
+                        <div className="absolute bottom-[8%] left-1/2 -translate-x-1/2 z-20 w-[85%] h-[45%] md:h-[50%]">
                             <Image
                                 src="/Assets/truck.png"
                                 alt="Truck"

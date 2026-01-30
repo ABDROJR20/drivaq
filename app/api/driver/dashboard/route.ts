@@ -35,6 +35,12 @@ export async function GET(request: Request) {
 
         const activeJobsCount = activeJobs.length;
 
+        // Fetch Available Jobs for Map
+        const availableJobs = await Job.find({
+            status: 'AVAILABLE',
+            declinedBy: { $ne: email } // Exclude jobs declined by this driver
+        }).select('title pickup dropoff pickupCoords dropoffCoords price distance time vehicleType');
+
 
         const now = new Date();
         const startOfDay = new Date(now.setHours(0, 0, 0, 0));
@@ -101,7 +107,8 @@ export async function GET(request: Request) {
                 hoursOnline: hoursOnline,
                 isDriverOnline: !!driver.isOnline
             },
-            activeJobs: activeJobs
+            activeJobs: activeJobs,
+            availableJobs: availableJobs
         });
 
     } catch (error) {

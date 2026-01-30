@@ -25,7 +25,7 @@ function SuccessContent() {
 
                 <div className="space-y-3">
                     <Link
-                        href="/customer/booking"
+                        href="/customer/booking?view=tracking"
                         className="block w-full py-4 bg-[#5D7DF3] text-white font-bold rounded-xl hover:bg-blue-600 transition-colors shadow-lg shadow-blue-500/20"
                     >
                         View My Bookings
@@ -38,7 +38,7 @@ function SuccessContent() {
                     </Link>
                 </div>
             </div>
-        </div>
+        </div >
     );
 }
 

@@ -3,9 +3,9 @@ import mongoose, { Schema, model, models } from 'mongoose';
 
 const PricingSettingsSchema = new Schema({
     // Base Rates
-    basePrice: { type: Number, default: 45 },
-    includedMiles: { type: Number, default: 0 }, // Design implies 0 or not shown, keeping it for backward compat if needed, or maybe removed from UI if not in design. Design shows just "Base Fee" and "Per-Mile Rate". Let's keep it but maybe default to 0 if not used or hide from UI. Actually design doesn't show "Included Miles". I'll keep it in schema just in case.
-    pricePerMile: { type: Number, default: 2.50 },
+    basePrice: { type: Number, default: 60 },
+    includedMiles: { type: Number, default: 6 }, // £60 minimum charge implies first 6 miles included
+    pricePerMile: { type: Number, default: 1.75 },
 
     // Commission
     commissionPercentage: { type: Number, default: 15 },
@@ -16,7 +16,7 @@ const PricingSettingsSchema = new Schema({
 
     // Surcharges
     outOfHoursEnabled: { type: Boolean, default: true },
-    outOfHoursPrice: { type: Number, default: 40 },
+    outOfHoursPrice: { type: Number, default: 50 },
 
     severeWeatherEnabled: { type: Boolean, default: false },
     severeWeatherPrice: { type: Number, default: 30 },
@@ -27,8 +27,18 @@ const PricingSettingsSchema = new Schema({
     noKeys: { type: Number, default: 30 },
     nonRolling: { type: Number, default: 30 },
     motorway: { type: Number, default: 40 },
+
+    // Dynamic Add-ons
+    customAddons: [
+        {
+            name: { type: String, required: true },
+            price: { type: Number, required: true },
+            enabled: { type: Boolean, default: true }
+        }
+    ],
+
     // Driver Settings
-    driverSubscriptionPrice: { type: Number, default: 29.99 },
+    driverSubscriptionPrice: { type: Number, default: 0 }, // Free for now
     driverSubscriptionPriceId: { type: String }, // Stripe Price ID
 }, { timestamps: true });
 

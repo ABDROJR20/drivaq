@@ -10,10 +10,10 @@ export interface IJob extends Document {
     dropoff: string;
     price: string;
     applicants: number;
-    reg: string;
+    reg?: string;
     vehicleType: string;
     recoveryMethod?: string;
-    status: 'AVAILABLE' | 'ACCEPTED' | 'REJECTED' | 'COMPLETED';
+    status: 'AVAILABLE' | 'ACCEPTED' | 'EN_ROUTE' | 'ARRIVED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED' | 'PENDING_PAYMENT' | 'REJECTED';
     customerName?: string;
     createdAt: Date;
     updatedAt: Date;
@@ -27,6 +27,7 @@ export interface IJob extends Document {
         nonRolling: number;
         motorway: number;
         outOfHours: number;
+        customAddons?: { name: string; price: number }[];
     };
     vehicleColor?: string;
     vehicleRegistration?: string;
@@ -38,6 +39,7 @@ export interface IJob extends Document {
     groundClearance?: string;
     isMotorway?: string;
     isOutOfHours?: string;
+    customAddons?: string[];
     notes?: string;
     pickupCoords?: {
         lat: number;
@@ -49,7 +51,7 @@ export interface IJob extends Document {
     };
     nearbyDriversFound?: boolean;
     stripeSessionId?: string;
-    paymentStatus?: 'pending' | 'paid' | 'failed';
+    paymentStatus?: 'pending' | 'paid' | 'failed' | 'unpaid';
     payoutStatus?: 'pending' | 'paid';
     commissionAmount?: number;
     driverPayoutAmount?: number;
@@ -69,7 +71,11 @@ const JobSchema: Schema = new Schema({
     reg: { type: String, required: false },
     vehicleType: { type: String, required: true },
     recoveryMethod: { type: String },
-    status: { type: String, enum: ['AVAILABLE', 'ACCEPTED', 'EN_ROUTE', 'ARRIVED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'], default: 'AVAILABLE' },
+    status: {
+        type: String,
+        enum: ['AVAILABLE', 'ACCEPTED', 'EN_ROUTE', 'ARRIVED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED', 'PENDING_PAYMENT', 'REJECTED'],
+        default: 'AVAILABLE'
+    },
     customerName: { type: String },
     customerEmail: { type: String }, // To link job to customer
     driverEmail: { type: String },   // To link job to driver
@@ -84,7 +90,11 @@ const JobSchema: Schema = new Schema({
         noKeys: { type: Number },
         nonRolling: { type: Number },
         motorway: { type: Number },
-        outOfHours: { type: Number }
+        outOfHours: { type: Number },
+        customAddons: [{
+            name: String,
+            price: Number
+        }]
     },
 
     // Detailed fields
@@ -98,6 +108,7 @@ const JobSchema: Schema = new Schema({
     groundClearance: { type: String },
     isMotorway: { type: String }, // "yes" | "no"
     isOutOfHours: { type: String }, // "yes" | "no"
+    customAddons: { type: [String], default: [] },
     notes: { type: String },
 
     // Geolocation for radius matching
@@ -114,7 +125,7 @@ const JobSchema: Schema = new Schema({
 
     // Stripe Fields
     stripeSessionId: { type: String },
-    paymentStatus: { type: String, enum: ['pending', 'paid', 'failed'], default: 'pending' },
+    paymentStatus: { type: String, enum: ['pending', 'paid', 'failed', 'unpaid'], default: 'pending' },
     payoutStatus: { type: String, enum: ['pending', 'paid'], default: 'pending' },
     commissionAmount: { type: Number },
     driverPayoutAmount: { type: Number },
@@ -125,6 +136,3 @@ const JobSchema: Schema = new Schema({
 });
 
 export default mongoose.models.Job || mongoose.model<IJob>('Job', JobSchema);
-
-
-

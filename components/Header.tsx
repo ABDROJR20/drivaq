@@ -12,6 +12,7 @@ import { useCustomerSearch } from "@/components/CustomerSearchContext";
 import { useDriverSearch } from "@/components/DriverSearchContext";
 import { useNotifications } from "@/components/NotificationProvider";
 import { FaSearch, FaBars, FaBell, FaChevronLeft } from "react-icons/fa";
+import toast from "react-hot-toast";
 
 export default function Header({
     showSearch = true,
@@ -176,7 +177,17 @@ export default function Header({
                             <span className={`hidden sm:block text-[10px] sm:text-sm font-medium ${!isOnline ? "text-[#110028] dark:text-white font-bold" : "text-gray-400"}`}>Offline</span>
                             <div
                                 className={`w-12 h-6 sm:w-14 sm:h-7 rounded-full p-1 cursor-pointer flex items-center transition-colors ${isOnline ? "bg-green-500" : "bg-[#8E8E93]"}`}
-                                onClick={toggleStatus}
+                                onClick={() => {
+                                    toggleStatus();
+                                    if (!isOnline) {
+                                        toast.success("You are now online", {
+                                            style: {
+                                                background: '#333',
+                                                color: '#fff',
+                                            },
+                                        });
+                                    }
+                                }}
                             >
                                 <div
                                     className={`w-4 h-4 sm:w-5 sm:h-5 bg-[#110028] dark:bg-white rounded-full shadow-md transform transition-transform ${isOnline ? "translate-x-6 sm:translate-x-7 bg-white dark:bg-[#110028]" : "translate-x-0"}`}

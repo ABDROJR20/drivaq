@@ -29,17 +29,15 @@ export default function DriverDashboard() {
         { label: "Rating", value: "New", icon: "/Assets/streamline-plump_file-report.svg" },
         { label: "Hours Online", value: "0h", icon: "/Assets/tabler_clock.svg" },
     ]);
-
     const [activeJobsList, setActiveJobsList] = useState<any[]>([]);
 
     const filteredActiveJobs = activeJobsList.filter(job => {
         if (!searchTerm) return true;
-        const searchTerms = searchTerm.toLowerCase().trim().split(/\s+/).filter(Boolean); // Split into words
+        const searchTerms = searchTerm.toLowerCase().trim().split(/\s+/).filter(Boolean);
         if (searchTerms.length === 0) return true;
 
         const priceStr = job.price ? job.price.toString() : '';
 
-        // Combine all searchable data into one string
         const searchableText = [
             job.customerName || "Customer",
             job.pickup || "",
@@ -57,7 +55,6 @@ export default function DriverDashboard() {
             job.company || ""
         ].join(" ").toLowerCase();
 
-        // Check if EVERY search term is present in the searchable text
         return searchTerms.every(term => searchableText.includes(term));
     });
 
@@ -128,6 +125,8 @@ export default function DriverDashboard() {
                 ))}
             </div>
 
+
+
             <div className="mb-20">
                 <h2 className="text-2xl font-bold text-[#110028] dark:text-white mb-6">Active Jobs ({filteredActiveJobs.length})</h2>
 
@@ -178,11 +177,11 @@ export default function DriverDashboard() {
                                     {/* Route Visual */}
                                     <div className="relative pl-2">
                                         {/* Connecting Line */}
-                                        <div className="absolute left-[17px] top-4 bottom-7 w-[1px] bg-gray-300 dark:bg-gray-600" />
+                                        <div className="absolute left-[17px] top-4 bottom-7 w-px bg-gray-300 dark:bg-gray-600" />
 
                                         {/* Pickup */}
                                         <div className="flex items-center gap-3 mb-4 relative z-10">
-                                            <div className="w-5 flex justify-center flex-shrink-0">
+                                            <div className="w-5 flex justify-center shrink-0">
                                                 <FaMapMarkerAlt className="text-[#FF5F5F] text-lg" />
                                             </div>
                                             <p className="text-gray-400 text-[10px]">Pickup: {job.pickup}</p>
@@ -190,7 +189,7 @@ export default function DriverDashboard() {
 
                                         {/* Dropoff */}
                                         <div className="flex items-center gap-3 relative z-10">
-                                            <div className="w-5 flex justify-center flex-shrink-0">
+                                            <div className="w-5 flex justify-center shrink-0">
                                                 <FaMapMarkerAlt className="text-[#FF5F5F] text-lg" />
                                             </div>
                                             <p className="text-gray-400 text-[10px]">Dropoff: {job.dropoff}</p>

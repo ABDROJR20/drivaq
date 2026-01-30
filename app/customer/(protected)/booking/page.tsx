@@ -16,6 +16,7 @@ import ValidationModal from "@/components/book-ride/ValidationModal";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useUser } from "@/components/UserContext";
 import { Suspense } from "react";
+import toast from "react-hot-toast";
 
 const libraries: Libraries = ["places"];
 
@@ -38,6 +39,7 @@ function BookingContent() {
     const [currentStep, setCurrentStep] = useState(1);
     const [formData, setFormData] = useState({
         pickup: "",
+
         dropoff: "",
         pickupCoords: null as { lat: number, lng: number } | null,
         dropoffCoords: null as { lat: number, lng: number } | null,
@@ -62,8 +64,10 @@ function BookingContent() {
         needsSpecLift: "",
         isMotorway: "",
         isOutOfHours: "",
+
         notes: "",
-        photo: "" // Base64 string
+        photo: "", // Base64 string
+        customAddons: [] as string[] // Array of selected custom addon IDs
     });
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -92,15 +96,16 @@ function BookingContent() {
     const [directionsResponse, setDirectionsResponse] = useState<google.maps.DirectionsResult | null>(null);
 
     const [pricingSettings, setPricingSettings] = useState({
-        basePrice: 75,
-        includedMiles: 5,
-        pricePerMile: 2.50,
+        basePrice: 60,
+        includedMiles: 6,
+        pricePerMile: 1.75,
         winch: 50,
         specLift: 50,
         noKeys: 30,
         nonRolling: 30,
-        motorway: 40,
-        outOfHours: 40
+        motorway: 0,
+        outOfHours: 50,
+        customAddons: [] as { name: string; price: number; enabled: boolean }[],
     });
 
     useEffect(() => {
@@ -109,7 +114,12 @@ function BookingContent() {
                 const res = await fetch("/api/admin/pricing");
                 if (res.ok) {
                     const data = await res.json();
-                    setPricingSettings(prev => ({ ...prev, ...data }));
+                    setPricingSettings(prev => ({
+                        ...prev,
+                        ...data,
+                        // Ensure mapping if backend uses outOfHoursPrice
+                        outOfHours: data.outOfHoursPrice !== undefined ? data.outOfHoursPrice : (data.outOfHours || prev.outOfHours)
+                    }));
                 }
             } catch (err) {
                 console.error("Failed to load pricing settings", err);
@@ -119,6 +129,7 @@ function BookingContent() {
     }, []);
 
     const { isLoaded, loadError } = useLoadScript({
+        id: "google-map-script",
         googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY!,
         libraries,
     });
@@ -139,24 +150,34 @@ function BookingContent() {
             }
         }
 
-        if (formData.needsWinch === "yes") addonsPrice += pricingSettings.winch;
         if (formData.needsSpecLift === "yes") addonsPrice += pricingSettings.specLift;
         if (formData.keysAvailable === "no") addonsPrice += pricingSettings.noKeys;
-        if (formData.canRoll === "no") addonsPrice += pricingSettings.nonRolling;
-        if (formData.isMotorway === "yes") addonsPrice += pricingSettings.motorway;
+
+
 
         console.log(formData, "formData");
 
-        // Out of hours (8pm-6am)
+        // Out of hours (9pm-7am)
         let isOutOfHoursFlag = formData.isOutOfHours === "yes";
         console.log(isOutOfHoursFlag, "isOutOfHoursFlag");
         if (!isOutOfHoursFlag && formData.time) {
             const hour = parseInt(formData.time.split(':')[0]);
-            if (hour >= 20 || hour < 6) {
+            if (hour >= 21 || hour < 7) {
                 isOutOfHoursFlag = true;
             }
         }
-        if (isOutOfHoursFlag) addonsPrice += pricingSettings.outOfHours;
+        if (isOutOfHoursFlag) addonsPrice += 50; // Fixed £50 surcharge
+
+        // Custom Add-ons Calculation
+        if (formData.customAddons && pricingSettings.customAddons) {
+            formData.customAddons.forEach((id: string) => {
+                const addon = pricingSettings.customAddons.find((a: any) => a._id === id);
+                // Ensure price is added (and handle potential undefined price by defaulting to 0)
+                if (addon && typeof addon.price === 'number') {
+                    addonsPrice += addon.price;
+                }
+            });
+        }
 
         const total = basePrice + distancePrice + addonsPrice;
         return {
@@ -173,7 +194,6 @@ function BookingContent() {
         { value: "suv", label: "SUV" },
         { value: "van", label: "Van" },
         { value: "EV", label: "EV" },
-        { value: "commercial", label: "Commercial" },
     ];
 
     const vehicleColors = [
@@ -241,6 +261,8 @@ function BookingContent() {
             }));
             setCurrentStep(3);
             setViewingNewBooking(true);
+        } else if (searchParams?.get('view') === 'tracking') {
+            setViewingNewBooking(false); // Switch to tracking list
         } else if (editId && activeJobs.length > 0) {
             const job = activeJobs.find(j => j._id === editId);
             if (job) {
@@ -272,7 +294,8 @@ function BookingContent() {
                     needsSpecLift: job.needsSpecLift || "",
                     isMotorway: job.isMotorway || "",
                     isOutOfHours: job.isOutOfHours || "",
-                    notes: job.notes || ""
+                    notes: job.notes || "",
+                    customAddons: job.customAddons || [],
                 });
                 setViewingNewBooking(true);
                 setCurrentStep(1);
@@ -433,7 +456,8 @@ function BookingContent() {
             isMotorway: "",
             isOutOfHours: "",
             notes: "",
-            photo: ""
+            photo: "",
+            customAddons: []
         });
         setViewingNewBooking(true);
         setCurrentStep(1);
@@ -451,6 +475,15 @@ function BookingContent() {
                     isOpen: true,
                     title: "Missing Information",
                     message: "Please enter pickup, dropoff locations and location type to proceed."
+                });
+                return;
+            }
+
+            if (!formData.pickupCoords || !formData.dropoffCoords) {
+                setValidationModal({
+                    isOpen: true,
+                    title: "Invalid Location",
+                    message: "Please select pickup and dropoff locations from the suggestions to ensure accurate map coordinates."
                 });
                 return;
             }
@@ -540,6 +573,7 @@ function BookingContent() {
         setCurrentStep(1);
         setFormData({
             pickup: "",
+            customAddons: [],
             dropoff: "",
             pickupCoords: null,
             dropoffCoords: null,
@@ -680,7 +714,8 @@ function BookingContent() {
                                         needsSpecLift: job.needsSpecLift || "",
                                         isMotorway: job.isMotorway || "",
                                         isOutOfHours: job.isOutOfHours || "",
-                                        notes: ""
+                                        notes: "",
+                                        customAddons: job.customAddons || []
                                     });
                                     setViewingNewBooking(true);
                                     setCurrentStep(1);
@@ -763,41 +798,92 @@ function BookingContent() {
                     console.log("Allowed location:", type);
                     setShowLocationPermission(false);
                     if (navigator.geolocation) {
-                        navigator.geolocation.getCurrentPosition(
+                        const toastId = toast.loading("Acquiring precise GPS location...", {
+                            style: {
+                                background: '#110028',
+                                color: '#fff',
+                                border: '1px solid #5D7DF3',
+                                borderRadius: '12px',
+                                fontWeight: '500'
+                            },
+                            iconTheme: {
+                                primary: '#5D7DF3',
+                                secondary: '#110028',
+                            }
+                        });
+
+                        let bestPos: GeolocationPosition | null = null;
+
+                        const watchId = navigator.geolocation.watchPosition(
                             (position) => {
-                                const { latitude, longitude } = position.coords;
-                                const geocoder = (window as any).google?.maps ? new (window as any).google.maps.Geocoder() : null;
-                                if (geocoder) {
-                                    geocoder.geocode({ location: { lat: latitude, lng: longitude } }, (results: any, status: any) => {
-                                        if (status === "OK" && results?.[0]) {
-                                            setFormData(prev => ({
-                                                ...prev,
-                                                pickup: results[0].formatted_address,
-                                                pickupCoords: { lat: latitude, lng: longitude }
-                                            }));
-                                        } else {
-                                            setFormData(prev => ({
-                                                ...prev,
-                                                pickup: `Lat: ${latitude.toFixed(4)}, Long: ${longitude.toFixed(4)}`,
-                                                pickupCoords: { lat: latitude, lng: longitude }
-                                            }));
-                                        }
-                                    });
-                                } else {
-                                    setFormData(prev => ({
-                                        ...prev,
-                                        pickup: `Lat: ${latitude.toFixed(4)}, Long: ${longitude.toFixed(4)}`,
-                                        pickupCoords: { lat: latitude, lng: longitude }
-                                    }));
+                                console.log("GPS Update:", position.coords.accuracy, "m");
+                                if (!bestPos || position.coords.accuracy < bestPos.coords.accuracy) {
+                                    bestPos = position;
+                                }
+
+                                if (position.coords.accuracy < 30) {
+                                    navigator.geolocation.clearWatch(watchId);
+                                    toast.dismiss(toastId);
+                                    handleLocationSuccess(position);
                                 }
                             },
                             (error) => {
-                                console.error("Error getting location", error);
-                                setFormData(prev => ({ ...prev, pickup: "Current Location (Mock)" }));
-                            }
+                                console.warn("GPS Error:", error);
+                            },
+                            { enableHighAccuracy: true, timeout: 20000, maximumAge: Infinity }
                         );
+
+                        setTimeout(() => {
+                            navigator.geolocation.clearWatch(watchId);
+                            if (bestPos) {
+                                toast.dismiss(toastId);
+                                handleLocationSuccess(bestPos);
+                            } else {
+                                toast.dismiss(toastId);
+                                toast.error("Unable to retrieve location. Please check GPS settings.");
+                                // Fallback mock removed to force clean state or user manual input
+                            }
+                        }, 10000);
+
+                        const handleLocationSuccess = (position: GeolocationPosition) => {
+                            const { latitude, longitude, accuracy } = position.coords;
+
+                            if (accuracy > 2000) {
+                                toast.error(`Signal weak (Accuracy: ${Math.round(accuracy)}m). Result may be incorrect.`, { duration: 5000 });
+                            } else if (accuracy > 100) {
+                                toast(`Location approximate (${Math.round(accuracy)}m). Please verify pin.`, { icon: '⚠️' });
+                            } else {
+                                toast.success("Location updated");
+                            }
+
+                            const geocoder = (window as any).google?.maps ? new (window as any).google.maps.Geocoder() : null;
+                            if (geocoder) {
+                                geocoder.geocode({ location: { lat: latitude, lng: longitude } }, (results: any, status: any) => {
+                                    if (status === "OK" && results?.[0]) {
+                                        setFormData(prev => ({
+                                            ...prev,
+                                            pickup: results[0].formatted_address,
+                                            pickupCoords: { lat: latitude, lng: longitude }
+                                        }));
+                                    } else {
+                                        setFormData(prev => ({
+                                            ...prev,
+                                            pickup: `Lat: ${latitude.toFixed(4)}, Long: ${longitude.toFixed(4)}`,
+                                            pickupCoords: { lat: latitude, lng: longitude }
+                                        }));
+                                    }
+                                });
+                            } else {
+                                setFormData(prev => ({
+                                    ...prev,
+                                    pickup: `Lat: ${latitude.toFixed(4)}, Long: ${longitude.toFixed(4)}`,
+                                    pickupCoords: { lat: latitude, lng: longitude }
+                                }));
+                            }
+                        };
+
                     } else {
-                        setFormData(prev => ({ ...prev, pickup: "Current Location (Mock)" }));
+                        toast.error("Geolocation not supported");
                     }
                 }}
             />
@@ -948,7 +1034,7 @@ function BookingContent() {
                                         <GoogleMap
                                             mapContainerStyle={mapContainerStyle}
                                             center={formData.pickupCoords || defaultCenter}
-                                            zoom={formData.pickupCoords ? 13 : 6}
+                                            zoom={formData.pickupCoords ? 17 : 6}
                                             options={{
                                                 disableDefaultUI: true,
                                                 zoomControl: true,
@@ -1251,6 +1337,29 @@ function BookingContent() {
                                     />
                                 </div>
 
+                                {/* Passengers */}
+                                <div className="space-y-2">
+                                    <label className="block text-base font-bold text-[#110028] dark:text-white">Passengers</label>
+                                    <div className="flex items-center gap-4">
+                                        <p className="text-sm text-gray-500 dark:text-gray-400">Any passengers travelling with the vehicle?</p>
+                                        <div className="flex items-center gap-3 bg-[#E0E7FF] dark:bg-[#2a2a2a] rounded-xl border border-[#5D7DF3] dark:border-gray-600 p-1">
+                                            <button
+                                                className="w-8 h-8 flex items-center justify-center font-bold text-[#110028] dark:text-white hover:bg-black/5 dark:hover:bg-white/10 rounded-lg"
+                                                onClick={() => setFormData(prev => ({ ...prev, passengers: Math.max(0, prev.passengers - 1) }))}
+                                            >
+                                                -
+                                            </button>
+                                            <span className="w-8 text-center font-bold text-[#110028] dark:text-white">{formData.passengers}</span>
+                                            <button
+                                                className="w-8 h-8 flex items-center justify-center font-bold text-[#110028] dark:text-white hover:bg-black/5 dark:hover:bg-white/10 rounded-lg"
+                                                onClick={() => setFormData(prev => ({ ...prev, passengers: prev.passengers + 1 }))}
+                                            >
+                                                +
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <h2 className="text-2xl md:text-3xl font-bold text-[#110028] dark:text-white">Add-on Services</h2>
                                 <div className="border border-[#003A86] dark:border-gray-700 rounded-3xl p-6 md:p-12 bg-[#EBEFFF]/50 dark:bg-[#1e1e1e] space-y-6 transition-colors">
 
@@ -1259,7 +1368,7 @@ function BookingContent() {
                                         {[
                                             {
                                                 label: "Winching required",
-                                                price: `£${pricingSettings.winch}`,
+                                                price: "Included", // No extra charge
                                                 selected: formData.needsWinch === "yes",
                                                 toggle: () => setFormData({ ...formData, needsWinch: formData.needsWinch === "yes" ? "no" : "yes" })
                                             },
@@ -1277,21 +1386,14 @@ function BookingContent() {
                                                 toggle: () => setFormData({ ...formData, keysAvailable: formData.keysAvailable === "no" ? "yes" : "no" })
                                             },
                                             {
-                                                label: "Non-rolling vehicle",
-                                                price: `£${pricingSettings.nonRolling}`,
-                                                // Logic: "Non-rolling" selected means canRoll is "no"
-                                                selected: formData.canRoll === "no",
-                                                toggle: () => setFormData({ ...formData, canRoll: formData.canRoll === "no" ? "yes" : "no" })
-                                            },
-                                            {
                                                 label: "Motorway recovery",
-                                                price: `£${pricingSettings.motorway}`,
+                                                price: "Included", // No extra charge
                                                 selected: formData.isMotorway === "yes",
                                                 toggle: () => setFormData({ ...formData, isMotorway: formData.isMotorway === "yes" ? "no" : "yes" })
                                             },
                                             {
-                                                label: "Out of hours (8pm–6am)",
-                                                price: `£${pricingSettings.outOfHours}`,
+                                                label: "Out of hours (9pm–7am)",
+                                                price: "£50", // Fixed £50
                                                 selected: formData.isOutOfHours === "yes",
                                                 toggle: () => setFormData({ ...formData, isOutOfHours: formData.isOutOfHours === "yes" ? "no" : "yes" })
                                             },
@@ -1309,7 +1411,9 @@ function BookingContent() {
 
                                                 <div className="flex items-center gap-3">
                                                     {addon.selected && (
-                                                        <span className="text-[#5D7DF3] font-bold text-sm bg-blue-50 px-2 py-1 rounded">+{addon.price}</span>
+                                                        <span className="text-[#5D7DF3] font-bold text-sm bg-blue-50 px-2 py-1 rounded">
+                                                            {addon.price.startsWith('£') || addon.price === 'Included' ? addon.price : `+${addon.price}`}
+                                                        </span>
                                                     )}
                                                     <div
                                                         onClick={addon.toggle}
@@ -1320,8 +1424,52 @@ function BookingContent() {
                                                 </div>
                                             </div>
                                         ))}
+
+                                        {/* Dynamic Custom Add-ons */}
+                                        {pricingSettings.customAddons && pricingSettings.customAddons.map((addon: any) => (
+                                            <div key={addon._id} className="flex items-center justify-between border-b border-[#003A86]/10 pb-4 last:border-0 last:pb-0">
+                                                <div className="flex items-center gap-3">
+                                                    <div
+                                                        onClick={() => {
+                                                            const current = formData.customAddons || [];
+                                                            const exists = current.includes(addon._id);
+                                                            setFormData({
+                                                                ...formData,
+                                                                customAddons: exists
+                                                                    ? current.filter(id => id !== addon._id)
+                                                                    : [...current, addon._id]
+                                                            });
+                                                        }}
+                                                        className={`w-6 h-6 rounded border flex items-center justify-center cursor-pointer transition-colors ${formData.customAddons?.includes(addon._id) ? 'bg-[#5D7DF3] border-[#5D7DF3]' : 'border-gray-400 dark:border-gray-600 bg-white dark:bg-[#2a2a2a]'}`}
+                                                    >
+                                                        {formData.customAddons?.includes(addon._id) && <FaCheck className="text-white text-xs" />}
+                                                    </div>
+                                                    <span className="text-[#110028] dark:text-white font-medium">{addon.name}</span>
+                                                </div>
+
+                                                <div className="flex items-center gap-3">
+                                                    <span className="text-[#5D7DF3] font-bold text-sm bg-blue-50 px-2 py-1 rounded">+£{addon.price}</span>
+                                                    <div
+                                                        onClick={() => {
+                                                            const current = formData.customAddons || [];
+                                                            const exists = current.includes(addon._id);
+                                                            setFormData({
+                                                                ...formData,
+                                                                customAddons: exists
+                                                                    ? current.filter(id => id !== addon._id)
+                                                                    : [...current, addon._id]
+                                                            });
+                                                        }}
+                                                        className={`w-12 h-6 rounded-full p-1 cursor-pointer transition-colors ${formData.customAddons?.includes(addon._id) ? 'bg-[#5D7DF3]' : 'bg-gray-300'}`}
+                                                    >
+                                                        <div className={`w-4 h-4 rounded-full bg-white shadow-sm transform transition-transform ${formData.customAddons?.includes(addon._id) ? 'translate-x-6' : 'translate-x-0'}`} />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
                                     </div>
                                 </div>
+
 
                                 {/* Whether car has low ground clearance */}
                                 <div className="space-y-2">
@@ -1349,83 +1497,86 @@ function BookingContent() {
 
                             </div>
                         </div>
-                    )}
+                    )
+                    }
 
 
 
-                    {currentStep === 5 && (
-                        <div className="flex flex-col gap-6">
-                            <h2 className="text-2xl md:text-3xl font-bold text-[#110028] dark:text-white">Confirm Your Booking</h2>
+                    {
+                        currentStep === 5 && (
+                            <div className="flex flex-col gap-6">
+                                <h2 className="text-2xl md:text-3xl font-bold text-[#110028] dark:text-white">Confirm Your Booking</h2>
 
-                            {/* Price Estimate Card */}
-                            <div className="bg-[#110028] text-white rounded-3xl p-8 md:p-10 shadow-xl relative overflow-hidden">
-                                <div className="absolute top-0 right-0 w-64 h-64 bg-[#5D7DF3] rounded-full blur-[80px] opacity-20 -mr-16 -mt-16"></div>
+                                {/* Price Estimate Card */}
+                                <div className="bg-[#110028] text-white rounded-3xl p-8 md:p-10 shadow-xl relative overflow-hidden">
+                                    <div className="absolute top-0 right-0 w-64 h-64 bg-[#5D7DF3] rounded-full blur-[80px] opacity-20 -mr-16 -mt-16"></div>
 
-                                <div className="relative z-10 text-center space-y-2">
-                                    <p className="text-gray-300 font-medium uppercase tracking-wider text-xs md:text-sm">Total Price Estimate</p>
-                                    <h3 className="text-4xl md:text-5xl font-bold">£{calculatePrice().total}</h3>
-                                    <div className="pt-4 flex flex-wrap justify-center gap-4">
-                                        <div className="bg-white/10 px-4 py-2 rounded-lg border border-white/10 backdrop-blur-sm text-xs p-2">
-                                            <span className="text-gray-400 block mb-1">Base Fee</span>
-                                            <p className="font-bold">£{pricingSettings.basePrice.toFixed(2)}</p>
+                                    <div className="relative z-10 text-center space-y-2">
+                                        <p className="text-gray-300 font-medium uppercase tracking-wider text-xs md:text-sm">Total Price Estimate</p>
+                                        <h3 className="text-4xl md:text-5xl font-bold">£{calculatePrice().total}</h3>
+                                        <div className="pt-4 flex flex-wrap justify-center gap-4">
+                                            <div className="bg-white/10 px-4 py-2 rounded-lg border border-white/10 backdrop-blur-sm text-xs p-2">
+                                                <span className="text-gray-400 block mb-1">Minimum Call Out Charge</span>
+                                                <p className="font-bold">£{pricingSettings.basePrice.toFixed(2)}</p>
+                                            </div>
+                                            <div className="bg-white/10 px-4 py-2 rounded-lg border border-white/10 backdrop-blur-sm text-xs p-2">
+                                                <span className="text-gray-400 block mb-1">Distance ({calculatePrice().distance})</span>
+                                                <p className="font-bold">£{calculatePrice().distancePrice}</p>
+                                            </div>
+                                            <div className="bg-white/10 px-4 py-2 rounded-lg border border-white/10 backdrop-blur-sm text-xs p-2">
+                                                <span className="text-gray-400 block mb-1">Add-ons</span>
+                                                <p className="font-bold">£{calculatePrice().addons}</p>
+                                            </div>
                                         </div>
-                                        <div className="bg-white/10 px-4 py-2 rounded-lg border border-white/10 backdrop-blur-sm text-xs p-2">
-                                            <span className="text-gray-400 block mb-1">Distance ({calculatePrice().distance})</span>
-                                            <p className="font-bold">£{calculatePrice().distancePrice}</p>
-                                        </div>
-                                        <div className="bg-white/10 px-4 py-2 rounded-lg border border-white/10 backdrop-blur-sm text-xs p-2">
-                                            <span className="text-gray-400 block mb-1">Add-ons</span>
-                                            <p className="font-bold">£{calculatePrice().addons}</p>
+                                        <div className="pt-4">
+                                            <p className="text-[10px] md:text-xs text-gray-400 italic">
+                                                *Final price confirmed once a suitable recovery driver accepts the job.
+                                            </p>
                                         </div>
                                     </div>
-                                    <div className="pt-4">
-                                        <p className="text-[10px] md:text-xs text-gray-400 italic">
-                                            *Final price confirmed once a suitable recovery driver accepts the job.
-                                        </p>
+                                </div>
+
+                                {/* Booking Summary */}
+                                <div className="border border-[#5D7DF3] dark:border-gray-700 rounded-3xl p-8 md:p-12 space-y-6 bg-[#EBEFFF]/50 dark:bg-[#1e1e1e] transition-colors">
+                                    <h4 className="text-lg font-bold text-[#110028] dark:text-white mb-4 border-b border-gray-200 dark:border-gray-700 pb-2">Trip Summary</h4>
+                                    <div className="flex justify-between items-center">
+                                        <span className="text-[#110028] dark:text-gray-300 text-lg md:text-xl">Pickup</span>
+                                        <span className="text-[#110028] dark:text-white text-lg md:text-xl font-medium text-right ml-4 truncate max-w-[200px]">{formData.pickup || "abc"}</span>
+                                    </div>
+                                    <div className="flex justify-between items-center">
+                                        <span className="text-[#110028] dark:text-gray-300 text-lg md:text-xl">Dropoff</span>
+                                        <span className="text-[#110028] dark:text-white text-lg md:text-xl font-medium text-right ml-4 truncate max-w-[200px]">{formData.dropoff || "abc"}</span>
+                                    </div>
+                                    <div className="flex justify-between items-center">
+                                        <span className="text-[#110028] dark:text-gray-300 text-lg md:text-xl">Date & Time</span>
+                                        <span className="text-[#110028] dark:text-white text-lg md:text-xl font-medium">
+                                            {formData.date ? formData.date.split('-').reverse().join('-') : ''} at {formData.time || "02:05"}
+                                        </span>
+                                    </div>
+
+                                    <h4 className="text-lg font-bold text-[#110028] dark:text-white mt-8 mb-4 border-b border-gray-200 dark:border-gray-700 pb-2">Vehicle & Recovery</h4>
+
+                                    <div className="flex justify-between items-center">
+                                        <span className="text-[#110028] dark:text-gray-300 text-lg md:text-xl">Reason for Recovery</span>
+                                        <span className="text-[#110028] dark:text-white text-lg md:text-xl font-medium">{formData.recoveryReason || "Not specified"}</span>
+                                    </div>
+
+                                    <div className="flex justify-between items-center">
+                                        <span className="text-[#110028] dark:text-gray-300 text-lg md:text-xl">Can Roll?</span>
+                                        <span className="text-[#110028] dark:text-white text-lg md:text-xl font-medium">{formData.canRoll === "yes" ? "Yes" : "No"}</span>
+                                    </div>
+                                    <div className="flex justify-between items-center">
+                                        <span className="text-[#110028] dark:text-gray-300 text-lg md:text-xl">Needs Winch?</span>
+                                        <span className="text-[#110028] dark:text-white text-lg md:text-xl font-medium">{formData.needsWinch === "yes" ? "Yes" : "No"}</span>
+                                    </div>
+                                    <div className="flex justify-between items-center">
+                                        <span className="text-[#110028] dark:text-gray-300 text-lg md:text-xl">Keys Available?</span>
+                                        <span className="text-[#110028] dark:text-white text-lg md:text-xl font-medium">{formData.keysAvailable === "yes" ? "Yes" : "No"}</span>
                                     </div>
                                 </div>
                             </div>
-
-                            {/* Booking Summary */}
-                            <div className="border border-[#5D7DF3] dark:border-gray-700 rounded-3xl p-8 md:p-12 space-y-6 bg-[#EBEFFF]/50 dark:bg-[#1e1e1e] transition-colors">
-                                <h4 className="text-lg font-bold text-[#110028] dark:text-white mb-4 border-b border-gray-200 dark:border-gray-700 pb-2">Trip Summary</h4>
-                                <div className="flex justify-between items-center">
-                                    <span className="text-[#110028] dark:text-gray-300 text-lg md:text-xl">Pickup</span>
-                                    <span className="text-[#110028] dark:text-white text-lg md:text-xl font-medium text-right ml-4 truncate max-w-[200px]">{formData.pickup || "abc"}</span>
-                                </div>
-                                <div className="flex justify-between items-center">
-                                    <span className="text-[#110028] dark:text-gray-300 text-lg md:text-xl">Dropoff</span>
-                                    <span className="text-[#110028] dark:text-white text-lg md:text-xl font-medium text-right ml-4 truncate max-w-[200px]">{formData.dropoff || "abc"}</span>
-                                </div>
-                                <div className="flex justify-between items-center">
-                                    <span className="text-[#110028] dark:text-gray-300 text-lg md:text-xl">Date & Time</span>
-                                    <span className="text-[#110028] dark:text-white text-lg md:text-xl font-medium">
-                                        {formData.date ? formData.date.split('-').reverse().join('-') : ''} at {formData.time || "02:05"}
-                                    </span>
-                                </div>
-
-                                <h4 className="text-lg font-bold text-[#110028] dark:text-white mt-8 mb-4 border-b border-gray-200 dark:border-gray-700 pb-2">Vehicle & Recovery</h4>
-
-                                <div className="flex justify-between items-center">
-                                    <span className="text-[#110028] dark:text-gray-300 text-lg md:text-xl">Reason for Recovery</span>
-                                    <span className="text-[#110028] dark:text-white text-lg md:text-xl font-medium">{formData.recoveryReason || "Not specified"}</span>
-                                </div>
-
-                                <div className="flex justify-between items-center">
-                                    <span className="text-[#110028] dark:text-gray-300 text-lg md:text-xl">Can Roll?</span>
-                                    <span className="text-[#110028] dark:text-white text-lg md:text-xl font-medium">{formData.canRoll === "yes" ? "Yes" : "No"}</span>
-                                </div>
-                                <div className="flex justify-between items-center">
-                                    <span className="text-[#110028] dark:text-gray-300 text-lg md:text-xl">Needs Winch?</span>
-                                    <span className="text-[#110028] dark:text-white text-lg md:text-xl font-medium">{formData.needsWinch === "yes" ? "Yes" : "No"}</span>
-                                </div>
-                                <div className="flex justify-between items-center">
-                                    <span className="text-[#110028] dark:text-gray-300 text-lg md:text-xl">Keys Available?</span>
-                                    <span className="text-[#110028] dark:text-white text-lg md:text-xl font-medium">{formData.keysAvailable === "yes" ? "Yes" : "No"}</span>
-                                </div>
-                            </div>
-                        </div>
-                    )}
+                        )
+                    }
 
 
                     <div className="flex justify-between items-center mt-8 md:mt-16 gap-4 md:gap-6">
@@ -1444,7 +1595,7 @@ function BookingContent() {
                                 try {
                                     if (!user || !user.email) {
                                         alert("System Error: No user email found. Please logout and login again.");
-                                        alert("System Error: No user email found. Please logout and login again.");
+
                                         return;
                                     }
 
@@ -1538,8 +1689,8 @@ function BookingContent() {
                         </button>
 
                     </div>
-                </div>
-            </div>
+                </div >
+            </div >
         </div >
     );
 }

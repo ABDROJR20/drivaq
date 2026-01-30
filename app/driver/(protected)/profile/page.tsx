@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 export default function ProfilePage() {
     const { user, updateUser } = useUser();
     const [name, setName] = useState(user?.name || "");
+    const [companyName, setCompanyName] = useState("");
     const [loading, setLoading] = useState(false);
     const [showSuccess, setShowSuccess] = useState(false);
     const [docStatus, setDocStatus] = useState("Pending");
@@ -41,6 +42,7 @@ export default function ProfilePage() {
 
                 if (res.ok) {
                     setName(data.user.name);
+                    setCompanyName(data.user.companyName || "");
                     updateUser({
                         name: data.user.name,
                         email: data.user.email,
@@ -114,6 +116,7 @@ export default function ProfilePage() {
             const formData = new FormData();
             formData.append('email', user?.email || '');
             formData.append('name', name);
+            formData.append('companyName', companyName);
             if (imageFile) {
                 formData.append('profileImage', imageFile);
             }
@@ -286,6 +289,17 @@ export default function ProfilePage() {
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         className="w-full text-center text-2xl font-bold text-black dark:text-white bg-transparent border-b-2 border-transparent hover:border-gray-200 dark:hover:border-gray-700 focus:border-[#5D7DF3] focus:outline-none transition-colors px-2 py-1"
+                    />
+                </div>
+
+                <div className="w-full mb-8">
+                    <label className="block text-sm font-bold text-gray-700 dark:text-gray-400 mb-1 ml-1 text-center">Company Name (Optional)</label>
+                    <input
+                        type="text"
+                        value={companyName}
+                        onChange={(e) => setCompanyName(e.target.value)}
+                        placeholder="Enter company name"
+                        className="w-full text-center text-lg font-medium text-black dark:text-white bg-transparent border-b-2 border-transparent hover:border-gray-200 dark:hover:border-gray-700 focus:border-[#5D7DF3] focus:outline-none transition-colors px-2 py-1"
                     />
                 </div>
 

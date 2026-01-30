@@ -38,6 +38,7 @@ export async function POST(req: Request) {
         const formData = await req.formData();
         const email = formData.get('email') as string;
         const name = formData.get('name') as string;
+        const companyName = formData.get('companyName') as string;
         const file = formData.get('profileImage') as File | null;
 
         if (!email) {
@@ -52,6 +53,7 @@ export async function POST(req: Request) {
         }
 
         if (name) user.name = name;
+        if (companyName !== undefined) user.companyName = companyName;
 
         if (file) {
             const buffer = Buffer.from(await file.arrayBuffer());

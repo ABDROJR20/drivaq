@@ -44,7 +44,8 @@ export async function POST(req: Request) {
             isOutOfHours,
             canRoll,
             keysAvailable,
-            recoveryType
+            recoveryType,
+            customAddons
         } = body;
 
         // --- PRE-CALCULATE MATCHING DRIVERS ---
@@ -73,6 +74,17 @@ export async function POST(req: Request) {
 
         // Fetch current pricing settings
         const pricing = await PricingSettings.findOne({});
+
+        // Resolve custom addons
+        let resolvedCustomAddons = [];
+        if (customAddons && Array.isArray(customAddons) && pricing?.customAddons) {
+            resolvedCustomAddons = pricing.customAddons
+                .filter((addon: any) => customAddons.includes(addon._id.toString()))
+                .map((addon: any) => ({
+                    name: addon.name,
+                    price: addon.price
+                }));
+        }
 
         const newJobDoc = {
             title: `Recovery: ${vehicleType || "Vehicle"} - ${recoveryReason || "General"}`,
@@ -112,17 +124,22 @@ export async function POST(req: Request) {
             // Matching Status
             nearbyDriversFound: nearbyDriversFound,
 
+            // Custom Addons IDs (for record)
+            customAddons: customAddons || [],
+
             // Commission and Pricing Snapshot
             commissionRate: pricing?.commissionPercentage || 10,
             pricingSnapshot: {
-                basePrice: pricing?.basePrice || 45,
-                pricePerMile: pricing?.pricePerMile || 2.50,
+                basePrice: pricing?.basePrice || 60,
+                pricePerMile: pricing?.pricePerMile || 1.75,
+                includedMiles: pricing?.includedMiles || 6,
                 winch: pricing?.winch || 50,
                 specLift: pricing?.specLift || 50,
                 noKeys: pricing?.noKeys || 30,
                 nonRolling: pricing?.nonRolling || 30,
                 motorway: pricing?.motorway || 40,
-                outOfHours: pricing?.outOfHoursPrice || 40
+                outOfHours: pricing?.outOfHoursPrice || 50,
+                customAddons: resolvedCustomAddons
             },
 
             createdAt: new Date(),
@@ -157,9 +174,7 @@ export async function POST(req: Request) {
             }
         }
 
-        // --- NOTE: We do NOT notify drivers yet. We wait for Webhook (Payment Success) ---
 
-        // --- Notify Admins: New Job Created ---
         try {
             const adminNotification = await Notification.create({
                 title: 'New Job Created',
@@ -336,9 +351,7 @@ export async function PUT(req: Request) {
             updateData.title = `Recovery: ${updateData.vehicleType || job.vehicleType} - ${updateData.recoveryReason || job.recoveryReason}`;
         }
 
-        // Reset driver assignment to allow re-matching
-        // If the edit changes location/time, the previous driver might not be suitable or interested
-        // So we effectively "re-open" the job to the pool
+
         updateData.driverEmail = null;
         updateData.status = 'AVAILABLE'; // Ensure it's available
         updateData.updatedAt = new Date();

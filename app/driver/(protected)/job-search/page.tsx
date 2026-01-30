@@ -23,6 +23,7 @@ import { useNotifications } from "@/components/NotificationProvider";
 import { useStatus } from "@/components/StatusContext";
 import JobTrackingView from "@/components/JobTrackingView";
 import { useLoadScript, Autocomplete, Libraries } from "@react-google-maps/api";
+import DriverMap from "@/components/DriverMap";
 
 const libraries: Libraries = ["places"];
 
@@ -110,33 +111,23 @@ export default function JobSearch() {
         libraries,
     });
 
-    // Filter jobs based on global search term
-    const filteredJobs = !isOnline ? [] : jobs.filter(job => {
-        if (!searchTerm) return true;
-        const searchTerms = searchTerm.toLowerCase().trim().split(/\s+/).filter(Boolean);
-        if (searchTerms.length === 0) return true;
+    const [radius, setRadius] = useState(500);
+    const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
 
-        const priceStr = job.price ? job.price.toString() : '';
-
-        const searchableText = [
-            job.title || "Recovery Job",
-            job.customerName || "Customer",
-            job.company || "",
-            job.pickup || "",
-            job.dropoff || "",
-            job.vehicleType || "",
-            job.reg || "",
-            priceStr,
-            `£${priceStr}`,
-            job.time || "",
-            job.distance || "",
-            job.customerEmail || "",
-            job.status || "",
-            job.rating || "New"
-        ].join(" ").toLowerCase();
-
-        return searchTerms.every(term => searchableText.includes(term));
-    });
+    // Get User Location
+    useEffect(() => {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    setUserLocation({
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude
+                    });
+                },
+                (error) => console.log("Location error:", error)
+            );
+        }
+    }, []);
 
     const { user } = useUser();
 
@@ -161,9 +152,6 @@ export default function JobSearch() {
                     setJobs([]);
                 } else {
                     setIsVerified(true);
-                    // Only update if jobs have changed to avoid unnecessary re-renders/jitters if possible,
-                    // but React state update is usually fine.
-                    // For a smoother experience, we might want to deep compare, but replacing array is standard.
                     setJobs(data.jobs || []);
                 }
             }
@@ -202,10 +190,6 @@ export default function JobSearch() {
                 return;
             }
 
-            if (action === 'accept') {
-                // Additional accept logic if needed
-            }
-
             const res = await fetch(`/api/driver/jobs/${job._id}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
@@ -225,7 +209,6 @@ export default function JobSearch() {
         }
     };
 
-
     const clearAllFilters = () => {
         setMinPrice('');
         setMaxPrice('');
@@ -244,6 +227,57 @@ export default function JobSearch() {
     const [selectedTrackingJobId, setSelectedTrackingJobId] = useState<string | null>(null);
 
     const isAllJobsActive = !minPrice && !maxPrice && !locationSearch && !routeSearch;
+
+    // Filter jobs based on global search term AND radius
+    const filteredJobs = !isOnline ? [] : jobs.filter(job => {
+        // 1. Search Terms Filter
+        let matchesSearch = true;
+        if (searchTerm) {
+            const searchTerms = searchTerm.toLowerCase().trim().split(/\s+/).filter(Boolean);
+            if (searchTerms.length > 0) {
+                const priceStr = job.price ? job.price.toString() : '';
+                const searchableText = [
+                    job.title || "Recovery Job",
+                    job.customerName || "Customer",
+                    job.company || "",
+                    job.pickup || "",
+                    job.dropoff || "",
+                    job.vehicleType || "",
+                    job.reg || "",
+                    priceStr,
+                    `£${priceStr}`,
+                    job.time || "",
+                    job.distance || "",
+                    job.customerEmail || "",
+                    job.status || "",
+                    job.rating || "New"
+                ].join(" ").toLowerCase();
+
+                matchesSearch = searchTerms.every(term => searchableText.includes(term));
+            }
+        }
+
+        // 2. Radius Filter
+        // Only apply radius filter if NO manual location/route search is active
+        let matchesRadius = true;
+        if (!locationSearch && !routeSearch) {
+            if (userLocation && job.pickupCoords) {
+                const R = 3963; // Radius of Earth in Miles
+                const dLat = (job.pickupCoords.lat - userLocation.lat) * Math.PI / 180;
+                const dLon = (job.pickupCoords.lng - userLocation.lng) * Math.PI / 180;
+                const a =
+                    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                    Math.cos(userLocation.lat * Math.PI / 180) * Math.cos(job.pickupCoords.lat * Math.PI / 180) *
+                    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+                const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+                const distance = R * c;
+
+                if (distance > radius) matchesRadius = false;
+            }
+        }
+
+        return matchesSearch && matchesRadius;
+    });
 
     if (selectedTrackingJobId) {
         return (
@@ -298,8 +332,56 @@ export default function JobSearch() {
                 )
             ) : (
                 <>
-
                     <h1 className="text-3xl font-bold text-[#110028] dark:text-white mb-6">Available Jobs</h1>
+
+                    {/* Online Status Screen - Map View */}
+                    {isOnline && (
+                        <div className="mb-12 animate-in fade-in slide-in-from-top-4 duration-500">
+                            <div className="bg-[#110028] dark:bg-green-900/20 rounded-3xl p-1 overflow-hidden shadow-2xl border border-[#5D7DF3] relative">
+                                {/* Status Header */}
+                                <div className="absolute top-4 left-4 z-10 bg-white/90 dark:bg-black/80 backdrop-blur-md px-4 py-2 rounded-xl border border-green-500 flex items-center gap-3 shadow-lg">
+                                    <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse shadow-[0_0_10px_#22c55e]" />
+                                    <span className="font-bold text-[#110028] dark:text-green-400 text-sm">You are now online</span>
+                                </div>
+
+                                {/* Map View */}
+                                <div className="rounded-[20px] overflow-hidden relative h-[400px]">
+                                    <DriverMap
+                                        jobs={filteredJobs}
+                                        radius={radius}
+                                        onLocateMe={() => {
+                                            setRadius(30); // Reset to local radius
+                                            setLocationSearch(''); // Clear manual search
+                                            setRouteSearch('');
+                                            // You might also want to scroll to top or show feedback
+                                        }}
+                                    />
+
+                                    {/* Overlay Info */}
+                                    <div className="absolute bottom-4 left-4 right-4 bg-white/90 dark:bg-[#110028]/90 backdrop-blur-md p-4 rounded-xl border border-gray-100 dark:border-gray-700 shadow-xl flex justify-between items-center">
+                                        <div>
+                                            <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</p>
+                                            <p className="text-sm font-bold text-[#110028] dark:text-white">Scanning area for jobs...</p>
+                                        </div>
+                                        <div className="text-right">
+                                            <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Radius</p>
+                                            <select
+                                                value={radius}
+                                                onChange={(e) => setRadius(Number(e.target.value))}
+                                                className="bg-transparent font-bold text-[#110028] dark:text-white text-sm outline-none cursor-pointer"
+                                            >
+                                                <option value={10}>10 Miles</option>
+                                                <option value={30}>30 Miles</option>
+                                                <option value={50}>50 Miles</option>
+                                                <option value={100}>100 Miles</option>
+                                                <option value={500}>Nationwide</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
 
                     <div className="flex flex-wrap items-center gap-4 mb-8 relative" ref={filterRef}>
                         {/* All Jobs */}
@@ -399,7 +481,7 @@ export default function JobSearch() {
                                 className={`px-6 py-3 ${locationSearch ? 'bg-[#5D7DF3] text-white' : 'bg-[#88869b] dark:bg-gray-700 text-white'} rounded-xl text-sm font-bold flex items-center gap-2 transition-colors shadow-sm`}
                             >
                                 {locationSearch ? (locationSearch.length > 10 ? locationSearch.substring(0, 10) + "..." : locationSearch) : "Location"}
-                                <FaChevronDown className={`text-xs transition-transform ${activeFilter === "Location" ? "rotate-180" : ""}`} />
+
                             </button>
 
                             {activeFilter === "Location" && (
@@ -521,7 +603,7 @@ export default function JobSearch() {
                                     <div className="flex flex-col sm:flex-row justify-between items-start mb-6 gap-4">
                                         <div className="w-full sm:w-auto">
                                             <div className="flex flex-wrap items-center gap-3 mb-1">
-                                                <h3 className="text-xl sm:text-2xl font-bold text-black dark:text-white break-words">{job.customerName || "Customer"}</h3>
+                                                <h3 className="text-xl sm:text-2xl font-bold text-black dark:text-white wrap-break-word">{job.customerName || "Customer"}</h3>
                                                 <span className={`text-white text-[10px] px-3 py-1 rounded-full font-bold whitespace-nowrap capitalize ${job.status === 'AVAILABLE' ? 'bg-green-500' : 'bg-[#110028] dark:bg-gray-800'}`}>
                                                     {job.status?.toLowerCase().replace('_', ' ') || "available"}
                                                 </span>
@@ -622,11 +704,11 @@ export default function JobSearch() {
                                         {/* Route Visual */}
                                         <div className="relative pl-2 w-full md:w-auto">
                                             {/* Connecting Line */}
-                                            <div className="absolute left-[17px] top-4 bottom-7 w-[1px] bg-gray-300 dark:bg-gray-600" />
+                                            <div className="absolute left-[17px] top-4 bottom-7 w-px bg-gray-300 dark:bg-gray-600" />
 
                                             {/* Pickup */}
                                             <div className="flex items-center gap-3 mb-4 relative z-10">
-                                                <div className="w-5 flex justify-center flex-shrink-0">
+                                                <div className="w-5 flex justify-center shrink-0">
                                                     <FaMapMarkerAlt className="text-[#FF5F5F] text-lg" />
                                                 </div>
                                                 <p className="text-gray-400 text-[10px]">Pickup: {job.pickup}</p>
@@ -634,7 +716,7 @@ export default function JobSearch() {
 
                                             {/* Dropoff */}
                                             <div className="flex items-center gap-3 relative z-10">
-                                                <div className="w-5 flex justify-center flex-shrink-0">
+                                                <div className="w-5 flex justify-center shrink-0">
                                                     <FaMapMarkerAlt className="text-[#FF5F5F] text-lg" />
                                                 </div>
                                                 <p className="text-gray-400 text-[10px]">Dropoff: {job.dropoff}</p>
