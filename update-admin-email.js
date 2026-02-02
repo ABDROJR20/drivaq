@@ -1,7 +1,7 @@
 
 const mongoose = require('mongoose');
 
-// Connect to MongoDB
+
 const MONGODB_URI = "mongodb+srv://moizali2577_db_user:3AtOtkaD2n2QwgzG@cluster0.bsaxbc9.mongodb.net/Drivaq?appName=Cluster0";
 
 async function updateAdminEmail() {
