@@ -109,7 +109,7 @@ export default function CustomerSidebar({ isOpen, onClose }: SidebarProps) {
                     icon: "/Assets/guard.png",
                 },
                 {
-                    name: "Contact Information",
+                    name: "Contact Support",
                     path: "/customer/contact",
                     icon: "/Assets/phone.png",
                 }
@@ -126,13 +126,13 @@ export default function CustomerSidebar({ isOpen, onClose }: SidebarProps) {
         <>
             {/* Mobile Overlay */}
             <div
-                className={`fixed inset-0 z-[60] bg-black/50 transition-opacity lg:hidden ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+                className={`fixed inset-0 z-60 bg-black/50 transition-opacity lg:hidden ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
                 onClick={onClose}
             />
 
             {/* Sidebar */}
             <div className={`
-                fixed inset-y-0 left-0 z-[70] w-72 bg-[#110028] dark:bg-[#050505] text-white flex flex-col transition-all duration-300
+                fixed inset-y-0 left-0 z-70 w-72 bg-[#110028] dark:bg-[#050505] text-white flex flex-col transition-all duration-300
                 lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:shrink-0
                 ${isOpen ? 'translate-x-0' : '-translate-x-full'}
             `}>
@@ -231,7 +231,7 @@ export default function CustomerSidebar({ isOpen, onClose }: SidebarProps) {
                                         <div onClick={() => handleNavigation(item.path)}>
                                             <div
                                                 className={`flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer transition-colors ${isActive(item.path)
-                                                    ? "bg-white dark:bg-white/20 text-[#110028] dark:text-white shadow-lg text-black"
+                                                    ? "bg-white dark:bg-white/20 text-[#110028] dark:text-white shadow-lg"
                                                     : "text-white/70 hover:text-white hover:bg-white/10"
                                                     }`}
                                             >
