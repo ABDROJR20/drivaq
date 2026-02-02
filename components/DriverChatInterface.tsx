@@ -62,7 +62,7 @@ export default function DriverChatInterface({ onClose, job, currentUserEmail }: 
         };
     }, [socket, job?._id]);
 
-    // Scroll to bottom
+  
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages]);
