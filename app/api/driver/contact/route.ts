@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import User from '@/models/User';
+import { sendEmail, EMAIL_TEMPLATES } from '@/lib/email';
 
 export async function POST(req: Request) {
     try {
@@ -29,7 +30,26 @@ export async function POST(req: Request) {
 
         await user.save();
 
-        return NextResponse.json({ message: 'Contact details saved successfully', contactDetails: user.contactDetails }, { status: 200 });
+        // Send email to admin
+        try {
+            await sendEmail({
+                to: "admin@yopmail.com", // Send to the new admin email
+                subject: `New Support Inquiry from ${firstName} ${lastName}`,
+                html: EMAIL_TEMPLATES.supportEmail({
+                    firstName,
+                    lastName,
+                    phoneNumber,
+                    countryCode,
+                    contactEmail,
+                    loginEmail: email
+                })
+            });
+        } catch (emailError) {
+            console.error("Failed to send support email:", emailError);
+            // Don't fail the request if email fails, just log it
+        }
+
+        return NextResponse.json({ message: 'Contact details saved and sent to support', contactDetails: user.contactDetails }, { status: 200 });
 
     } catch (error) {
         console.error('Error saving contact details:', error);

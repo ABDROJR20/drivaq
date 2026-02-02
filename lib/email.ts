@@ -175,5 +175,16 @@ export const EMAIL_TEMPLATES = {
             <p>You may be eligible for a cancellation fee if you were already en route.</p>
             <p>Please check your dashboard for details.</p>
         </div>
+    `,
+    supportEmail: (data: any) => `
+        <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
+            <h1 style="color: #110028;">New Support Inquiry</h1>
+            <p><strong>From:</strong> ${data.firstName} ${data.lastName}</p>
+            <p><strong>Email:</strong> ${data.contactEmail}</p>
+            <p><strong>Phone:</strong> ${data.countryCode} ${data.phoneNumber}</p>
+            <p><strong>User Login Email:</strong> ${data.loginEmail}</p>
+            <hr>
+            <p>This inquiry was submitted via the Driver App's "Customer Support" form.</p>
+        </div>
     `
 };
