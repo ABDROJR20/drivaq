@@ -249,7 +249,7 @@ export default function JobTrackingView({ job, onClose, onRefresh }: JobTracking
             <div className="flex-1 overflow-y-auto overflow-x-hidden w-full">
                 {gpsError && (
                     <div className="mx-4 mt-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl flex items-center gap-3 animate-in slide-in-from-top-2">
-                        <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse flex-shrink-0" />
+                        <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse shrink-0" />
                         <p className="text-xs font-bold text-red-600 dark:text-red-400">{gpsError}</p>
                     </div>
                 )}
@@ -313,14 +313,14 @@ export default function JobTrackingView({ job, onClose, onRefresh }: JobTracking
                     <div className="space-y-4 relative pl-2">
                         <div className="absolute left-[7px] top-2 bottom-6 w-[2px] bg-gray-100 dark:bg-gray-800"></div>
                         <div className="flex items-start gap-4 relative z-10">
-                            <div className="w-4 h-4 rounded-full bg-white dark:bg-gray-900 border-4 border-[#5D7DF3] flex-shrink-0"></div>
+                            <div className="w-4 h-4 rounded-full bg-white dark:bg-gray-900 border-4 border-[#5D7DF3] shrink-0"></div>
                             <div>
                                 <p className="text-xs text-gray-400 dark:text-gray-500 uppercase font-bold tracking-wider">Pickup</p>
                                 <p className="text-sm font-bold text-[#110028] dark:text-white">{job.pickup}</p>
                             </div>
                         </div>
                         <div className="flex items-start gap-4 relative z-10">
-                            <div className="w-4 h-4 rounded-full bg-white dark:bg-gray-900 border-4 border-[#FF5F5F] flex-shrink-0"></div>
+                            <div className="w-4 h-4 rounded-full bg-white dark:bg-gray-900 border-4 border-[#FF5F5F] shrink-0"></div>
                             <div>
                                 <p className="text-xs text-gray-400 dark:text-gray-500 uppercase font-bold tracking-wider">Dropoff</p>
                                 <p className="text-sm font-bold text-[#110028] dark:text-white">{job.dropoff}</p>
@@ -334,14 +334,14 @@ export default function JobTrackingView({ job, onClose, onRefresh }: JobTracking
                     <h3 className="text-lg font-bold text-[#110028] dark:text-white mb-6">Status Update</h3>
                     <div className="relative flex justify-between items-start pt-2">
                         {/* Connecting Line */}
-                        <div className="absolute top-[22px] left-4 right-4 h-[2px] bg-gray-100 dark:bg-gray-800 -z-0" />
+                        <div className="absolute top-[22px] left-4 right-4 h-[2px] bg-gray-100 dark:bg-gray-800 z-0" />
 
                         {STEPS.map((step, index) => {
                             const isCompleted = index <= activeStepIndex;
                             const isActive = index === activeStepIndex;
 
                             return (
-                                <div key={step.id} className={`relative z-10 flex flex-col items-center gap-2 w-20 flex-shrink-0 ${isActive ? 'scale-110 transition-transform' : isCompleted ? 'opacity-100' : 'opacity-50'}`}>
+                                <div key={step.id} className={`relative z-10 flex flex-col items-center gap-2 w-20 shrink-0 ${isActive ? 'scale-110 transition-transform' : isCompleted ? 'opacity-100' : 'opacity-50'}`}>
                                     <div className={`w-11 h-11 rounded-full flex items-center justify-center border-[3px] shadow-sm transition-all duration-300
                                         ${isCompleted ? 'bg-[#5D7DF3] border-[#5D7DF3] text-white' : 'bg-white dark:bg-gray-900 border-gray-100 dark:border-gray-800 text-gray-300 dark:text-gray-600'}`}>
                                         <step.icon className="text-sm" />
