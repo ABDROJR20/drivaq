@@ -62,7 +62,7 @@ export default function DriverChatInterface({ onClose, job, currentUserEmail }: 
         };
     }, [socket, job?._id]);
 
-  
+
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages]);
@@ -100,7 +100,7 @@ export default function DriverChatInterface({ onClose, job, currentUserEmail }: 
         <div className="flex flex-col h-full bg-white dark:bg-[#1a1a1a] rounded-3xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden animate-in fade-in slide-in-from-right-4 duration-300">
 
             {/* Header - Fixed Height */}
-            <div className="flex-shrink-0 p-4 bg-white dark:bg-[#1a1a1a] border-b border-gray-100 dark:border-gray-800 flex items-center justify-between shadow-sm z-20">
+            <div className="shrink-0 p-4 bg-white dark:bg-[#1a1a1a] border-b border-gray-100 dark:border-gray-800 flex items-center justify-between shadow-sm z-20">
                 <div className="flex items-center gap-4">
                     <button
                         onClick={onClose}
@@ -154,7 +154,7 @@ export default function DriverChatInterface({ onClose, job, currentUserEmail }: 
             </div>
 
             {/* Input Area - Fixed Height */}
-            <div className="flex-shrink-0 p-4 bg-white dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-gray-800 z-20">
+            <div className="shrink-0 p-4 bg-white dark:bg-[#1a1a1a] border-t border-gray-100 dark:border-gray-800 z-20">
                 <div className="flex gap-2">
                     <input
                         type="text"
