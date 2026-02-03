@@ -5,7 +5,7 @@ import Link from 'next/link';
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUser } from "@/components/UserContext";
-import { toast } from 'react-hot-toast';
+import { toast, Toaster } from 'react-hot-toast';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 
 
@@ -69,6 +69,7 @@ export default function LoginPage() {
     return (
         <div className="min-h-screen md:h-screen w-full relative overflow-x-hidden md:overflow-hidden flex items-center justify-center bg-[#110028] dark:bg-[#0a0a0a]">
             {/* Theme Toggle - Top Right */}
+
 
 
             <div className="absolute inset-0 z-0">

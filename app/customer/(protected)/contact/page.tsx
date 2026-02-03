@@ -108,7 +108,6 @@ export default function CustomerContactPage() {
 
     return (
         <div className="w-full">
-            <Toaster position="top-right" />
             <h1 className="text-3xl font-bold text-[#110028] dark:text-white mb-8">Contact Information</h1>
 
             <div className="w-full max-w-4xl space-y-6">

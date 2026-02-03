@@ -30,12 +30,13 @@ export default function RootLayout({
                         toastOptions={{
                             duration: 3000,
                             style: {
-                                background: '#1e293b',
+                                background: '#110028',
                                 color: '#fff',
-                                border: '1px solid rgba(255, 255, 255, 0.1)',
+                                border: '1px solid #5D7DF3',
                                 borderRadius: '12px',
                                 padding: '16px',
-                                boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.5)',
+                                boxShadow: '0 4px 15px rgba(0, 0, 0, 0.3)',
+                                fontSize: '14px',
                             },
                             success: {
                                 iconTheme: {
@@ -45,9 +46,12 @@ export default function RootLayout({
                             },
                             error: {
                                 iconTheme: {
-                                    primary: '#ef4444',
+                                    primary: '#EF4444',
                                     secondary: '#fff',
                                 },
+                                style: {
+                                    border: '1px solid #EF4444',
+                                }
                             },
                         }}
                     />

@@ -3,7 +3,7 @@
 import { FaUser, FaCreditCard, FaBell, FaLock, FaExternalLinkAlt } from "react-icons/fa";
 import { useState, useEffect } from "react";
 import { useUser } from "@/components/UserContext";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 
 export default function SettingsPage() {
     const { user, updateUser } = useUser();
@@ -63,7 +63,7 @@ export default function SettingsPage() {
             const data = await res.json();
 
             if (res.ok) {
-              
+
                 updateUser({
                     name: data.user.name,
                     phone: data.user.phone
@@ -133,32 +133,7 @@ export default function SettingsPage() {
 
     return (
         <div className="flex flex-col h-full flex-1">
-            <Toaster
-                position="top-right"
-                toastOptions={{
-                    duration: 3000,
-                    style: {
-                        background: '#1e293b',
-                        color: '#fff',
-                        border: '1px solid rgba(255, 255, 255, 0.1)',
-                        borderRadius: '12px',
-                        padding: '16px',
-                        boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.5)',
-                    },
-                    success: {
-                        iconTheme: {
-                            primary: '#5D7DF3',
-                            secondary: '#fff',
-                        },
-                    },
-                    error: {
-                        iconTheme: {
-                            primary: '#ef4444',
-                            secondary: '#fff',
-                        },
-                    },
-                }}
-            />
+
 
             <div className="mb-8">
                 <h1 className="text-4xl font-bold text-[#110028] dark:text-white mb-2">Settings</h1>

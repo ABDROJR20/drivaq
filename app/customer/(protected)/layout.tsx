@@ -44,35 +44,6 @@ export default function CustomerLayout({
                     <CustomerSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
                     <div className="flex-1 p-4 lg:p-8 min-w-0 flex flex-col">
-                        <Toaster
-                            position="top-right"
-                            toastOptions={{
-                                style: {
-                                    background: '#110028',
-                                    color: '#fff',
-                                    border: '1px solid #5D7DF3',
-                                    padding: '16px',
-                                    borderRadius: '12px',
-                                    boxShadow: '0 4px 15px rgba(0, 0, 0, 0.3)',
-                                    fontSize: '14px',
-                                },
-                                success: {
-                                    iconTheme: {
-                                        primary: '#5D7DF3',
-                                        secondary: '#fff',
-                                    },
-                                },
-                                error: {
-                                    iconTheme: {
-                                        primary: '#EF4444',
-                                        secondary: '#fff',
-                                    },
-                                    style: {
-                                        border: '1px solid #EF4444',
-                                    }
-                                },
-                            }}
-                        />
                         <Header onMenuClick={() => setSidebarOpen(true)} />
                         <main className="flex-1 flex flex-col min-h-0">
                             {children}

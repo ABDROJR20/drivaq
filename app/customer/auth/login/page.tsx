@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUser } from "@/components/UserContext";
-import { toast } from 'react-hot-toast';
+import { toast, Toaster } from 'react-hot-toast';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 
 
@@ -40,7 +40,7 @@ export default function LoginPage() {
 
             toast.success('Login successful!');
 
-          
+
             updateUser({
                 id: data.user.id,
                 name: data.user.name,
