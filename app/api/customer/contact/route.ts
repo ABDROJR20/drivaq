@@ -2,19 +2,19 @@ import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import User from '@/models/User';
 
+import { sendEmail, EMAIL_TEMPLATES } from '@/lib/email';
+
 export async function POST(req: Request) {
     try {
         await dbConnect();
 
         const body = await req.json();
-        const { firstName, lastName, email, phoneNumber, countryCode } = body;
+        const { firstName, lastName, email, phoneNumber, countryCode, message } = body;
 
-      
         if (!email) {
             return NextResponse.json({ message: 'Email is required' }, { status: 400 });
         }
 
-       
         const updatedUser = await User.findOneAndUpdate(
             { email: email },
             {
@@ -35,7 +35,31 @@ export async function POST(req: Request) {
             return NextResponse.json({ message: 'User not found' }, { status: 404 });
         }
 
-        return NextResponse.json({ message: 'Contact information updated successfully', contact: updatedUser.contactDetails }, { status: 200 });
+        // Send email to admin
+        // const adminUser = await User.findOne({ role: 'admin' });
+        // const adminEmail = adminUser?.email || "admin@yopmail.com";
+
+        try {
+            await sendEmail({
+                to: "drivaqa@gmail.com",
+                subject: `New Support Inquiry from ${firstName} ${lastName}`,
+                html: EMAIL_TEMPLATES.supportEmail({
+                    firstName,
+                    lastName,
+                    phoneNumber,
+                    countryCode,
+                    contactEmail: email, // Public email
+                    loginEmail: email,   // User's login email (same in this context usually)
+                    message,
+                    source: "Customer App"
+                })
+            });
+        } catch (emailError) {
+            console.error("Failed to send support email:", emailError);
+            // Don't fail the request if email fails
+        }
+
+        return NextResponse.json({ message: 'Contact information updated and sent to support', contact: updatedUser.contactDetails }, { status: 200 });
 
     } catch (error: any) {
         console.error('Error updating contact info:', error);
@@ -54,7 +78,7 @@ export async function GET(req: Request) {
             if (user && user.contactDetails) {
                 return NextResponse.json({ contact: user.contactDetails }, { status: 200 });
             } else if (user) {
-               
+
                 return NextResponse.json({
                     contact: {
                         firstName: user.name?.split(' ')[0] || '',
@@ -67,7 +91,7 @@ export async function GET(req: Request) {
             return NextResponse.json({ message: "User not found" }, { status: 404 });
         }
 
-        
+
         return NextResponse.json({ contacts: [] }, { status: 200 });
 
     } catch (error: any) {

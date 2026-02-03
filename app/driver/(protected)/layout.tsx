@@ -6,6 +6,7 @@ import { useState, useEffect } from "react";
 import { useUser } from "@/components/UserContext";
 import { useRouter, usePathname } from "next/navigation";
 import { DriverSearchProvider } from "@/components/DriverSearchContext";
+import { Toaster } from "react-hot-toast";
 
 import { NotificationProvider } from "@/components/NotificationProvider";
 
@@ -111,6 +112,35 @@ export default function DriverLayout({
                     <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
                     {/* Main Content */}
                     <div className="flex-1 p-4 lg:p-8 overflow-y-auto w-full h-full">
+                        <Toaster
+                            position="top-right"
+                            toastOptions={{
+                                style: {
+                                    background: '#110028',
+                                    color: '#fff',
+                                    border: '1px solid #5D7DF3',
+                                    padding: '16px',
+                                    borderRadius: '12px',
+                                    boxShadow: '0 4px 15px rgba(0, 0, 0, 0.3)',
+                                    fontSize: '14px',
+                                },
+                                success: {
+                                    iconTheme: {
+                                        primary: '#5D7DF3',
+                                        secondary: '#fff',
+                                    },
+                                },
+                                error: {
+                                    iconTheme: {
+                                        primary: '#EF4444',
+                                        secondary: '#fff',
+                                    },
+                                    style: {
+                                        border: '1px solid #EF4444',
+                                    }
+                                },
+                            }}
+                        />
                         <Header onMenuClick={() => setSidebarOpen(true)} showStatusToggle={true} />
                         {children}
                     </div>

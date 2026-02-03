@@ -6,7 +6,7 @@ import { sendEmail, EMAIL_TEMPLATES } from '@/lib/email';
 export async function POST(req: Request) {
     try {
         const body = await req.json();
-        const { email, firstName, lastName, phoneNumber, countryCode, contactEmail } = body;
+        const { email, firstName, lastName, phoneNumber, countryCode, contactEmail, message } = body;
 
         if (!email) {
             return NextResponse.json({ message: 'User email is required' }, { status: 400 });
@@ -31,9 +31,12 @@ export async function POST(req: Request) {
         await user.save();
 
         // Send email to admin
+        // const adminUser = await User.findOne({ role: 'admin' });
+        // const adminEmail = adminUser?.email || "admin@yopmail.com";
+
         try {
             await sendEmail({
-                to: "admin@yopmail.com", // Send to the new admin email
+                to: "drivaqa@gmail.com",
                 subject: `New Support Inquiry from ${firstName} ${lastName}`,
                 html: EMAIL_TEMPLATES.supportEmail({
                     firstName,
@@ -41,7 +44,9 @@ export async function POST(req: Request) {
                     phoneNumber,
                     countryCode,
                     contactEmail,
-                    loginEmail: email
+                    loginEmail: email,
+                    message,
+                    source: "Driver App"
                 })
             });
         } catch (emailError) {

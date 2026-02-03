@@ -12,18 +12,19 @@ async function updateAdminEmail() {
         const UserSchema = new mongoose.Schema({}, { strict: false });
         const User = mongoose.model('User', UserSchema);
 
-        const oldEmail = "admin@drivaq.com";
-        const newEmail = "admin@yopmail.com";
+        const newEmail = "drivaqa@gmail.com";
 
-        const result = await User.updateOne(
-            { email: oldEmail }, 
-            { $set: { email: newEmail } }
+        const result = await User.findOneAndUpdate(
+            { role: 'admin' }, 
+            { $set: { email: newEmail } },
+            { new: true }
         );
 
-        if (result.matchedCount === 1) {
-            console.log(`Successfully updated admin email from ${oldEmail} to ${newEmail}`);
+        if (result) {
+            console.log(`Successfully updated admin email to ${newEmail}`);
+            console.log(`Admin ID: ${result._id}`);
         } else {
-            console.log(`Could not find user with email: ${oldEmail}`);
+            console.log(`Could not find any admin user.`);
         }
 
     } catch (error) {

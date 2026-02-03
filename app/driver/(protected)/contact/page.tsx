@@ -13,7 +13,8 @@ export default function ContactInformationPage() {
         firstName: "",
         lastName: "",
         phoneNumber: "",
-        email: ""
+        email: "",
+        message: ""
     });
 
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -38,12 +39,13 @@ export default function ContactInformationPage() {
                 const res = await fetch(`/api/driver/contact?email=${user?.email}`);
                 const data = await res.json();
                 if (res.ok && data.contactDetails) {
-                    setFormData({
+                    setFormData(prev => ({
+                        ...prev,
                         firstName: data.contactDetails.firstName || "",
                         lastName: data.contactDetails.lastName || "",
                         phoneNumber: data.contactDetails.phoneNumber || "",
                         email: data.contactDetails.email || ""
-                    });
+                    }));
                     if (data.contactDetails.countryCode) {
                         const country = countries.find(c => c.code === data.contactDetails.countryCode);
                         if (country) setSelectedCountry(country);
@@ -57,7 +59,7 @@ export default function ContactInformationPage() {
         fetchContactDetails();
     }, [user?.email]);
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
     };
 
@@ -78,14 +80,15 @@ export default function ContactInformationPage() {
                     lastName: formData.lastName,
                     phoneNumber: formData.phoneNumber,
                     countryCode: selectedCountry.code,
-                    contactEmail: formData.email
+                    contactEmail: formData.email,
+                    message: formData.message
                 })
             });
 
             if (res.ok) {
-                toast.success("Contact information saved!");
+                toast.success("Support request sent successfully!");
             } else {
-                toast.error("Failed to save information");
+                toast.error("Failed to send request");
             }
         } catch (error) {
             console.error(error);
@@ -142,7 +145,7 @@ export default function ContactInformationPage() {
                                 className="w-6 h-6 rounded-full object-cover"
                             />
                             <FaChevronDown className={`text-gray-500 dark:text-gray-400 text-[10px] transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
-                            <div className="h-4 w-[1px] bg-gray-300 dark:bg-gray-700 mx-2"></div>
+                            <div className="h-4 w-px bg-gray-300 dark:bg-gray-700 mx-2"></div>
                             <span className="text-gray-500 dark:text-gray-400 text-sm">{selectedCountry.code}</span>
                         </div>
 
@@ -191,6 +194,19 @@ export default function ContactInformationPage() {
                         onChange={handleChange}
                         placeholder="Enter your email"
                         className="w-full text-black dark:text-white bg-[#EBEFFF] dark:bg-gray-800/50 border border-[#5D7DF3] dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-500"
+                    />
+                </div>
+
+                {/* Query/Message */}
+                <div className="flex flex-col gap-1">
+                    <label className="text-black dark:text-gray-300 text-sm font-medium ml-1">Query</label>
+                    <textarea
+                        name="message"
+                        value={formData.message}
+                        onChange={handleChange}
+                        placeholder="Write your query here..."
+                        rows={5}
+                        className="w-full text-black dark:text-white bg-[#EBEFFF] dark:bg-gray-800/50 border border-[#5D7DF3] dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-500 resize-none"
                     />
                 </div>
 
