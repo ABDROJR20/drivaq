@@ -28,7 +28,7 @@ const transporter = nodemailer.createTransport({
     },
 });
 
-export async function sendEmail({ to, subject, html }: { to: string; subject: string; html: string }) {
+export async function sendEmail({ to, subject, html, replyTo }: { to: string; subject: string; html: string; replyTo?: string }) {
     if (!smtpUser) {
         console.log(`\n[Mock Email] To: ${to}\nSubject: ${subject}\nHTML Length: ${html.length}\n(Configure EMAIL_USER & EMAIL_PASS or SMTP options to send real emails)\n`);
         return;
@@ -38,6 +38,7 @@ export async function sendEmail({ to, subject, html }: { to: string; subject: st
         await transporter.sendMail({
             from: `"Drivaq Support" <${smtpUser}>`,
             to,
+            replyTo,
             subject,
             html,
         });

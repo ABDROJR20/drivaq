@@ -41,7 +41,8 @@ export async function POST(req: Request) {
 
         try {
             await sendEmail({
-                to: "drivaqa@gmail.com",
+                to: "info@drivaq.com",
+                replyTo: email,
                 subject: `New Support Inquiry from ${firstName} ${lastName}`,
                 html: EMAIL_TEMPLATES.supportEmail({
                     firstName,
