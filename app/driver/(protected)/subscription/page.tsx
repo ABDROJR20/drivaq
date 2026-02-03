@@ -65,7 +65,7 @@ export default function SubscriptionPage() {
             if (res.ok) {
                 toast.success("Subscription has been set to cancel at end of period");
                 setShowCancelModal(false);
-                // Ideally refresh user context here
+              
                 window.location.reload();
             } else {
                 toast.error(result.message || "Could not cancel subscription");

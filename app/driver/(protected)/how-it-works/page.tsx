@@ -94,7 +94,7 @@ export default function HowItWorksPage() {
             <div className="space-y-6">
                 {steps.map((step) => (
                     <div key={step.id} className="flex flex-col md:flex-row gap-6 bg-white dark:bg-[#1e1e1e] p-6 lg:p-8 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-800 transition-all hover:shadow-md">
-                        <div className="flex-shrink-0">
+                        <div className="shrink-0">
                             <div className="w-14 h-14 rounded-2xl bg-[#5D7DF3] flex items-center justify-center shadow-lg shadow-blue-500/30">
                                 {step.icon}
                             </div>
@@ -110,7 +110,7 @@ export default function HowItWorksPage() {
                                 <ul className="space-y-2 mb-4">
                                     {step.points.map((point, idx) => (
                                         <li key={idx} className="flex items-start gap-2 text-sm text-gray-700 dark:text-gray-300">
-                                            <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#5D7DF3] flex-shrink-0" />
+                                            <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#5D7DF3] shrink-0" />
                                             {point}
                                         </li>
                                     ))}
