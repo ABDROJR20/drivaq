@@ -343,7 +343,7 @@ export default function SignUp() {
                             src="/Assets/customer new image.svg"
                             alt="Customer Experience"
                             fill
-                            className="object-contain" // Contain ensures it fits well in 30vh
+                            className="object-contain" 
                             priority
                         />
                         {/* Logo positioned centered at the top, overlapping slightly */}

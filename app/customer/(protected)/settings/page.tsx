@@ -63,7 +63,7 @@ export default function SettingsPage() {
             const data = await res.json();
 
             if (res.ok) {
-                // Update local context
+              
                 updateUser({
                     name: data.user.name,
                     phone: data.user.phone
