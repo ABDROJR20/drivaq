@@ -12,7 +12,7 @@ async function updateAdminEmail() {
         const UserSchema = new mongoose.Schema({}, { strict: false });
         const User = mongoose.model('User', UserSchema);
 
-        const newEmail = "drivaqa@gmail.com";
+        const newEmail = "admin@drivaq.com";
 
         const result = await User.findOneAndUpdate(
             { role: 'admin' }, 
