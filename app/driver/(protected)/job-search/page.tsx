@@ -104,7 +104,7 @@ export default function JobSearch() {
     const [locationAutocomplete, setLocationAutocomplete] = useState<google.maps.places.Autocomplete | null>(null);
     const [routeAutocomplete, setRouteAutocomplete] = useState<google.maps.places.Autocomplete | null>(null);
 
-    // Load Google Maps Script
+  
     // Load Google Maps Script
     const { isLoaded } = useLoadScript({
         googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY!,
