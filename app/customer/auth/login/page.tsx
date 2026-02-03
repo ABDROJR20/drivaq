@@ -40,7 +40,7 @@ export default function LoginPage() {
 
             toast.success('Login successful!');
 
-            // Update user context with login data
+          
             updateUser({
                 id: data.user.id,
                 name: data.user.name,
