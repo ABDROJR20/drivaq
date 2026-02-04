@@ -21,6 +21,7 @@ export default function BookRideForm() {
     const [dropoffAutocomplete, setDropoffAutocomplete] = useState<google.maps.places.Autocomplete | null>(null);
 
     const { isLoaded } = useLoadScript({
+        id: "google-map-script",
         googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY!,
         libraries,
     });

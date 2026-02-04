@@ -106,6 +106,7 @@ export default function VehiclePage() {
     const [autocomplete, setAutocomplete] = useState<any>(null);
 
     const { isLoaded, loadError } = useLoadScript({
+        id: "google-map-script",
         googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY!,
         libraries,
     });
