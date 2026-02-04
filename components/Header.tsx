@@ -118,13 +118,13 @@ export default function Header({
     useEffect(() => {
         if (!user) return;
 
-        // 1. Initial Check
+        // Initial Check
         checkActiveJobs();
 
-        // 2. Poll every 4 seconds to ensure icon state is always synced
+        //  Poll every 4 seconds to ensure icon state is always synced
         const interval = setInterval(checkActiveJobs, 4000);
 
-        // 3. Listen for immediate local triggers
+        //  Listen for immediate local triggers
         const handleLocalUpdate = () => {
             console.log("Local job update event received - refreshing safety icon");
             checkActiveJobs();

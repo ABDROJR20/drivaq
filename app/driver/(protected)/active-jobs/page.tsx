@@ -209,7 +209,7 @@ export default function ActiveJobs() {
                             user?.vehicleDetails?.carModel
                         )
                     ) ? (
-                        // CASE 1: PROFILE COMPLETE (Docs + Vehicle) -> UNDER REVIEW (Image 2 Style)
+                        //  PROFILE COMPLETE (Docs + Vehicle) -> UNDER REVIEW (Image 2 Style)
                         <>
                             <div className="w-16 h-16 bg-yellow-50 text-yellow-500 rounded-full flex items-center justify-center text-3xl mb-6">
                                 <FaExclamationTriangle />
@@ -221,7 +221,7 @@ export default function ActiveJobs() {
                             <p className="text-sm text-gray-400">Typical review time: 24-48 hours.</p>
                         </>
                     ) : (
-                        // CASE 2: INCOMPLETE PROFILE -> PROMPT TO UPLOAD (Image 1 Style)
+                        //  INCOMPLETE PROFILE 
                         <>
                             <div className="w-20 h-20 bg-[#110028] text-white rounded-full flex items-center justify-center text-3xl mb-6 shadow-lg shadow-purple-900/20">
                                 <FaExclamationTriangle />
