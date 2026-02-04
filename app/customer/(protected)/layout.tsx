@@ -16,8 +16,13 @@ export default function CustomerLayout({
     children: React.ReactNode;
 }) {
     const [sidebarOpen, setSidebarOpen] = useState(false);
+    const [isMounted, setIsMounted] = useState(false);
     const { user, loading } = useUser();
     const router = useRouter();
+
+    useEffect(() => {
+        setIsMounted(true);
+    }, []);
 
     useEffect(() => {
         if (!loading) {
@@ -26,6 +31,9 @@ export default function CustomerLayout({
             }
         }
     }, [user, loading, router]);
+
+    // Prevent hydration mismatch by not rendering until mounted on client
+    if (!isMounted) return null;
 
     if (loading) {
         return (

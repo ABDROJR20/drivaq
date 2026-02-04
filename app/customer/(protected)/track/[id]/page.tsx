@@ -36,6 +36,7 @@ export default function CustomerTrackingPage() {
     const [directions, setDirections] = useState<any>(null);
 
     const { isLoaded } = useLoadScript({
+        id: "google-map-script",
         googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY!,
         libraries,
     });
@@ -310,7 +311,7 @@ export default function CustomerTrackingPage() {
 
                 {/* Progress Timeline */}
                 <div className="relative flex justify-between mb-8 pt-2">
-                    <div className="absolute top-[18px] left-4 right-4 h-[2px] bg-gray-100 dark:bg-gray-800 -z-0" />
+                    <div className="absolute top-[18px] left-4 right-4 h-[2px] bg-gray-100 dark:bg-gray-800 z-0" />
                     {STEPS.map((step, index) => {
                         const isCompleted = index <= activeStepIndex;
                         const isActive = index === activeStepIndex;

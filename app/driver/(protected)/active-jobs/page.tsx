@@ -146,6 +146,8 @@ export default function ActiveJobs() {
 
             if (res.ok) {
                 fetchJobs(); // Refresh lists
+                // Notify Header to update safety icon immediately
+                window.dispatchEvent(new Event('job_status_updated'));
             } else {
                 const err = await res.json();
                 alert(`Failed to ${action}: ${err.message}`);
@@ -252,20 +254,7 @@ export default function ActiveJobs() {
                         <p className="text-black dark:text-gray-300 text-sm">Manage your current Jobs and incoming requests</p>
                     </div>
 
-                    {/* Safety Notice Block */}
-                    <div className="bg-yellow-50 dark:bg-yellow-900/10 border border-yellow-200 dark:border-yellow-900/30 rounded-2xl p-4 mb-8 flex items-start gap-4">
-                        <div className="bg-yellow-100 dark:bg-yellow-900/30 p-2 rounded-lg text-yellow-600 dark:text-yellow-400 shrink-0">
-                            <FaExclamationTriangle size={20} />
-                        </div>
-                        <div>
-                            <h3 className="font-bold text-[#110028] dark:text-white text-sm mb-1">Safety First</h3>
-                            <ul className="text-xs text-gray-600 dark:text-gray-400 space-y-1 list-disc list-inside">
-                                <li>Stand in a safe location if on the hard shoulder.</li>
-                                <li>Follow motorway safety guidance explicitly.</li>
-                                <li><strong>EVs:</strong> Ensure high-voltage verification and additional safety steps before recovery.</li>
-                            </ul>
-                        </div>
-                    </div>
+
 
                     <div className="mb-12">
                         <h2 className="text-2xl font-bold text-[#110028] dark:text-white mb-6">Currently Active ({filteredActiveJobs.length})</h2>

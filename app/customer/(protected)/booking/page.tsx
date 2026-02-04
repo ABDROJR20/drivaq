@@ -748,6 +748,7 @@ function BookingContent() {
                             if (res.ok) {
                                 // Refresh jobs
                                 setActiveJobs(prev => prev.filter(j => j._id !== cancelJobId));
+                                window.dispatchEvent(new Event('job_status_updated')); // Instant header update
                                 if (activeJobs.length <= 1) {
                                     setShowOnTheWay(false);
                                     setActiveJob(null);
