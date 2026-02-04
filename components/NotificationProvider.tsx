@@ -122,30 +122,9 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
                 if (processedIdsRef.current.has(newNotification._id)) return;
                 processedIdsRef.current.add(newNotification._id);
 
-                // Show floating toast
-                toast.custom((t) => (
-                    <div className={`${t.visible ? 'animate-enter' : 'animate-leave'} max-w-sm w-full bg-white shadow-2xl rounded-2xl pointer-events-auto flex ring-1 ring-black ring-opacity-5 border-l-4 border-[#5D7DF3] overflow-hidden`}>
-                        <div className="flex-1 w-0 p-4">
-                            <div className="flex items-start">
-                                <div className="ml-3 flex-1">
-                                    <p className="text-sm font-bold text-[#110028]">{newNotification.title}</p>
-                                    <p className="mt-1 text-sm text-gray-500">{newNotification.message}</p>
-                                    {newNotification.metadata?.eta && (
-                                        <p className="mt-2 text-xs font-bold text-[#5D7DF3]">ETA: {newNotification.metadata.eta}</p>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-                        <div className="flex border-l border-gray-200">
-                            <button
-                                onClick={() => toast.dismiss(t.id)}
-                                className="w-full border border-transparent rounded-none rounded-r-lg p-4 flex items-center justify-center text-xs font-bold text-gray-400 hover:text-gray-600 focus:outline-none uppercase tracking-wider transition-colors"
-                            >
-                                Close
-                            </button>
-                        </div>
-                    </div>
-                ), { duration: 6000 });
+                // Toast Notification removed as per user request (redundant with header bell)
+                // toast.custom(...) was here
+
 
                 setNotifications((prev) => [newNotification, ...prev]);
             });
