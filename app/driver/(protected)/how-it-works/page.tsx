@@ -87,7 +87,7 @@ export default function HowItWorksPage() {
 
             <div className="bg-white dark:bg-[#1e1e1e] rounded-3xl p-6 lg:p-10 shadow-sm border border-gray-100 dark:border-gray-800 mb-10">
                 <p className="text-lg text-gray-700 dark:text-gray-300 leading-relaxed max-w-3xl">
-                    Drivaq connects people who need vehicle recovery with recovery drivers who are already on the road—especially those returning empty. Unlike traditional services like The AA or RAC, Drivaq is designed to be nationwide, using nearby drivers so customers don’t wait hours for help.
+                    Drivaq connects people who need vehicle recovery with recovery drivers who are already on the road,especially those returning empty. Unlike traditional services like The AA or RAC, Drivaq is designed to be nationwide, using nearby drivers so customers don’t wait hours for help.
                 </p>
             </div>
 
