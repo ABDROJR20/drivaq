@@ -432,16 +432,16 @@ export default function DriverManagement() {
                                 <tr className="bg-[#110028] dark:bg-[#2a2a2a] text-white text-left">
                                     <th className="py-5 px-6 font-bold text-sm whitespace-nowrap">Name</th>
                                     <th className="py-5 px-6 font-bold text-sm whitespace-nowrap">Vehicle</th>
-                                    <th className="py-5 px-6 font-bold text-sm whitespace-nowrap">Verified</th>
+                                    <th className="py-5 px-6 font-bold text-sm whitespace-nowrap text-center">Verified</th>
                                     {view === 'all' && (
                                         <>
-                                            <th className="py-5 px-6 font-bold text-sm whitespace-nowrap">Trips</th>
-                                            <th className="py-5 px-6 font-bold text-sm whitespace-nowrap">Earnings</th>
-                                            <th className="py-5 px-6 font-bold text-sm whitespace-nowrap">Rating</th>
+                                            <th className="py-5 px-6 font-bold text-sm whitespace-nowrap text-center">Trips</th>
+                                            <th className="py-5 px-6 font-bold text-sm whitespace-nowrap text-center">Earnings</th>
+                                            <th className="py-5 px-6 font-bold text-sm whitespace-nowrap text-center">Rating</th>
                                         </>
                                     )}
-                                    {view === 'pending' && <th className="py-5 px-6 font-bold text-sm whitespace-nowrap">Documents</th>}
-                                    <th className="py-5 px-6 font-bold text-sm whitespace-nowrap">Status</th>
+                                    {view === 'pending' && <th className="py-5 px-6 font-bold text-sm whitespace-nowrap text-center">Documents</th>}
+                                    <th className="py-5 px-6 font-bold text-sm whitespace-nowrap text-center">Status</th>
                                     <th className="py-5 px-6 font-bold text-sm text-center whitespace-nowrap">Action</th>
                                 </tr>
                             </thead>
@@ -453,12 +453,12 @@ export default function DriverManagement() {
                                         <tr key={driver._id} className="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
                                             <td className="py-4 px-6 text-sm font-medium text-gray-700 dark:text-gray-300">{driver.name}</td>
                                             <td className="py-4 px-6 text-sm text-gray-600 dark:text-gray-400">{driver.vehicle}</td>
-                                            <td className="py-4 px-6">
+                                            <td className="py-4 px-6 text-center">
                                                 {view === 'pending' ? (
                                                     <span className="text-yellow-500 font-medium text-sm whitespace-nowrap">Pending</span>
                                                 ) : (
                                                     driver.verified ? (
-                                                        <div className="w-5 h-5 rounded-full border border-green-500 flex items-center justify-center">
+                                                        <div className="w-5 h-5 rounded-full border border-green-500 flex items-center justify-center mx-auto">
                                                             <div className="w-2.5 h-1.5 border-l-2 border-b-2 border-green-500 -rotate-45 mb-0.5"></div>
                                                         </div>
                                                     ) : (
@@ -468,10 +468,10 @@ export default function DriverManagement() {
                                             </td>
                                             {view === 'all' && (
                                                 <>
-                                                    <td className="py-4 px-6 text-sm text-gray-600 dark:text-gray-400">{driver.trips}</td>
-                                                    <td className="py-4 px-6 text-sm text-gray-600 dark:text-gray-400">{driver.earnings}</td>
-                                                    <td className="py-4 px-6">
-                                                        <div className="flex items-center gap-1.5">
+                                                    <td className="py-4 px-6 text-sm text-gray-600 dark:text-gray-400 text-center">{driver.trips}</td>
+                                                    <td className="py-4 px-6 text-sm text-gray-600 dark:text-gray-400 text-center">{driver.earnings}</td>
+                                                    <td className="py-4 px-6 text-center">
+                                                        <div className="flex items-center justify-center gap-1.5">
                                                             <span className="text-yellow-400 text-lg">★</span>
                                                             <span className="text-yellow-400 font-bold text-sm">{driver.rating}</span>
                                                         </div>
@@ -491,7 +491,7 @@ export default function DriverManagement() {
                                                     </button>
                                                 </td>
                                             )}
-                                            <td className="py-4 px-6">
+                                            <td className="py-4 px-6 text-center">
                                                 <span className={`text-sm whitespace-nowrap ${driver.status === 'Active' ? 'text-gray-600 dark:text-gray-300' : 'text-gray-400'}`}>
                                                     {driver.status}
                                                 </span>

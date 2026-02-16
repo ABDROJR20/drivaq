@@ -187,7 +187,7 @@ export default function SignUp() {
 
 
             <div className="space-y-1 relative">
-              <label className="block text-xs font-medium text-gray-300">Phone number</label>
+              <label className="block text-xs font-medium text-gray-300">Phone Number</label>
               <div className="flex items-center border-b-2 border-blue-600/50 focus-within:border-blue-500 transition-all pb-0.5">
 
 

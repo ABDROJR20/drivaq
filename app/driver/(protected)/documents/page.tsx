@@ -14,6 +14,7 @@ export default function DocumentsPage() {
     const { user } = useUser();
     const [localDocs, setLocalDocs] = useState<Record<string, any>>({});
     const [loading, setLoading] = useState(false);
+    const [isSubmitted, setIsSubmitted] = useState(false);
     const [validationModal, setValidationModal] = useState({
         isOpen: false,
         title: "Missing Information",
@@ -173,7 +174,8 @@ export default function DocumentsPage() {
             localStorage.removeItem('driverVehicle');
 
             // Redirect to profile or approval
-            router.push("/driver/profile");
+            setIsSubmitted(true);
+            // router.push("/driver/profile");
 
         } catch (error) {
             console.error("Submission error:", error);
@@ -186,6 +188,36 @@ export default function DocumentsPage() {
             setLoading(false);
         }
     };
+
+
+
+    if (isSubmitted) {
+        return (
+            <div className="w-full max-w-2xl mx-auto py-6 font-sans px-4 sm:px-6 md:px-0 flex flex-col items-center justify-center min-h-[60vh] text-center animate-in fade-in zoom-in duration-300">
+                <div className="w-24 h-24 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center text-green-500 mb-6 shadow-lg shadow-green-500/20">
+                    <FaCheckCircle className="text-5xl" />
+                </div>
+                <h2 className="text-3xl font-bold text-[#110028] dark:text-white mb-4">Documents Submitted!</h2>
+                <p className="text-gray-600 dark:text-gray-300 max-w-md mb-8 text-lg">
+                    Thank you for submitting your documents. Our team will review them shortly. You will be notified once your account is approved.
+                </p>
+                <div className="flex gap-4">
+                    <button
+                        onClick={() => router.push("/driver/profile")}
+                        className="bg-[#5D7DF3] text-white font-bold py-3 px-8 rounded-xl hover:bg-blue-600 transition-colors shadow-lg shadow-blue-500/20"
+                    >
+                        Go to Profile
+                    </button>
+                    <button
+                        onClick={() => router.push("/driver/dashboard")}
+                        className="bg-white dark:bg-transparent border border-[#5D7DF3] text-[#5D7DF3] dark:text-white font-bold py-3 px-8 rounded-xl hover:bg-blue-50 dark:hover:bg-white/10 transition-colors"
+                    >
+                        Dashboard
+                    </button>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="w-full max-w-2xl mx-auto py-6 font-sans px-4 sm:px-6 md:px-0">

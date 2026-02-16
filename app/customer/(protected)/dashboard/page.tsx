@@ -5,7 +5,7 @@ import { useUser } from "@/components/UserContext";
 import SummaryCard from "@/components/dashboard/SummaryCard";
 import BookRideForm from "@/components/dashboard/BookRideForm";
 import RecentRides from "@/components/dashboard/RecentRides";
-import { FaMapMarkerAlt, FaDollarSign, FaClock } from "react-icons/fa";
+import { FaMapMarkerAlt, FaPoundSign, FaClock } from "react-icons/fa";
 
 export default function CustomerDashboard() {
     const { user } = useUser();
@@ -65,7 +65,7 @@ export default function CustomerDashboard() {
                     iconBgColor="bg-[linear-gradient(135deg,#6359E8_0%,#110028_100%)]"
                 />
                 <SummaryCard
-                    icon={<FaDollarSign />}
+                    icon={<FaPoundSign />}
                     title="Total Spent"
                     value={loading ? "..." : `£${stats.totalSpent}`}
                     iconBgColor="bg-[linear-gradient(135deg,#6359E8_0%,#110028_100%)]"

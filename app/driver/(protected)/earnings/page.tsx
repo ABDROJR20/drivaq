@@ -207,10 +207,10 @@ export default function DriverEarningsPage() {
                                         <thead>
                                             <tr className="bg-gray-50 dark:bg-[#2a2a2a] text-gray-500 dark:text-gray-400 text-xs font-bold uppercase tracking-wider transition-colors">
                                                 <th className="px-6 py-4">Job Info</th>
-                                                <th className="px-6 py-4">Date</th>
-                                                <th className="px-6 py-4">Amount</th>
-                                                <th className="px-6 py-4">Job Status</th>
-                                                <th className="px-6 py-4">Payout Status</th>
+                                                <th className="px-6 py-4 text-center">Date</th>
+                                                <th className="px-6 py-4 text-center">Amount</th>
+                                                <th className="px-6 py-4 text-center">Job Status</th>
+                                                <th className="px-6 py-4 text-center">Payout Status</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-gray-50 dark:divide-gray-800">
@@ -221,13 +221,13 @@ export default function DriverEarningsPage() {
                                                             <div className="text-sm font-bold text-[#110028] dark:text-white">{job.pickup.split(',')[0]}</div>
                                                             <div className="text-xs text-gray-400 tracking-tight">to {job.dropoff.split(',')[0]}</div>
                                                         </td>
-                                                        <td className="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
+                                                        <td className="px-6 py-4 text-sm text-gray-500 dark:text-gray-400 text-center">
                                                             {formatDateToUK(job.date)}
                                                         </td>
-                                                        <td className="px-6 py-4">
+                                                        <td className="px-6 py-4 text-center">
                                                             <span className="text-sm font-bold text-[#110028] dark:text-white">£{job.amount}</span>
                                                         </td>
-                                                        <td className="px-6 py-4">
+                                                        <td className="px-6 py-4 text-center">
                                                             <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${job.paymentStatus === 'paid'
                                                                 ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400'
                                                                 : 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-400'
@@ -235,7 +235,7 @@ export default function DriverEarningsPage() {
                                                                 {job.paymentStatus === 'paid' ? 'Paid by Customer' : 'Payment Pending'}
                                                             </span>
                                                         </td>
-                                                        <td className="px-6 py-4">
+                                                        <td className="px-6 py-4 text-center">
                                                             <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${job.status === 'paid'
                                                                 ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-400'
                                                                 : 'bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-300'

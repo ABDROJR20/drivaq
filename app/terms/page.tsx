@@ -57,7 +57,7 @@ export default function TermsAndConditions() {
                                 <li>Hold all required UK licences, permits, and certifications</li>
                                 <li>Have valid motor, recovery, public liability, and goods-in-transit insurance where applicable</li>
                                 <li>Are responsible for their vehicle condition, equipment, and compliance</li>
-                                <li>Are responsible for pricing, job acceptance, and service delivery</li>
+                                <li>Are responsible for job acceptance and service delivery</li>
                             </ul>
                             <p>Drivaq does not verify the quality of work beyond basic onboarding checks.</p>
                         </section>
@@ -67,7 +67,7 @@ export default function TermsAndConditions() {
                             <p className="mb-2">Customers agree that:</p>
                             <ul className="list-disc pl-5 space-y-2 mb-4">
                                 <li>Drivaq only connects them with available Drivers</li>
-                                <li>Pricing, timing, and service terms are agreed directly with the Driver</li>
+                                <li>Pricing is determined by the Drivaq platform. Timing and service terms are agreed with the Driver</li>
                                 <li>Any disputes regarding service quality, delays, or damage must be resolved with the Driver</li>
                             </ul>
                         </section>
@@ -75,7 +75,7 @@ export default function TermsAndConditions() {
                         <section>
                             <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">Payments</h2>
                             <ul className="list-disc pl-5 space-y-2 mb-4">
-                                <li>Payments may be facilitated through the platform or agreed externally</li>
+                                <li>Payments must only be completed through the platform</li>
                                 <li>Drivaq may charge a platform or service fee, disclosed at the time of booking</li>
                                 <li>Drivaq is not responsible for refunds, service failures, or payment disputes unless required by law</li>
                             </ul>

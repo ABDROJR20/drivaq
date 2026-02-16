@@ -428,7 +428,7 @@ export default function JobSearch() {
                                                         onChange={(e) => { const val = e.target.value; if (val === '' || parseFloat(val) >= 0) setTempMin(val); }}
                                                     />
                                                 </div>
-                                                <span className="text-sm font-bold text-[#110028] dark:text-white">Dollar</span>
+                                                <span className="text-sm font-bold text-[#110028] dark:text-white">£</span>
                                             </div>
                                             <div className="flex items-center gap-2">
                                                 <div className="w-[80px] h-[35px] border border-gray-400 dark:border-gray-600 rounded-xl flex items-center justify-center bg-white dark:bg-[#1e1e1e] px-2 transition-colors">
@@ -441,7 +441,7 @@ export default function JobSearch() {
                                                         onChange={(e) => { const val = e.target.value; if (val === '' || parseFloat(val) >= 0) setTempMax(val); }}
                                                     />
                                                 </div>
-                                                <span className="text-sm font-bold text-[#110028] dark:text-white">Dollar</span>
+                                                <span className="text-sm font-bold text-[#110028] dark:text-white">£</span>
                                             </div>
                                         </div>
                                         <div className="p-4 bg-white dark:bg-[#1e1e1e] flex flex-col gap-2 transition-colors">

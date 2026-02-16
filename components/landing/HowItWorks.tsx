@@ -11,10 +11,10 @@ const HowItWorks = () => {
                         </h2>
                         <div className="space-y-6 text-white w-full max-w-5xl text-left font-normal">
                             <p className="text-lg md:text-xl leading-relaxe">
-                                Drivaq connects stranded vehicles with recovery trucks that are already on the road — <br /> especially those returning empty after a job.
+                                Drivaq connects stranded vehicles with recovery trucks that are already on the road, especially those returning empty after a job.
                             </p>
                             <p className="text-lg md:text-xl leading-relaxed">
-                                Instead of wasting fuel and time driving back empty, drivers get paid for return trips, and <br />customers get faster, cheaper recovery.
+                                Instead of wasting fuel and time driving back empty, drivers get paid for return trips, and customers get faster, cheaper recovery.
                             </p>
                         </div>
                     </div>
