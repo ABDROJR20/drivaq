@@ -35,6 +35,7 @@ export default function AdminDashboard() {
         totalUsers: 0,
         totalOrders: 0,
         totalRevenue: 0,
+        totalCommission: 0,
         activeSessions: 0
     });
     const [driverChartData, setDriverChartData] = useState<any[]>([]);
@@ -58,7 +59,6 @@ export default function AdminDashboard() {
             setLoading(false);
         }
     };
-
     useEffect(() => {
         fetchDashboardData();
     }, []);
@@ -127,7 +127,7 @@ export default function AdminDashboard() {
             </div>
 
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
                 <StatCard
                     title="Total Users"
                     value={loading ? "..." : stats.totalUsers.toLocaleString()}
@@ -141,7 +141,13 @@ export default function AdminDashboard() {
                 <StatCard
                     title="Total Revenue"
                     value={loading ? "..." : `£${stats.totalRevenue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-                    icon="/Assets/dollar.png"
+                    icon="/Assets/pound.png"
+                    iconSize={10}
+                />
+                <StatCard
+                    title="Total Commission"
+                    value={loading ? "..." : `£${(stats.totalCommission || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+                    icon="/Assets/pound.png"
                     iconSize={10}
                 />
                 <StatCard
@@ -292,7 +298,7 @@ function StatCard({ title, value, icon, iconSize = 20 }: { title: string, value:
     return (
         <div className="bg-white dark:bg-[#1a1a1a] rounded-[20px] p-5 flex items-center gap-4 shadow-sm border border-gray-100 dark:border-gray-800 transition-colors">
             <div
-                className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0"
+                className="w-12 h-12 rounded-full flex items-center justify-center shrink-0"
                 style={{ background: "linear-gradient(147.84deg, #6359E8 7.16%, #110028 92.84%)" }}
             >
                 <Image

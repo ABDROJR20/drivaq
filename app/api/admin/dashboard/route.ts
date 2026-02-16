@@ -18,13 +18,23 @@ export async function GET() {
         // 3. Total Revenue & Active Sessions
         // Calculate revenue from completed jobs. Price is string like "£150" or "150".
         // We will fetch completed jobs and sum in JS to handle string parsing safely.
-        const completedJobs = await Job.find({ status: 'COMPLETED' }).select('price');
+        const completedJobs = await Job.find({ status: 'COMPLETED' }).select('price commissionAmount commissionRate');
         let totalRevenue = 0;
+        let totalCommission = 0;
+
         completedJobs.forEach((job: any) => {
             const priceStr = job.price.toString().replace(/[^0-9.]/g, ''); // Remove non-numeric chars
             const price = parseFloat(priceStr);
             if (!isNaN(price)) {
                 totalRevenue += price;
+
+                if (job.commissionAmount) {
+                    totalCommission += job.commissionAmount;
+                } else {
+                    // Fallback to commissionRate or default 10%
+                    const rate = job.commissionRate || 10;
+                    totalCommission += (price * rate / 100);
+                }
             }
         });
 
@@ -90,6 +100,7 @@ export async function GET() {
                 totalUsers,
                 totalOrders,
                 totalRevenue,
+                totalCommission,
                 activeSessions
             },
             charts: {
