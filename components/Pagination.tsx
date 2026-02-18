@@ -46,8 +46,8 @@ export default function Pagination({ currentPage, totalPages, onPageChange }: Pa
                 onClick={() => onPageChange(currentPage - 1)}
                 disabled={currentPage === 1}
                 className={`p-2 rounded-lg border transition-colors ${currentPage === 1
-                    ? 'border-gray-200 text-gray-300 cursor-not-allowed'
-                    : 'border-gray-300 text-gray-600 hover:bg-gray-50 hover:border-[#5D7DF3] hover:text-[#5D7DF3]'
+                    ? 'border-gray-200 dark:border-gray-700 text-gray-300 dark:text-gray-600 cursor-not-allowed'
+                    : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-[#5D7DF3] dark:hover:border-[#5D7DF3] hover:text-[#5D7DF3] dark:hover:text-[#5D7DF3]'
                     }`}
                 aria-label="Previous Page"
             >
@@ -57,14 +57,14 @@ export default function Pagination({ currentPage, totalPages, onPageChange }: Pa
             <div className="flex items-center gap-2">
                 {getPageNumbers().map((page, index) => (
                     page === -1 ? (
-                        <span key={`ellipsis-${index}`} className="text-gray-400 px-2">...</span>
+                        <span key={`ellipsis-${index}`} className="text-gray-400 dark:text-gray-600 px-2">...</span>
                     ) : (
                         <button
                             key={page}
                             onClick={() => onPageChange(page)}
                             className={`w-10 h-10 rounded-lg font-bold text-sm transition-all ${currentPage === page
                                 ? 'bg-[#5D7DF3] text-white shadow-lg shadow-blue-500/30'
-                                : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200 hover:border-[#5D7DF3] hover:text-[#5D7DF3]'
+                                : 'bg-white dark:bg-[#1e1e1e] text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-[#5D7DF3] dark:hover:border-[#5D7DF3] hover:text-[#5D7DF3] dark:hover:text-[#5D7DF3]'
                                 }`}
                         >
                             {page}
@@ -77,8 +77,8 @@ export default function Pagination({ currentPage, totalPages, onPageChange }: Pa
                 onClick={() => onPageChange(currentPage + 1)}
                 disabled={currentPage === totalPages}
                 className={`p-2 rounded-lg border transition-colors ${currentPage === totalPages
-                    ? 'border-gray-200 text-gray-300 cursor-not-allowed'
-                    : 'border-gray-300 text-gray-600 hover:bg-gray-50 hover:border-[#5D7DF3] hover:text-[#5D7DF3]'
+                    ? 'border-gray-200 dark:border-gray-700 text-gray-300 dark:text-gray-600 cursor-not-allowed'
+                    : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-[#5D7DF3] dark:hover:border-[#5D7DF3] hover:text-[#5D7DF3] dark:hover:text-[#5D7DF3]'
                     }`}
                 aria-label="Next Page"
             >
