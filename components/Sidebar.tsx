@@ -105,7 +105,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                 {
                     name: "+ Add New Route",
                     path: "/driver/planned-routes/add",
-                    icon: "", // No icon shown in screenshot for this button, seemingly 
+                    icon: "", // No icon shown in screenshot for this button
                 }
             ]
         },
