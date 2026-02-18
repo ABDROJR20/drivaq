@@ -366,9 +366,13 @@ export default function Header({
                                                     ))}
                                                 </div>
                                                 <div className="p-3 bg-gray-50 dark:bg-gray-900/50 text-center border-t border-gray-100 dark:border-gray-800">
-                                                    <button className="text-xs font-bold text-[#110028] dark:text-white hover:text-[#5D7DF3] transition-colors">
+                                                    <Link
+                                                        href={isAdmin ? '/admin/notifications' : isDriver ? '/driver/notifications' : '/customer/notifications'}
+                                                        className="text-xs font-bold text-[#110028] dark:text-white hover:text-[#5D7DF3] transition-colors block w-full py-2"
+                                                        onClick={() => setShowNotifications(false)}
+                                                    >
                                                         View All Notifications
-                                                    </button>
+                                                    </Link>
                                                 </div>
                                             </div>
                                         </>
