@@ -92,7 +92,7 @@ export default function JobsManagement() {
                 method: 'DELETE',
             });
             if (res.ok) {
-                fetchJobData(); // Refresh list
+                fetchJobData(); 
                 setIsDeleteModalOpen(false);
                 setJobToDelete(null);
             } else {
