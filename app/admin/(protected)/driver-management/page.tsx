@@ -367,7 +367,7 @@ export default function DriverManagement() {
                         <FiSearch className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 text-xl" />
                     </div>
                     <div className="flex gap-3 relative flex-1 md:flex-none">
-                        {/* Filter Dropdown */}
+                        {/* Filter Dropdowns */}
                         <div className="relative">
                             <button
                                 onClick={() => setIsFilterOpen(!isFilterOpen)}
