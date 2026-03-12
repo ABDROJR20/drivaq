@@ -148,7 +148,7 @@ export default function ActiveBookingsPage() {
                                 </div>
                             </div>
 
-                            {/* Tracking Button */}
+                            {/* Tracking Btn */}
                             {(job.status === 'ACCEPTED' || job.status === 'EN_ROUTE' || job.status === 'ARRIVED' || job.status === 'IN_PROGRESS') ? (
                                 <Link
                                     href={`/customer/track/${job._id}`}
