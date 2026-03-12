@@ -130,7 +130,7 @@ export default function SubscriptionManagement() {
                 {statsCards.map((stat, index) => (
                     <div key={index} className="bg-white dark:bg-[#1a1a1a] rounded-[20px] p-5 flex items-center gap-2 shadow-sm border border-gray-100 dark:border-gray-800">
                         <div
-                            className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0"
+                            className="w-12 h-12 rounded-full flex items-center justify-center shrink-0"
                             style={{ background: "linear-gradient(147.84deg, #6359E8 7.16%, #110028 92.84%)" }}
                         >
                             <Image
