@@ -157,7 +157,7 @@ export default function LoginPage() {
                             />
                         </div>
 
-                        {/* Logo */}
+                        
                         <div className="absolute top-[8%] left-1/2 -translate-x-1/2 z-20 w-40 h-12 md:w-64 md:h-20">
                             <Image
                                 src="/Assets/Drivaq_Logo-White 1.png"
