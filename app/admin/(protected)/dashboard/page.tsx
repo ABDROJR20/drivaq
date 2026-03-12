@@ -188,7 +188,7 @@ export default function AdminDashboard() {
                                         </linearGradient>
                                     </defs>
 
-                                    {/* Grid Lines */}
+                                    
                                     {/* Dynamic Grid Lines and Labels */}
                                     {[0, 1, 2, 3, 4, 5].map((i) => {
                                         const value = Math.round((maxVal / 5) * i);
