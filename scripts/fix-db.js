@@ -61,9 +61,7 @@ async function fixDb() {
         const email = 'admin@drivaq.com';
         // hash for 'admin123'
         const passwordHash = '$2a$10$vI8aWBnW3fIlxM5q.sP1AO.O6.R/x.W5W/W.W5W/W.W5W/W.W5W'; 
-        // Note: Using a dummy hash or we can use bcryptjs if available. 
-        // Let's rely on the previous seed logic for the exact hash or just set a new one if we had bcrypt.
-        // Since I don't want to mess up deps, I'll use the bcryptjs from the project.
+       
         
         let bcrypt;
         try {
