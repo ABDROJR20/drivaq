@@ -26,17 +26,23 @@ const mapOptions = {
     fullscreenControl: false,
 };
 
+const libraries: any[] = ['places'];
+
 interface DriverMapProps {
     jobs?: any[];
     onLocateMe?: () => void;
     radius?: number; // In Miles
+    externalIsLoaded?: boolean;
 }
 
-export default function DriverMap({ jobs, onLocateMe, radius = 50 }: DriverMapProps) {
-    const { isLoaded } = useJsApiLoader({
+export default function DriverMap({ jobs, onLocateMe, radius = 50, externalIsLoaded }: DriverMapProps) {
+    const { isLoaded: internalIsLoaded } = useJsApiLoader({
         id: 'google-map-script',
-        googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY!
+        googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY!,
+        libraries
     });
+
+    const isLoaded = externalIsLoaded !== undefined ? externalIsLoaded : internalIsLoaded;
 
     const [center, setCenter] = useState(defaultCenter);
     const [userLoc, setUserLoc] = useState(defaultCenter);
@@ -143,14 +149,14 @@ export default function DriverMap({ jobs, onLocateMe, radius = 50 }: DriverMapPr
                     <Marker
                         position={userLoc}
                         title="You are here"
-                        icon={{
-                            path: google.maps.SymbolPath.CIRCLE,
+                        icon={window.google && window.google.maps ? {
+                            path: window.google.maps.SymbolPath.CIRCLE,
                             scale: 8,
                             fillColor: "#4285F4",
                             fillOpacity: 1,
                             strokeColor: "white",
                             strokeWeight: 2,
-                        }}
+                        } : undefined}
                         zIndex={100} // Keep on top
                     />
                 )}

@@ -5,7 +5,7 @@ import { FaMapMarkerAlt, FaLocationArrow } from "react-icons/fa";
 import CustomDatePicker from "@/components/book-ride/CustomDatePicker";
 import CustomSelect from "@/components/book-ride/CustomSelect";
 import { useRouter } from "next/navigation";
-import { useLoadScript, Autocomplete, Libraries } from "@react-google-maps/api";
+import { useJsApiLoader, Autocomplete, Libraries } from "@react-google-maps/api";
 
 const libraries: Libraries = ["places"];
 
@@ -20,7 +20,7 @@ export default function BookRideForm() {
     const [pickupAutocomplete, setPickupAutocomplete] = useState<google.maps.places.Autocomplete | null>(null);
     const [dropoffAutocomplete, setDropoffAutocomplete] = useState<google.maps.places.Autocomplete | null>(null);
 
-    const { isLoaded } = useLoadScript({
+    const { isLoaded } = useJsApiLoader({
         id: "google-map-script",
         googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY!,
         libraries,

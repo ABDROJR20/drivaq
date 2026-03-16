@@ -7,7 +7,7 @@ import { useState, useMemo, useEffect, useRef } from "react";
 import { useUser } from "@/components/UserContext";
 import { toast } from "react-hot-toast";
 import ValidationModal from "@/components/book-ride/ValidationModal";
-import { GoogleMap, Autocomplete, Marker, useLoadScript, Libraries } from "@react-google-maps/api";
+import { GoogleMap, Autocomplete, Marker, useJsApiLoader, Libraries } from "@react-google-maps/api";
 import { FaMapMarkerAlt } from "react-icons/fa";
 
 const libraries: Libraries = ["places"];
@@ -105,7 +105,7 @@ export default function VehiclePage() {
 
     const [autocomplete, setAutocomplete] = useState<any>(null);
 
-    const { isLoaded, loadError } = useLoadScript({
+    const { isLoaded, loadError } = useJsApiLoader({
         id: "google-map-script",
         googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY!,
         libraries,

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
-import { GoogleMap, useLoadScript, Marker, DirectionsRenderer, Libraries, InfoWindow } from "@react-google-maps/api";
+import { GoogleMap, useJsApiLoader, Marker, DirectionsRenderer, Libraries, InfoWindow } from "@react-google-maps/api";
 import { useParams, useRouter } from "next/navigation";
 import { FaChevronLeft, FaPhone, FaCommentDots, FaClock, FaRoute, FaTruckLoading, FaCheckCircle, FaFlagCheckered, FaMapMarkerAlt, FaTimes } from "react-icons/fa";
 import { useNotifications } from "@/components/NotificationProvider";
@@ -35,7 +35,7 @@ export default function CustomerTrackingPage() {
     const [loading, setLoading] = useState(true);
     const [directions, setDirections] = useState<any>(null);
 
-    const { isLoaded } = useLoadScript({
+    const { isLoaded } = useJsApiLoader({
         id: "google-map-script",
         googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY!,
         libraries,

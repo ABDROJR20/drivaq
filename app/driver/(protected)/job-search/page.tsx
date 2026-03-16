@@ -22,10 +22,10 @@ import { useDriverSearch } from "@/components/DriverSearchContext";
 import { useNotifications } from "@/components/NotificationProvider";
 import { useStatus } from "@/components/StatusContext";
 import JobTrackingView from "@/components/JobTrackingView";
-import { useLoadScript, Autocomplete, Libraries } from "@react-google-maps/api";
+import { useJsApiLoader, Autocomplete } from "@react-google-maps/api";
 import DriverMap from "@/components/DriverMap";
 
-const libraries: Libraries = ["places"];
+const libraries: any[] = ["places"];
 
 export default function JobSearch() {
     const [activeFilter, setActiveFilter] = useState<string | null>(null);
@@ -106,7 +106,7 @@ export default function JobSearch() {
 
 
     // Load Google Maps Script
-    const { isLoaded } = useLoadScript({
+    const { isLoaded } = useJsApiLoader({
         id: "google-map-script",
         googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY!,
         libraries,
@@ -350,6 +350,7 @@ export default function JobSearch() {
                                     <DriverMap
                                         jobs={filteredJobs}
                                         radius={radius}
+                                        externalIsLoaded={isLoaded}
                                         onLocateMe={() => {
                                             setRadius(30); // Reset to local radius
                                             setLocationSearch(''); // Clear manual search

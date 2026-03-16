@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { FaMapMarkerAlt, FaRegCalendarAlt, FaRegClock } from "react-icons/fa";
-import { useLoadScript, Autocomplete, Libraries } from "@react-google-maps/api";
+import { useJsApiLoader, Autocomplete, Libraries } from "@react-google-maps/api";
 
 import CustomDatePicker from "@/components/book-ride/CustomDatePicker";
 import CustomSelect from "@/components/book-ride/CustomSelect";
@@ -31,7 +31,7 @@ export default function AddNewRoutePage() {
         tripType: ""
     });
 
-    const { isLoaded } = useLoadScript({
+    const { isLoaded } = useJsApiLoader({
         id: "google-map-script",
         googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY!,
         libraries,

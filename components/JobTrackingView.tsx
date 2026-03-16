@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { FaChevronLeft, FaCommentDots, FaMapMarkerAlt, FaCheckCircle, FaRoute, FaTruckLoading, FaFlagCheckered, FaPoundSign, FaExclamationTriangle } from "react-icons/fa";
-import { GoogleMap, useLoadScript, Marker, Libraries } from "@react-google-maps/api";
+import { GoogleMap, useJsApiLoader, Marker, Libraries } from "@react-google-maps/api";
 
 const libraries: Libraries = ["places"];
 import DriverChatInterface from "./DriverChatInterface";
@@ -34,7 +34,7 @@ export default function JobTrackingView({ job, onClose, onRefresh }: JobTracking
     const { socket } = useNotifications();
     const { user } = useUser();
 
-    const { isLoaded } = useLoadScript({
+    const { isLoaded } = useJsApiLoader({
         id: "google-map-script",
         googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY!,
         libraries,

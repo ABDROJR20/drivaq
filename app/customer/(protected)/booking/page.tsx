@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Stepper from "@/components/book-ride/Stepper";
 import { FaMapMarkerAlt, FaRegCalendarAlt, FaRegClock, FaChevronDown, FaCheck, FaChevronUp } from "react-icons/fa";
-import { GoogleMap, Autocomplete, Marker, useLoadScript, Libraries, DirectionsRenderer } from "@react-google-maps/api";
+import { GoogleMap, Autocomplete, Marker, useJsApiLoader, Libraries, DirectionsRenderer } from "@react-google-maps/api";
 import SuccessModal from "@/components/book-ride/SuccessModal";
 import DriverOnTheWay from "@/components/book-ride/DriverOnTheWay";
 import RideCompleted from "@/components/book-ride/RideCompleted";
@@ -128,7 +128,7 @@ function BookingContent() {
         fetchPricing();
     }, []);
 
-    const { isLoaded, loadError } = useLoadScript({
+    const { isLoaded, loadError } = useJsApiLoader({
         id: "google-map-script",
         googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY!,
         libraries,
