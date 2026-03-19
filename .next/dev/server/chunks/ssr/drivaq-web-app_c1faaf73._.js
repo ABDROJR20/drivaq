@@ -129,6 +129,7 @@ function DocumentsPage() {
     const { user } = (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$components$2f$UserContext$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useUser"])();
     const [localDocs, setLocalDocs] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])({});
     const [loading, setLoading] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
+    const [isSubmitted, setIsSubmitted] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
     const [validationModal, setValidationModal] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])({
         isOpen: false,
         title: "Missing Information",
@@ -282,7 +283,8 @@ function DocumentsPage() {
             localStorage.removeItem('driverDocuments');
             localStorage.removeItem('driverVehicle');
             // Redirect to profile or approval
-            router.push("/driver/profile");
+            setIsSubmitted(true);
+        // router.push("/driver/profile");
         } catch (error) {
             console.error("Submission error:", error);
             setValidationModal({
@@ -294,6 +296,74 @@ function DocumentsPage() {
             setLoading(false);
         }
     };
+    if (isSubmitted) {
+        return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+            className: "w-full max-w-2xl mx-auto py-6 font-sans px-4 sm:px-6 md:px-0 flex flex-col items-center justify-center min-h-[60vh] text-center animate-in fade-in zoom-in duration-300",
+            children: [
+                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                    className: "w-24 h-24 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center text-green-500 mb-6 shadow-lg shadow-green-500/20",
+                    children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$react$2d$icons$2f$fa$2f$index$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["FaCheckCircle"], {
+                        className: "text-5xl"
+                    }, void 0, false, {
+                        fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
+                        lineNumber: 198,
+                        columnNumber: 21
+                    }, this)
+                }, void 0, false, {
+                    fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
+                    lineNumber: 197,
+                    columnNumber: 17
+                }, this),
+                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h2", {
+                    className: "text-3xl font-bold text-[#110028] dark:text-white mb-4",
+                    children: "Documents Submitted!"
+                }, void 0, false, {
+                    fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
+                    lineNumber: 200,
+                    columnNumber: 17
+                }, this),
+                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                    className: "text-gray-600 dark:text-gray-300 max-w-md mb-8 text-lg",
+                    children: "Thank you for submitting your documents. Our team will review them shortly. You will be notified once your account is approved."
+                }, void 0, false, {
+                    fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
+                    lineNumber: 201,
+                    columnNumber: 17
+                }, this),
+                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                    className: "flex gap-4",
+                    children: [
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                            onClick: ()=>router.push("/driver/profile"),
+                            className: "bg-[#5D7DF3] text-white font-bold py-3 px-8 rounded-xl hover:bg-blue-600 transition-colors shadow-lg shadow-blue-500/20",
+                            children: "Go to Profile"
+                        }, void 0, false, {
+                            fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
+                            lineNumber: 205,
+                            columnNumber: 21
+                        }, this),
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                            onClick: ()=>router.push("/driver/dashboard"),
+                            className: "bg-white dark:bg-transparent border border-[#5D7DF3] text-[#5D7DF3] dark:text-white font-bold py-3 px-8 rounded-xl hover:bg-blue-50 dark:hover:bg-white/10 transition-colors",
+                            children: "Dashboard"
+                        }, void 0, false, {
+                            fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
+                            lineNumber: 211,
+                            columnNumber: 21
+                        }, this)
+                    ]
+                }, void 0, true, {
+                    fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
+                    lineNumber: 204,
+                    columnNumber: 17
+                }, this)
+            ]
+        }, void 0, true, {
+            fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
+            lineNumber: 196,
+            columnNumber: 13
+        }, this);
+    }
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
         className: "w-full max-w-2xl mx-auto py-6 font-sans px-4 sm:px-6 md:px-0",
         children: [
@@ -304,17 +374,17 @@ function DocumentsPage() {
                     className: "w-10 h-10 bg-[#5D7DF3] rounded-full flex items-center justify-center text-white shadow-lg hover:bg-blue-600 transition-colors",
                     children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$react$2d$icons$2f$fa$2f$index$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["FaChevronLeft"], {}, void 0, false, {
                         fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                        lineNumber: 197,
+                        lineNumber: 229,
                         columnNumber: 21
                     }, this)
                 }, void 0, false, {
                     fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                    lineNumber: 193,
+                    lineNumber: 225,
                     columnNumber: 17
                 }, this)
             }, void 0, false, {
                 fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                lineNumber: 192,
+                lineNumber: 224,
                 columnNumber: 13
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$components$2f$book$2d$ride$2f$ValidationModal$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["default"], {
@@ -327,7 +397,7 @@ function DocumentsPage() {
                 message: validationModal.message
             }, void 0, false, {
                 fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                lineNumber: 201,
+                lineNumber: 233,
                 columnNumber: 13
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -338,7 +408,7 @@ function DocumentsPage() {
                         children: "Document"
                     }, void 0, false, {
                         fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                        lineNumber: 210,
+                        lineNumber: 242,
                         columnNumber: 17
                     }, this),
                     user?.status === 'rejected' && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -358,17 +428,17 @@ function DocumentsPage() {
                                             clipRule: "evenodd"
                                         }, void 0, false, {
                                             fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                                            lineNumber: 218,
+                                            lineNumber: 250,
                                             columnNumber: 37
                                         }, this)
                                     }, void 0, false, {
                                         fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                                        lineNumber: 217,
+                                        lineNumber: 249,
                                         columnNumber: 33
                                     }, this)
                                 }, void 0, false, {
                                     fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                                    lineNumber: 216,
+                                    lineNumber: 248,
                                     columnNumber: 29
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -381,7 +451,7 @@ function DocumentsPage() {
                                                 children: "Verification Failed:"
                                             }, void 0, false, {
                                                 fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                                                lineNumber: 223,
+                                                lineNumber: 255,
                                                 columnNumber: 37
                                             }, this),
                                             ' ',
@@ -389,23 +459,23 @@ function DocumentsPage() {
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                                        lineNumber: 222,
+                                        lineNumber: 254,
                                         columnNumber: 33
                                     }, this)
                                 }, void 0, false, {
                                     fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                                    lineNumber: 221,
+                                    lineNumber: 253,
                                     columnNumber: 29
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                            lineNumber: 215,
+                            lineNumber: 247,
                             columnNumber: 25
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                        lineNumber: 214,
+                        lineNumber: 246,
                         columnNumber: 21
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -416,7 +486,7 @@ function DocumentsPage() {
                                 children: "Document Needed"
                             }, void 0, false, {
                                 fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                                lineNumber: 232,
+                                lineNumber: 264,
                                 columnNumber: 21
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -424,13 +494,13 @@ function DocumentsPage() {
                                 children: "Here's what you need to do to set up your account."
                             }, void 0, false, {
                                 fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                                lineNumber: 233,
+                                lineNumber: 265,
                                 columnNumber: 21
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                        lineNumber: 231,
+                        lineNumber: 263,
                         columnNumber: 17
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -475,21 +545,21 @@ function DocumentsPage() {
                                                     clipRule: "evenodd"
                                                 }, void 0, false, {
                                                     fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                                                    lineNumber: 271,
+                                                    lineNumber: 303,
                                                     columnNumber: 45
                                                 }, this)
                                             }, void 0, false, {
                                                 fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                                                lineNumber: 270,
+                                                lineNumber: 302,
                                                 columnNumber: 41
                                             }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(StatusIcon, {}, void 0, false, {
                                                 fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                                                lineNumber: 274,
+                                                lineNumber: 306,
                                                 columnNumber: 41
                                             }, this)
                                         }, void 0, false, {
                                             fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                                            lineNumber: 268,
+                                            lineNumber: 300,
                                             columnNumber: 33
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -500,7 +570,7 @@ function DocumentsPage() {
                                                     children: doc.title
                                                 }, void 0, false, {
                                                     fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                                                    lineNumber: 279,
+                                                    lineNumber: 311,
                                                     columnNumber: 37
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -508,7 +578,7 @@ function DocumentsPage() {
                                                     children: statusText
                                                 }, void 0, false, {
                                                     fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                                                    lineNumber: 280,
+                                                    lineNumber: 312,
                                                     columnNumber: 37
                                                 }, this),
                                                 status === 'rejected' && reason && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -519,26 +589,26 @@ function DocumentsPage() {
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                                                    lineNumber: 284,
+                                                    lineNumber: 316,
                                                     columnNumber: 41
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                                            lineNumber: 278,
+                                            lineNumber: 310,
                                             columnNumber: 33
                                         }, this),
                                         doc.hasArrow && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$react$2d$icons$2f$fa$2f$index$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["FaChevronRight"], {
                                             className: "text-black dark:text-white text-sm"
                                         }, void 0, false, {
                                             fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                                            lineNumber: 291,
+                                            lineNumber: 323,
                                             columnNumber: 37
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                                    lineNumber: 266,
+                                    lineNumber: 298,
                                     columnNumber: 29
                                 }, this);
                             return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -549,35 +619,35 @@ function DocumentsPage() {
                                         className: "block",
                                         children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(Content, {}, void 0, false, {
                                             fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                                            lineNumber: 300,
+                                            lineNumber: 332,
                                             columnNumber: 41
                                         }, this)
                                     }, void 0, false, {
                                         fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                                        lineNumber: 299,
+                                        lineNumber: 331,
                                         columnNumber: 37
                                     }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(Content, {}, void 0, false, {
                                         fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                                        lineNumber: 303,
+                                        lineNumber: 335,
                                         columnNumber: 37
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                         className: "h-px w-full bg-[#5D7DF3]/30"
                                     }, void 0, false, {
                                         fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                                        lineNumber: 306,
+                                        lineNumber: 338,
                                         columnNumber: 33
                                     }, this)
                                 ]
                             }, index, true, {
                                 fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                                lineNumber: 297,
+                                lineNumber: 329,
                                 columnNumber: 29
                             }, this);
                         })
                     }, void 0, false, {
                         fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                        lineNumber: 236,
+                        lineNumber: 268,
                         columnNumber: 17
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -587,19 +657,19 @@ function DocumentsPage() {
                         children: loading ? "Submitting..." : "Submit Documents"
                     }, void 0, false, {
                         fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                        lineNumber: 312,
+                        lineNumber: 344,
                         columnNumber: 17
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-                lineNumber: 208,
+                lineNumber: 240,
                 columnNumber: 13
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/drivaq-web-app/app/driver/(protected)/documents/page.tsx",
-        lineNumber: 191,
+        lineNumber: 223,
         columnNumber: 9
     }, this);
 }

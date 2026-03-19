@@ -3,6 +3,6 @@
 4:I[11733,["/_next/static/chunks/ae9d7568569ac220.js","/_next/static/chunks/d398cd5372e7aba2.js"],"MetadataBoundary"]
 5:"$Sreact.suspense"
 7:I[51740,["/_next/static/chunks/ae9d7568569ac220.js","/_next/static/chunks/d398cd5372e7aba2.js"],"IconMark"]
-0:{"buildId":"E2zvRtQN8AGfti3-WQ_ma","rsc":["$","$1","h",{"children":[["$","meta",null,{"name":"robots","content":"noindex"}],["$","$L2",null,{"children":"$@3"}],["$","div",null,{"hidden":true,"children":["$","$L4",null,{"children":["$","$5",null,{"name":"Next.Metadata","children":"$@6"}]}]}],null]}],"loading":null,"isPartial":false}
+0:{"buildId":"sp1cuXmB3JF_kI2SQxWNb","rsc":["$","$1","h",{"children":[["$","meta",null,{"name":"robots","content":"noindex"}],["$","$L2",null,{"children":"$@3"}],["$","div",null,{"hidden":true,"children":["$","$L4",null,{"children":["$","$5",null,{"name":"Next.Metadata","children":"$@6"}]}]}],null]}],"loading":null,"isPartial":false}
 3:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
 6:[["$","title","0",{"children":"Drivaq"}],["$","meta","1",{"name":"description","content":"Drivaq Web Application"}],["$","link","2",{"rel":"icon","href":"/drivaq_browser_logo.png"}],["$","$L7","3",{}]]

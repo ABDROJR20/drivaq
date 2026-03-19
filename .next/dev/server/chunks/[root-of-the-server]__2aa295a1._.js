@@ -462,26 +462,40 @@ __turbopack_context__.s([
 ]);
 var __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$nodemailer$2f$lib$2f$nodemailer$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/drivaq-web-app/node_modules/nodemailer/lib/nodemailer.js [app-route] (ecmascript)");
 ;
-// Configure transport - using Mailtrap or similar for dev, or SMTP for prod
-// For pure local dev without creds, we can just log the email to console
+// Resolve environment variables with fallbacks
+const smtpUser = process.env.SMTP_USER || process.env.EMAIL_USER;
+// Remove any potential whitespace from the password just in case
+const rawPass = process.env.SMTP_PASS || process.env.EMAIL_PASS;
+const smtpPass = rawPass ? rawPass.trim() : undefined;
+// Auto-detect Gmail defaults if not explicitly set
+const smtpHost = process.env.SMTP_HOST || (smtpUser?.includes('gmail') ? 'smtp.gmail.com' : "smtp.mailtrap.io");
+const smtpPort = process.env.SMTP_PORT || (smtpUser?.includes('gmail') ? "465" : "2525"); // Try port 465 with secure: true for Gmail
+console.log("--- Email Debug Info ---");
+console.log("SMTP User:", smtpUser);
+console.log("SMTP Pass Length:", smtpPass ? smtpPass.length : "undefined");
+console.log("SMTP Host:", smtpHost);
+console.log("SMTP Port:", smtpPort);
+console.log("Env Source (User):", process.env.SMTP_USER ? "SMTP_USER" : "EMAIL_USER");
+console.log("------------------------");
 const transporter = __TURBOPACK__imported__module__$5b$project$5d2f$drivaq$2d$web$2d$app$2f$node_modules$2f$nodemailer$2f$lib$2f$nodemailer$2e$js__$5b$app$2d$route$5d$__$28$ecmascript$29$__["default"].createTransport({
-    // Replace these with simple environment variables or a direct service like Gmail/SendGrid
-    host: process.env.SMTP_HOST || "smtp.mailtrap.io",
-    port: parseInt(process.env.SMTP_PORT || "2525"),
+    host: smtpHost,
+    port: parseInt(smtpPort),
+    secure: smtpPort === "465",
     auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS
+        user: smtpUser,
+        pass: smtpPass
     }
 });
-async function sendEmail({ to, subject, html }) {
-    if (!process.env.SMTP_USER) {
-        console.log(`\n[Mock Email] To: ${to}\nSubject: ${subject}\nHTML Length: ${html.length}\n(Configure SMTP_HOST/USER/PASS to send real emails)\n`);
+async function sendEmail({ to, subject, html, replyTo }) {
+    if (!smtpUser) {
+        console.log(`\n[Mock Email] To: ${to}\nSubject: ${subject}\nHTML Length: ${html.length}\n(Configure EMAIL_USER & EMAIL_PASS or SMTP options to send real emails)\n`);
         return;
     }
     try {
         await transporter.sendMail({
-            from: `"Drivaq Support" <${process.env.SMTP_USER}>`,
+            from: `"Drivaq Support" <${smtpUser}>`,
             to,
+            replyTo,
             subject,
             html
         });
@@ -574,7 +588,7 @@ const EMAIL_TEMPLATES = {
                 <p><strong>Price:</strong> £${job.price}</p>
             </div>
             <p>We are currently locating a nearby driver for you. You will receive another email once a driver is assigned.</p>
-            <a href="${"TURBOPACK compile-time value", "https://drivaq.islpulse.com/"}/customer/track/${job._id}" style="display: inline-block; background: #110028; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">Track Booking</a>
+            <a href="${"TURBOPACK compile-time value", "https://drivaq.islpulse.com"}/customer/track/${job._id}" style="display: inline-block; background: #110028; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">Track Booking</a>
         </div>
     `,
     driverAssigned: (job, driverName)=>`
@@ -586,7 +600,7 @@ const EMAIL_TEMPLATES = {
                 <p><strong>Job ID:</strong> ${job._id}</p>
             </div>
             <p>You can track their live location here:</p>
-            <a href="${"TURBOPACK compile-time value", "https://drivaq.islpulse.com/"}/customer/track/${job._id}" style="display: inline-block; background: #5D7DF3; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">Track Driver</a>
+            <a href="${"TURBOPACK compile-time value", "https://drivaq.islpulse.com"}/customer/track/${job._id}" style="display: inline-block; background: #5D7DF3; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">Track Driver</a>
         </div>
     `,
     jobCompleted: (job)=>`
@@ -608,7 +622,7 @@ const EMAIL_TEMPLATES = {
             <p>Your booking (ID: ${job._id}) has been cancelled.</p>
             <p>If you have already paid, a refund will be processed shortly (typically takes 5-10 business days).</p>
             <p>If you need to re-book, please visit our website.</p>
-            <a href="${"TURBOPACK compile-time value", "https://drivaq.islpulse.com/"}/customer/booking" style="display: inline-block; background: #110028; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">Book Again</a>
+            <a href="${"TURBOPACK compile-time value", "https://drivaq.islpulse.com"}/customer/booking" style="display: inline-block; background: #110028; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">Book Again</a>
         </div>
     `,
     newJobAvailable: (job)=>`
@@ -621,7 +635,7 @@ const EMAIL_TEMPLATES = {
                 <p><strong>Est. Earnings:</strong> £${job.price}</p>
             </div>
             <p>Log in now to accept it before it's gone!</p>
-            <a href="${"TURBOPACK compile-time value", "https://drivaq.islpulse.com/"}/driver/active-jobs" style="display: inline-block; background: #5D7DF3; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">View Jobs</a>
+            <a href="${"TURBOPACK compile-time value", "https://drivaq.islpulse.com"}/driver/active-jobs" style="display: inline-block; background: #5D7DF3; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">View Jobs</a>
         </div>
     `,
     jobCancelledDriver: (job)=>`
@@ -630,6 +644,23 @@ const EMAIL_TEMPLATES = {
             <p>The job (ID: ${job._id}) you accepted has been cancelled by the customer.</p>
             <p>You may be eligible for a cancellation fee if you were already en route.</p>
             <p>Please check your dashboard for details.</p>
+        </div>
+    `,
+    supportEmail: (data)=>`
+        <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
+            <h1 style="color: #110028;">New Support Inquiry</h1>
+            <p><strong>From:</strong> ${data.firstName} ${data.lastName}</p>
+            <p><strong>Email:</strong> ${data.contactEmail}</p>
+            <p><strong>Phone:</strong> ${data.countryCode} ${data.phoneNumber}</p>
+            <p><strong>User Login Email:</strong> ${data.loginEmail}</p>
+            
+            <div style="background: #f9f9f9; padding: 15px; border-radius: 5px; margin-top: 20px; border: 1px solid #eee;">
+                <h3 style="margin-top: 0; color: #333;">Query:</h3>
+                <p style="white-space: pre-wrap; margin-bottom: 0; color: #555;">${data.message || 'No message provided.'}</p>
+            </div>
+
+            <hr style="margin-top: 20px; border: 0; border-top: 1px solid #ddd;">
+            <p style="color: #888; font-size: 12px;">This inquiry was submitted via the <strong>${data.source || 'App'}</strong>'s "Contact Support" form.</p>
         </div>
     `
 };

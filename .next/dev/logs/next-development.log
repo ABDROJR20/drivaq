@@ -1,111 +1,122 @@
-[00:00:39.641] Server  LOG      ✓ Ready in 22.6s
-[00:00:51.353] Server  LOG      ○ Compiling / ...
-[00:01:34.725] Browser WARN    Image with src "/Assets/Drivaq_Logo-White 1.png" has "fill" but is missing "sizes" prop. Please add it to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
-[00:01:34.725] Browser WARN    Image with src "/Assets/truck.png" has "fill" but is missing "sizes" prop. Please add it to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
-[00:01:34.725] Browser WARN    Image with src "/Assets/truck1.png" has "fill" but is missing "sizes" prop. Please add it to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
-[00:01:34.725] Browser WARN    Image with src "/Assets/landing%20image.png" has "fill" but is missing "sizes" prop. Please add it to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
-[00:01:34.725] Browser WARN    Image with src "/Assets/truck3.png" has "fill" but is missing "sizes" prop. Please add it to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
-[00:01:41.250] Browser WARN    Image with src "/Assets/gradient.png" has "fill" but is missing "sizes" prop. Please add it to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
-[00:01:41.250] Browser WARN    Image with src "https://flagcdn.com/w40/gb.png" has "fill" but is missing "sizes" prop. Please add it to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
-[00:02:17.180] Server  LOG     Connected to MongoDB. Database Name: "Drivaq"
-[00:02:21.225] Server  LOG      ○ Compiling /driver/dashboard ...
-[00:02:25.842] Browser LOG     {"documents":{"driverLicense":{"backUrl":"/uploads/documents/driverLicenseBack-1766485732855-544043783.jfif","expiryDate":"2027-01-20T00:00:00.000Z","frontUrl":"/uploads/documents/driverLicenseFront-1766485732855-842389037.jfif","status":"pending"},"insurance":{"status":"pending","url":"/uploads/documents/insurance-1766485745451-332333212.png"},"mot":{"status":"pending","url":"/uploads/documents/mot-1766485755063-360789956.png"},"proofOfAddress":{"status":"pending","url":"/uploads/documents/proofOfAddress-1766485780699-323528149.jpg"},"rightToWork":{"status":"pending","url":"/uploads/documents/rightToWork-1766485803876-721575643.png"},"v5c":{"status":"pending","url":"/uploads/documents/v5c-1766485766188-861713390.png"}},"email":"hafizabdullah.munawar786@gmail.com","id":"694a69d3d782e83aec533a94","isVerified":true,"location":"Manchester, UK","name":"Abdullah Munawar","phone":"+92 3000000000","role":"driver","vehicleDetails":{"carModel":"mercedes","coverageArea":"15 41-A, Karachi Revenue Judicial CHS, Karachi, Pakistan","coverageCoords":{"lat":24.932788335920364,"lng":67.17639947893501},"rampType":"ramp","recoveryTruckType":"truk","recoveryVehicleType":"SUV","regNumber":"1234567","sizeLimits":"460","status":"pending","vehicleType":"Spec lift (wheel lift / spectacle lift)","vehicleTypesCarried":"Heavy Duty","weightCapacity":"30","winchAvailability":"yes","winchType":"Winch"}}
-[00:02:25.842] Browser LOG     [NotificationProvider] Fetching history: 694a69d3d782e83aec533a94
-[00:02:25.842] Browser LOG     [2;38;2;124;124;124m%s[0m [NotificationProvider] Cleaning up socket...
-[00:02:25.842] Browser LOG     [2;38;2;124;124;124m%s[0m {"documents":{"driverLicense":{"backUrl":"/uploads/documents/driverLicenseBack-1766485732855-544043783.jfif","expiryDate":"2027-01-20T00:00:00.000Z","frontUrl":"/uploads/documents/driverLicenseFront-1766485732855-842389037.jfif","status":"pending"},"insurance":{"status":"pending","url":"/uploads/documents/insurance-1766485745451-332333212.png"},"mot":{"status":"pending","url":"/uploads/documents/mot-1766485755063-360789956.png"},"proofOfAddress":{"status":"pending","url":"/uploads/documents/proofOfAddress-1766485780699-323528149.jpg"},"rightToWork":{"status":"pending","url":"/uploads/documents/rightToWork-1766485803876-721575643.png"},"v5c":{"status":"pending","url":"/uploads/documents/v5c-1766485766188-861713390.png"}},"email":"hafizabdullah.munawar786@gmail.com","id":"694a69d3d782e83aec533a94","isVerified":true,"location":"Manchester, UK","name":"Abdullah Munawar","phone":"+92 3000000000","role":"driver","vehicleDetails":{"carModel":"mercedes","coverageArea":"15 41-A, Karachi Revenue Judicial CHS, Karachi, Pakistan","coverageCoords":{"lat":24.932788335920364,"lng":67.17639947893501},"rampType":"ramp","recoveryTruckType":"truk","recoveryVehicleType":"SUV","regNumber":"1234567","sizeLimits":"460","status":"pending","vehicleType":"Spec lift (wheel lift / spectacle lift)","vehicleTypesCarried":"Heavy Duty","weightCapacity":"30","winchAvailability":"yes","winchType":"Winch"}}
-[00:02:25.842] Browser LOG     [2;38;2;124;124;124m%s[0m [NotificationProvider] Fetching history: 694a69d3d782e83aec533a94
-[00:02:25.842] Browser WARN    Image with src "/Assets/Background.png" has "fill" but is missing "sizes" prop. Please add it to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
-[00:02:26.459] Server  LOG     [API Notifications] Fetching for recipientId: 694a69d3d782e83aec533a94 | role: driver
-[00:02:26.995] Server  LOG     [API Notifications] Found 46 notifications. Page 1 of 1
-[00:02:27.123] Server  LOG     [API Notifications] Fetching for recipientId: 694a69d3d782e83aec533a94 | role: driver
-[00:02:27.282] Server  LOG     [EventBus] Global Notification Emitter Initialized
-[00:02:29.691] Server  LOG     [SocketIO] INITIALIZING SERVER...
-[00:02:29.696] Server  LOG     [SocketIO Bridge] ATTACHING GLOBAL BRIDGE...
-[00:02:29.757] Server  LOG     [API Notifications] Found 46 notifications. Page 1 of 1
-[00:02:29.880] Server  LOG     [SocketIO] NEW CONNECTION: gzr3D_kKbdWERpn9AAAC
-[00:02:29.895] Server  LOG     [SocketIO] NEW CONNECTION: 4sR41vWCHBpP64PbAAAD
-[00:02:29.945] Server  LOG     [SocketIO] CLIENT gzr3D_kKbdWERpn9AAAC IDENTIFIED AS: 694a69d3d782e83aec533a94 | ROLE: driver (Rooms: user_694a69d3d782e83aec533a94, role_driver)
-[00:02:30.074] Server  LOG     [SocketIO] CLIENT 4sR41vWCHBpP64PbAAAD IDENTIFIED AS: 694a69d3d782e83aec533a94 | ROLE: driver (Rooms: user_694a69d3d782e83aec533a94, role_driver)
-[00:02:30.895] Browser LOG     %c[SocketIO] Connected! ID: gzr3D_kKbdWERpn9AAAC color: #10b981; font-weight: bold
-[00:02:30.895] Browser LOG     %c[SocketIO] Connected! ID: 4sR41vWCHBpP64PbAAAD color: #10b981; font-weight: bold
-[00:02:30.895] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"gzr3D_kKbdWERpn9AAAC","userId":"694a69d3d782e83aec533a94"}
-[00:02:30.895] Browser WARN    Image with src "/Assets/logout.png" has "fill" but is missing "sizes" prop. Please add it to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
-[00:02:31.963] Server  LOG     [SocketIO] NEW CONNECTION: acQEewFFD8R9waFYAAAF
-[00:02:32.029] Server  LOG     [SocketIO] CLIENT acQEewFFD8R9waFYAAAF IDENTIFIED AS: 694a69d3d782e83aec533a94 | ROLE: driver (Rooms: user_694a69d3d782e83aec533a94, role_driver)
-[00:02:32.070] Server  LOG     [SocketIO] CLIENT acQEewFFD8R9waFYAAAF IDENTIFIED AS: hafizabdullah.munawar786@gmail.com | ROLE: driver (Rooms: user_hafizabdullah.munawar786@gmail.com, role_driver)
-[00:02:32.896] Browser LOG     %c[SocketIO] Connected! ID: acQEewFFD8R9waFYAAAF color: #10b981; font-weight: bold
-[00:02:32.896] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"acQEewFFD8R9waFYAAAF","userId":"694a69d3d782e83aec533a94"}
-[00:02:32.896] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"acQEewFFD8R9waFYAAAF","userId":"hafizabdullah.munawar786@gmail.com"}
-[00:02:44.819] Server  LOG     [SocketIO] DISCONNECTED: gzr3D_kKbdWERpn9AAAC (ping timeout)
-[00:02:44.852] Server  LOG     [SocketIO] DISCONNECTED: 4sR41vWCHBpP64PbAAAD (ping timeout)
-[00:02:46.914] Server  LOG     [SocketIO] NEW CONNECTION: v0vA-81mIbjFhaTvAAAH
-[00:02:46.931] Server  LOG     [SocketIO] DISCONNECTED: v0vA-81mIbjFhaTvAAAH (transport close)
-[00:02:47.899] Browser LOG     %c[SocketIO] Connected! ID: v0vA-81mIbjFhaTvAAAH color: #10b981; font-weight: bold
-[00:02:48.924] Server  LOG     [SocketIO] NEW CONNECTION: lBQD_2OAQkMR0dZVAAAJ
-[00:02:48.956] Server  LOG     [SocketIO] CLIENT lBQD_2OAQkMR0dZVAAAJ IDENTIFIED AS: 694a69d3d782e83aec533a94 | ROLE: driver (Rooms: user_694a69d3d782e83aec533a94, role_driver)
-[00:02:49.934] Browser LOG     %c[SocketIO] Connected! ID: lBQD_2OAQkMR0dZVAAAJ color: #10b981; font-weight: bold
-[00:02:49.935] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"lBQD_2OAQkMR0dZVAAAJ","userId":"694a69d3d782e83aec533a94"}
-[00:03:03.918] Server  LOG     [SocketIO] DISCONNECTED: lBQD_2OAQkMR0dZVAAAJ (ping timeout)
-[00:03:05.922] Server  LOG     [SocketIO] NEW CONNECTION: EGHBiXNY5t26p33HAAAL
-[00:03:05.948] Server  LOG     [SocketIO] CLIENT EGHBiXNY5t26p33HAAAL IDENTIFIED AS: 694a69d3d782e83aec533a94 | ROLE: driver (Rooms: user_694a69d3d782e83aec533a94, role_driver)
-[00:03:05.959] Server  LOG     [SocketIO] CLIENT EGHBiXNY5t26p33HAAAL IDENTIFIED AS: hafizabdullah.munawar786@gmail.com | ROLE: driver (Rooms: user_hafizabdullah.munawar786@gmail.com, role_driver)
-[00:03:06.903] Browser LOG     %c[SocketIO] Connected! ID: EGHBiXNY5t26p33HAAAL color: #10b981; font-weight: bold
-[00:03:06.903] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"EGHBiXNY5t26p33HAAAL","userId":"694a69d3d782e83aec533a94"}
-[00:03:06.903] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"EGHBiXNY5t26p33HAAAL","userId":"hafizabdullah.munawar786@gmail.com"}
-[00:03:16.589] Browser WARN    As of February 21st, 2024, google.maps.Marker is deprecated. Please use google.maps.marker.AdvancedMarkerElement instead. At this time, google.maps.Marker is not scheduled to be discontinued, but google.maps.marker.AdvancedMarkerElement is recommended over google.maps.Marker. While google.maps.Marker will continue to receive bug fixes for any major regressions, existing bugs in google.maps.Marker will not be addressed. At least 12 months notice will be given before support is discontinued. Please see https://developers.google.com/maps/deprecations for additional details and https://developers.google.com/maps/documentation/javascript/advanced-markers/migration for the migration guide.
-[00:03:16.589] Browser WARN    Element with name "gmp-internal-loading-text" already defined.
-[00:03:16.590] Browser WARN    Element with name "gmp-internal-request-error-text" already defined.
-[00:03:16.590] Browser WARN    Element with name "gmp-internal-back-button" already defined.
-[00:03:16.590] Browser WARN    Element with name "gmp-internal-dialog" already defined.
-[00:03:16.590] Browser WARN    Element with name "gmp-internal-disclosure" already defined.
-[00:03:16.590] Browser WARN    Element with name "gmp-internal-disclosure-section" already defined.
-[00:03:16.590] Browser WARN    Element with name "gmp-internal-attribution" already defined.
-[00:03:16.590] Browser WARN    Element with name "gmp-internal-element-support-verification" already defined.
-[00:03:16.590] Browser ERROR   You have included the Google Maps JavaScript API multiple times on this page. This may cause unexpected errors.
-[00:03:16.590] Browser WARN    Element with name "gmp-map" already defined.
-[00:03:16.590] Browser ERROR   InvalidValueError: setMap: not an instance of Map; and not an instance of StreetViewPanorama
-[00:03:16.590] Browser WARN    As of February 21st, 2024, google.maps.Marker is deprecated. Please use google.maps.marker.AdvancedMarkerElement instead. At this time, google.maps.Marker is not scheduled to be discontinued, but google.maps.marker.AdvancedMarkerElement is recommended over google.maps.Marker. While google.maps.Marker will continue to receive bug fixes for any major regressions, existing bugs in google.maps.Marker will not be addressed. At least 12 months notice will be given before support is discontinued. Please see https://developers.google.com/maps/deprecations for additional details and https://developers.google.com/maps/documentation/javascript/advanced-markers/migration for the migration guide.
-[00:03:16.590] Browser ERROR   InvalidValueError: setMap: not an instance of Map; and not an instance of StreetViewPanorama
-[00:03:16.590] Browser ERROR   InvalidValueError: setMap: not an instance of Map; and not an instance of StreetViewPanorama
-[00:03:16.590] Browser ERROR   InvalidValueError: setMap: not an instance of Map; and not an instance of StreetViewPanorama
-[00:03:16.590] Browser ERROR   InvalidValueError: setMap: not an instance of Map; and not an instance of StreetViewPanorama
-[00:03:16.590] Browser ERROR   InvalidValueError: setMap: not an instance of Map; and not an instance of StreetViewPanorama
-[00:06:23.486] Server  LOG      ✓ Compiled in 1050ms
-[00:06:24.648] Server  LOG     [SocketIO] DISCONNECTED: acQEewFFD8R9waFYAAAF (client namespace disconnect)
-[00:06:24.961] Browser ERROR   uncaughtError: Error: Loader must not be called again with different options. {"version":"weekly","apiKey":"AIzaSyD6TT0FKinXl9hGGZDu1zWx9-moAFprkxo","id":"google-map-script","libraries":["places"],"language":"en","region":"US","mapIds":[],"nonce":"","url":"https://maps.googleapis.com/maps/api/js","authReferrerPolicy":"origin"} !== {"version":"weekly","apiKey":"AIzaSyD6TT0FKinXl9hGGZDu1zWx9-moAFprkxo","id":"google-map-script","libraries":["maps"],"language":"en","region":"US","mapIds":[],"nonce":"","url":"https://maps.googleapis.com/maps/api/js","authReferrerPolicy":"origin"}
-[00:06:24.961] Browser LOG     [NotificationProvider] Cleaning up socket...
-[00:06:34.969] Server  LOG      ✓ Compiled in 837ms
-[00:06:35.827] Server  WARN     ⚠ Fast Refresh had to perform a full reload due to a runtime error.
-[00:06:39.397] Browser ERROR   uncaughtError: Error: Loader must not be called again with different options. {"version":"weekly","apiKey":"AIzaSyD6TT0FKinXl9hGGZDu1zWx9-moAFprkxo","id":"google-map-script","libraries":["places"],"language":"en","region":"US","mapIds":[],"nonce":"","url":"https://maps.googleapis.com/maps/api/js","authReferrerPolicy":"origin"} !== {"version":"weekly","apiKey":"AIzaSyD6TT0FKinXl9hGGZDu1zWx9-moAFprkxo","id":"google-map-script","libraries":["maps"],"language":"en","region":"US","mapIds":[],"nonce":"","url":"https://maps.googleapis.com/maps/api/js","authReferrerPolicy":"origin"}
-[00:06:39.518] Server  LOG     [SocketIO] DISCONNECTED: EGHBiXNY5t26p33HAAAL (transport error)
-[00:06:46.877] Server  LOG     [API Notifications] Fetching for recipientId: 694a69d3d782e83aec533a94 | role: driver
-[00:06:47.380] Server  LOG     [API Notifications] Found 46 notifications. Page 1 of 1
-[00:06:48.627] Browser LOG     {"documents":{"driverLicense":{"backUrl":"/uploads/documents/driverLicenseBack-1766485732855-544043783.jfif","expiryDate":"2027-01-20T00:00:00.000Z","frontUrl":"/uploads/documents/driverLicenseFront-1766485732855-842389037.jfif","status":"pending"},"insurance":{"status":"pending","url":"/uploads/documents/insurance-1766485745451-332333212.png"},"mot":{"status":"pending","url":"/uploads/documents/mot-1766485755063-360789956.png"},"proofOfAddress":{"status":"pending","url":"/uploads/documents/proofOfAddress-1766485780699-323528149.jpg"},"rightToWork":{"status":"pending","url":"/uploads/documents/rightToWork-1766485803876-721575643.png"},"v5c":{"status":"pending","url":"/uploads/documents/v5c-1766485766188-861713390.png"}},"email":"hafizabdullah.munawar786@gmail.com","id":"694a69d3d782e83aec533a94","isVerified":true,"location":"Manchester, UK","name":"Abdullah Munawar","phone":"+92 3000000000","role":"driver","vehicleDetails":{"carModel":"mercedes","coverageArea":"15 41-A, Karachi Revenue Judicial CHS, Karachi, Pakistan","coverageCoords":{"lat":24.932788335920364,"lng":67.17639947893501},"rampType":"ramp","recoveryTruckType":"truk","recoveryVehicleType":"SUV","regNumber":"1234567","sizeLimits":"460","status":"pending","vehicleType":"Spec lift (wheel lift / spectacle lift)","vehicleTypesCarried":"Heavy Duty","weightCapacity":"30","winchAvailability":"yes","winchType":"Winch"}}
-[00:06:48.627] Browser LOG     [NotificationProvider] Fetching history: 694a69d3d782e83aec533a94
-[00:06:48.627] Browser LOG     [2;38;2;124;124;124m%s[0m [NotificationProvider] Cleaning up socket...
-[00:06:48.627] Browser LOG     [2;38;2;124;124;124m%s[0m {"documents":{"driverLicense":{"backUrl":"/uploads/documents/driverLicenseBack-1766485732855-544043783.jfif","expiryDate":"2027-01-20T00:00:00.000Z","frontUrl":"/uploads/documents/driverLicenseFront-1766485732855-842389037.jfif","status":"pending"},"insurance":{"status":"pending","url":"/uploads/documents/insurance-1766485745451-332333212.png"},"mot":{"status":"pending","url":"/uploads/documents/mot-1766485755063-360789956.png"},"proofOfAddress":{"status":"pending","url":"/uploads/documents/proofOfAddress-1766485780699-323528149.jpg"},"rightToWork":{"status":"pending","url":"/uploads/documents/rightToWork-1766485803876-721575643.png"},"v5c":{"status":"pending","url":"/uploads/documents/v5c-1766485766188-861713390.png"}},"email":"hafizabdullah.munawar786@gmail.com","id":"694a69d3d782e83aec533a94","isVerified":true,"location":"Manchester, UK","name":"Abdullah Munawar","phone":"+92 3000000000","role":"driver","vehicleDetails":{"carModel":"mercedes","coverageArea":"15 41-A, Karachi Revenue Judicial CHS, Karachi, Pakistan","coverageCoords":{"lat":24.932788335920364,"lng":67.17639947893501},"rampType":"ramp","recoveryTruckType":"truk","recoveryVehicleType":"SUV","regNumber":"1234567","sizeLimits":"460","status":"pending","vehicleType":"Spec lift (wheel lift / spectacle lift)","vehicleTypesCarried":"Heavy Duty","weightCapacity":"30","winchAvailability":"yes","winchType":"Winch"}}
-[00:06:48.627] Browser LOG     [2;38;2;124;124;124m%s[0m [NotificationProvider] Fetching history: 694a69d3d782e83aec533a94
-[00:06:48.798] Server  LOG     [API Notifications] Fetching for recipientId: 694a69d3d782e83aec533a94 | role: driver
-[00:06:48.993] Server  LOG     [SocketIO] NEW CONNECTION: xQk_M_JhDxgiq_UcAAAO
-[00:06:49.031] Server  LOG     [SocketIO] NEW CONNECTION: x2sXAZkEZ8b3abRKAAAP
-[00:06:49.261] Server  LOG     [API Notifications] Found 46 notifications. Page 1 of 1
-[00:06:49.288] Server  LOG     [SocketIO] CLIENT xQk_M_JhDxgiq_UcAAAO IDENTIFIED AS: 694a69d3d782e83aec533a94 | ROLE: driver (Rooms: user_694a69d3d782e83aec533a94, role_driver)
-[00:06:49.346] Server  LOG     [SocketIO] CLIENT x2sXAZkEZ8b3abRKAAAP IDENTIFIED AS: 694a69d3d782e83aec533a94 | ROLE: driver (Rooms: user_694a69d3d782e83aec533a94, role_driver)
-[00:06:49.354] Server  LOG     [SocketIO] CLIENT x2sXAZkEZ8b3abRKAAAP IDENTIFIED AS: hafizabdullah.munawar786@gmail.com | ROLE: driver (Rooms: user_hafizabdullah.munawar786@gmail.com, role_driver)
-[00:06:49.555] Server  LOG     [SocketIO] CLIENT xQk_M_JhDxgiq_UcAAAO IDENTIFIED AS: hafizabdullah.munawar786@gmail.com | ROLE: driver (Rooms: user_hafizabdullah.munawar786@gmail.com, role_driver)
-[00:06:51.168] Browser LOG     %c[SocketIO] Connected! ID: xQk_M_JhDxgiq_UcAAAO color: #10b981; font-weight: bold
-[00:06:51.168] Browser LOG     %c[SocketIO] Connected! ID: x2sXAZkEZ8b3abRKAAAP color: #10b981; font-weight: bold
-[00:06:51.168] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"xQk_M_JhDxgiq_UcAAAO","userId":"694a69d3d782e83aec533a94"}
-[00:06:51.168] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"x2sXAZkEZ8b3abRKAAAP","userId":"694a69d3d782e83aec533a94"}
-[00:06:51.168] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"xQk_M_JhDxgiq_UcAAAO","userId":"hafizabdullah.munawar786@gmail.com"}
-[00:06:51.168] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"x2sXAZkEZ8b3abRKAAAP","userId":"hafizabdullah.munawar786@gmail.com"}
-[00:06:51.168] Browser WARN    As of February 21st, 2024, google.maps.Marker is deprecated. Please use google.maps.marker.AdvancedMarkerElement instead. At this time, google.maps.Marker is not scheduled to be discontinued, but google.maps.marker.AdvancedMarkerElement is recommended over google.maps.Marker. While google.maps.Marker will continue to receive bug fixes for any major regressions, existing bugs in google.maps.Marker will not be addressed. At least 12 months notice will be given before support is discontinued. Please see https://developers.google.com/maps/deprecations for additional details and https://developers.google.com/maps/documentation/javascript/advanced-markers/migration for the migration guide.
-[00:06:58.128] Browser ERROR   unhandledRejection: {"code":4001,"message":"wallet must has at least one account"}
-[00:06:58.128] Browser ERROR   unhandledRejection: {"code":4001,"message":"wallet must has at least one account"}
-[00:06:58.520] Browser WARN    Image with src "/Assets/Background.png" has "fill" but is missing "sizes" prop. Please add it to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
-[00:06:58.520] Browser WARN    Image with src "/Assets/Drivaq_Logo-White 1.png" has "fill" but is missing "sizes" prop. Please add it to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
-[00:06:58.520] Browser WARN    Image with src "/Assets/Background.png" was detected as the Largest Contentful Paint (LCP). Please add the `loading="eager"` property if this image is above the fold.
-Read more: https://nextjs.org/docs/app/api-reference/components/image#loading
-[00:06:58.520] Browser WARN    Image with src "/Assets/logout.png" has "fill" but is missing "sizes" prop. Please add it to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
-[00:07:21.067] Server  LOG      ✓ Compiled in 925ms
-[00:07:21.156] Browser WARN    Performance warning! LoadScript has been reloaded unintentionally! You should not pass `libraries` prop as new array. Please keep an array of libraries as static class property for Components and PureComponents, or just a const variable outside of component, or somewhere in config files or ENV variables
+[00:00:15.463] Server  LOG      ✓ Ready in 11.5s
+[00:00:23.159] Server  LOG      ○ Compiling / ...
+[00:00:41.243] Browser WARN    Image with src "/Assets/Drivaq_Logo-White 1.png" has "fill" but is missing "sizes" prop. Please add it to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
+[00:00:41.243] Browser WARN    Image with src "/Assets/truck.png" has "fill" but is missing "sizes" prop. Please add it to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
+[00:00:42.378] Server  LOG     Connected to MongoDB. Database Name: "Drivaq"
+[00:00:46.932] Browser ERROR   unhandledRejection: {"code":4001,"message":"wallet must has at least one account"}
+[00:00:46.933] Browser ERROR   unhandledRejection: {"code":4001,"message":"wallet must has at least one account"}
+[00:00:46.933] Browser WARN    Image with src "/Assets/truck1.png" has "fill" but is missing "sizes" prop. Please add it to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
+[00:00:46.933] Browser WARN    Image with src "/Assets/landing%20image.png" has "fill" but is missing "sizes" prop. Please add it to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
+[00:00:46.934] Browser WARN    Image with src "/Assets/truck3.png" has "fill" but is missing "sizes" prop. Please add it to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
+[00:00:50.738] Browser WARN    Image with src "https://flagcdn.com/w40/gb.png" has "fill" but is missing "sizes" prop. Please add it to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
+[00:00:50.889] Browser WARN    Image with src "/Assets/gradient.png" has "fill" but is missing "sizes" prop. Please add it to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
+[00:01:00.584] Browser ERROR   Login error: {}
+[00:04:02.380] Server  LOG     --- Email Debug Info ---
+[00:04:02.384] Server  LOG     SMTP User: "info@drivaq.com"
+[00:04:02.387] Server  LOG     SMTP Pass Length: 16
+[00:04:02.393] Server  LOG     SMTP Host: "smtp.mailtrap.io"
+[00:04:02.395] Server  LOG     SMTP Port: "2525"
+[00:04:02.397] Server  LOG     Env Source (User): "EMAIL_USER"
+[00:04:02.400] Server  LOG     ------------------------
+[00:04:05.351] Server  ERROR   D:\drivaq-web-app\.next\dev\server\chunks\448c5_nodemailer_3d9e6015._.js: Invalid source map. Only conformant source maps can be used to find the original code. Cause: Error: sourceMapURL could not be parsed
+[00:04:05.366] Server  ERROR   [Email] Failed to send to hafizabdullah.munawar786@gmail.com: Error: Invalid login: 535 5.7.0 Invalid credentials
+[00:04:17.116] Server  LOG      ○ Compiling /driver/documents ...
+[00:04:19.900] Browser LOG     [NotificationProvider] Fetching history: 69bc609ddd4b0b6d890d68cb
+[00:04:19.900] Browser LOG     [2;38;2;124;124;124m%s[0m [NotificationProvider] Cleaning up socket...
+[00:04:19.900] Browser LOG     [2;38;2;124;124;124m%s[0m [NotificationProvider] Fetching history: 69bc609ddd4b0b6d890d68cb
+[00:04:21.021] Server  LOG     [API Notifications] Fetching for recipientId: 69bc609ddd4b0b6d890d68cb | role: driver
+[00:04:21.213] Server  LOG     [EventBus] Global Notification Emitter Initialized
+[00:04:21.573] Server  LOG     [SocketIO] INITIALIZING SERVER...
+[00:04:21.581] Server  LOG     [SocketIO Bridge] ATTACHING GLOBAL BRIDGE...
+[00:04:21.674] Server  LOG     [SocketIO] NEW CONNECTION: TRWrPlOLgFoNJgrmAAAC
+[00:04:21.679] Server  LOG     [SocketIO] NEW CONNECTION: Q8_7IngTUVGf_U1RAAAD
+[00:04:21.717] Server  LOG     [SocketIO] CLIENT Q8_7IngTUVGf_U1RAAAD IDENTIFIED AS: 69bc609ddd4b0b6d890d68cb | ROLE: driver (Rooms: user_69bc609ddd4b0b6d890d68cb, role_driver)
+[00:04:21.747] Server  LOG     [SocketIO] CLIENT TRWrPlOLgFoNJgrmAAAC IDENTIFIED AS: 69bc609ddd4b0b6d890d68cb | ROLE: driver (Rooms: user_69bc609ddd4b0b6d890d68cb, role_driver)
+[00:04:21.844] Server  LOG     [SocketIO] CLIENT Q8_7IngTUVGf_U1RAAAD IDENTIFIED AS: hafizabdullah.munawar786@gmail.com | ROLE: driver (Rooms: user_hafizabdullah.munawar786@gmail.com, role_driver)
+[00:04:21.909] Browser LOG     %c[SocketIO] Connected! ID: Q8_7IngTUVGf_U1RAAAD color: #10b981; font-weight: bold
+[00:04:21.909] Browser LOG     %c[SocketIO] Connected! ID: TRWrPlOLgFoNJgrmAAAC color: #10b981; font-weight: bold
+[00:04:21.909] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"Q8_7IngTUVGf_U1RAAAD","userId":"69bc609ddd4b0b6d890d68cb"}
+[00:04:21.912] Server  LOG     [SocketIO] CLIENT TRWrPlOLgFoNJgrmAAAC IDENTIFIED AS: hafizabdullah.munawar786@gmail.com | ROLE: driver (Rooms: user_hafizabdullah.munawar786@gmail.com, role_driver)
+[00:04:21.945] Server  LOG     [API Notifications] Found 0 notifications. Page 1 of 0
+[00:04:22.030] Server  LOG     [SocketIO] DISCONNECTED: TRWrPlOLgFoNJgrmAAAC (transport close)
+[00:04:22.032] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"TRWrPlOLgFoNJgrmAAAC","userId":"69bc609ddd4b0b6d890d68cb"}
+[00:04:22.032] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"Q8_7IngTUVGf_U1RAAAD","userId":"hafizabdullah.munawar786@gmail.com"}
+[00:04:22.032] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"TRWrPlOLgFoNJgrmAAAC","userId":"hafizabdullah.munawar786@gmail.com"}
+[00:04:22.042] Server  LOG     [SocketIO] DISCONNECTED: Q8_7IngTUVGf_U1RAAAD (transport close)
+[00:04:22.074] Server  LOG     [API Notifications] Fetching for recipientId: 69bc609ddd4b0b6d890d68cb | role: driver
+[00:04:22.287] Server  LOG     [API Notifications] Found 0 notifications. Page 1 of 0
+[00:04:22.631] Server  LOG     [SocketIO] NEW CONNECTION: S53Gcvu6YYgBAvOKAAAF
+[00:04:22.677] Server  LOG     [SocketIO] CLIENT S53Gcvu6YYgBAvOKAAAF IDENTIFIED AS: 69bc609ddd4b0b6d890d68cb | ROLE: driver (Rooms: user_69bc609ddd4b0b6d890d68cb, role_driver)
+[00:04:22.697] Server  LOG     [SocketIO] CLIENT S53Gcvu6YYgBAvOKAAAF IDENTIFIED AS: hafizabdullah.munawar786@gmail.com | ROLE: driver (Rooms: user_hafizabdullah.munawar786@gmail.com, role_driver)
+[00:04:22.739] Server  LOG     [SocketIO] DISCONNECTED: S53Gcvu6YYgBAvOKAAAF (transport close)
+[00:04:23.105] Browser LOG     %c[SocketIO] Connected! ID: S53Gcvu6YYgBAvOKAAAF color: #10b981; font-weight: bold
+[00:04:23.105] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"S53Gcvu6YYgBAvOKAAAF","userId":"69bc609ddd4b0b6d890d68cb"}
+[00:04:23.105] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"S53Gcvu6YYgBAvOKAAAF","userId":"hafizabdullah.munawar786@gmail.com"}
+[00:04:23.138] Server  LOG     [SocketIO] NEW CONNECTION: _iC-qLjpp56kclvLAAAH
+[00:04:23.183] Server  LOG     [SocketIO] CLIENT _iC-qLjpp56kclvLAAAH IDENTIFIED AS: 69bc609ddd4b0b6d890d68cb | ROLE: driver (Rooms: user_69bc609ddd4b0b6d890d68cb, role_driver)
+[00:04:23.212] Server  LOG     [SocketIO] CLIENT _iC-qLjpp56kclvLAAAH IDENTIFIED AS: hafizabdullah.munawar786@gmail.com | ROLE: driver (Rooms: user_hafizabdullah.munawar786@gmail.com, role_driver)
+[00:04:24.088] Browser LOG     %c[SocketIO] Connected! ID: _iC-qLjpp56kclvLAAAH color: #10b981; font-weight: bold
+[00:04:24.088] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"_iC-qLjpp56kclvLAAAH","userId":"69bc609ddd4b0b6d890d68cb"}
+[00:04:24.088] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"_iC-qLjpp56kclvLAAAH","userId":"hafizabdullah.munawar786@gmail.com"}
+[00:04:25.112] Server  LOG     [SocketIO] NEW CONNECTION: WBqqTnEoaZlvYTNtAAAJ
+[00:04:25.178] Server  LOG     [SocketIO] CLIENT WBqqTnEoaZlvYTNtAAAJ IDENTIFIED AS: 69bc609ddd4b0b6d890d68cb | ROLE: driver (Rooms: user_69bc609ddd4b0b6d890d68cb, role_driver)
+[00:04:25.189] Server  LOG     [SocketIO] CLIENT WBqqTnEoaZlvYTNtAAAJ IDENTIFIED AS: hafizabdullah.munawar786@gmail.com | ROLE: driver (Rooms: user_hafizabdullah.munawar786@gmail.com, role_driver)
+[00:04:25.472] Browser LOG     %c[SocketIO] Connected! ID: WBqqTnEoaZlvYTNtAAAJ color: #10b981; font-weight: bold
+[00:04:25.472] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"WBqqTnEoaZlvYTNtAAAJ","userId":"69bc609ddd4b0b6d890d68cb"}
+[00:04:25.472] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"WBqqTnEoaZlvYTNtAAAJ","userId":"hafizabdullah.munawar786@gmail.com"}
+[00:12:11.237] Server  LOG     [SocketIO] DISCONNECTED: _iC-qLjpp56kclvLAAAH (client namespace disconnect)
+[00:12:11.253] Browser LOG     [NotificationProvider] Cleaning up socket...
+[00:12:25.409] Server  LOG     [API Notifications] Fetching for recipientId: 69bc609ddd4b0b6d890d68cb | role: driver
+[00:12:25.472] Browser LOG     [NotificationProvider] Fetching history: 69bc609ddd4b0b6d890d68cb
+[00:12:25.472] Browser LOG     [2;38;2;124;124;124m%s[0m [NotificationProvider] Cleaning up socket...
+[00:12:25.472] Browser LOG     [2;38;2;124;124;124m%s[0m [NotificationProvider] Fetching history: 69bc609ddd4b0b6d890d68cb
+[00:12:25.551] Server  LOG     [SocketIO] NEW CONNECTION: qmcjK3C2WNdXfRHFAAAM
+[00:12:25.589] Server  LOG     [SocketIO] NEW CONNECTION: 0QbmIyfhSIKG-vSXAAAN
+[00:12:25.632] Server  LOG     [SocketIO] CLIENT qmcjK3C2WNdXfRHFAAAM IDENTIFIED AS: 69bc609ddd4b0b6d890d68cb | ROLE: driver (Rooms: user_69bc609ddd4b0b6d890d68cb, role_driver)
+[00:12:25.634] Server  LOG     [SocketIO] CLIENT qmcjK3C2WNdXfRHFAAAM IDENTIFIED AS: hafizabdullah.munawar786@gmail.com | ROLE: driver (Rooms: user_hafizabdullah.munawar786@gmail.com, role_driver)
+[00:12:25.700] Server  LOG     [SocketIO] CLIENT 0QbmIyfhSIKG-vSXAAAN IDENTIFIED AS: 69bc609ddd4b0b6d890d68cb | ROLE: driver (Rooms: user_69bc609ddd4b0b6d890d68cb, role_driver)
+[00:12:25.709] Server  LOG     [API Notifications] Found 0 notifications. Page 1 of 0
+[00:12:25.736] Server  LOG     [SocketIO] CLIENT 0QbmIyfhSIKG-vSXAAAN IDENTIFIED AS: hafizabdullah.munawar786@gmail.com | ROLE: driver (Rooms: user_hafizabdullah.munawar786@gmail.com, role_driver)
+[00:12:25.775] Server  LOG     [SocketIO] DISCONNECTED: qmcjK3C2WNdXfRHFAAAM (transport close)
+[00:12:25.824] Server  LOG     [SocketIO] DISCONNECTED: 0QbmIyfhSIKG-vSXAAAN (transport close)
+[00:12:25.854] Server  LOG     [API Notifications] Fetching for recipientId: 69bc609ddd4b0b6d890d68cb | role: driver
+[00:12:25.868] Browser LOG     %c[SocketIO] Connected! ID: qmcjK3C2WNdXfRHFAAAM color: #10b981; font-weight: bold
+[00:12:25.868] Browser LOG     %c[SocketIO] Connected! ID: 0QbmIyfhSIKG-vSXAAAN color: #10b981; font-weight: bold
+[00:12:25.868] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"qmcjK3C2WNdXfRHFAAAM","userId":"69bc609ddd4b0b6d890d68cb"}
+[00:12:25.868] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"qmcjK3C2WNdXfRHFAAAM","userId":"hafizabdullah.munawar786@gmail.com"}
+[00:12:25.869] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"0QbmIyfhSIKG-vSXAAAN","userId":"69bc609ddd4b0b6d890d68cb"}
+[00:12:25.869] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"0QbmIyfhSIKG-vSXAAAN","userId":"hafizabdullah.munawar786@gmail.com"}
+[00:12:26.079] Server  LOG     [API Notifications] Found 0 notifications. Page 1 of 0
+[00:12:26.965] Server  LOG     [SocketIO] NEW CONNECTION: 8K8kVHDqVMx__4l9AAAP
+[00:12:26.981] Server  LOG     [SocketIO] CLIENT 8K8kVHDqVMx__4l9AAAP IDENTIFIED AS: 69bc609ddd4b0b6d890d68cb | ROLE: driver (Rooms: user_69bc609ddd4b0b6d890d68cb, role_driver)
+[00:12:26.983] Server  LOG     [SocketIO] CLIENT 8K8kVHDqVMx__4l9AAAP IDENTIFIED AS: hafizabdullah.munawar786@gmail.com | ROLE: driver (Rooms: user_hafizabdullah.munawar786@gmail.com, role_driver)
+[00:12:26.997] Server  LOG     [SocketIO] DISCONNECTED: 8K8kVHDqVMx__4l9AAAP (transport close)
+[00:12:27.069] Server  LOG     [SocketIO] NEW CONNECTION: RDqOml-ZjcnFLwFxAAAR
+[00:12:27.090] Server  LOG     [SocketIO] CLIENT RDqOml-ZjcnFLwFxAAAR IDENTIFIED AS: 69bc609ddd4b0b6d890d68cb | ROLE: driver (Rooms: user_69bc609ddd4b0b6d890d68cb, role_driver)
+[00:12:27.105] Server  LOG     [SocketIO] CLIENT RDqOml-ZjcnFLwFxAAAR IDENTIFIED AS: hafizabdullah.munawar786@gmail.com | ROLE: driver (Rooms: user_hafizabdullah.munawar786@gmail.com, role_driver)
+[00:12:27.151] Server  LOG     [SocketIO] DISCONNECTED: RDqOml-ZjcnFLwFxAAAR (transport close)
+[00:12:27.208] Browser LOG     %c[SocketIO] Connected! ID: 8K8kVHDqVMx__4l9AAAP color: #10b981; font-weight: bold
+[00:12:27.208] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"8K8kVHDqVMx__4l9AAAP","userId":"69bc609ddd4b0b6d890d68cb"}
+[00:12:27.208] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"8K8kVHDqVMx__4l9AAAP","userId":"hafizabdullah.munawar786@gmail.com"}
+[00:12:27.208] Browser LOG     %c[SocketIO] Connected! ID: RDqOml-ZjcnFLwFxAAAR color: #10b981; font-weight: bold
+[00:12:27.208] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"RDqOml-ZjcnFLwFxAAAR","userId":"69bc609ddd4b0b6d890d68cb"}
+[00:12:27.208] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"RDqOml-ZjcnFLwFxAAAR","userId":"hafizabdullah.munawar786@gmail.com"}
+[00:12:28.112] Server  LOG     [SocketIO] NEW CONNECTION: OKektqBXALkV-xC_AAAT
+[00:12:28.143] Server  LOG     [SocketIO] CLIENT OKektqBXALkV-xC_AAAT IDENTIFIED AS: 69bc609ddd4b0b6d890d68cb | ROLE: driver (Rooms: user_69bc609ddd4b0b6d890d68cb, role_driver)
+[00:12:28.160] Server  LOG     [SocketIO] CLIENT OKektqBXALkV-xC_AAAT IDENTIFIED AS: hafizabdullah.munawar786@gmail.com | ROLE: driver (Rooms: user_hafizabdullah.munawar786@gmail.com, role_driver)
+[00:12:28.192] Server  LOG     [SocketIO] DISCONNECTED: OKektqBXALkV-xC_AAAT (transport close)
+[00:12:29.094] Browser LOG     %c[SocketIO] Connected! ID: OKektqBXALkV-xC_AAAT color: #10b981; font-weight: bold
+[00:12:29.094] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"OKektqBXALkV-xC_AAAT","userId":"69bc609ddd4b0b6d890d68cb"}
+[00:12:29.094] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"OKektqBXALkV-xC_AAAT","userId":"hafizabdullah.munawar786@gmail.com"}
+[00:12:29.173] Server  LOG     [SocketIO] NEW CONNECTION: ytv0fPA3pKZSqWBeAAAW
+[00:12:29.237] Server  LOG     [SocketIO] NEW CONNECTION: M6aOVG4S4B0sLhXjAAAX
+[00:12:29.282] Server  LOG     [SocketIO] CLIENT ytv0fPA3pKZSqWBeAAAW IDENTIFIED AS: 69bc609ddd4b0b6d890d68cb | ROLE: driver (Rooms: user_69bc609ddd4b0b6d890d68cb, role_driver)
+[00:12:29.308] Server  LOG     [SocketIO] CLIENT M6aOVG4S4B0sLhXjAAAX IDENTIFIED AS: 69bc609ddd4b0b6d890d68cb | ROLE: driver (Rooms: user_69bc609ddd4b0b6d890d68cb, role_driver)
+[00:12:29.335] Server  LOG     [SocketIO] CLIENT ytv0fPA3pKZSqWBeAAAW IDENTIFIED AS: hafizabdullah.munawar786@gmail.com | ROLE: driver (Rooms: user_hafizabdullah.munawar786@gmail.com, role_driver)
+[00:12:29.358] Server  LOG     [SocketIO] CLIENT M6aOVG4S4B0sLhXjAAAX IDENTIFIED AS: hafizabdullah.munawar786@gmail.com | ROLE: driver (Rooms: user_hafizabdullah.munawar786@gmail.com, role_driver)
+[00:12:30.100] Browser LOG     %c[SocketIO] Connected! ID: ytv0fPA3pKZSqWBeAAAW color: #10b981; font-weight: bold
+[00:12:30.100] Browser LOG     %c[SocketIO] Connected! ID: M6aOVG4S4B0sLhXjAAAX color: #10b981; font-weight: bold
+[00:12:30.100] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"ytv0fPA3pKZSqWBeAAAW","userId":"69bc609ddd4b0b6d890d68cb"}
+[00:12:30.100] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"M6aOVG4S4B0sLhXjAAAX","userId":"69bc609ddd4b0b6d890d68cb"}
+[00:12:30.100] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"ytv0fPA3pKZSqWBeAAAW","userId":"hafizabdullah.munawar786@gmail.com"}
+[00:12:30.100] Browser LOG     %c[SocketIO] Identified on server color: #3b82f6; font-weight: bold {"role":"driver","socketId":"M6aOVG4S4B0sLhXjAAAX","userId":"hafizabdullah.munawar786@gmail.com"}

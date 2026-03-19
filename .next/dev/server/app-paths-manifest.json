@@ -1,12 +1,11 @@
 {
   "/api/auth/login/route": "app/api/auth/login/route.js",
-  "/api/driver/dashboard/route": "app/api/driver/dashboard/route.js",
-  "/api/driver/jobs/route": "app/api/driver/jobs/route.js",
+  "/api/auth/signup/route": "app/api/auth/signup/route.js",
+  "/api/driver/documents/route": "app/api/driver/documents/route.js",
   "/api/driver/status/route": "app/api/driver/status/route.js",
   "/api/notifications/chat/route": "app/api/notifications/chat/route.js",
   "/api/notifications/route": "app/api/notifications/route.js",
-  "/driver/(protected)/dashboard/page": "app/driver/(protected)/dashboard/page.js",
-  "/driver/(protected)/job-search/page": "app/driver/(protected)/job-search/page.js",
+  "/driver/(protected)/documents/page": "app/driver/(protected)/documents/page.js",
   "/driver/auth/login/page": "app/driver/auth/login/page.js",
   "/driver/auth/sign-up/page": "app/driver/auth/sign-up/page.js",
   "/page": "app/page.js"
