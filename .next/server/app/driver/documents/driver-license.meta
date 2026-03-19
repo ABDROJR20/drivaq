@@ -1,0 +1,18 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/driver/layout,_N_T_/driver/(protected)/layout,_N_T_/driver/(protected)/documents/layout,_N_T_/driver/(protected)/documents/driver-license/layout,_N_T_/driver/(protected)/documents/driver-license/page,_N_T_/driver/documents/driver-license"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/driver/!KHByb3RlY3RlZCk/documents/driver-license/__PAGE__",
+    "/driver/!KHByb3RlY3RlZCk/documents/driver-license",
+    "/driver/!KHByb3RlY3RlZCk/documents",
+    "/driver/!KHByb3RlY3RlZCk",
+    "/driver",
+    "/_index",
+    "/_head"
+  ]
+}

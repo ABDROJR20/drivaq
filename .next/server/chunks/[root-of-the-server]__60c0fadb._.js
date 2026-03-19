@@ -1,0 +1,3 @@
+module.exports=[27699,(t,i,e)=>{i.exports=t.x("events",()=>require("events"))},81404,t=>{"use strict";var i=t.i(27699);let e=Symbol.for("drivaq.notificationEmitter");if(!t.g[e]){let o=new i.EventEmitter;o.setMaxListeners(100),t.g[e]=o,console.log("[EventBus] Global Notification Emitter Initialized")}let o=t.g[e],n="notification";t.s(["NOTIFICATION_EVENT",0,n,"emitNotification",0,t=>{let i=t.toObject?t.toObject():t,e=i.title||"Notification",r=i.recipientId?.toString()||"unknown";console.log(`[EventBus] EMITTING: "${e}" for recipient: ${r}`),o.emit(n,i)},"notificationEmitter",0,o])}];
+
+//# sourceMappingURL=%5Broot-of-the-server%5D__60c0fadb._.js.map

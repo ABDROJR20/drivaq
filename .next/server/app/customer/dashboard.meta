@@ -1,0 +1,17 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/customer/layout,_N_T_/customer/(protected)/layout,_N_T_/customer/(protected)/dashboard/layout,_N_T_/customer/(protected)/dashboard/page,_N_T_/customer/dashboard"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/customer/!KHByb3RlY3RlZCk/dashboard/__PAGE__",
+    "/customer/!KHByb3RlY3RlZCk/dashboard",
+    "/customer/!KHByb3RlY3RlZCk",
+    "/customer",
+    "/_index",
+    "/_head"
+  ]
+}

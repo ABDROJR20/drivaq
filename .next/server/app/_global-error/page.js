@@ -1,0 +1,10 @@
+var R=require("../../chunks/ssr/[turbopack]_runtime.js")("server/app/_global-error/page.js")
+R.c("server/chunks/ssr/[root-of-the-server]__d60920f5._.js")
+R.c("server/chunks/ssr/448c5_next_dist_0134fbc8._.js")
+R.c("server/chunks/ssr/448c5_next_dist_6075a2fa._.js")
+R.c("server/chunks/ssr/[root-of-the-server]__8850a3cd._.js")
+R.c("server/chunks/ssr/448c5_next_dist_463ad879._.js")
+R.c("server/chunks/ssr/448c5_next_dist_7ff3306f._.js")
+R.c("server/chunks/ssr/drivaq-web-app__next-internal_server_app__global-error_page_actions_6869d16c.js")
+R.m(96058)
+module.exports=R.m(96058).exports

@@ -1,0 +1,3 @@
+{
+  "/customer/(protected)/track/[id]/page": "app/customer/(protected)/track/[id]/page.js"
+}

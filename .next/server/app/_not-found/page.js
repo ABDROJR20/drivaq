@@ -1,0 +1,13 @@
+var R=require("../../chunks/ssr/[turbopack]_runtime.js")("server/app/_not-found/page.js")
+R.c("server/chunks/ssr/[root-of-the-server]__a1e80d80._.js")
+R.c("server/chunks/ssr/448c5_next_dist_0134fbc8._.js")
+R.c("server/chunks/ssr/448c5_next_dist_esm_build_templates_app-page_760dc03c.js")
+R.c("server/chunks/ssr/[root-of-the-server]__8850a3cd._.js")
+R.c("server/chunks/ssr/448c5_next_dist_463ad879._.js")
+R.c("server/chunks/ssr/448c5_next_dist_7ff3306f._.js")
+R.c("server/chunks/ssr/drivaq-web-app_d28b949b._.js")
+R.c("server/chunks/ssr/drivaq-web-app_app_not-found_tsx_e460e24e._.js")
+R.c("server/chunks/ssr/448c5_next_dist_client_components_28363aff._.js")
+R.c("server/chunks/ssr/drivaq-web-app__next-internal_server_app__not-found_page_actions_be05a408.js")
+R.m(6674)
+module.exports=R.m(6674).exports

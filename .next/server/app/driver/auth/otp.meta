@@ -1,0 +1,17 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/driver/layout,_N_T_/driver/auth/layout,_N_T_/driver/auth/otp/layout,_N_T_/driver/auth/otp/page,_N_T_/driver/auth/otp"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/driver/auth/otp/__PAGE__",
+    "/driver/auth/otp",
+    "/driver/auth",
+    "/driver",
+    "/_index",
+    "/_head"
+  ]
+}

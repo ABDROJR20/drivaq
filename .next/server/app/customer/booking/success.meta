@@ -1,0 +1,18 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/customer/layout,_N_T_/customer/(protected)/layout,_N_T_/customer/(protected)/booking/layout,_N_T_/customer/(protected)/booking/success/layout,_N_T_/customer/(protected)/booking/success/page,_N_T_/customer/booking/success"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/customer/!KHByb3RlY3RlZCk/booking/success/__PAGE__",
+    "/customer/!KHByb3RlY3RlZCk/booking/success",
+    "/customer/!KHByb3RlY3RlZCk/booking",
+    "/customer/!KHByb3RlY3RlZCk",
+    "/customer",
+    "/_index",
+    "/_head"
+  ]
+}

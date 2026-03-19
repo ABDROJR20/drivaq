@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 4, "column": 0}, "map": {"version":3,"sources":["file:///D:/drivaq-web-app/app/customer/auth/layout.tsx"],"sourcesContent":["\"use client\";\r\n\r\nimport { useTheme } from \"next-themes\";\r\nimport { useEffect } from \"react\";\r\n\r\nexport default function AuthLayout({\r\n    children,\r\n}: {\r\n    children: React.ReactNode;\r\n}) {\r\n    const { setTheme } = useTheme();\r\n\r\n    useEffect(() => {\r\n        setTheme(\"light\");\r\n    }, [setTheme]);\r\n\r\n    return <>{children}</>;\r\n}\r\n"],"names":[],"mappings":";;;;;AAEA;AACA;AAHA;;;;AAKe,SAAS,WAAW,EAC/B,QAAQ,EAGX;IACG,MAAM,EAAE,QAAQ,EAAE,GAAG,IAAA,oLAAQ;IAE7B,IAAA,0OAAS,EAAC;QACN,SAAS;IACb,GAAG;QAAC;KAAS;IAEb,qBAAO;kBAAG;;AACd"}}]
+}

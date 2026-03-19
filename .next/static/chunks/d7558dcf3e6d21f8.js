@@ -1,0 +1,1 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,48930,e=>{"use strict";var t=e.i(77257),i=e.i(29560),u=e.i(2345);function c(e){let{children:c}=e,{setTheme:r}=(0,i.useTheme)();return(0,u.useEffect)(()=>{r("light")},[r]),(0,t.jsx)(t.Fragment,{children:c})}e.s(["default",()=>c])}]);

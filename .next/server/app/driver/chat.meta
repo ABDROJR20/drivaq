@@ -1,0 +1,17 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/driver/layout,_N_T_/driver/(protected)/layout,_N_T_/driver/(protected)/chat/layout,_N_T_/driver/(protected)/chat/page,_N_T_/driver/chat"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/driver/!KHByb3RlY3RlZCk/chat/__PAGE__",
+    "/driver/!KHByb3RlY3RlZCk/chat",
+    "/driver/!KHByb3RlY3RlZCk",
+    "/driver",
+    "/_index",
+    "/_head"
+  ]
+}

@@ -1,0 +1,3 @@
+{
+  "/api/stripe/checkout/job/route": "app/api/stripe/checkout/job/route.js"
+}

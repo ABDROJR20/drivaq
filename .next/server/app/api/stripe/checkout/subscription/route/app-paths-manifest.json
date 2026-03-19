@@ -1,0 +1,3 @@
+{
+  "/api/stripe/checkout/subscription/route": "app/api/stripe/checkout/subscription/route.js"
+}

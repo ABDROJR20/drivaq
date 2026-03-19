@@ -1,0 +1,759 @@
+{
+  "version": 3,
+  "pages404": true,
+  "caseSensitive": false,
+  "basePath": "",
+  "redirects": [
+    {
+      "source": "/:path+/",
+      "destination": "/:path+",
+      "internal": true,
+      "priority": true,
+      "statusCode": 308,
+      "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$"
+    }
+  ],
+  "headers": [],
+  "rewrites": {
+    "beforeFiles": [],
+    "afterFiles": [],
+    "fallback": []
+  },
+  "dynamicRoutes": [
+    {
+      "page": "/admin/[[...slug]]",
+      "regex": "^/admin(?:/(.+?))?(?:/)?$",
+      "routeKeys": {
+        "nxtPslug": "nxtPslug"
+      },
+      "namedRegex": "^/admin(?:/(?<nxtPslug>.+?))?(?:/)?$"
+    },
+    {
+      "page": "/api/admin/customers/[id]",
+      "regex": "^/api/admin/customers/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/admin/customers/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/admin/drivers/[id]",
+      "regex": "^/api/admin/drivers/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/admin/drivers/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/admin/jobs/[id]",
+      "regex": "^/api/admin/jobs/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/admin/jobs/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/customer/jobs/[id]",
+      "regex": "^/api/customer/jobs/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/customer/jobs/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/driver/jobs/[id]",
+      "regex": "^/api/driver/jobs/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/driver/jobs/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/driver/routes/[id]",
+      "regex": "^/api/driver/routes/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/driver/routes/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/customer/track/[id]",
+      "regex": "^/customer/track/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/customer/track/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/customer/[[...slug]]",
+      "regex": "^/customer(?:/(.+?))?(?:/)?$",
+      "routeKeys": {
+        "nxtPslug": "nxtPslug"
+      },
+      "namedRegex": "^/customer(?:/(?<nxtPslug>.+?))?(?:/)?$"
+    },
+    {
+      "page": "/driver/documents/[docType]",
+      "regex": "^/driver/documents/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPdocType": "nxtPdocType"
+      },
+      "namedRegex": "^/driver/documents/(?<nxtPdocType>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/driver/planned-routes/edit/[id]",
+      "regex": "^/driver/planned\\-routes/edit/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/driver/planned\\-routes/edit/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/driver/[[...slug]]",
+      "regex": "^/driver(?:/(.+?))?(?:/)?$",
+      "routeKeys": {
+        "nxtPslug": "nxtPslug"
+      },
+      "namedRegex": "^/driver(?:/(?<nxtPslug>.+?))?(?:/)?$"
+    }
+  ],
+  "staticRoutes": [
+    {
+      "page": "/",
+      "regex": "^/(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/(?:/)?$"
+    },
+    {
+      "page": "/_not-found",
+      "regex": "^/_not\\-found(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_not\\-found(?:/)?$"
+    },
+    {
+      "page": "/admin/auth/forgot-password",
+      "regex": "^/admin/auth/forgot\\-password(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/auth/forgot\\-password(?:/)?$"
+    },
+    {
+      "page": "/admin/auth/login",
+      "regex": "^/admin/auth/login(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/auth/login(?:/)?$"
+    },
+    {
+      "page": "/admin/auth/otp",
+      "regex": "^/admin/auth/otp(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/auth/otp(?:/)?$"
+    },
+    {
+      "page": "/admin/auth/verify-email",
+      "regex": "^/admin/auth/verify\\-email(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/auth/verify\\-email(?:/)?$"
+    },
+    {
+      "page": "/admin/customer-management",
+      "regex": "^/admin/customer\\-management(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/customer\\-management(?:/)?$"
+    },
+    {
+      "page": "/admin/dashboard",
+      "regex": "^/admin/dashboard(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/dashboard(?:/)?$"
+    },
+    {
+      "page": "/admin/driver-management",
+      "regex": "^/admin/driver\\-management(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/driver\\-management(?:/)?$"
+    },
+    {
+      "page": "/admin/jobs-management",
+      "regex": "^/admin/jobs\\-management(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/jobs\\-management(?:/)?$"
+    },
+    {
+      "page": "/admin/notifications",
+      "regex": "^/admin/notifications(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/notifications(?:/)?$"
+    },
+    {
+      "page": "/admin/pricing",
+      "regex": "^/admin/pricing(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/pricing(?:/)?$"
+    },
+    {
+      "page": "/admin/subscription-management",
+      "regex": "^/admin/subscription\\-management(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/subscription\\-management(?:/)?$"
+    },
+    {
+      "page": "/api",
+      "regex": "^/api(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api(?:/)?$"
+    },
+    {
+      "page": "/api/admin/customers",
+      "regex": "^/api/admin/customers(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/customers(?:/)?$"
+    },
+    {
+      "page": "/api/admin/dashboard",
+      "regex": "^/api/admin/dashboard(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/dashboard(?:/)?$"
+    },
+    {
+      "page": "/api/admin/drivers",
+      "regex": "^/api/admin/drivers(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/drivers(?:/)?$"
+    },
+    {
+      "page": "/api/admin/jobs",
+      "regex": "^/api/admin/jobs(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/jobs(?:/)?$"
+    },
+    {
+      "page": "/api/admin/pricing",
+      "regex": "^/api/admin/pricing(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/pricing(?:/)?$"
+    },
+    {
+      "page": "/api/admin/subscriptions",
+      "regex": "^/api/admin/subscriptions(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/subscriptions(?:/)?$"
+    },
+    {
+      "page": "/api/auth/change-password",
+      "regex": "^/api/auth/change\\-password(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/auth/change\\-password(?:/)?$"
+    },
+    {
+      "page": "/api/auth/login",
+      "regex": "^/api/auth/login(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/auth/login(?:/)?$"
+    },
+    {
+      "page": "/api/auth/reset-password",
+      "regex": "^/api/auth/reset\\-password(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/auth/reset\\-password(?:/)?$"
+    },
+    {
+      "page": "/api/auth/send-otp",
+      "regex": "^/api/auth/send\\-otp(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/auth/send\\-otp(?:/)?$"
+    },
+    {
+      "page": "/api/auth/signup",
+      "regex": "^/api/auth/signup(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/auth/signup(?:/)?$"
+    },
+    {
+      "page": "/api/auth/verify-otp",
+      "regex": "^/api/auth/verify\\-otp(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/auth/verify\\-otp(?:/)?$"
+    },
+    {
+      "page": "/api/chat",
+      "regex": "^/api/chat(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/chat(?:/)?$"
+    },
+    {
+      "page": "/api/chat/conversations",
+      "regex": "^/api/chat/conversations(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/chat/conversations(?:/)?$"
+    },
+    {
+      "page": "/api/customer/active-bookings",
+      "regex": "^/api/customer/active\\-bookings(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/customer/active\\-bookings(?:/)?$"
+    },
+    {
+      "page": "/api/customer/booking",
+      "regex": "^/api/customer/booking(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/customer/booking(?:/)?$"
+    },
+    {
+      "page": "/api/customer/contact",
+      "regex": "^/api/customer/contact(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/customer/contact(?:/)?$"
+    },
+    {
+      "page": "/api/customer/dashboard-stats",
+      "regex": "^/api/customer/dashboard\\-stats(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/customer/dashboard\\-stats(?:/)?$"
+    },
+    {
+      "page": "/api/customer/history",
+      "regex": "^/api/customer/history(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/customer/history(?:/)?$"
+    },
+    {
+      "page": "/api/customer/profile",
+      "regex": "^/api/customer/profile(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/customer/profile(?:/)?$"
+    },
+    {
+      "page": "/api/customer/rate-driver",
+      "regex": "^/api/customer/rate\\-driver(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/customer/rate\\-driver(?:/)?$"
+    },
+    {
+      "page": "/api/customer/review",
+      "regex": "^/api/customer/review(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/customer/review(?:/)?$"
+    },
+    {
+      "page": "/api/driver/contact",
+      "regex": "^/api/driver/contact(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/driver/contact(?:/)?$"
+    },
+    {
+      "page": "/api/driver/dashboard",
+      "regex": "^/api/driver/dashboard(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/driver/dashboard(?:/)?$"
+    },
+    {
+      "page": "/api/driver/documents",
+      "regex": "^/api/driver/documents(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/driver/documents(?:/)?$"
+    },
+    {
+      "page": "/api/driver/documents/view",
+      "regex": "^/api/driver/documents/view(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/driver/documents/view(?:/)?$"
+    },
+    {
+      "page": "/api/driver/earnings",
+      "regex": "^/api/driver/earnings(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/driver/earnings(?:/)?$"
+    },
+    {
+      "page": "/api/driver/history",
+      "regex": "^/api/driver/history(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/driver/history(?:/)?$"
+    },
+    {
+      "page": "/api/driver/jobs",
+      "regex": "^/api/driver/jobs(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/driver/jobs(?:/)?$"
+    },
+    {
+      "page": "/api/driver/profile",
+      "regex": "^/api/driver/profile(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/driver/profile(?:/)?$"
+    },
+    {
+      "page": "/api/driver/routes",
+      "regex": "^/api/driver/routes(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/driver/routes(?:/)?$"
+    },
+    {
+      "page": "/api/driver/status",
+      "regex": "^/api/driver/status(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/driver/status(?:/)?$"
+    },
+    {
+      "page": "/api/driver/vehicle",
+      "regex": "^/api/driver/vehicle(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/driver/vehicle(?:/)?$"
+    },
+    {
+      "page": "/api/notifications",
+      "regex": "^/api/notifications(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/notifications(?:/)?$"
+    },
+    {
+      "page": "/api/notifications/chat",
+      "regex": "^/api/notifications/chat(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/notifications/chat(?:/)?$"
+    },
+    {
+      "page": "/api/seed-admin",
+      "regex": "^/api/seed\\-admin(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/seed\\-admin(?:/)?$"
+    },
+    {
+      "page": "/api/socket/io",
+      "regex": "^/api/socket/io(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/socket/io(?:/)?$"
+    },
+    {
+      "page": "/api/stripe/checkout/job",
+      "regex": "^/api/stripe/checkout/job(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/stripe/checkout/job(?:/)?$"
+    },
+    {
+      "page": "/api/stripe/checkout/subscription",
+      "regex": "^/api/stripe/checkout/subscription(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/stripe/checkout/subscription(?:/)?$"
+    },
+    {
+      "page": "/api/stripe/connect/login-link",
+      "regex": "^/api/stripe/connect/login\\-link(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/stripe/connect/login\\-link(?:/)?$"
+    },
+    {
+      "page": "/api/stripe/connect/onboarding",
+      "regex": "^/api/stripe/connect/onboarding(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/stripe/connect/onboarding(?:/)?$"
+    },
+    {
+      "page": "/api/stripe/portal",
+      "regex": "^/api/stripe/portal(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/stripe/portal(?:/)?$"
+    },
+    {
+      "page": "/api/stripe/subscription/cancel",
+      "regex": "^/api/stripe/subscription/cancel(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/stripe/subscription/cancel(?:/)?$"
+    },
+    {
+      "page": "/api/stripe/webhook",
+      "regex": "^/api/stripe/webhook(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/stripe/webhook(?:/)?$"
+    },
+    {
+      "page": "/cookie-policy",
+      "regex": "^/cookie\\-policy(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/cookie\\-policy(?:/)?$"
+    },
+    {
+      "page": "/customer/active-bookings",
+      "regex": "^/customer/active\\-bookings(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/customer/active\\-bookings(?:/)?$"
+    },
+    {
+      "page": "/customer/auth/forgot-password",
+      "regex": "^/customer/auth/forgot\\-password(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/customer/auth/forgot\\-password(?:/)?$"
+    },
+    {
+      "page": "/customer/auth/login",
+      "regex": "^/customer/auth/login(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/customer/auth/login(?:/)?$"
+    },
+    {
+      "page": "/customer/auth/otp",
+      "regex": "^/customer/auth/otp(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/customer/auth/otp(?:/)?$"
+    },
+    {
+      "page": "/customer/auth/sign-up",
+      "regex": "^/customer/auth/sign\\-up(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/customer/auth/sign\\-up(?:/)?$"
+    },
+    {
+      "page": "/customer/auth/verify-email",
+      "regex": "^/customer/auth/verify\\-email(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/customer/auth/verify\\-email(?:/)?$"
+    },
+    {
+      "page": "/customer/booking",
+      "regex": "^/customer/booking(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/customer/booking(?:/)?$"
+    },
+    {
+      "page": "/customer/booking/success",
+      "regex": "^/customer/booking/success(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/customer/booking/success(?:/)?$"
+    },
+    {
+      "page": "/customer/chat",
+      "regex": "^/customer/chat(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/customer/chat(?:/)?$"
+    },
+    {
+      "page": "/customer/contact",
+      "regex": "^/customer/contact(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/customer/contact(?:/)?$"
+    },
+    {
+      "page": "/customer/dashboard",
+      "regex": "^/customer/dashboard(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/customer/dashboard(?:/)?$"
+    },
+    {
+      "page": "/customer/faq",
+      "regex": "^/customer/faq(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/customer/faq(?:/)?$"
+    },
+    {
+      "page": "/customer/history",
+      "regex": "^/customer/history(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/customer/history(?:/)?$"
+    },
+    {
+      "page": "/customer/how-it-works",
+      "regex": "^/customer/how\\-it\\-works(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/customer/how\\-it\\-works(?:/)?$"
+    },
+    {
+      "page": "/customer/notifications",
+      "regex": "^/customer/notifications(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/customer/notifications(?:/)?$"
+    },
+    {
+      "page": "/customer/settings",
+      "regex": "^/customer/settings(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/customer/settings(?:/)?$"
+    },
+    {
+      "page": "/driver/active-jobs",
+      "regex": "^/driver/active\\-jobs(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/driver/active\\-jobs(?:/)?$"
+    },
+    {
+      "page": "/driver/approval",
+      "regex": "^/driver/approval(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/driver/approval(?:/)?$"
+    },
+    {
+      "page": "/driver/auth/forgot-password",
+      "regex": "^/driver/auth/forgot\\-password(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/driver/auth/forgot\\-password(?:/)?$"
+    },
+    {
+      "page": "/driver/auth/login",
+      "regex": "^/driver/auth/login(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/driver/auth/login(?:/)?$"
+    },
+    {
+      "page": "/driver/auth/otp",
+      "regex": "^/driver/auth/otp(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/driver/auth/otp(?:/)?$"
+    },
+    {
+      "page": "/driver/auth/sign-up",
+      "regex": "^/driver/auth/sign\\-up(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/driver/auth/sign\\-up(?:/)?$"
+    },
+    {
+      "page": "/driver/auth/verify-email",
+      "regex": "^/driver/auth/verify\\-email(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/driver/auth/verify\\-email(?:/)?$"
+    },
+    {
+      "page": "/driver/chat",
+      "regex": "^/driver/chat(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/driver/chat(?:/)?$"
+    },
+    {
+      "page": "/driver/contact",
+      "regex": "^/driver/contact(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/driver/contact(?:/)?$"
+    },
+    {
+      "page": "/driver/dashboard",
+      "regex": "^/driver/dashboard(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/driver/dashboard(?:/)?$"
+    },
+    {
+      "page": "/driver/documents",
+      "regex": "^/driver/documents(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/driver/documents(?:/)?$"
+    },
+    {
+      "page": "/driver/documents/driver-license",
+      "regex": "^/driver/documents/driver\\-license(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/driver/documents/driver\\-license(?:/)?$"
+    },
+    {
+      "page": "/driver/documents/insurance",
+      "regex": "^/driver/documents/insurance(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/driver/documents/insurance(?:/)?$"
+    },
+    {
+      "page": "/driver/earnings",
+      "regex": "^/driver/earnings(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/driver/earnings(?:/)?$"
+    },
+    {
+      "page": "/driver/faq",
+      "regex": "^/driver/faq(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/driver/faq(?:/)?$"
+    },
+    {
+      "page": "/driver/history",
+      "regex": "^/driver/history(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/driver/history(?:/)?$"
+    },
+    {
+      "page": "/driver/how-it-works",
+      "regex": "^/driver/how\\-it\\-works(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/driver/how\\-it\\-works(?:/)?$"
+    },
+    {
+      "page": "/driver/job-search",
+      "regex": "^/driver/job\\-search(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/driver/job\\-search(?:/)?$"
+    },
+    {
+      "page": "/driver/notifications",
+      "regex": "^/driver/notifications(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/driver/notifications(?:/)?$"
+    },
+    {
+      "page": "/driver/planned-routes",
+      "regex": "^/driver/planned\\-routes(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/driver/planned\\-routes(?:/)?$"
+    },
+    {
+      "page": "/driver/planned-routes/add",
+      "regex": "^/driver/planned\\-routes/add(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/driver/planned\\-routes/add(?:/)?$"
+    },
+    {
+      "page": "/driver/profile",
+      "regex": "^/driver/profile(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/driver/profile(?:/)?$"
+    },
+    {
+      "page": "/driver/settings",
+      "regex": "^/driver/settings(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/driver/settings(?:/)?$"
+    },
+    {
+      "page": "/driver/subscription",
+      "regex": "^/driver/subscription(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/driver/subscription(?:/)?$"
+    },
+    {
+      "page": "/driver/vehicle",
+      "regex": "^/driver/vehicle(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/driver/vehicle(?:/)?$"
+    },
+    {
+      "page": "/driver/waiting-list",
+      "regex": "^/driver/waiting\\-list(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/driver/waiting\\-list(?:/)?$"
+    },
+    {
+      "page": "/privacy-policy",
+      "regex": "^/privacy\\-policy(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/privacy\\-policy(?:/)?$"
+    },
+    {
+      "page": "/terms",
+      "regex": "^/terms(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/terms(?:/)?$"
+    }
+  ],
+  "dataRoutes": [],
+  "rsc": {
+    "header": "rsc",
+    "varyHeader": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+    "prefetchHeader": "next-router-prefetch",
+    "didPostponeHeader": "x-nextjs-postponed",
+    "contentTypeHeader": "text/x-component",
+    "suffix": ".rsc",
+    "prefetchSuffix": ".prefetch.rsc",
+    "prefetchSegmentHeader": "next-router-segment-prefetch",
+    "prefetchSegmentSuffix": ".segment.rsc",
+    "prefetchSegmentDirSuffix": ".segments",
+    "clientParamParsing": false,
+    "dynamicRSCPrerender": false
+  },
+  "rewriteHeaders": {
+    "pathHeader": "x-nextjs-rewritten-path",
+    "queryHeader": "x-nextjs-rewritten-query"
+  }
+}

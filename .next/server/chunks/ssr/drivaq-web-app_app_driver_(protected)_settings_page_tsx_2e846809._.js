@@ -1,0 +1,3 @@
+module.exports=[24985,a=>{"use strict";var b=a.i(35308);function c(){return(0,b.jsxs)("div",{children:[(0,b.jsx)("h1",{className:"text-3xl font-bold text-[#110028] mb-6",children:"Settings"}),(0,b.jsx)("div",{className:"bg-white p-6 rounded-3xl border border-gray-100 shadow-sm min-h-[400px] flex items-center justify-center",children:(0,b.jsx)("p",{className:"text-gray-500",children:"Settings coming soon."})})]})}a.s(["default",()=>c])}];
+
+//# sourceMappingURL=drivaq-web-app_app_driver_%28protected%29_settings_page_tsx_2e846809._.js.map

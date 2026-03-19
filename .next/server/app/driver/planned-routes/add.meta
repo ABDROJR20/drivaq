@@ -1,0 +1,18 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/driver/layout,_N_T_/driver/(protected)/layout,_N_T_/driver/(protected)/planned-routes/layout,_N_T_/driver/(protected)/planned-routes/add/layout,_N_T_/driver/(protected)/planned-routes/add/page,_N_T_/driver/planned-routes/add"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/driver/!KHByb3RlY3RlZCk/planned-routes/add/__PAGE__",
+    "/driver/!KHByb3RlY3RlZCk/planned-routes/add",
+    "/driver/!KHByb3RlY3RlZCk/planned-routes",
+    "/driver/!KHByb3RlY3RlZCk",
+    "/driver",
+    "/_index",
+    "/_head"
+  ]
+}

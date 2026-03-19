@@ -1,0 +1,17 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/driver/layout,_N_T_/driver/(protected)/layout,_N_T_/driver/(protected)/how-it-works/layout,_N_T_/driver/(protected)/how-it-works/page,_N_T_/driver/how-it-works"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/driver/!KHByb3RlY3RlZCk/how-it-works/__PAGE__",
+    "/driver/!KHByb3RlY3RlZCk/how-it-works",
+    "/driver/!KHByb3RlY3RlZCk",
+    "/driver",
+    "/_index",
+    "/_head"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 18, "column": 0}, "map": {"version":3,"sources":["file:///D:/drivaq-web-app/app/customer/%28protected%29/settings/page.tsx"],"sourcesContent":["export default function SettingsPage() {\r\n    return (\r\n        <div>\r\n            <h1 className=\"text-3xl font-bold text-[#110028] mb-8\">Settings</h1>\r\n            <p className=\"text-gray-500\">Manage your account settings.</p>\r\n        </div>\r\n    );\r\n}\r\n"],"names":[],"mappings":";;;;;;AAAe,SAAS;IACpB,qBACI,sQAAC;;0BACG,sQAAC;gBAAG,WAAU;0BAAyC;;;;;;0BACvD,sQAAC;gBAAE,WAAU;0BAAgB;;;;;;;;;;;;AAGzC"}}]
+}

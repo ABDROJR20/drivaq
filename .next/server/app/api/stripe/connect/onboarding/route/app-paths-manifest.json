@@ -1,0 +1,3 @@
+{
+  "/api/stripe/connect/onboarding/route": "app/api/stripe/connect/onboarding/route.js"
+}
